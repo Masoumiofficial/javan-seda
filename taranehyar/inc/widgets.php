@@ -10,15 +10,16 @@ array('description' => 'ابزارک نمایش جدیدترین مطالب با
 }
 // Creating widget front-end
 public function widget( $args, $instance ) {
-$title = apply_filters( 'widget_title', $instance['title']);
-$post_numbers = apply_filters( 'widget_numbers', $instance['post_numbers'] );
-$targets = $instance[ 'targets' ] ? 'true' : 'false';
+$title = apply_filters( 'widget_title', isset( $instance['title'] ) ? $instance['title'] : '' );
+$post_numbers = apply_filters( 'widget_numbers', isset( $instance['post_numbers'] ) ? $instance['post_numbers'] : 7 );
+$targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 // before and after widget arguments are defined by themes
 echo $args['before_widget'];
 if ( ! empty( $title ) )
 echo $args['before_title'] . $title . $args['after_title'];
 ?>
-<?php global $wp_query; 
+<?php global $post;
+$tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;
 $arms = array(
 'post_type' => 'post',
 'posts_per_page' => $post_numbers,'ignore_sticky_posts' => 1,
@@ -26,16 +27,16 @@ $arms = array(
 'order' => 'DESC',
 'post_status' => 'publish',
 );
-$wp_query = new WP_Query($arms); if($wp_query->have_posts()) : ?>
+$tara_wq = new WP_Query($arms); if($tara_wq->have_posts()) : ?>
 <ul>
-<?php while ($wp_query->have_posts()) : $wp_query->the_post(); $post_id = $wp_query->post->ID; ?>
+<?php while ($tara_wq->have_posts()) : $tara_wq->the_post(); $post_id = $tara_wq->post->ID; ?>
 <li><a href="<?php the_permalink(); ?>">
-<div class="tara-thumb-box"><?php if($current_post_id === $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
+<div class="tara-thumb-box"><?php if($tara_widget_current && isset($post->ID) && $tara_widget_current === (int) $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
 <?php if(has_post_thumbnail()){
 the_post_thumbnail('thumb3',array('alt'=>''.get_the_title(),'title'=>''.get_the_title().'')); } else { ?>
 <img src="<?php bloginfo('template_url');?>/images/nomusics.jpg" width="60" height="60" alt="تصویر پیدا نشد" title="تصویر پیدا نشد"><?php } ?></div>
 <?php $artist=get_post_meta(get_the_ID(),'artist',true); $track=get_post_meta(get_the_ID(),'song',true);
-if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo $artist; ?> </span> <span> <?php echo $track; ?> </span> <?php } else{ the_title(''); } ?>	
+if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo esc_html($artist); ?> </span> <span> <?php echo esc_html($track); ?> </span> <?php } else{ the_title(''); } ?>	
 </a></li>
 <?php endwhile; ?>
 </ul>
@@ -91,15 +92,16 @@ array('description' => 'ابزارک نمایش موسیقی های محبوب �
 }
 // Creating widget front-end
 public function widget( $args, $instance ) {
-$title = apply_filters( 'widget_title', $instance['title']);
-$post_numbers = apply_filters( 'widget_numbers', $instance['post_numbers'] );
-$targets = $instance[ 'targets' ] ? 'true' : 'false';
+$title = apply_filters( 'widget_title', isset( $instance['title'] ) ? $instance['title'] : '' );
+$post_numbers = apply_filters( 'widget_numbers', isset( $instance['post_numbers'] ) ? $instance['post_numbers'] : 7 );
+$targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 echo $args['before_widget'];
 if ( ! empty( $title ) )
 echo $args['before_title'] . $title . $args['after_title'];
 ?>
 <ul>
-<?php global $wp_query;
+<?php global $post;
+$tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;
 $arms = array(
 'post_type' => 'post',
 'posts_per_page' => $post_numbers,'ignore_sticky_posts' => 1,
@@ -113,15 +115,15 @@ array(
 'column' => 'post_date_gmt',
 'after' => '11 month ago',
 )));
-$wp_query = new WP_Query($arms);
-if ($wp_query->have_posts()) : while ($wp_query->have_posts()) : $wp_query->the_post(); $post_id = $wp_query->post->ID; ?>
+$tara_wq = new WP_Query($arms);
+if ($tara_wq->have_posts()) : while ($tara_wq->have_posts()) : $tara_wq->the_post(); $post_id = $tara_wq->post->ID; ?>
 <li><a href="<?php the_permalink(); ?>">
-<div class="tara-thumb-box"><?php if($current_post_id === $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
+<div class="tara-thumb-box"><?php if($tara_widget_current && isset($post->ID) && $tara_widget_current === (int) $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
 <?php if(has_post_thumbnail()){
 the_post_thumbnail('thumb3',array('alt'=>''.get_the_title(),'title'=>''.get_the_title().'')); } else { ?>
 <img src="<?php bloginfo('template_url');?>/images/nomusics.jpg" width="60" height="60" alt="تصویر پیدا نشد" title="تصویر پیدا نشد"><?php } ?></div>
 <?php $artist=get_post_meta(get_the_ID(),'artist',true); $track=get_post_meta(get_the_ID(),'song',true);
-if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo $artist; ?> </span> <span> <?php echo $track; ?> </span> <?php } else{ the_title(''); } ?>	
+if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo esc_html($artist); ?> </span> <span> <?php echo esc_html($track); ?> </span> <?php } else{ the_title(''); } ?>	
 </a></li>
 <?php endwhile; wp_reset_postdata(); else : ?>
 <li><?php _e( 'چیزی برای نمایش وجود ندارد' ); ?></li>
@@ -178,15 +180,16 @@ array('description' => 'ابزارک نمایش مطالب تصادفی با ت�
 }
 // Creating widget front-end
 public function widget( $args, $instance ) {
-$title = apply_filters( 'widget_title', $instance['title']);
-$post_numbers = apply_filters( 'widget_numbers', $instance['post_numbers'] );
-$targets = $instance[ 'targets' ] ? 'true' : 'false';
+$title = apply_filters( 'widget_title', isset( $instance['title'] ) ? $instance['title'] : '' );
+$post_numbers = apply_filters( 'widget_numbers', isset( $instance['post_numbers'] ) ? $instance['post_numbers'] : 7 );
+$targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 // before and after widget arguments are defined by themes
 echo $args['before_widget'];
 if ( ! empty( $title ) )
 echo $args['before_title'] . $title . $args['after_title'];
 ?>
-<?php global $wp_query; 
+<?php global $post;
+$tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;
 $arms = array(
 'post_type' => 'post',
 'posts_per_page' => $post_numbers,'ignore_sticky_posts' => 1,
@@ -194,16 +197,16 @@ $arms = array(
 'order' => 'DESC',
 'post_status' => 'publish',
 );
-$wp_query = new WP_Query($arms); if($wp_query->have_posts()) : ?>
+$tara_wq = new WP_Query($arms); if($tara_wq->have_posts()) : ?>
 <ul>
-<?php while ($wp_query->have_posts()) : $wp_query->the_post(); $post_id = $wp_query->post->ID; ?>
+<?php while ($tara_wq->have_posts()) : $tara_wq->the_post(); $post_id = $tara_wq->post->ID; ?>
 <li><a href="<?php the_permalink(); ?>">
-<div class="tara-thumb-box"><?php if($current_post_id === $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
+<div class="tara-thumb-box"><?php if($tara_widget_current && isset($post->ID) && $tara_widget_current === (int) $post->ID){ ?><i class="inactive_box_cir"></i><?php } ?>
 <?php if(has_post_thumbnail()){
 the_post_thumbnail('thumb3',array('alt'=>''.get_the_title(),'title'=>''.get_the_title().'')); } else { ?>
 <img src="<?php bloginfo('template_url');?>/images/nomusics.jpg" width="60" height="60" alt="تصویر پیدا نشد" title="تصویر پیدا نشد"><?php } ?></div>
 <?php $artist=get_post_meta(get_the_ID(),'artist',true); $track=get_post_meta(get_the_ID(),'song',true);
-if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo $artist; ?> </span> <span> <?php echo $track; ?> </span> <?php } else{ the_title(''); } ?>	
+if(isset($artist) && !empty($artist)){?> <span class="song_artists"> <?php echo esc_html($artist); ?> </span> <span> <?php echo esc_html($track); ?> </span> <?php } else{ the_title(''); } ?>	
 </a></li>
 <?php endwhile; ?>
 </ul>

@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.15' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.16' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -660,6 +660,20 @@ if ( is_readable( $taranehyar_vip_image ) ) {
 	require_once $taranehyar_vip_image;
 }
 unset( $taranehyar_vip_image );
+
+/* ۶-الف-۳-۳-۱-۵) نگهبانِ حافظه (۳.۱۷.۱۶) — پیش از هر لایهٔ سنگین بار می‌شود.
+   ----------------------------------------------------------------------
+   انگیزه: لاگِ پروداکشن چند بار OOM در class-wpdb.php نشان داد. این فایل
+   سقف را بالا نمی‌برد (که پنهان‌کردن است)، بلکه پیش از بخش‌های پرشمارِ
+   خانه می‌سنجد چقدر جا مانده و اگر تنگ بود بخش را رد می‌کند تا صفحه
+   سالم باز شود. هم‌چنین OOMهای بعدی را با بافت در لاگ ثبت می‌کند.
+   خاموش‌کردن: define( 'TARA_MEMORY_GUARD', false );
+   ---------------------------------------------------------------------- */
+$taranehyar_memguard = TARANEHYAR_DIR . '/inc/ab-memory-guard.php';
+if ( is_readable( $taranehyar_memguard ) ) {
+	require_once $taranehyar_memguard;
+}
+unset( $taranehyar_memguard );
 
 /* ۶-الف-۳-۳-۲) لایهٔ APEX (۳.۱۶.۰) — تاریخِ صادقانه، «سایر آهنگ‌های هنرمند»ی
    یکپارچه و بخش‌های تازهٔ صفحهٔ اصلی. فقط‌خواندنی؛ هیچ داده‌ای نمی‌نویسد. */

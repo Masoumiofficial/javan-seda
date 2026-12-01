@@ -812,13 +812,46 @@ if ( ! function_exists( 'tara_home_news_section' ) ) {
 }
 
 if ( ! function_exists( 'tara_home_apex_sections' ) ) {
-	/** چاپ یک‌جای بخش‌های تازه (ترتیب: ویدیو → آلبوم → حال‌وهوا → اخبار). */
+	/**
+	 * چاپ یک‌جای بخش‌های تازه (ترتیب: انتشارها → ویدیو → آلبوم → حال‌وهوا → اخبار).
+	 *
+	 * v3.17.16 — نگهبانِ حافظه.
+	 * ------------------------------------------------------------------
+	 * لاگِ پروداکشن OOM با تخصیصِ ۲۲۴MB نشان داد. این پنج بخش هر کدام
+	 * یک WP_Query + رندر کارت می‌زنند؛ روی سرورِ تنگ، پنج‌تا پشتِ هم
+	 * می‌توانند به سقف بخورند و **کل صفحه** سفید شود.
+	 *
+	 * حالا پیش از شروع می‌سنجیم چقدر جا مانده. اگر کمتر از ۱۶MB باشد،
+	 * بخش‌ها یکی‌یکی (نه همه با هم) و با بودجهٔ کوچک‌تر اجرا می‌شوند؛
+	 * اگر حتی آن هم نباشد، هیچ‌کدام و صفحه سالم باز می‌شود.
+	 *
+	 * می‌توان با فیلتر خاموش کرد:
+	 *     add_filter( 'tara_memory_guard_on', '__return_false' );
+	 */
 	function tara_home_apex_sections() {
-		echo tara_home_releases_section(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارک‌آپ همین فایل
-		echo tara_home_video_section(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارک‌آپ همین فایل
-		echo tara_home_album_section(); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo tara_home_mood_section();  // phpcs:ignore WordPress.Security.EscapeOutput
-		echo tara_home_news_section();  // phpcs:ignore WordPress.Security.EscapeOutput
+		$sections = array(
+			'tara_home_releases_section' => 2097152, /* ۲MB */
+			'tara_home_video_section'    => 2097152,
+			'tara_home_album_section'    => 2097152,
+			'tara_home_mood_section'     => 1048576, /* کشِ شمارش دارد */
+			'tara_home_news_section'     => 1048576,
+		);
+
+		foreach ( $sections as $fn => $need ) {
+			if ( ! function_exists( $fn ) ) {
+				continue;
+			}
+
+			/* اگر نگهبان در دسترس نیست یا خاموش است، همان رفتار قبلی. */
+			if ( function_exists( 'tara_memory_can_spend' ) && ! tara_memory_can_spend( $need ) ) {
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					error_log( '[tara-memory] بخشِ ' . $fn . ' به‌خاطرِ کمبودِ حافظه رد شد.' ); // phpcs:ignore
+				}
+				continue;
+			}
+
+			echo call_user_func( $fn ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارک‌آپِ همین فایل، escape شده درونِ هر تابع
+		}
 	}
 }
 

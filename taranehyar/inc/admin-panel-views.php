@@ -205,6 +205,72 @@ function taranehyar_render_dashboard() {
 /* -------------------------------------------------------------------------
  * ابزارها و گزارش سیستم
  * ---------------------------------------------------------------------- */
+/**
+ * اندازهٔ جدول‌های دیتابیس — برای کاوشگرِ «حافظه تمام شد».
+ *
+ * v3.17.18 — چرا این تابع؟
+ * ---------------------------------------------------------------------
+ * خطای `class-wpdb.php on line 1277` یعنی `mysqli_store_result()` که
+ * کلِ نتیجهٔ یک کوئری را در حافظهٔ PHP می‌ریزد. برای فهمیدنِ اینکه
+ * کدام جدول می‌تواند ۲۲۴ مگابایت شود، باید اندازهٔ جدول‌ها را دید.
+ *
+ * نتیجه ۱۰ دقیقه کش می‌شود: `SHOW TABLE STATUS` روی سایتِ بزرگ خودش
+ * سنگین است و نباید هر بار بازکردنِ صفحه اجرا شود.
+ *
+ * @return array<int, array{name:string,rows:int,data:int,index:int,risk:bool}>
+ */
+function taranehyar_qh_table_sizes() {
+	$cache = get_transient( 'tara_qh_table_sizes' );
+	if ( is_array( $cache ) ) {
+		return $cache;
+	}
+
+	global $wpdb;
+	if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_results' ) ) {
+		return array();
+	}
+
+	$rows = $wpdb->get_results( 'SHOW TABLE STATUS' ); // phpcs:ignore WordPress.DB
+	if ( ! is_array( $rows ) ) {
+		return array();
+	}
+
+	$out = array();
+	foreach ( $rows as $r ) {
+		$name = isset( $r->Name ) ? (string) $r->Name : '';
+		if ( '' === $name || 0 !== strpos( $name, (string) $wpdb->prefix ) ) {
+			continue;
+		}
+
+		$data  = isset( $r->Data_length ) ? (int) $r->Data_length : 0;
+		$index = isset( $r->Index_length ) ? (int) $r->Index_length : 0;
+		$n     = isset( $r->Rows ) ? (int) $r->Rows : 0;
+
+		/* پرخطر = جدولی که تنها با خواندنش می‌تواند حافظه را پر کند.
+		   آستانهٔ ۳۲ مگابایت: زیر آن، حتی خواندنِ کامل هم روی ۲۵۶M
+		   جا می‌شود؛ بالای آن، با کوئریِ بدونِ LIMIT خطرناک است. */
+		$out[] = array(
+			'name'  => $name,
+			'rows'  => $n,
+			'data'  => $data,
+			'index' => $index,
+			'risk'  => ( $data + $index ) > 32 * 1024 * 1024,
+		);
+	}
+
+	/* بزرگ‌ترین اول */
+	usort(
+		$out,
+		function ( $a, $b ) {
+			return ( $b['data'] + $b['index'] ) <=> ( $a['data'] + $a['index'] );
+		}
+	);
+
+	set_transient( 'tara_qh_table_sizes', $out, 10 * MINUTE_IN_SECONDS );
+
+	return $out;
+}
+
 function taranehyar_render_tools() {
 	if ( ! current_user_can( taranehyar_panel_capability() ) ) {
 		return;
@@ -238,6 +304,69 @@ function taranehyar_render_tools() {
 					</button>
 				</p>
 			</section>
+
+			<?php /* v3.17.18 — کاوشگرِ دیتابیس برای خطای OOM ۲۲۴ مگابایتی */
+			if ( current_user_can( 'manage_options' ) ) :
+				$qh_tables = taranehyar_qh_table_sizes();
+				?>
+			<section class="ty-card ty-card--wide">
+				<h3>کاوشگرِ دیتابیس — منبعِ خطای «حافظه تمام شد»</h3>
+				<p class="ty-note">
+					اگر در لاگِ خطا این را دیدید:
+					<code style="direction:ltr;display:inline-block">Allowed memory size ... exhausted ... in class-wpdb.php on line 1277</code>
+					یعنی یک کوئری آن‌قدر ردیف برگردانده که حافظهٔ PHP پر شده. این جدول نشان می‌دهد کدام جدول می‌تواند مقصر باشد.
+					<strong>هیچ داده‌ای تغییر نمی‌کند؛ فقط شمارش و اندازه‌گیری است.</strong>
+				</p>
+
+				<table class="widefat striped" style="direction:ltr;text-align:left;margin:12px 0">
+					<thead>
+						<tr>
+							<th>جدول</th>
+							<th>ردیف</th>
+							<th>حجم داده</th>
+							<th>ایندکس</th>
+							<th>هشدار</th>
+						</tr>
+					</thead>
+					<tbody>
+					<?php if ( empty( $qh_tables ) ) : ?>
+						<tr><td colspan="5">اطلاعاتی خوانده نشد.</td></tr>
+					<?php else : ?>
+						<?php foreach ( $qh_tables as $qh_t ) : ?>
+							<tr>
+								<td><code><?php echo esc_html( $qh_t['name'] ); ?></code></td>
+								<td><?php echo esc_html( number_format_i18n( $qh_t['rows'] ) ); ?></td>
+								<td><?php echo esc_html( size_format( $qh_t['data'], 1 ) ); ?></td>
+								<td><?php echo esc_html( size_format( $qh_t['index'], 1 ) ); ?></td>
+								<td>
+									<?php if ( $qh_t['risk'] ) : ?>
+										<span style="color:#b32d2e;font-weight:600">&#9888; پرخطر</span>
+									<?php else : ?>
+										<span style="color:#1a7f37">&#10003;</span>
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					<?php endif; ?>
+					</tbody>
+				</table>
+
+				<p class="ty-note">
+					<strong>چطور بخوانیم؟</strong>
+					اگر <code>wp_postmeta</code> یا <code>wp_options</code> حجمش زیاد است، کوئریِ بدونِ <code>LIMIT</code> که همهٔ ردیف‌ها را می‌خواند مقصر است.
+					برای شناساییِ دقیقِ همان کوئری، <code>taranehyar/tara-query-hunter.php</code> را در <code>wp-content/mu-plugins/</code> بگذارید و
+					<code style="direction:ltr;display:inline-block">define( 'TARA_QUERY_WATCH', true );</code>
+					را در <code>wp-config.php</code> اضافه کنید.
+				</p>
+
+				<p class="ty-note">
+					<strong>راهِ سریعِ کم‌کردنِ فشار:</strong>
+					<code>define( 'WP_MEMORY_LIMIT', '256M' );</code> و
+					<code>define( 'WP_MAX_MEMORY_LIMIT', '512M' );</code> در <code>wp-config.php</code>
+					(پیش‌فرضِ وردپرس برای پیشخوان ۲۵۶ مگابایت است؛ اگر هاست کمتر گذاشته، پیشخوان با همین خطا می‌افتد).
+				</p>
+			</section>
+			<?php endif; ?>
 
 			<section class="ty-card ty-card--wide">
 				<h3>نگهداری</h3>

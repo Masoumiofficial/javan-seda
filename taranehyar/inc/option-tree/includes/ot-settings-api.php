@@ -302,17 +302,25 @@ if ( ! class_exists( 'OT_Settings' ) ) {
                 /* Navigation */
                 echo '<div class="ui-tabs">';
                   
-                /* check for sections */
-                if ( isset( $page['sections'] ) && count( $page['sections'] ) > 0 ) {
+                /* check for sections
+                   v3.17.18 — همین محافظتِ add_sections این‌جا هم لازم بود:
+                   اگر یک عنصرِ sections برابر false باشد، تبِ «بی‌نام»
+                   با id="tab_" ساخته می‌شد و هشدار array offset هم می‌داد. */
+                if ( isset( $page['sections'] ) && is_array( $page['sections'] ) && count( $page['sections'] ) > 0 ) {
                 
-                  echo '<ul class="ui-tabs-nav">';
+                  $nav_tabs = '';
                   
                   /* loop through page sections */
-                  foreach( (array) $page['sections'] as $section ) {
-                    echo '<li id="tab_' . $section['id'] . '"><a href="#section_' . $section['id'] . '">' . $section['title'] . '</a></li>';
+                  foreach( $page['sections'] as $section ) {
+                    if ( ! is_array( $section ) || ! isset( $section['id'] ) || '' === (string) $section['id'] ) {
+                      continue;
+                    }
+                    $nav_tabs .= '<li id="tab_' . esc_attr( (string) $section['id'] ) . '"><a href="#section_' . esc_attr( (string) $section['id'] ) . '">' . ( isset( $section['title'] ) ? esc_html( (string) $section['title'] ) : '' ) . '</a></li>';
                   }
                   
-                  echo '</ul>';
+                  if ( '' !== $nav_tabs ) {
+                    echo '<ul class="ui-tabs-nav">' . $nav_tabs . '</ul>';
+                  }
                   
                 }
                   
@@ -385,21 +393,59 @@ if ( ! class_exists( 'OT_Settings' ) ) {
      */
     public function add_sections() {
       
-      /* loop through options */
+      /* v3.17.18 — «Trying to access array offset on false» رفع شد.
+         ---------------------------------------------------------------------
+         گزارش پروداکشن (۳ دسامبر ۲۰۲۶، ۴۰ بار در ۹ دقیقه):
+             Trying to access array offset on false
+             in .../ot-settings-api.php on line 399/400
+
+         ریشه: `(array) $this->get_sections( $page )` وقتی که sections
+         نبوده، آرایهٔ خالی می‌دهد و حلقه اجرا نمی‌شود — پس این نبود.
+         حالتِ دیگرش این است که `sections` آرایه‌ای باشد که **یک عنصرش
+         false است**. این وقتی رخ می‌دهد که:
+           • مدیر از «تنظیمات پوسته» یک بخش را حذف کرده باشد و
+             `unset()` جای `array_values()`، حفرهٔ کلیدِ خالی گذاشته باشد؛
+           • یا یک افزونه با فیلتر `ot_theme_options_sections` مقدارِ
+             نادرست برگردانده باشد؛
+           • یا گزینهٔ `option_tree_settings` در دیتابیس نیمه‌خراب باشد.
+
+         و مهم‌تر: `$page['menu_slug']` هم اگر `$page` ناقص باشد هشدار
+         می‌داد، و `add_settings_section` با شناسهٔ خالی یک تَبِ بی‌نام
+         در پیشخوان می‌ساخت — یعنی خطا فقط در لاگ نبود، در UI هم
+         دیده می‌شد.
+
+         محافظت: هر عنصر باید آرایه باشد و `id` داشته باشد. عنصرهای
+         خراب نادیده گرفته می‌شوند، بقیه سالم کار می‌کنند. */
       foreach( (array) $this->options as $option ) {
           
         /* loop through pages */
         foreach( (array) $this->get_pages( $option ) as $page ) {
           
+          if ( ! is_array( $page ) ) {
+            continue;
+          }
+          
+          $page_slug = isset( $page['menu_slug'] ) ? (string) $page['menu_slug'] : '';
+          if ( '' === $page_slug ) {
+            continue;
+          }
+          
           /* loop through page sections */
           foreach( (array) $this->get_sections( $page ) as $section ) {
             
+            if ( ! is_array( $section ) ) {
+              continue;
+            }
+            if ( ! isset( $section['id'] ) || '' === (string) $section['id'] ) {
+              continue;
+            }
+            
             /* add each section */
             add_settings_section( 
-              $section['id'], 
-              $section['title'], 
+              (string) $section['id'], 
+              isset( $section['title'] ) ? (string) $section['title'] : '', 
               array( $this, 'display_section' ), 
-              $page['menu_slug'] 
+              $page_slug 
             );
             
           }

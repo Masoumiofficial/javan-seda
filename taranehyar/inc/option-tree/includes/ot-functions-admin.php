@@ -319,9 +319,16 @@ if ( ! function_exists( 'ot_register_settings_page' ) ) {
         // Remove the Theme Options UI
         if ( OT_SHOW_OPTIONS_UI == false ) {
         
-          foreach( $page['sections'] as $section_key => $section ) {
-            if ( $section['id'] == 'create_setting' ) {
-              unset($ot_register_pages_array[$key]['sections'][$section_key]);
+          /* v3.17.18 — اگر sections نباشد یا آرایه نباشد، حلقه نباید بترکد
+             (همان «array offset on false» که در لاگ پروداکشن دیده شد). */
+          if ( isset( $page['sections'] ) && is_array( $page['sections'] ) ) {
+            foreach( $page['sections'] as $section_key => $section ) {
+              if ( ! is_array( $section ) || ! isset( $section['id'] ) ) {
+                continue;
+              }
+              if ( $section['id'] == 'create_setting' ) {
+                unset($ot_register_pages_array[$key]['sections'][$section_key]);
+              }
             }
           }
           
@@ -358,9 +365,14 @@ if ( ! function_exists( 'ot_register_settings_page' ) ) {
         // Remove the Layouts UI
         if ( OT_SHOW_NEW_LAYOUT == false ) {
   
-          foreach( $page['sections'] as $section_key => $section ) {
-            if ( $section['id'] == 'layouts' ) {
-              unset($ot_register_pages_array[$key]['sections'][$section_key]);
+          if ( isset( $page['sections'] ) && is_array( $page['sections'] ) ) {
+            foreach( $page['sections'] as $section_key => $section ) {
+              if ( ! is_array( $section ) || ! isset( $section['id'] ) ) {
+                continue;
+              }
+              if ( $section['id'] == 'layouts' ) {
+                unset($ot_register_pages_array[$key]['sections'][$section_key]);
+              }
             }
           }
           

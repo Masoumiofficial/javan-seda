@@ -235,14 +235,50 @@ if ( ! function_exists( 'tara_memory_oom_watch' ) ) {
 
 		$rep = tara_memory_report();
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '(cli)';
+
+		/* v3.17.18 — اطلاعاتی که لاگِ ۳ دسامبر نداشت و ما را کور گذاشت:
+		   «کدام کوئری؟» و «کدام افزونه؟». حالا هر دو را می‌نویسیم. */
+		$query  = '';
+		$caller = '';
+		if ( isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) && ! empty( $GLOBALS['wpdb']->last_query ) ) {
+			$query = (string) $GLOBALS['wpdb']->last_query;
+			$query = preg_replace( '/\s+/', ' ', $query );
+			if ( strlen( $query ) > 300 ) {
+				$query = substr( $query, 0, 300 ) . '…';
+			}
+		}
+		if ( function_exists( 'debug_backtrace' ) ) {
+			$bt = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 40 );
+			/* اولین فریمی که در wp-content/plugins است = افزونهٔ مقصر */
+			foreach ( (array) $bt as $frame ) {
+				if ( empty( $frame['file'] ) ) {
+					continue;
+				}
+				if ( false !== strpos( $frame['file'], '/plugins/' ) ) {
+					$caller = $frame['file'] . ':' . ( isset( $frame['line'] ) ? (int) $frame['line'] : 0 );
+					break;
+				}
+			}
+			if ( '' === $caller ) {
+				foreach ( (array) $bt as $frame ) {
+					if ( ! empty( $frame['file'] ) && false !== strpos( $frame['file'], '/themes/' ) ) {
+						$caller = $frame['file'] . ':' . ( isset( $frame['line'] ) ? (int) $frame['line'] : 0 );
+						break;
+					}
+				}
+			}
+		}
+
 		$msg = sprintf(
-			'[tara-memory] OOM در %s | سقف=%s مصرف=%s اوج=%s | فایل=%s:%d',
+			'[tara-memory] OOM در %s | سقف=%s مصرف=%s اوج=%s | فایل=%s:%d | افزونه/قالب=%s | آخرین‌کوئری=%s',
 			$uri,
 			$rep['limit_raw'],
 			size_format_bytes_guard( $rep['used'] ),
 			size_format_bytes_guard( $rep['peak'] ),
 			isset( $err['file'] ) ? $err['file'] : '?',
-			isset( $err['line'] ) ? (int) $err['line'] : 0
+			isset( $err['line'] ) ? (int) $err['line'] : 0,
+			'' !== $caller ? $caller : '(نامعلوم)',
+			'' !== $query ? $query : '(خالی)'
 		);
 
 		/* حافظه تنگ است؛ لاگ می‌نویسیم و کاری نمی‌کنیم. */

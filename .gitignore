@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# preview-nav/tara-nav.js یک کپی از taranehyar/js است — منبع حقیقت آن یکی است
+# preview-nav/tara-nav.js و preview-qh/tara-nav.js کپی‌اند — منبع حقیقت taranehyar/js است
 !preview-nav/tara-nav.js
+preview-qh/tara-nav.js

@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.18' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.19' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -400,6 +400,31 @@ if ( ! function_exists( 'taranehyar_other_view_counter' ) ) {
 			return 'WP Statistics';
 		}
 
+		/*
+		 * v3.17.19 — APEX Ω (Advanced WordPress Statistics Control System).
+		 * ------------------------------------------------------------------
+		 * این افزونه هم مثل قالب روی متای `views` می‌نویسد و آن را منبعِ
+		 * حقیقت می‌داند (Adapter_Views::META_KEY = 'views'). اگر قالب هم
+		 * بشمارد، هر بازدید **دو** واحد اضافه می‌کند و «سایر آهنگ‌های
+		 * هنرمند»/پربازدیدترین‌ها دو برابر می‌شوند — درست همان چیزی که
+		 * این تابع برای جلوگیری از آن نوشته شده بود، ولی APEX را
+		 * نمی‌شناخت.
+		 *
+		 * نشانه‌ها به‌ترتیب ارزان‌بودن بررسی می‌شوند: ثابت، بعد کلاس،
+		 * بعد تابع. هر سه در فایلِ اصلیِ همان افزونه تعریف می‌شوند، پس
+		 * صرفِ *نصب‌بودن* کافی نیست — باید فعال باشد. (فقط نصب‌شده
+		 * بودن ثابت/کلاس را تعریف نمی‌کند.)
+		 */
+		if ( defined( 'APEX_OMEGA_VERSION' ) || defined( 'APEX_OMEGA_FILE' ) ) {
+			return 'APEX Ω';
+		}
+		if ( class_exists( 'ApexOmega\\Core\\Adapter_Views' ) || class_exists( 'ApexOmega\\Core\\Plugin' ) ) {
+			return 'APEX Ω';
+		}
+		if ( function_exists( 'apex_omega' ) ) {
+			return 'APEX Ω';
+		}
+
 		return '';
 	}
 }
@@ -478,6 +503,31 @@ if ( ! function_exists( 'taranehyar_count_views' ) ) {
 		$other = taranehyar_other_view_counter();
 		if ( '' !== $other && apply_filters( 'taranehyar_skip_view_count', true, $post_id, $other ) ) {
 			return;
+		}
+
+		/*
+		 * v3.17.19 — سپرِ چهارم برای APEX Ω.
+		 * ------------------------------------------------------------------
+		 * تشخیصِ بالا فقط می‌گوید «APEX نصب و فعال است». ولی ممکن است
+		 * مدیر APEX را روشن گذاشته باشد و «شمارشِ خودکار»اش را خاموش
+		 * کرده باشد — در آن صورت اگر ما هم دست بکشیم، هیچ‌کس نمی‌شمارد
+		 * و همهٔ آهنگ‌ها صفر می‌مانند.
+		 *
+		 * APEX وضعیتِ خودش را در گزینهٔ `apex_omega_light_mode` نگه
+		 * می‌دارد (در لاگِ واقعیِ سایت دیده شد: مقدار «1»). اگر آن
+		 * گزینه صفر بود، یعنی APEX نمی‌شمارد و ما باید بشماریم.
+		 *
+		 * این بررسی فقط وقتی اجرا می‌شود که APEX فعال باشد، پس روی
+		 * سایت‌هایی که APEX ندارند هیچ هزینه‌ای ندارد (get_option از
+		 * کشِ alloptions می‌آید و کوئری جدا نمی‌زند).
+		 */
+		if ( 'APEX Ω' === $other ) {
+			$apex_light = get_option( 'apex_omega_light_mode', null );
+			if ( null !== $apex_light && ! $apex_light ) {
+				if ( apply_filters( 'taranehyar_count_when_apex_off', true, $post_id ) ) {
+					$other = ''; /* APEX خاموش است ⇒ خودمان می‌شماریم */
+				}
+			}
 		}
 
 		/* یک‌بار در هر ۶ ساعت برای هر بازدیدکننده — رفرش/بازگشت شمارنده را دو برابر نمی‌کند */

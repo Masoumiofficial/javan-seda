@@ -1286,6 +1286,192 @@ if ( ! function_exists( 'tara_player' ) ) {
 	}
 }
 
+if ( ! function_exists( 'tara_album_tracks_section' ) ) {
+	/**
+	 * فهرستِ قطعه‌های آلبوم، روی خودِ صفحه — نسخهٔ ۳.۱۷.۲۱
+	 * ==================================================================
+	 * چرا این تابع؟
+	 * ------------------------------------------------------------------
+	 * تا پیش از این، نامِ قطعه‌های یک آلبوم فقط داخل پاپ‌آپِ «فهرست پخش»
+	 * دیده می‌شد؛ آن هم به شرطی که JS اجرا شود و کاربر خودش دکمه را بزند.
+	 * کاربر می‌خواست نگاهِ اولِ صفحه، خودِ آلبوم را نشان دهد: ۱۰ ردیف با
+	 * نامِ آهنگ و هر دو کیفیت (۱۲۸ و ۳۲۰)، قابلِ کلیک، بدونِ باز کردنِ
+	 * هیچ کادری. این تابع همان است و *هیچ* دادهٔ تازه‌ای نمی‌سازد —
+	 * همان آرایهٔ `$tracks` را که پلیر می‌گیرد، به نشانه‌گذاری تبدیل می‌کند.
+	 *
+	 * چرا ساختارش این‌گونه است؟
+	 *   • «پخش» یک <button> است، نه <a>: هیچ آدرسی برای پخش نیست؛ باید به
+	 *     موتورِ همان پلیر (js/tara-player.js) وصل شود. اتصال از راهِ
+	 *     `data-tara-track-section` + رویدادِ `tara:play-index` انجام
+	 *     می‌شود؛ پس این بخش به هیچ APIِ داخلی وابسته نیست و اگر JS نبود،
+	 *     دکمهٔ پخش به‌سادگی کاری نمی‌کند ولی دانلودها سالم می‌مانند.
+	 *   • دانلود ۳۲۰ و ۱۲۸ دو <a download> واقعی‌اند. همان کلاس‌های
+	 *     `dl_link_128`/`dl_links_320` را دارند تا «MP3 · 128» و
+	 *     «MP3 · 320» از همان قاعدهٔ CSSِ جعبهٔ دانلود بیاید و ظاهرشان
+	 *     با باکس‌های موجود یک خانواده باشد.
+	 *   • شمارهٔ ردیف عددی است که با JS هم‌گام می‌شود (وضعیتِ «در حال
+	 *     پخش»)؛ بدونِ JS هم عددِ فارسیِ درست را نشان می‌دهد.
+	 *   • هیچ رنگِ پس‌زمینهٔ تازه‌ای تعریف نمی‌شود: همه‌چیز از توکن‌های
+	 *     `--ab-*` می‌آید (همان‌هایی که باکسِ دانلود و پلیر استفاده
+	 *     می‌کنند)، بنابراین در تمِ روشن/شب و با هر رنگ‌بندیِ قالب
+	 *     هم‌خوان است و «زمینهٔ متناقض» نمی‌سازد.
+	 *
+	 * @param array $tracks صفِ قطعه‌ها (id/title/artist/src/cover/link).
+	 * @param array $args   { title, album } — عنوانِ سکشن و نامِ آلبوم.
+	 * @return string
+	 */
+	function tara_album_tracks_section( $tracks = array(), $args = array() ) {
+		$tracks = array_values( array_filter( (array) $tracks, 'is_array' ) );
+		if ( count( $tracks ) < 2 ) {
+			return ''; /* یک قطعه «آلبوم» نیست؛ پلیر خودش کافی است */
+		}
+
+		$args = wp_parse_args(
+			$args,
+			array(
+				'title' => 'فهرست قطعه‌های آلبوم',
+				'album' => '',
+			)
+		);
+
+		$uid = 'tara-album-' . wp_unique_id();
+
+		/* ------------------------------------------------------------------
+		 * v3.17.21 — پاک‌سازی پیش از رندر، نه هنگامِ رندر.
+		 * ------------------------------------------------------------------
+		 * در نسخهٔ اول، ردیفِ نامعتبر هنگامِ چاپِ <li> با `continue` رد
+		 * می‌شد ولی همان ردیف در JSONِ صف باقی می‌ماند. یعنی یک آدرسِ
+		 * `javascript:` می‌توانست از راهِ JSON به موتور برسد (حتی اگر
+		 * هرگز به `href` نرسیده باشد). حالا صف و ردیف‌های نمایشی از یک
+		 * لیستِ **اعتبارسنجی‌شده** ساخته می‌شوند؛ چیزی که پاک نشده،
+		 * نه رندر می‌شود و نه در JSON می‌نشیند.
+		 * ------------------------------------------------------------------ */
+		$valid = array();
+		foreach ( $tracks as $track ) {
+			$src = isset( $track['src'] ) && is_scalar( $track['src'] ) ? trim( (string) $track['src'] ) : '';
+			if ( '' === $src ) {
+				continue;
+			}
+			$safe = function_exists( 'tara_safe_media_src' ) ? tara_safe_media_src( $src ) : '';
+			if ( '' === $safe ) {
+				continue;
+			}
+
+			$src_320 = isset( $track['src_320'] ) && is_scalar( $track['src_320'] ) ? trim( (string) $track['src_320'] ) : '';
+			$src_128 = isset( $track['src_128'] ) && is_scalar( $track['src_128'] ) ? trim( (string) $track['src_128'] ) : '';
+
+			/* هر کیفیت هم از همان صافی می‌گذرد */
+			$src_320 = '' !== $src_320 && tara_safe_media_src( $src_320 ) ? $src_320 : '';
+			$src_128 = '' !== $src_128 && tara_safe_media_src( $src_128 ) ? $src_128 : '';
+
+			/* اگر هیچ کیفیتی نماند، خودِ `src` کیفیتِ ۳۲۰ حساب می‌شود */
+			if ( '' === $src_320 && '' === $src_128 ) {
+				$src_320 = $safe;
+			}
+
+			$valid[] = array(
+				'id'      => isset( $track['id'] ) && is_scalar( $track['id'] ) ? (string) $track['id'] : '',
+				'title'   => isset( $track['title'] ) && is_scalar( $track['title'] ) ? (string) $track['title'] : '',
+				'artist'  => isset( $track['artist'] ) && is_scalar( $track['artist'] ) ? (string) $track['artist'] : '',
+				'src'     => $safe,
+				'src_320' => $src_320,
+				'src_128' => $src_128,
+				'cover'   => isset( $track['cover'] ) && is_scalar( $track['cover'] ) ? (string) $track['cover'] : '',
+				'link'    => isset( $track['link'] ) && is_scalar( $track['link'] ) ? (string) $track['link'] : '',
+				'duration' => isset( $track['duration'] ) && is_scalar( $track['duration'] ) ? (string) $track['duration'] : '',
+			);
+		}
+
+		$total = count( $valid );
+		if ( $total < 2 ) {
+			return ''; /* آلبوم یعنی بیش از یک قطعه */
+		}
+
+		/* صفِ سبک برای JS: فقط همان چیزی که برای «پخشِ این ردیف» لازم است.
+		   عمداً همان شکلی است که پلیر می‌سازد تا موتور، بی‌ترجمه بپذیردش. */
+		$queue_json = wp_json_encode( $valid, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP );
+
+		ob_start();
+		?>
+		<section class="ty-album" id="<?php echo esc_attr( $uid ); ?>" dir="rtl"
+			data-tara-track-section
+			data-tara-section-total="<?php echo esc_attr( (string) $total ); ?>">
+			<script type="application/json" class="ty-album__data"><?php echo $queue_json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهٔ خودمان ?></script>
+
+			<header class="ty-album__head">
+				<div class="ty-album__heading">
+					<span class="ty-album__eyebrow">
+						<i class="ty-icon-note" aria-hidden="true"></i>
+						<?php echo esc_html( '' !== $args['album'] ? $args['album'] : 'آلبوم' ); ?>
+					</span>
+					<h2 class="ty-album__title"><?php echo esc_html( $args['title'] ); ?></h2>
+				</div>
+				<span class="ty-album__count"><?php echo esc_html( tara_fa_number( $total ) ); ?> قطعه</span>
+			</header>
+
+			<ol class="ty-album__list">
+				<?php foreach ( $valid as $tara_index => $tara_track ) : ?>
+					<?php
+					/* این‌جا دیگر همه‌چیز اعتبارسنجی شده؛ فقط دو کمیتِ نمایشی
+					   می‌ماند: نامِ پیش‌فرض اگر خالی بود، و برچسبِ مدت. */
+					$tara_128  = $tara_track['src_128'];
+					$tara_320  = $tara_track['src_320'];
+					$tara_name = $tara_track['title'];
+					if ( '' === $tara_name ) {
+						$tara_name = 'قطعهٔ ' . tara_fa_number( $tara_index + 1 );
+					}
+					$tara_dur = $tara_track['duration'];
+					?>
+					<li class="ty-album__item" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
+						<span class="ty-album__no" aria-hidden="true" data-tara-track-no><?php echo esc_html( tara_fa_number( $tara_index + 1 ) ); ?></span>
+
+						<div class="ty-album__body">
+							<span class="ty-album__name"><?php echo esc_html( $tara_name ); ?></span>
+							<span class="ty-album__meta">
+								<?php if ( '' !== $args['album'] ) : ?>
+									<span class="ty-album__album"><?php echo esc_html( $args['album'] ); ?></span>
+								<?php endif; ?>
+								<?php if ( '' !== $tara_dur ) : ?>
+									<span class="ty-album__dur"><?php echo esc_html( $tara_dur ); ?></span>
+								<?php endif; ?>
+							</span>
+						</div>
+
+						<div class="ty-album__actions">
+							<button type="button" class="ty-album__play" data-tara-track-play="<?php echo esc_attr( (string) $tara_index ); ?>" aria-label="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>">
+								<span class="ty-icon-play" aria-hidden="true"></span>
+								<span class="ty-album__play-label">پخش</span>
+							</button>
+
+							<?php if ( '' !== $tara_320 ) : ?>
+								<a class="ty-album__dl ty-album__dl--320 dl_links_320" href="<?php echo esc_url( $tara_320 ); ?>" download rel="noopener nofollow" data-tara-download="audio">
+									<span class="ty-album__dl-label">دانلود</span>
+								</a>
+							<?php endif; ?>
+
+							<?php if ( '' !== $tara_128 && $tara_128 !== $tara_320 ) : ?>
+								<a class="ty-album__dl ty-album__dl--128 dl_link_128" href="<?php echo esc_url( $tara_128 ); ?>" download rel="noopener nofollow" data-tara-download="audio">
+									<span class="ty-album__dl-label">دانلود</span>
+								</a>
+							<?php endif; ?>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+
+			<footer class="ty-album__foot">
+				<span class="ty-album__hint">
+					<i class="ty-icon-note" aria-hidden="true"></i>
+					برای پخش، روی نامِ قطعه یا دکمهٔ «پخش» بزنید؛ دانلودها مستقیم شروع می‌شوند.
+				</span>
+			</footer>
+		</section>
+		<?php
+
+		return trim( (string) ob_get_clean() );
+	}
+}
+
 if ( ! function_exists( 'tara_fa_number' ) ) {
 	/**
 	 * عدد فارسی. اگر هستهٔ قالب تابع خودش را دارد، همان استفاده می‌شود.

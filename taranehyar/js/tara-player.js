@@ -1720,6 +1720,12 @@
 			Video(videos[v]);
 		}
 
+		/* v3.17.21 — فهرستِ قطعه‌های آلبوم (پخشِ هر ردیف) */
+		var sections = document.querySelectorAll('[data-tara-track-section]');
+		for (var s = 0; s < sections.length; s++) {
+			TrackSection(sections[s]);
+		}
+
 		Modal.init();
 		bindGlobalClicks();
 		Engine.on();
@@ -1809,6 +1815,14 @@
 			}
 		}
 
+		/* v3.17.21 — سکشنِ آلبومِ صفحهٔ تازه هم وصل شود */
+		var sections = document.querySelectorAll('[data-tara-track-section]');
+		for (var s = 0; s < sections.length; s++) {
+			if (!sections[s].__taraTrackSection) {
+				TrackSection(sections[s]);
+			}
+		}
+
 		bindZoom();
 
 		/* کارتِ اصلی (single) در صفحهٔ تازه: صفش را فقط اگر پلیر خالی
@@ -1823,6 +1837,114 @@
 		}
 
 		document.documentElement.setAttribute('data-tara-rebind', String(Date.now()));
+	}
+
+	/* ==================================================================
+	 * v3.17.21 — فهرستِ قطعه‌های آلبوم روی صفحه
+	 * ==================================================================
+	 * این بخش دو کار می‌کند و بس:
+	 *   ۱) دکمهٔ «پخش»ِ هر ردیف را به موتورِ همین پلیر وصل می‌کند.
+	 *   ۲) ردیفِ در حال پخش را نشان‌دار می‌کند (کلاسِ `is-current` +
+	 *      تبدیلِ شماره به اکولایزر، که کاملاً با CSS انجام می‌شود).
+	 *
+	 * چرا از راهِ رویداد و نه فراخوانیِ مستقیمِ Engine؟
+	 * چون این بخش داده‌اش را از یک <script type="application/json">
+	 * می‌خواند و به هیچ چیزِ داخلیِ پلیر وابسته نیست. اگر روزی پلیر
+	 * عوض شود، فقط شنوندهٔ `tara:play-index` باید همان قرارداد را
+	 * رعایت کند. و اگر پلیری روی صفحه نباشد، دکمه‌ها بی‌اثر می‌مانند
+	 * ولی هیچ خطای اسکریپتی نمی‌دهند (بقیهٔ صفحه سالم می‌ماند).
+	 *
+	 * چرا صفِ کامل را دوباره می‌سازیم و فقط `src` را عوض نمی‌کنیم؟
+	 * چون `Engine.load(list, index)` است — با فرستادنِ کلِ صف، «بعدی»
+	 * و «قبلی» هم درست کار می‌کنند و ردیفِ بعد، همان آلبوم را ادامه
+	 * می‌دهد؛ دقیقاً مثل رفتارِ پاپ‌آپِ فهرست پخش.
+	 */
+	function TrackSection(section) {
+		if (!section || section.__taraTrackSection) {
+			return;
+		}
+		section.__taraTrackSection = true;
+
+		/* داده داخلِ <script type="application/json"> است، نه در صفت؛
+		   پس readJSON (که مخصوصِ صفت‌هاست) به کار نمی‌آید. */
+		var queue = [];
+		var holder = section.querySelector('.ty-album__data');
+		if (holder) {
+			try {
+				queue = JSON.parse(holder.textContent || '[]');
+			} catch (error) {
+				queue = [];
+			}
+		}
+		if (!queue || !queue.length) {
+			return;
+		}
+
+		section.__taraQueue = queue;
+
+		/* ردیف‌هایی که به‌دلیلِ نبودِ آدرس رد شده‌اند، ایندکسِ خود را
+		   دارند؛ پس به‌جای شمارشِ DOM، از data-tara-track-index استفاده
+		   می‌کنیم تا «پخش» همیشه همان قطعه را بزند. */
+		section.addEventListener('click', function (event) {
+			var btn = event.target.closest ? event.target.closest('[data-tara-track-play]') : null;
+			if (!btn) {
+				return;
+			}
+			var idx = Number(btn.getAttribute('data-tara-track-play'));
+			if (!isFinite(idx) || idx < 0 || idx >= queue.length) {
+				return;
+			}
+			event.preventDefault();
+
+			var card = document.querySelector('[data-tara-player="single"]') ||
+				document.querySelector('[data-tara-player]');
+
+			if (card && card.__taraTracks && card.__taraTracks.length) {
+				/* همان صفِ پلیر (با کاور و لینکِ کامل)، تا «بعدی» هم هم‌خوان باشد */
+				Engine.load(card.__taraTracks, idx, card, true);
+			} else {
+				Engine.load(queue, idx, section, true);
+			}
+
+			/* اگر نوارِ چسبان هست، حالتِ پخش را هم هم‌گام کن */
+			var dock = document.querySelector('[data-tara-dock]');
+			if (dock) {
+				dock.classList.add('is-live');
+			}
+		});
+
+		/* وضعیتِ ردیفِ جاری — با هر بار load/playing تازه می‌شود.
+		   تکیه بر `id` نمی‌کنیم چون ممکن است خالی باشد؛ به `src` که
+		   در این صفحه یکتاست. */
+		var sync = function () {
+			var state = Engine.state ? Engine.state() : null;
+			var item = state && state.track ? state.track : null;
+			var src = item && item.src ? item.src : '';
+			var rows = section.querySelectorAll('.ty-album__item');
+
+			for (var i = 0; i < rows.length; i++) {
+				var rowSrc = queue[Number(rows[i].getAttribute('data-tara-track-index'))];
+				var on = !!(src && rowSrc && rowSrc.src === src);
+				rows[i].classList.toggle('is-current', on);
+				if (on) {
+					rows[i].setAttribute('aria-current', 'true');
+				} else {
+					rows[i].removeAttribute('aria-current');
+				}
+			}
+
+			if (section.classList.contains('is-live')) {
+				section.classList.toggle('is-live', !!(state && state.playing));
+			}
+		};
+
+		Engine.subscribe(function (type) {
+			if (type === 'load' || type === 'playing' || type === 'paused' || type === 'stop') {
+				sync();
+			}
+		});
+
+		sync();
 	}
 
 	/* شنوندهٔ رویداد ناوبری — اگر tara-nav.js نبود، هیچ اتفاقی نمی‌افتد */

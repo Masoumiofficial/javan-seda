@@ -4140,3 +4140,423 @@ html.tara-nav-busy {
 #tara-main img {
 	height: auto;
 }
+
+/* =========================================================================
+   v3.17.21 — فهرستِ قطعه‌های آلبوم روی صفحه (`.ty-album`)
+   ======================================================================
+   قواعدِ طراحی، به‌ترتیبِ اهمیت:
+
+   ۱) هیچ پس‌زمینهٔ تازه‌ای ساخته نمی‌شود. سطحِ سکشن همان
+      `var(--ab-surface)` است و متن‌ها از `--ab-text`/`--ab-muted`
+      می‌آیند — دقیقاً همان توکن‌هایی که باکسِ «دانلود آهنگ» و پلیر
+      می‌گیرند. به همین دلیل در تمِ روشن و شب (`.night`, که
+      `--ab-surface` را #222222 می‌کند) هر دو یک‌دست‌اند و «زمینهٔ
+      متناقض» پیش نمی‌آید.
+   ۲) گرادیانِ آبی→بنفش فقط در دو جای کوچک تکرار می‌شود (نوارِ کنارِ
+      عنوان و نشانِ شمارهٔ ردیفِ جاری) و با همان شدتِ ملایمِ باکسِ
+      دانلود است — پس سکشن با کارت‌های کنارش هم‌خانواده دیده می‌شود،
+      نه یک جزیرهٔ رنگی جدید.
+   ۳) چیدمان با `grid` و `minmax(0, 1fr)` است تا نامِ بلندِ آهنگ
+      ellipsis شود و کارت هرگز با دکمه‌ها برخورد نکند.
+
+   ▸ بدونِ JS: همه‌چیز خوانا و همهٔ لینک‌های دانلود کارا هستند.
+   ▸ با JS: ردیفِ در حال پخش `is-current` می‌گیرد و شماره‌اش به
+     اکولایزرِ متحرک تبدیل می‌شود (js/tara-player.js).
+   ========================================================================= */
+.ty-album {
+	--ty-accent: var(--ab-blue, #185adb);
+	--ty-accent-dark: var(--ab-blue-dark, #1246ad);
+	--ty-accent-soft: var(--ab-blue-soft, #eaf1fe);
+	--ty-ink: var(--ab-ink, #111111);
+	--ty-text: var(--ab-text, #2a2a2a);
+	--ty-muted: var(--ab-muted, #6b7280);
+	--ty-line: var(--ab-line, #e6e8ee);
+	--ty-surface: var(--ab-surface, #ffffff);
+
+	position: relative;
+	margin: 22px 0;
+	padding: 18px 20px 14px;
+	border: 1px solid var(--ty-line);
+	border-radius: var(--ty-radius, 18px);
+	background: var(--ty-surface);
+	color: var(--ty-text);
+	direction: rtl;
+	text-align: start;
+	box-shadow: 0 16px 40px -34px rgba(17, 24, 39, 0.55);
+}
+
+/* ---------- سربرگ ---------- */
+.ty-album__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 14px;
+	padding-bottom: 12px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid var(--ty-line);
+}
+
+.ty-album__heading { min-width: 0; }
+
+.ty-album__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--ty-accent);
+	letter-spacing: 0.2px;
+}
+
+.ty-album__eyebrow .ty-icon-note { width: 15px; height: 15px; flex: 0 0 auto; }
+
+.ty-album__title {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 5px 0 0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.6;
+	color: var(--ty-ink);
+}
+
+/* همان نشانهٔ چهارگوشِ کنارِ عنوان که در بخش‌های دیگر سایت هست */
+.ty-album__title::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 4px;
+	height: 18px;
+	border-radius: 4px;
+	background: linear-gradient(180deg, var(--ty-accent), #7c3aed);
+}
+
+.ty-album__count {
+	flex: 0 0 auto;
+	padding: 4px 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(24, 90, 219, 0.22);
+	background: var(--ty-accent-soft);
+	color: var(--ty-accent);
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	direction: rtl;
+}
+
+/* ---------- ردیف‌ها ---------- */
+.ty-album__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: none;
+}
+
+.ty-album__item {
+	display: grid;
+	grid-template-columns: 52px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 9px 8px;
+	list-style: none;
+	border-radius: 13px;
+	border: 1px solid transparent;
+	transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ty-album__item + .ty-album__item { margin-top: 2px; }
+
+/* جداکننده عمداً با فاصله گذاشته می‌شود نه خط: ردیف‌ها با هاور قاب
+   می‌گیرند و قابِ هر ردیف + خطِ جداکننده، ظاهرِ «جدولِ خط‌کشی» می‌سازد. */
+.ty-album__item:hover {
+	border-color: var(--ty-line);
+	background: var(--ty-accent-soft);
+}
+
+.ty-album__item.is-current {
+	border-color: rgba(24, 90, 219, 0.28);
+	background: color-mix(in srgb, var(--ty-accent) 8%, transparent);
+}
+
+/* شمارهٔ ردیف؛ در حالتِ جاری به اکولایزر تبدیل می‌شود */
+.ty-album__no {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	border: 1px solid var(--ty-line);
+	background: var(--ty-surface);
+	color: var(--ty-muted);
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.ty-album__item:hover .ty-album__no {
+	border-color: rgba(24, 90, 219, 0.34);
+	color: var(--ty-accent);
+}
+
+.ty-album__item.is-current .ty-album__no {
+	border-color: transparent;
+	background: linear-gradient(140deg, #2aabee, var(--ty-accent));
+	color: #fff;
+	box-shadow: 0 8px 18px -12px rgba(24, 90, 219, 0.9);
+}
+
+/* اکولایزرِ سه‌میله‌ایِ ردیفِ جاری — CSS تنها؛ اگر کاربر
+   `prefers-reduced-motion` را روشن کرده باشد بی‌حرکت می‌ماند. */
+.ty-album__item.is-current .ty-album__no {
+	font-size: 0;
+}
+
+.ty-album__item.is-current .ty-album__no::before {
+	content: "";
+	width: 16px;
+	height: 14px;
+	background:
+		linear-gradient(currentColor, currentColor) 0 50% / 3px 60% no-repeat,
+		linear-gradient(currentColor, currentColor) 6.5px 50% / 3px 100% no-repeat,
+		linear-gradient(currentColor, currentColor) 13px 50% / 3px 40% no-repeat;
+}
+
+.ty-album__body {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.ty-album__name {
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.7;
+	color: var(--ty-ink);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ty-album__item.is-current .ty-album__name { color: var(--ty-accent); }
+
+.ty-album__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	font-size: 11px;
+	color: var(--ty-muted);
+	line-height: 1.7;
+}
+
+.ty-album__meta > span + span::before {
+	content: "·";
+	margin-inline-end: 8px;
+	opacity: 0.55;
+}
+
+/* ---------- دکمه‌ها ---------- */
+.ty-album__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+}
+
+.ty-album__play {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 13px;
+	border-radius: 11px;
+	border: 1px solid rgba(24, 90, 219, 0.26);
+	background: var(--ty-accent-soft);
+	color: var(--ty-accent);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.7;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ty-album__play .ty-icon-play {
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+}
+
+.ty-album__play .ty-icon-play::before {
+	border-width: 5px 0 5px 8px;
+	top: 2px;
+	inset-inline-start: 3px;
+}
+
+.ty-album__play:hover,
+.ty-album__play:focus-visible {
+	border-color: transparent;
+	background: linear-gradient(140deg, #2aabee, var(--ty-accent));
+	color: #fff;
+	outline: none;
+}
+
+.ty-album__item.is-current .ty-album__play {
+	border-color: transparent;
+	background: linear-gradient(140deg, #2aabee, var(--ty-accent));
+	color: #fff;
+}
+
+/* دکمه‌های دانلود — عمداً با همان کلاس‌های `dl_link_128`/`dl_links_320`
+   تا «MP3 · 128» و «MP3 · 320» از قاعدهٔ جعبهٔ دانلود بیاید. این‌جا فقط
+   اندازه و رفتار «دکمه‌ای» را تنظیم می‌کنیم تا ارتفاعِ ردیف کوتاه بماند —
+   پس‌زمینه و رنگ را دست نمی‌زنیم. */
+.ty-album__dl {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 11px;
+	border-radius: 11px;
+	border: 1px solid var(--ty-line);
+	background: transparent;
+	color: var(--ty-text);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.7;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.ty-album__dl::after {
+	/* همان برچسبِ کیفیتِ باکسِ دانلود، کمی جمع‌وجورتر */
+	margin-inline-start: 2px;
+	padding: 2px 7px;
+	font-size: 9.5px;
+}
+
+.ty-album__dl:hover,
+.ty-album__dl:focus-visible {
+	border-color: rgba(24, 90, 219, 0.45);
+	background: var(--ty-accent-soft);
+	color: var(--ty-accent);
+	text-decoration: none;
+	outline: none;
+}
+
+/* دانلودِ ۳۲۰ کمی برجسته‌تر از ۱۲۸ — سلسله‌مراتبِ کیفیت، نه رنگِ تازه */
+.ty-album__dl--320 {
+	border-color: rgba(24, 90, 219, 0.26);
+	color: var(--ty-accent);
+}
+
+.ty-album__dl--128 { color: var(--ty-muted); }
+
+/* ---------- پانویس ---------- */
+.ty-album__foot { margin-top: 10px; }
+
+.ty-album__hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--ty-muted);
+	line-height: 1.9;
+}
+
+.ty-album__hint .ty-icon-note { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* ---------- شب ----------
+   `.night` روی <body> و `data-tara-night` روی <html> هر دو پوشش داده
+   می‌شوند؛ چون سطح از توکن می‌آید، فقط چند مرزِ کم‌رنگ نیاز به تنظیم
+   دارند (خطوط و حلقه‌ها در پس‌زمینهٔ تیره گم می‌شوند). */
+.night .ty-album,
+html[data-tara-night="1"] .ty-album {
+	--ty-surface: var(--ab-charcoal, #222222);
+	--ty-ink: #f4f4f5;
+	--ty-text: #d9d9de;
+	--ty-muted: #9aa0aa;
+	--ty-line: #33333a;
+	--ty-accent-soft: rgba(24, 90, 219, 0.20);
+	box-shadow: 0 16px 40px -32px rgba(0, 0, 0, 0.8);
+}
+
+.night .ty-album__count,
+html[data-tara-night="1"] .ty-album__count {
+	border-color: rgba(255, 255, 255, 0.14);
+	color: #cfe0ff;
+}
+
+.night .ty-album__no,
+html[data-tara-night="1"] .ty-album__no {
+	background: rgba(255, 255, 255, 0.04);
+	/* عددِ ردیف در تمِ شب باید همان‌قدر خوانا باشد که در تمِ روشن.
+	   با `--ty-muted`ِ تیره (#9aa0aa) روی سطحِ #222222 نسبت به ۲.۶
+	   می‌رسید — کم برای عددی که کاربر با آن ردیف را پیدا می‌کند. */
+	color: #c9ced8;
+}
+
+.night .ty-album__dl--320,
+html[data-tara-night="1"] .ty-album__dl--320 {
+	border-color: rgba(255, 255, 255, 0.16);
+	color: #cfe0ff;
+}
+
+.night .ty-album__dl:hover,
+html[data-tara-night="1"] .ty-album__dl:hover {
+	border-color: rgba(255, 255, 255, 0.24);
+	color: #fff;
+}
+
+.night .ty-album__dl::after,
+html[data-tara-night="1"] .ty-album__dl::after {
+	color: #cfe0ff;
+	background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- ریسپانسیو ----------
+   سه پله:
+     >۸۰۰px  : شماره | نام | [پخش][۳۲۰][۱۲۸] در یک خط
+     ≤۸۰۰px  : دکمه‌ها به سطرِ دوم می‌روند (تمام‌عرض، سمتِ راست)
+     ≤۴۲۰px  : «دانلود» حذف و فقط برچسبِ کیفیت می‌ماند تا سه دکمه
+                در باریک‌ترین گوشی هم کنارِ هم جا شوند. */
+@media (max-width: 800px) {
+	.ty-album__item {
+		grid-template-columns: 46px minmax(0, 1fr);
+		row-gap: 8px;
+	}
+	.ty-album__no { width: 40px; height: 40px; }
+	.ty-album__actions {
+		grid-column: 1 / -1;
+		justify-content: flex-start;
+	}
+	.ty-album { padding: 16px 14px 12px; }
+}
+
+@media (max-width: 560px) {
+	.ty-album__title { font-size: 15.5px; }
+	.ty-album__name { font-size: 13px; }
+	.ty-album__play-label { display: none; }
+	.ty-album__play { padding: 7px 10px; }
+	.ty-album__hint { align-items: flex-start; }
+}
+
+@media (max-width: 420px) {
+	.ty-album__dl-label { display: none; }
+	.ty-album__dl { padding: 7px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-album__item,
+	.ty-album__no,
+	.ty-album__play,
+	.ty-album__dl { transition: none !important; }
+}

@@ -200,21 +200,29 @@ if ( tara_have_rows( 'album' ) ) {
 		 * `tara_get_field()` (بدونِ sub) از قبل همین نرمال‌سازی را دارد؛
 		 * حالا برای زیرفیلدها هم انجام می‌شود. رفتارِ فیلدِ رشته‌ای
 		 * دست‌نخورده است. */
-		$tara_album_src = tara_sub_value( 'albumlink320' );
-		if ( '' === $tara_album_src ) {
-			$tara_album_src = tara_sub_value( 'albumlink128' );
-		}
+		/* v3.17.21 — هر دو کیفیت نگه داشته می‌شوند.
+		 * ------------------------------------------------------------------
+		 * تا ۳.۱۷.۲۰ فقط یک آدرس (`src`) ساخته می‌شد و کیفیتِ دیگر دور
+		 * ریخته می‌شد؛ در نتیجه فهرستِ روی صفحه نمی‌توانست کنارِ هر قطعه
+		 * هم «دانلود ۳۲۰» بدهد و هم «دانلود ۱۲۸». حالا هر دو خوانده
+		 * می‌شوند: `src` همان آدرسِ پخش است (اولویت ۳۲۰)، و
+		 * `src_320`/`src_128` برای دکمه‌های دانلود. */
+		$tara_album_320 = tara_sub_value( 'albumlink320' );
+		$tara_album_128 = tara_sub_value( 'albumlink128' );
+		$tara_album_src = '' !== $tara_album_320 ? $tara_album_320 : $tara_album_128;
 		$tara_album_name = tara_sub_value( 'song_names' );
 		if ( '' === $tara_album_src ) {
 			continue; /* سطری که فایل پخش ندارد در فهرست نمی‌آید */
 		}
 		$tara_tracks[] = array(
-			'id'     => get_the_ID() . '-' . $tara_album_index,
-			'title'  => $tara_album_name ? $tara_album_name : ( $tara_song_big . ' — قطعهٔ ' . $tara_album_index ),
-			'artist' => $tara_artist_big,
-			'src'    => $tara_album_src,
-			'cover'  => $tara_cover_big ? $tara_cover_big : tara_track_cover( get_the_ID(), 'thumb2' ),
-			'link'   => $tara_link_big,
+			'id'      => get_the_ID() . '-' . $tara_album_index,
+			'title'   => $tara_album_name ? $tara_album_name : ( $tara_song_big . ' — قطعهٔ ' . $tara_album_index ),
+			'artist'  => $tara_artist_big,
+			'src'     => $tara_album_src,
+			'src_320' => $tara_album_320,
+			'src_128' => $tara_album_128,
+			'cover'   => $tara_cover_big ? $tara_cover_big : tara_track_cover( get_the_ID(), 'thumb2' ),
+			'link'    => $tara_link_big,
 		);
 	}
 }
@@ -251,6 +259,22 @@ if ( ! empty( $tara_tracks ) && function_exists( 'tara_player' ) ) {
 			'cover'   => $tara_cover_big,
 			'zoom'    => $tara_cover_full,
 			'context' => 'single',
+		)
+	);
+}
+
+/* v3.17.21 — فهرستِ قطعه‌های آلبوم، روی خودِ صفحه.
+   ------------------------------------------------------------------
+   درخواستِ صریح: «۱۰ آهنگ با نام و هر دو لینک ۱۲۸ و ۳۲۰ باید دیده
+   شود»، نه فقط داخلِ پاپ‌آپ. این سکشن بعد از پلیر می‌آید تا کاربر اول
+   آلبوم را ببیند و بلافاصله هر قطعه را پخش/دانلود کند. فقط برای آلبوم
+   (بیش از یک قطعه) چاپ می‌شود؛ آهنگِ تک‌قطعه‌ای به همان پلیر بسنده
+   می‌کند و صفحه شلوغ نمی‌شود. */
+if ( ! empty( $tara_tracks ) && function_exists( 'tara_album_tracks_section' ) ) {
+	echo tara_album_tracks_section( // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
+		$tara_tracks,
+		array(
+			'album' => $tara_song_big,
 		)
 	);
 }

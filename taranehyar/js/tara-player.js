@@ -311,6 +311,12 @@
 	 * ۲) کارت پلیر
 	 * ================================================================== */
 	function PlayerCard(root) {
+		/* v3.17.17 — نشانهٔ «وصل شده» تا rebindAfterNav دوباره وصلش نکند. */
+		if (root.__taraCard) {
+			return;
+		}
+		root.__taraCard = true;
+
 		var tracks = [];
 
 		try {
@@ -1195,6 +1201,12 @@
 			return;
 		}
 
+		/* v3.17.17 — نشانهٔ «وصل شده» برای rebindAfterNav. */
+		if (root.__taraVideo) {
+			return;
+		}
+		root.__taraVideo = true;
+
 		var refs = {
 			cover: root.querySelector('[data-tara-video-toggle]'),
 			played: root.querySelector('[data-tara-video-played]'),
@@ -1762,6 +1774,62 @@
 			}
 		});
 	}
+
+	/* ==================================================================
+	 * v3.17.17 — وصلِ مجدد پس از ناوبریِ بدونِ ریلود
+	 * ==================================================================
+	 * وقتی js/tara-nav.js فقط <main> را عوض می‌کند، کارت <section
+	 * data-tara-player> تازه می‌آید ولی شنونده‌ای ندارد: boot() قبلاً
+	 * اجرا شده و کارت‌های آن لحظه را گرفته بود. دوباره صدا زدنِ boot()
+	 * هم درست نیست — نوارِ چسبان و مودال را دوباره می‌سازد.
+	 *
+	 * پس یک تابعِ کم‌هزینه فقط کارهای «روی DOM» را تکرار می‌کند:
+	 *   • کارت‌های پلیرِ بی‌شنونده
+	 *   • ویدیوهای تازه
+	 *   • bindGlobalClicks اگر هنوز وصلیم (flag داخلی ندارد، پس یک‌بار
+	 *     با __taraNavBound محافظت می‌کنیم)
+	 *
+	 * نوارِ چسبان، مودال و Engine عمداً دست نمی‌خورند: همان‌ها هستند که
+	 * صدا را نگه داشته‌اند.
+	 * ================================================================== */
+
+	function rebindAfterNav() {
+		/* کارت‌های تازه — با نشانهٔ __taraCard تا دوبار وصله نشوند */
+		var cards = document.querySelectorAll('[data-tara-player]');
+		for (var i = 0; i < cards.length; i++) {
+			if (!cards[i].__taraCard) {
+				PlayerCard(cards[i]);
+			}
+		}
+
+		var videos = document.querySelectorAll('[data-tara-video]');
+		for (var v = 0; v < videos.length; v++) {
+			if (!videos[v].__taraVideo) {
+				Video(videos[v]);
+			}
+		}
+
+		bindZoom();
+
+		/* کارتِ اصلی (single) در صفحهٔ تازه: صفش را فقط اگر پلیر خالی
+		   است بار کن — هرگز روی پخشِ جاری ننویس. */
+		var dock = document.querySelector('[data-tara-dock]');
+		var single = document.querySelector('[data-tara-player="single"]');
+		if (dock && single && single.__taraTracks && single.__taraTracks.length) {
+			var st = Engine.state ? Engine.state() : null;
+			if (!st || !st.track) {
+				Engine.load(single.__taraTracks, 0, single, false, true);
+			}
+		}
+
+		document.documentElement.setAttribute('data-tara-rebind', String(Date.now()));
+	}
+
+	/* شنوندهٔ رویداد ناوبری — اگر tara-nav.js نبود، هیچ اتفاقی نمی‌افتد */
+	document.addEventListener('tara:navigated', rebindAfterNav);
+
+	/* هم‌چنین اگر کدی بیرونی DOM را عوض کرد */
+	window.TaraPlayerReload = rebindAfterNav;
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);

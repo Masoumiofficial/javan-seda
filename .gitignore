@@ -2,3 +2,6 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# preview-nav/tara-nav.js یک کپی از taranehyar/js است — منبع حقیقت آن یکی است
+!preview-nav/tara-nav.js

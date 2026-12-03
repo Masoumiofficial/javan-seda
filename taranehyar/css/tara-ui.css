@@ -4076,3 +4076,67 @@ html[data-tara-night="1"] .dl_linksv_box a::after {
 	background: linear-gradient(140deg, #37b4f2, #2064e8);
 	box-shadow: 0 12px 22px -14px rgba(24, 90, 219, 0.95);
 }
+
+/* ==========================================================================
+   v3.17.17 — ناوبریِ بدونِ ریلود (js/tara-nav.js)
+   --------------------------------------------------------------------------
+   وقتی کاربر روی لینک داخلی می‌زند، فقط <main> عوض می‌شود و نوارِ چسبان
+   دست‌نخورده می‌ماند، پس موسیقی قطع نمی‌شود.
+
+   این بلوک عمداً کوچک است: هدفش فقط «نشان دادنِ کار در جریان» و یک
+   ورودِ نرم است. هیچ‌کدام روی حالتِ بی‌JS اثر ندارند، چون کلاس‌ها را
+   خودِ JS می‌گذارد.
+   ========================================================================== */
+
+/* نوارِ نازکِ بالای صفحه هنگام آوردنِ صفحهٔ تازه.
+   ارتفاع ۳px و رنگِ اصلی سایت؛ به هیچ چیدمانی دست نمی‌زند. */
+html.tara-nav-busy::before {
+	content: "";
+	position: fixed;
+	inset-block-start: 0;
+	inset-inline: 0;
+	height: 3px;
+	z-index: 99998;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--ty-accent, var(--ab-blue, #185adb)) 40%,
+		var(--tara-brand-2, #6d28d9) 60%,
+		transparent 100%
+	);
+	background-size: 220% 100%;
+	animation: tara-nav-sweep 0.9s linear infinite;
+	pointer-events: none;
+}
+
+@keyframes tara-nav-sweep {
+	from { background-position: 200% 0; }
+	to   { background-position: -100% 0; }
+}
+
+/* ورودِ نرمِ محتوای تازه — ۲۰۰ms، فقط شفافیت و ۴px جابه‌جایی.
+   کوتاه است که «کند» حس نشود؛ بلندتر از این آزاردهنده می‌شود. */
+html.tara-nav-ready #tara-main {
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#tara-main[tabindex="-1"]:focus {
+	outline: none;
+}
+
+/* اگر کاربر «کاهش حرکت» خواسته بود، همه‌چیز خاموش. */
+@media (prefers-reduced-motion: reduce) {
+	html.tara-nav-busy::before { animation: none; }
+	html.tara-nav-ready #tara-main { transition: none; }
+}
+
+/* حالتِ «در حال رفتن»: نشانگرِ ماوس، ولی لینک‌ها هنوز کلیک‌پذیرند
+   (بعضی کاربران دوبار می‌زنند؛ JS خودش قفل دارد). */
+html.tara-nav-busy {
+	cursor: progress;
+}
+
+/* محتوایی که با ناوبری آمده، نباید «پرش» کند: تصاویر با نسبتِ ثابت. */
+#tara-main img {
+	height: auto;
+}

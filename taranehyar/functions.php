@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.16' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '3.17.17' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -660,6 +660,17 @@ if ( is_readable( $taranehyar_vip_image ) ) {
 	require_once $taranehyar_vip_image;
 }
 unset( $taranehyar_vip_image );
+
+/* ۶-الف-۳-۳-۱-۴) ناوبریِ بدونِ ریلود (۳.۱۷.۱۷) — پخش موسیقی بین صفحات قطع نمی‌شود.
+   ----------------------------------------------------------------------
+   هدر/فوتر/نوار چسبان دست‌نخورده می‌مانند و فقط <main> عوض می‌شود.
+   خاموش‌کردن: define( 'TARA_NAV_INSTANT', false );
+   ---------------------------------------------------------------------- */
+$taranehyar_nav = TARANEHYAR_DIR . '/inc/tara-nav.php';
+if ( is_readable( $taranehyar_nav ) ) {
+	require_once $taranehyar_nav;
+}
+unset( $taranehyar_nav );
 
 /* ۶-الف-۳-۳-۱-۵) نگهبانِ حافظه (۳.۱۷.۱۶) — پیش از هر لایهٔ سنگین بار می‌شود.
    ----------------------------------------------------------------------

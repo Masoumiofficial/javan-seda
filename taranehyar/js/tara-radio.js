@@ -2365,5 +2365,13 @@
 		start();
 	}
 
+	/* v3.17.17 — پس از ناوبریِ بدونِ ریلود، کارت رادیوی تازه‌ای ممکن است
+	   در <main> آمده باشد. boot() خودش با صفتِ data-radio-ready از ساختِ
+	   دوباره جلوگیری می‌کند، پس صدا زدنش امن است و رادیوی در حال پخش را
+	   هم دست نمی‌زند (instance قبلی زنده می‌ماند چون بیرون از main است). */
+	document.addEventListener('tara:navigated', function () {
+		boot();
+	});
+
 	window.TaraRadioEngine = { instances: instances, boot: boot };
 })();

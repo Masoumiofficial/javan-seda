@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پخش بدون قطع — پیش‌نمایش ۳.۱۷.۱۷</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.9 Tahoma,sans-serif;background:#0b0d13;color:#e6e8ef}
+a{color:inherit;text-decoration:none}
+#header{background:#141824;border-bottom:1px solid #232838;padding:12px 18px;position:sticky;top:0;z-index:100}
+.hrow{display:flex;align-items:center;gap:16px;max-width:1000px;margin:0 auto;flex-wrap:wrap}
+.logo{font-weight:800;font-size:17px;color:#8fb7ff}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{padding:7px 14px;border-radius:999px;border:1px solid #2a2f3d;font-size:12.5px;font-weight:600;transition:.16s}
+.menu a:hover{background:#185adb;border-color:#185adb}
+.menu a.on{background:#185adb;border-color:#185adb}
+main{max-width:1000px;margin:0 auto;padding:26px 18px 140px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:#8b93a8;font-size:12.5px;margin:0 0 20px}
+ul.list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px 12px}
+li.ty-track{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #232838;background:#12151f;border-radius:12px;min-width:0}
+li.ty-track .n{color:#5c6580;font-size:11px;width:16px;flex:0 0 auto}
+li.ty-track .ti{flex:1 1 auto;min-width:0}
+li.ty-track .ti strong{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li.ty-track .ti em{font-style:normal;font-size:11px;color:#7c85a0}
+li.ty-track .pl{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:#185adb;color:#fff;cursor:pointer;font-size:11px}
+.dock{position:fixed;inset-inline:0;bottom:0;background:#151a27;border-top:1px solid #2a2f3d;padding:10px 18px;display:flex;align-items:center;gap:14px;z-index:200;box-shadow:0 -18px 40px -30px #000}
+.dock .art{width:44px;height:44px;border-radius:9px;background:linear-gradient(135deg,#185adb,#6d28d9);flex:0 0 auto}
+.dock .meta{flex:1 1 auto;min-width:0}
+.dock .meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .meta span{font-size:10.5px;color:#8b93a8}
+.dock .rail{height:3px;background:#2a2f3d;border-radius:3px;margin-top:5px;overflow:hidden}
+.dock .rail i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#185adb,#6d28d9);border-radius:3px;transition:width .4s linear}
+.dock button{width:38px;height:38px;border-radius:50%;border:1px solid #2a2f3d;background:#1c2231;color:#e6e8ef;cursor:pointer;font-size:12px}
+.dock button.main{width:46px;height:46px;background:#185adb;border-color:#185adb;font-size:14px}
+.badge{position:fixed;top:64px;inset-inline-end:16px;background:#0f2417;border:1px solid #1e6b3a;color:#4ade80;padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:700;z-index:300;box-shadow:0 8px 24px -12px #000}
+.badge b{font-variant-numeric:tabular-nums;font-size:13px}
+.note{background:#141824;border:1px solid #232838;border-radius:12px;padding:14px 16px;margin:0 0 22px;font-size:12.5px;line-height:2.1;color:#a8b1c6}
+.note b{color:#e6e8ef}
+kbd{background:#242938;border:1px solid #333a4d;border-radius:5px;padding:1px 6px;font-size:11px;font-family:monospace;direction:ltr;display:inline-block}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ctl button{appearance:none;cursor:pointer;padding:8px 16px;border-radius:999px;border:1px solid #2a2f3d;background:#1c2231;color:#e6e8ef;font:inherit;font-size:12px;font-weight:600}
+.ctl button:hover{border-color:#185adb;background:#185adb}
+/* ==========================================================================
+   v3.17.17 — ناوبریِ بدونِ ریلود (js/tara-nav.js)
+   --------------------------------------------------------------------------
+   وقتی کاربر روی لینک داخلی می‌زند، فقط <main> عوض می‌شود و نوارِ چسبان
+   دست‌نخورده می‌ماند، پس موسیقی قطع نمی‌شود.
+
+   این بلوک عمداً کوچک است: هدفش فقط «نشان دادنِ کار در جریان» و یک
+   ورودِ نرم است. هیچ‌کدام روی حالتِ بی‌JS اثر ندارند، چون کلاس‌ها را
+   خودِ JS می‌گذارد.
+   ========================================================================== */
+
+/* نوارِ نازکِ بالای صفحه هنگام آوردنِ صفحهٔ تازه.
+   ارتفاع ۳px و رنگِ اصلی سایت؛ به هیچ چیدمانی دست نمی‌زند. */
+html.tara-nav-busy::before {
+	content: "";
+	position: fixed;
+	inset-block-start: 0;
+	inset-inline: 0;
+	height: 3px;
+	z-index: 99998;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--ty-accent, var(--ab-blue, #185adb)) 40%,
+		var(--tara-brand-2, #6d28d9) 60%,
+		transparent 100%
+	);
+	background-size: 220% 100%;
+	animation: tara-nav-sweep 0.9s linear infinite;
+	pointer-events: none;
+}
+
+@keyframes tara-nav-sweep {
+	from { background-position: 200% 0; }
+	to   { background-position: -100% 0; }
+}
+
+/* ورودِ نرمِ محتوای تازه — ۲۰۰ms، فقط شفافیت و ۴px جابه‌جایی.
+   کوتاه است که «کند» حس نشود؛ بلندتر از این آزاردهنده می‌شود. */
+html.tara-nav-ready #tara-main {
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#tara-main[tabindex="-1"]:focus {
+	outline: none;
+}
+
+/* اگر کاربر «کاهش حرکت» خواسته بود، همه‌چیز خاموش. */
+@media (prefers-reduced-motion: reduce) {
+	html.tara-nav-busy::before { animation: none; }
+	html.tara-nav-ready #tara-main { transition: none; }
+}
+
+/* حالتِ «در حال رفتن»: نشانگرِ ماوس، ولی لینک‌ها هنوز کلیک‌پذیرند
+   (بعضی کاربران دوبار می‌زنند؛ JS خودش قفل دارد). */
+html.tara-nav-busy {
+	cursor: progress;
+}
+
+/* محتوایی که با ناوبری آمده، نباید «پرش» کند: تصاویر با نسبتِ ثابت. */
+#tara-main img {
+	height: auto;
+}
+
+</style>
+</head>
+<body class="archive">
+
+<div id="header">
+  <div class="hrow">
+    <span class="logo">ترانه‌یار</span>
+    <nav class="menu" id="menu">
+      <a href="/genre/pop/" data-page="pop" class="on">پاپ</a>
+      <a href="/genre/rock/" data-page="rock">راک</a>
+      <a href="/genre/sonati/" data-page="sonati">سنتی</a>
+      <a href="/genre/about/" data-page="about">درباره</a>
+    </nav>
+  </div>
+</div>
+
+<main id="tara-main" tabindex="-1">
+  <div class="note">
+    <b>چطور امتحان کنید:</b> دکمهٔ <kbd>▶</kbd> نوار پایین را بزنید و بگذارید چند ثانیه بشمارد.
+    بعد بین <b>پاپ / راک / سنتی / درباره</b> جابه‌جا شوید.
+    <br>نوار پایین و شمارندهٔ سبز <b>دست‌نخورده</b> می‌مانند — چون فقط محتوای <kbd>&lt;main&gt;</kbd> عوض می‌شود.
+    <br>در قالب قبلی، هر کلیک کل صفحه را از نو می‌ساخت و این شمارنده صفر می‌شد.
+    <div class="ctl">
+      <button id="fill">پر کردن شمارنده تا ۳۰۰ ثانیه</button>
+      <button id="reset">پاک کردن کشِ ناوبری</button>
+    </div>
+  </div>
+  <div id="content"><h1>پاپ</h1><p class="sub">در حال بارگذاری…</p></div>
+</main>
+
+<div class="dock" id="dock">
+  <div class="art"></div>
+  <div class="meta">
+    <b id="dtitle">آهنگ آزمایشی</b>
+    <span id="dartist">ترانه‌یار — نوار دست‌نخورده</span>
+    <div class="rail"><i id="dfill"></i></div>
+  </div>
+  <button class="main" id="dplay">▶</button>
+  <button id="dnext">⏭</button>
+</div>
+
+<div class="badge">دست‌نخورده: <b id="age">۰</b> ثانیه</div>
+
+<!-- در قالب واقعی: wp_footer اول TaraNav را می‌دهد، بعد wp_enqueue اسکریپت را.
+     این‌جا همان ترتیب را می‌سازیم. -->
+<script>
+window.TaraNav = { main:'tara-main', maxBytes: 2097152, blocked:[] };
+</script>
+<script src="tara-nav.js"></script>
+<script>
+(function(){
+  var FA='۰۱۲۳۴۵۶۷۸۹';
+  function fa(n){ return String(n).replace(/\d/g,function(d){return FA.charAt(+d);}); }
+
+  var NAMES = {
+    pop:['ستاره','باران','شب','دلبر','آتش','پرواز'],
+    rock:['طوفان','سکوت','دیوار','رعد','خاکستر','شیشه'],
+    sonati:['چهارگاه','شور','ماهور','اصفهان','نوا','بیات']
+  };
+  var TITLES = { pop:'پاپ', rock:'راک', sonati:'سنتی' };
+
+  function build(key){
+    if (key === 'about'){
+      return '<h1>دربارهٔ ترانه‌یار</h1>' +
+        '<p class="sub">صفحه‌ای که با ناوبری آمده — پخش ادامه دارد.</p>' +
+        '<div class="note">این صفحه هیچ آهنگی ندارد، ولی نوار پایین همین‌جاست و همان ثانیه را می‌شمارد.' +
+        ' در ناوبریِ معمولی این عدد به صفر برمی‌گشت.</div>';
+    }
+    var s = NAMES[key] || NAMES.pop;
+    var items = '';
+    for (var i=0;i<6;i++){
+      items += '<li class="ty-track"><span class="n">'+fa(i+1)+'</span>' +
+               '<div class="ti"><strong>'+s[i%s.length]+'</strong><em>هنرمند '+fa(i+1)+'</em></div>' +
+               '<button class="pl">▶</button></li>';
+    }
+    return '<h1>'+TITLES[key]+'</h1><p class="sub">'+fa(s.length)+' آهنگ در این بخش</p>' +
+           '<ul class="list">'+items+'</ul>';
+  }
+
+  /* شبیه‌سازِ سرور: پاسخِ «صفحهٔ بعد» دقیقاً مثل قالب، فقط <main> دارد */
+  var RealFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(url){
+    var key='pop';
+    var u = String(url);
+    if (u.indexOf('/rock/')!==-1) key='rock';
+    else if (u.indexOf('/sonati/')!==-1) key='sonati';
+    else if (u.indexOf('/about/')!==-1) key='about';
+    var html = '<!doctype html><html><head><title>'+(TITLES[key]||'درباره')+' — ترانه‌یار</title></head>' +
+               '<body><main id="tara-main">'+build(key)+'</main></body></html>';
+    return Promise.resolve({ ok:true, status:200,
+      headers:{ get:function(){ return String(html.length); } },
+      text:function(){ return Promise.resolve(html); } });
+  };
+
+  /* محتوای اولیه */
+  document.getElementById('content').innerHTML = build('pop');
+
+  /* ---------------------------------------------------------------- */
+  /* نوار پایین — اثباتِ دست‌نخورده بودن                               */
+  /* ---------------------------------------------------------------- */
+  var sec = 0, playing = false, timer = null;
+  var titleEl = document.getElementById('dtitle');
+  var ageEl   = document.getElementById('age');
+  var fillEl  = document.getElementById('dfill');
+  var btn     = document.getElementById('dplay');
+
+  function paint(){
+    ageEl.textContent = fa(sec);
+    fillEl.style.width = (sec % 100) + '%';
+    if (sec % 40 === 0 && sec > 0){
+      titleEl.textContent = 'آهنگ ' + fa(Math.floor(sec/40)+1) + ' — بدون قطع';
+    }
+  }
+
+  btn.addEventListener('click', function(){
+    playing = !playing;
+    btn.textContent = playing ? '⏸' : '▶';
+    if (playing){
+      timer = setInterval(function(){ sec++; paint(); }, 1000);
+    } else {
+      clearInterval(timer);
+    }
+  });
+
+  document.getElementById('dnext').addEventListener('click', function(){
+    sec += 37; paint();
+    titleEl.textContent = 'آهنگ ' + fa(Math.floor(sec/40)+1) + ' — بدون قطع';
+  });
+
+  document.getElementById('fill').addEventListener('click', function(){
+    sec = 300; paint();
+    titleEl.textContent = 'آهنگ ' + fa(Math.floor(sec/40)+1) + ' — بدون قطع';
+  });
+
+  document.getElementById('reset').addEventListener('click', function(){
+    if (window.TaraNavEngine) window.TaraNavEngine.clearCache();
+    this.textContent = 'کش پاک شد ✓';
+  });
+
+  /* ردیف‌های تازه هم کار می‌کنند (delegation) */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.pl');
+    if (!b) return;
+    e.preventDefault();
+    var li = b.closest('li');
+    titleEl.textContent = li.querySelector('strong').textContent;
+    sec = 0; paint();
+    if (!playing) btn.click();
+  });
+
+  /* بعد از ناوبری، منو را هم‌گام کن */
+  document.addEventListener('tara:navigated', function(e){
+    var u = e.detail.url || '';
+    var key = 'pop';
+    if (u.indexOf('/rock/')!==-1) key='rock';
+    else if (u.indexOf('/sonati/')!==-1) key='sonati';
+    else if (u.indexOf('/about/')!==-1) key='about';
+    var as = document.querySelectorAll('#menu a');
+    for (var i=0;i<as.length;i++){
+      as[i].classList.toggle('on', as[i].getAttribute('data-page') === key);
+    }
+  });
+
+  window.__demo = {
+    age: function(){ return sec; },
+    title: function(){ return titleEl.textContent; },
+    playing: function(){ return playing; }
+  };
+})();
+</script>
+</body>
+</html>

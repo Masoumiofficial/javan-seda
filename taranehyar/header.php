@@ -142,4 +142,4 @@ if ( $enablepop ) { ?>
    این خط هرگز نباید حذف شود — نبودش = نداشتن هدر در گوشی. */
 get_template_part('inc/mobiles_header');
 ?>
-<main>
+<main id="tara-main" tabindex="-1">

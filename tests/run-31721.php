@@ -145,7 +145,8 @@ $html = tara_album_tracks_section( $tracks, array( 'album' => 'پرچم سفید
 
 t( 'سکشن خروجی دارد', strlen( $html ) > 2000, 'len=' . strlen( $html ) );
 t( '۱۰ ردیف رندر شد', 10 === substr_count( $html, 'class="ty-album__item"' ) );
-t( '۱۰ دکمهٔ پخش', 10 === substr_count( $html, 'data-tara-track-play' ) );
+t( '۱۱ دکمهٔ پخش (۱۰ ردیف + پخشِ همه)', 11 === substr_count( $html, 'data-tara-track-play' ) );
+t( 'دکمهٔ «پخش همه» هست', false !== strpos( $html, 'ty-album__playall' ) );
 t( '۱۰ لینک ۳۲۰', 10 === substr_count( $html, 'ty-album__dl--320' ) );
 t( '۱۰ لینک ۱۲۸', 10 === substr_count( $html, 'ty-album__dl--128' ) );
 
@@ -169,7 +170,7 @@ t( 'آدرسِ ۱۲۸ِ قطعهٔ اول درست است',
 
 /* ---------- ۵) امنیت و دسترس‌پذیری ---------- */
 t( 'همهٔ لینک‌ها download دارند', substr_count( $html, 'download' ) >= 20 );
-t( 'a11y: هر دکمهٔ پخش aria-label دارد', 10 === substr_count( $html, 'aria-label="پخش ' ) );
+t( 'a11y: هر ۱۰ دکمهٔ پخش aria-label دارند', 10 === substr_count( $html, 'aria-label="پخش ' ) );
 t( 'سکشن dir=rtl دارد', false !== strpos( $html, 'dir="rtl"' ) );
 t( 'JSON صف در سکشن هست', false !== strpos( $html, 'class="ty-album__data"' ) );
 t( 'تعداد در JSON با ردیف‌ها می‌خواند',

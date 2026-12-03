@@ -107,6 +107,19 @@ const norm = (u) => { try { return new URL(u).href; } catch (e) { return String(
   t('بدون پلیر، کلیک خطا نمی‌دهد', threw === null, threw && threw.message);
 }
 
+/* ── ۲.۵) «پخش همه» باید از قطعهٔ اول شروع کند ── */
+{
+  const { window, played, queue } = makeDom(true);
+  const btn = window.document.querySelector('.ty-album__playall');
+  t('دکمهٔ «پخش همه» در DOM هست', !!btn);
+  btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  t('«پخش همه» از قطعهٔ اول شروع می‌کند',
+    played.length === 1 && norm(played[0]) === norm(queue[0].src), `played=${played.length}`);
+  const cur = window.document.querySelectorAll('.ty-album__item.is-current');
+  t('پس از «پخش همه» فقط ردیف اول جاری است',
+    cur.length === 1 && cur[0].getAttribute('data-tara-track-index') === '0');
+}
+
 /* ── ۳) وصلِ دوباره (ناوبری) — دو کلیک = دو پخش، نه چهار ── */
 {
   const { window, played, queue } = makeDom(true);

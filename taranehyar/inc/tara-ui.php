@@ -1399,72 +1399,73 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 			<script type="application/json" class="ty-album__data"><?php echo $queue_json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهٔ خودمان ?></script>
 
 			<header class="ty-album__head">
-				<div class="ty-album__heading">
-					<span class="ty-album__eyebrow">
-						<i class="ty-icon-note" aria-hidden="true"></i>
-						<?php echo esc_html( '' !== $args['album'] ? $args['album'] : 'آلبوم' ); ?>
-					</span>
-					<h2 class="ty-album__title"><?php echo esc_html( $args['title'] ); ?></h2>
-				</div>
-				<span class="ty-album__count"><?php echo esc_html( tara_fa_number( $total ) ); ?> قطعه</span>
-			</header>
-
-			<ol class="ty-album__list">
-				<?php foreach ( $valid as $tara_index => $tara_track ) : ?>
-					<?php
-					/* این‌جا دیگر همه‌چیز اعتبارسنجی شده؛ فقط دو کمیتِ نمایشی
-					   می‌ماند: نامِ پیش‌فرض اگر خالی بود، و برچسبِ مدت. */
-					$tara_128  = $tara_track['src_128'];
-					$tara_320  = $tara_track['src_320'];
-					$tara_name = $tara_track['title'];
-					if ( '' === $tara_name ) {
-						$tara_name = 'قطعهٔ ' . tara_fa_number( $tara_index + 1 );
-					}
-					$tara_dur = $tara_track['duration'];
-					?>
-					<li class="ty-album__item" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
-						<span class="ty-album__no" aria-hidden="true" data-tara-track-no><?php echo esc_html( tara_fa_number( $tara_index + 1 ) ); ?></span>
-
-						<div class="ty-album__body">
-							<span class="ty-album__name"><?php echo esc_html( $tara_name ); ?></span>
-							<span class="ty-album__meta">
-								<?php if ( '' !== $args['album'] ) : ?>
-									<span class="ty-album__album"><?php echo esc_html( $args['album'] ); ?></span>
-								<?php endif; ?>
-								<?php if ( '' !== $tara_dur ) : ?>
-									<span class="ty-album__dur"><?php echo esc_html( $tara_dur ); ?></span>
-								<?php endif; ?>
-							</span>
-						</div>
-
-						<div class="ty-album__actions">
-							<button type="button" class="ty-album__play" data-tara-track-play="<?php echo esc_attr( (string) $tara_index ); ?>" aria-label="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>">
-								<span class="ty-icon-play" aria-hidden="true"></span>
-								<span class="ty-album__play-label">پخش</span>
-							</button>
-
-							<?php if ( '' !== $tara_320 ) : ?>
-								<a class="ty-album__dl ty-album__dl--320 dl_links_320" href="<?php echo esc_url( $tara_320 ); ?>" download rel="noopener nofollow" data-tara-download="audio">
-									<span class="ty-album__dl-label">دانلود</span>
-								</a>
-							<?php endif; ?>
-
-							<?php if ( '' !== $tara_128 && $tara_128 !== $tara_320 ) : ?>
-								<a class="ty-album__dl ty-album__dl--128 dl_link_128" href="<?php echo esc_url( $tara_128 ); ?>" download rel="noopener nofollow" data-tara-download="audio">
-									<span class="ty-album__dl-label">دانلود</span>
-								</a>
-							<?php endif; ?>
-						</div>
-					</li>
-				<?php endforeach; ?>
-			</ol>
-
-			<footer class="ty-album__foot">
-				<span class="ty-album__hint">
+			<div class="ty-album__heading">
+				<span class="ty-album__eyebrow">
 					<i class="ty-icon-note" aria-hidden="true"></i>
-					برای پخش، روی نامِ قطعه یا دکمهٔ «پخش» بزنید؛ دانلودها مستقیم شروع می‌شوند.
+					<span><?php echo esc_html( '' !== $args['album'] ? $args['album'] : 'آلبوم' ); ?></span>
 				</span>
-			</footer>
+				<h2 class="ty-album__title"><?php echo esc_html( $args['title'] ); ?></h2>
+			</div>
+
+			<div class="ty-album__tools">
+				<span class="ty-album__count"><?php echo esc_html( tara_fa_number( $total ) ); ?> قطعه</span>
+				<button type="button" class="ty-album__playall" data-tara-track-play="0">
+					<span class="ty-album__playall-icon" aria-hidden="true"></span>
+					<span>پخش همه</span>
+				</button>
+			</div>
+		</header>
+
+		<ol class="ty-album__list">
+			<?php foreach ( $valid as $tara_index => $tara_track ) : ?>
+				<?php
+				/* همه‌چیز اعتبارسنجی شده؛ فقط دو کمیتِ نمایشی می‌ماند:
+				   نامِ پیش‌فرض اگر خالی بود، و برچسبِ مدت. */
+				$tara_128  = $tara_track['src_128'];
+				$tara_320  = $tara_track['src_320'];
+				$tara_name = $tara_track['title'];
+				if ( '' === $tara_name ) {
+					$tara_name = 'قطعهٔ ' . tara_fa_number( $tara_index + 1 );
+				}
+				$tara_dur = $tara_track['duration'];
+				?>
+				<li class="ty-album__item" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
+					<span class="ty-album__no" aria-hidden="true" data-tara-track-no><?php echo esc_html( tara_fa_number( $tara_index + 1 ) ); ?></span>
+
+					<div class="ty-album__body">
+						<span class="ty-album__name"><?php echo esc_html( $tara_name ); ?></span>
+						<?php if ( '' !== $tara_dur ) : ?>
+							<span class="ty-album__meta"><?php echo esc_html( $tara_dur ); ?></span>
+						<?php endif; ?>
+					</div>
+
+					<div class="ty-album__actions">
+						<button type="button" class="ty-album__play" data-tara-track-play="<?php echo esc_attr( (string) $tara_index ); ?>" aria-label="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>" title="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>">
+							<span class="ty-album__play-icon" aria-hidden="true"></span>
+						</button>
+
+						<?php if ( '' !== $tara_320 ) : ?>
+							<a class="ty-album__dl ty-album__dl--320" href="<?php echo esc_url( $tara_320 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
+								aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۳۲۰' ); ?>"
+								title="<?php echo esc_attr( 'دانلود با کیفیت ۳۲۰' ); ?>">
+								<span class="ty-album__dl-icon" aria-hidden="true"></span>
+								<span class="ty-album__dl-q">۳۲۰</span>
+							</a>
+						<?php endif; ?>
+
+						<?php if ( '' !== $tara_128 && $tara_128 !== $tara_320 ) : ?>
+							<a class="ty-album__dl ty-album__dl--128" href="<?php echo esc_url( $tara_128 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
+								aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۱۲۸' ); ?>"
+								title="<?php echo esc_attr( 'دانلود با کیفیت ۱۲۸' ); ?>">
+								<span class="ty-album__dl-icon" aria-hidden="true"></span>
+								<span class="ty-album__dl-q">۱۲۸</span>
+							</a>
+						<?php endif; ?>
+					</div>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+
 		</section>
 		<?php
 

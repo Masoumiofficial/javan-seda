@@ -125,7 +125,7 @@ for (const night of [false, true]) {
 
   /* شمارشِ ساختاری */
   t(`[${tag}] ۱۰ ردیف`, document.querySelectorAll('.ty-album__item').length === 10);
-  t(`[${tag}] ۱۰ دکمهٔ پخش`, document.querySelectorAll('[data-tara-track-play]').length === 10);
+  t(`[${tag}] ۱۱ دکمهٔ پخش (۱۰ ردیف + همه)`, document.querySelectorAll('[data-tara-track-play]').length === 11);
   t(`[${tag}] ۱۰ لینک ۳۲۰`, document.querySelectorAll('.ty-album__dl--320').length === 10);
   t(`[${tag}] ۱۰ لینک ۱۲۸`, document.querySelectorAll('.ty-album__dl--128').length === 10);
 

@@ -190,7 +190,7 @@ echo "\n--- ۶) نسخه ---\n";
 $style = @file_get_contents( $root . '/taranehyar/style.css' );
 preg_match( '/Version:\s*([0-9.]+)/', (string) $style, $m );
 $ver = isset( $m[1] ) ? $m[1] : '?';
-t( 'نسخهٔ style.css = 3.17.19', '3.17.19' === $ver, "یافت‌شده: $ver" );
+t( 'نسخهٔ style.css = 3.17.19', '3.17.20' === $ver, "یافت‌شده: $ver" );
 
 /* ---- خلاصه ---- */
 

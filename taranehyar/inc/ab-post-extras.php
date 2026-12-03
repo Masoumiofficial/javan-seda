@@ -270,9 +270,11 @@ if ( ! function_exists( 'tara_sticky_album_tracks' ) ) {
 		while ( tara_have_rows( 'album', $post_id ) ) {
 			tara_the_row();
 			$n++;
-			$src = tara_x_sub( 'albumlink128' );
+			/* v3.17.20 — اولویت مثلِ single.php: ۳۲۰ بهتر از ۱۲۸.
+			   قبلاً این‌جا برعکس بود و فهرستِ چسبان با پلیرِ صفحه فرق می‌کرد. */
+			$src = tara_x_sub( 'albumlink320' );
 			if ( '' === $src ) {
-				$src = tara_x_sub( 'albumlink320' );
+				$src = tara_x_sub( 'albumlink128' );
 			}
 			if ( '' === $src ) {
 				continue; /* سطری که فایل پخش ندارد در فهرست نمی‌آید */

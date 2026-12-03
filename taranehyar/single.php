@@ -180,13 +180,33 @@ if ( tara_have_rows( 'album' ) ) {
 	while ( tara_have_rows( 'album' ) ) {
 		tara_the_row();
 		$tara_album_index++;
-		$tara_album_src = tara_get_sub_field( 'albumlink320' );
-		if ( ! $tara_album_src ) {
-			$tara_album_src = tara_get_sub_field( 'albumlink128' );
+		/* v3.17.20 — چرا این بلوک عوض شد
+		 * ------------------------------------------------------------------
+		 * `tara_get_sub_field()` مقدارِ خامِ ACF را برمی‌گرداند. اگر فیلدِ
+		 * فایل با `return_format = array` تنظیم شده باشد (که در ACF Pro
+		 * پیش‌فرضِ رایج است)، نتیجه آرایه‌ای است مثل:
+		 *     array( 'url' => '...', 'ID' => 12, 'filename' => '...' )
+		 *
+		 * دو پیامدِ بد:
+		 *   ۱) `if ( ! $tara_album_src )` روی آرایهٔ ناتهی **false** است،
+		 *      پس شاخهٔ `albumlink128` هرگز اجرا نمی‌شد.
+		 *   ۲) همان آرایه در `'src'` قطعه می‌نشست و `tara_player()` —
+		 *      که انتظارِ رشته دارد — قطعه را نامعتبر می‌دانست.
+		 *
+		 * نتیجهٔ عملی: صفحهٔ آلبوم با «۰ قطعه» باز می‌شد و چون شرطِ
+		 * `$tara_total > 1` برقرار نبود، دکمهٔ «فهرست پخش» هم پنهان
+		 * می‌ماند. یعنی لیستِ آهنگ‌های آلبوم هیچ‌جا دیده نمی‌شد.
+		 *
+		 * `tara_get_field()` (بدونِ sub) از قبل همین نرمال‌سازی را دارد؛
+		 * حالا برای زیرفیلدها هم انجام می‌شود. رفتارِ فیلدِ رشته‌ای
+		 * دست‌نخورده است. */
+		$tara_album_src = tara_sub_value( 'albumlink320' );
+		if ( '' === $tara_album_src ) {
+			$tara_album_src = tara_sub_value( 'albumlink128' );
 		}
-		$tara_album_name = tara_get_sub_field( 'song_names' );
-		if ( ! $tara_album_src ) {
-			continue;
+		$tara_album_name = tara_sub_value( 'song_names' );
+		if ( '' === $tara_album_src ) {
+			continue; /* سطری که فایل پخش ندارد در فهرست نمی‌آید */
 		}
 		$tara_tracks[] = array(
 			'id'     => get_the_ID() . '-' . $tara_album_index,

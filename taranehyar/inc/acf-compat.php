@@ -308,6 +308,70 @@ if ( ! function_exists( 'tara_the_sub_field' ) ) {
 		echo is_scalar( $v ) ? (string) $v : ''; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
+if ( ! function_exists( 'tara_sub_value' ) ) {
+	/**
+	 * مقدارِ یک زیرفیلد (repeater) به‌صورت رشتهٔ امن.
+	 *
+	 * v3.17.20 — چرا این تابع؟
+	 * -------------------------------------------------------------------
+	 * `tara_get_sub_field()` مقدارِ **خامِ** ACF را برمی‌گرداند. اگر فیلد
+	 * از نوع file/image باشد و `return_format` روی `array` تنظیم شده
+	 * باشد (گزینهٔ پیش‌فرضِ رایج در ACF Pro)، نتیجه چنین چیزی است:
+	 *
+	 *     array( 'url' => '...', 'ID' => 12, 'filename' => '...' )
+	 *
+	 * کدِ قبلیِ صفحهٔ آلبوم در single.php این آرایه را مستقیم در
+	 * `'src'` قطعه می‌گذاشت. سه پیامد:
+	 *
+	 *   ۱) `if ( ! $tara_album_src )` روی آرایهٔ ناتهی false است، پس
+	 *      شاخهٔ جایگزین (`albumlink128`) هرگز اجرا نمی‌شد.
+	 *   ۲) `tara_player()` انتظارِ رشته دارد؛ آرایه را نامعتبر
+	 *      می‌دانست و قطعه را دور می‌ریخت.
+	 *   ۳) در نتیجه صفحهٔ آلبوم با «۰ قطعه» باز می‌شد و چون شرطِ
+	 *      `$tara_total > 1` برقرار نبود، دکمهٔ «فهرست پخش» هم پنهان
+	 *      می‌ماند — یعنی لیستِ آهنگ‌های آلبوم هیچ‌جا دیده نمی‌شد.
+	 *
+	 * این تابع همان کاری را می‌کند که `tara_x_sub` در
+	 * `ab-post-extras.php` می‌کند، ولی در دسترسِ همهٔ فایل‌هاست
+	 * (آن یکی داخلِ همان فایل و در یک بلوکِ شرطی است).
+	 *
+	 * @param string $key      نامِ زیرفیلد.
+	 * @param string $fallback مقدارِ بازگشتی در صورتِ خالی‌بودن.
+	 * @return string
+	 */
+	function tara_sub_value( $key, $fallback = '' ) {
+		$v = tara_get_sub_field( $key );
+
+		/* ACF با return_format=array یک آرایهٔ توصیفی می‌دهد. */
+		if ( is_array( $v ) ) {
+			if ( isset( $v['url'] ) && is_scalar( $v['url'] ) ) {
+				$v = $v['url'];
+			} elseif ( isset( $v['value'] ) && is_scalar( $v['value'] ) ) {
+				$v = $v['value'];
+			} else {
+				$v = '';
+			}
+		}
+
+		/* شیء (WP_Post، WP_Term و…) هرگز آدرس نیست. */
+		if ( is_object( $v ) ) {
+			if ( isset( $v->url ) && is_scalar( $v->url ) ) {
+				$v = $v->url;
+			} else {
+				$v = '';
+			}
+		}
+
+		if ( ! is_scalar( $v ) || is_bool( $v ) ) {
+			return $fallback;
+		}
+
+		$v = trim( wp_strip_all_tags( (string) $v ) );
+
+		return ( '' !== $v ) ? $v : $fallback;
+	}
+}
+
 if ( ! function_exists( 'tara_the_row' ) ) {
 	function tara_the_row() {
 		return tara_acf_call( 'the_row' );

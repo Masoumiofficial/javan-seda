@@ -23,7 +23,25 @@
 .ty-list--collapsed>li:nth-child(n+5),.ty-list--collapsed>.play-list-row:nth-child(n+5) {display:none!important}
 .ty-list-more {margin:8px auto;display:block}
 .ty-acct-wrap {position:relative}.ty-acct-menu {display:none;position:absolute;top:100%;inset-inline-end:0;min-width:200px;z-index:1000;padding:8px;border:1px solid var(--ab-line,#ddd);border-radius:12px;background:var(--ab-surface,#fff);box-shadow:0 12px 30px #0002}.ty-acct-wrap:hover .ty-acct-menu,.ty-acct-wrap:focus-within .ty-acct-menu {display:grid}.ty-acct-menu a {display:block;padding:8px 12px;color:var(--ab-text,#222);border-radius:8px}.ty-acct-menu a:hover,.ty-acct-menu a:focus {background:#eaf1fe;color:#185adb}
-.dl_links_box a.ty-download-link,.dl_linksv_box a.ty-download-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;background:#185adb;color:#fff;font-weight:700;text-decoration:none}
+/* v3.17.20 — این قاعده قبلاً هر دو باکسِ دانلود را توپرِ آبی می‌کرد
+   (متنِ سفید روی #185adb). چون این فایل فقط برای کاربرانِ واردشده
+   بار می‌شود، نتیجه این بود که باکسِ موزیک‌ویدیو برای مدیر توپرِ آبی
+   و برای مهمان شیشه‌ایِ روشن دیده می‌شد — یعنی همان «رنگش با باکس
+   آهنگ یکی نیست» که گزارش شد.
+   حالا فقط چیدمان را می‌دهد؛ رنگ و پس‌زمینه از tara-ui.css می‌آید
+   که برای همه یکسان است. */
+.dl_links_box a.ty-download-link,
+.dl_linksv_box a.ty-download-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 10px 18px;
+	border-radius: 10px;
+	font-weight: 700;
+	text-decoration: none;
+}
 .ty-acct-menu button {display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:0;background:transparent;color:var(--ab-text,#222);text-align:start;cursor:pointer;font:inherit}
 .ty-acct-menu a {display:flex;align-items:center;gap:8px}
 @media (min-width: 1024px) {

@@ -134,8 +134,15 @@ t( 'playsinline برای موبایل هست', false !== strpos( $html, 'playsin
 t( 'preload="metadata" هست', false !== strpos( $html, 'preload="metadata"' ) );
 t( 'aria-label روی ویدیو هست', false !== strpos( $html, 'aria-label="آهنگ تست"' ) );
 
-t( 'بالاترین کیفیت (1080) پیش‌فرض است',
-	false !== strpos( $html, '<source src="https://cdn.test/a-1080.mp4"' ) );
+/* v3.18.1 — منبع حالا `src` روی خودِ <video> است، نه <source> فرزند.
+   دلیل در README-3.18.1 توضیح داده شده: با <source>، کروم خطای
+   ۴۰۴/۵۰۰ را روی عنصرِ <source> می‌فرستد و `video.error` خالی
+   می‌ماند ⇒ پلیر هیچ‌وقت خطا را نمی‌فهمد. */
+t( 'بالاترین کیفیت (1080) روی src خودِ <video> است',
+	(bool) preg_match( '/<video[^>]*src="https:\/\/cdn\.test\/a-1080\.mp4"/', $html ),
+	substr( $html, 0, 200 ) );
+t( 'هیچ <source> فرزندی چاپ نمی‌شود (شرطِ تشخیصِ خطا)',
+	false === strpos( $html, '<source ' ) );
 t( 'برچسبِ کیفیت پیش‌فرض 1080p است',
 	false !== strpos( $html, 'data-tara-video-quality>1080p<' ) );
 

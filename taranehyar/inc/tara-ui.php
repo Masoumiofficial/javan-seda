@@ -1087,10 +1087,25 @@ if ( ! function_exists( 'tara_video' ) ) {
 				   حالا `controls` هست و اسکریپت پس از راه‌اندازیِ موفقِ پلیرِ
 				   سفارشی آن را برمی‌دارد — پس هم Fallback داریم هم ظاهرِ تمیز. */
 				?>
+				<?php
+				/* v3.18.1 — `src` مستقیم روی <video>، نه <source> فرزند.
+				   ------------------------------------------------------------------
+				   این تفاوت کوچک یک تفاوت رفتاریِ بزرگ دارد که فقط در
+				   مرورگرِ واقعی دیده می‌شود:
+				     • با <source> فرزند، کروم خطای بارگذاری را روی عنصرِ
+				       <source> می‌فرستد و `video.error` مقدارِ null می‌ماند
+				       ⇒ پلیر هرگز نمی‌فهمد فایل ۴۰۴/۵۰۰/خراب است و تا ابد
+				       «در حال بافرینگ…» نشان می‌دهد.
+				     • با `src` روی خودِ <video>، `video.error.code === 4`
+				       تضمین‌شده پر می‌شود و مسیرِ خطای کد کار می‌کند.
+				   در Chromium 158 هر دو حالت آزموده شد؛ نتیجه در
+				   `tests/README-3.18.1-acceptance.md` ثبت شده است.
+				   تغییرِ کیفیت هم همچنان با `src` کار می‌کند. */
+				?>
 				<video class="ty-video__el" data-tara-video-el playsinline preload="metadata" controls
+					src="<?php echo esc_url( $sources[ $default ] ); ?>"
 					<?php if ( '' !== $args['poster'] ) : ?>poster="<?php echo esc_url( $args['poster'] ); ?>"<?php endif; ?>
 					aria-label="<?php echo esc_attr( '' !== $args['title'] ? $args['title'] : 'پخش ویدیو' ); ?>">
-					<source src="<?php echo esc_url( $sources[ $default ] ); ?>" type="video/mp4">
 					<?php
 					/* اگر مرورگر هیچ‌کدام از منابع را نتواند بخواند، این متن
 					   به‌جای تصویرِ سیاه دیده می‌شود. */

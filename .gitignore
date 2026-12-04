@@ -10,3 +10,20 @@ preview-apex/
 preview-dl/
 preview-album/
 preview-video/
+
+# ═══════════════════════════════════════════════════════════════════
+# آزمونِ مرورگر — فایل‌های تولیدی
+# -------------------------------------------------------------------
+# مدیای آزمون (سه کیفیتِ MP4 + پوستر، حدود ۱۳ مگابایت) با ffmpeg
+# ساخته می‌شود و در مخزن نگه داشته نمی‌شود: مخزن زیپِ توزیع است و
+# نباید با مدیا سنگین شود. برای اجرا:  node tests/browser/make-media.mjs
+#
+# هارنس هم از PHPِ واقعی ساخته می‌شود، نه دستی:
+#   node tests/browser/build-harness.mjs
+# ═══════════════════════════════════════════════════════════════════
+tests/browser/media/
+tests/fixtures/browser/
+tests/fixtures/album-section.html
+tests/fixtures/album-section.json
+tests/fixtures/browser-*.json
+.cache-chromium/

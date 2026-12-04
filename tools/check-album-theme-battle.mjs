@@ -17,12 +17,14 @@
  */
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { albumFixture } from './album-fixture.mjs';
 
 const css = fs.readFileSync('taranehyar/css/style.min.css', 'utf8');
-let html = fs.readFileSync('preview-album/index.html', 'utf8');
 
-/* پیش‌نمایش را از نو بسازیم تا حتماً تازه باشد */
-import('./build-preview.mjs').catch(() => {});
+/* v3.18.1 — `preview-album/index.html` در .gitignore است و وجود ندارد.
+   سند را از فیکسچرِ ساخته‌شده از PHPِ واقعی می‌سازیم؛ وابستگی به
+   build artifactِ حذف‌شده کامل برداشته شد. */
+const SECTION_HTML = albumFixture().html;
 
 let pass = 0, fail = 0;
 const t = (name, cond, note = '') => {
@@ -34,7 +36,7 @@ for (const night of [false, true]) {
   const tag = night ? 'شب' : 'روشن';
 
   /* سندِ مصنوعی: قالبِ مادر + سکشنِ آلبوم داخلِ ظرفِ واقعیِ صفحهٔ آهنگ */
-  const section = fs.readFileSync('preview-album/_section.html', 'utf8');
+  const section = SECTION_HTML;
   const doc = `<!doctype html><html dir="rtl"${night ? ' data-tara-night="1"' : ''}>
     <head><style>${css}</style></head>
     <body class="${night ? 'night' : ''}">

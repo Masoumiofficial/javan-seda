@@ -1263,8 +1263,13 @@
 			if (refs.retry) {
 				refs.retry.hidden = !bad;
 			}
-			if (refs.statusText && message) {
-				refs.statusText.textContent = message;
+			/* v3.18.1 — پیامِ کهنه را پاک کن.
+			   پیش از این شرط `&& message` بود، پس `setState('playing','')`
+			   متنِ قبلی («در حال بارگذاری…») را در DOM نگه می‌داشت. element
+			   مخفی می‌شد ولی صفحه‌خوان آن را می‌خواند و آزمونِ واقعی همین
+			   را گرفت: پس از پخش، متنِ بارگذاری هنوز زنده بود. */
+			if (refs.statusText) {
+				refs.statusText.textContent = message || '';
 			}
 
 			/* کلاس‌های کمکی برای CSS (تاریک‌کردنِ تصویر هنگامِ بافرینگ) */
@@ -1350,23 +1355,53 @@
 		 * ================================================================== */
 		video.addEventListener('loadstart', function () {
 			retrySrc = video.currentSrc || video.src || '';
+			/* v3.18.1 — اگر همین حالا در وضعیتِ خطاییم، `loadstart`ی که
+			   `play()` پس از شکست دوباره راه می‌اندازد نباید پیامِ خطا را
+			   با «در حال بارگذاری» عوض کند. کاربر باید پیامِ واقعی و
+			   دکمهٔ «تلاش دوباره» را ببیند، نه یک انتظارِ بی‌پایان.
+			   برای شروعِ دوبارهٔ آگاهانه، دکمهٔ تلاش `setState('loading')`
+			   را خودش صدا می‌زند و سپس علم را برمی‌دارد. */
+			if (state === 'error') {
+				return;
+			}
 			setState('loading', 'در حال بارگذاری ویدیو…');
 		});
 
 		video.addEventListener('loadedmetadata', function () {
 			paint();
-			if (state === 'loading') {
-				setState('ready', '');
+			/* v3.18.1 — رسیدنِ متادیتا همیشه پایانِ «بارگذاری» است.
+			   پیش از این شرط روی `state === 'loading'` بود، ولی در
+			   مرورگرِ واقعی `loadedmetadata` معمولاً **پیش از** شنیده‌شدنِ
+			   `loadstart` می‌رسد (چون پاسخ از کش یا بسیار سریع است)،
+			   پس `state` هنوز `idle` بود و پیامِ «در حال بارگذاری…»
+			   برای همیشه در DOM می‌ماند — مخفی، ولی زنده برای
+			   صفحه‌خوان. حالا هر بار متادیتا رسید، حالت به ready
+			   می‌رود و پیام پاک می‌شود. */
+			if (state !== 'error') {
+				setState(video.paused ? 'ready' : 'playing', '');
 			}
 		});
 
 		video.addEventListener('canplay', function () {
-			if (state === 'buffering' || state === 'loading' || state === 'stalled') {
+			/* فقط حالت‌های انتظار را پایان می‌دهد؛ error را دست نمی‌زند. */
+			if (state === 'buffering' || state === 'loading' || state === 'stalled' || state === 'idle') {
+				setState(video.paused ? 'ready' : 'playing', '');
+			}
+		});
+
+		/* v3.18.1 — وقتی داده واقعاً رسید، هر پیامِ باقی‌مانده پاک شود. */
+		video.addEventListener('loadeddata', function () {
+			if (state === 'loading' || state === 'buffering' || state === 'stalled' || state === 'idle') {
 				setState(video.paused ? 'ready' : 'playing', '');
 			}
 		});
 
 		video.addEventListener('waiting', function () {
+			/* v3.18.1 — خطا را با «بافر» عوض نکن. در Chromium پس از
+			   ۴۰۴ هم `waiting` می‌آید و پیامِ خطا را می‌پوشاند. */
+			if (state === 'error') {
+				return;
+			}
 			/* اگر متوقف است، «بافر» معنا ندارد — کاربر خودش pause کرده */
 			if (!video.paused) {
 				setState('buffering', 'در حال بافرینگ…');
@@ -1374,6 +1409,9 @@
 		});
 
 		video.addEventListener('stalled', function () {
+			if (state === 'error') {
+				return;
+			}
 			if (!video.paused) {
 				setState('stalled', 'دریافت ویدیو کند شده است…');
 			}
@@ -1383,9 +1421,116 @@
 			setState('playing', '');
 		});
 
+		/* ==================================================================
+		 * v3.18.1 — خطای واقعیِ رسانه‌ای را از دست نده
+		 * ==================================================================
+		 * این باگ در تستِ مرورگرِ واقعی پیدا شد، نه در jsdom:
+		 *
+		 *   وقتی ویدیو با `<source>` داخلِ `<video>` تعریف می‌شود
+		 *   (همان کاری که قالب می‌کند)، کروم خطای بارگذاری را **روی
+		 *   عنصرِ `<source>`** می‌فرستد، نه روی `<video>`.
+		 *
+		 * نتیجهٔ عینی در Chromium 158 با منبعِ ۴۰۴:
+		 *   video.error            === null
+		 *   video.networkState     === 3   (NETWORK_NO_SOURCE)
+		 *   رویدادِ error روی <video> هرگز نیامد
+		 *
+		 * یعنی کدِ پیشین وقتی `error` روی ویدیو را گوش می‌داد، ۴۰۴ و
+		 * ۵۰۰ و فایلِ خراب را **نمی‌دید** و کاربر تا ابد
+		 * «در حال بافرینگ…» می‌ماند. بدترین نوعِ خطا: سکوت.
+		 *
+		 * راه‌حل سه‌لایه تا هیچ مرورگری خطا را قربانی نکند:
+		 *   ۱) `error` روی خودِ `<source>`ها هم گوش می‌شود.
+		 *   ۲) اگر شبکه به NO_SOURCE رسید و خطایی ثبت نشد، خطا
+		 *      ساخته می‌شود.
+		 *   ۳) یک نگهبانِ زمانی: اگر پس از تلاش برای پخش، تا ۱۲ ثانیه
+		 *      نه داده‌ای رسید و نه خطایی، «منبع پاسخ نداد» اعلام می‌شود.
+		 * ================================================================== */
+		function failMedia(message) {
+			if (state === 'error') {
+				return;   /* پیامِ اول را با پیامِ بعدی عوض نکن */
+			}
+			setState('error', message || errorMessage());
+		}
+
 		video.addEventListener('error', function () {
-			setState('error', errorMessage());
+			failMedia('');
 		});
+
+		/* لایهٔ ۱ — خطای <source>.
+		   پیام بر اساسِ کدِ خطای واقعیِ مرورگر انتخاب می‌شود اگر موجود
+		   باشد؛ وگرنه پیامِ عمومیِ «منبع نامعتبر». */
+		var sources = video.querySelectorAll('source');
+		for (var s = 0; s < sources.length; s++) {
+			sources[s].addEventListener('error', function () {
+				failMedia(video.error ? errorMessage() : 'این ویدیو قابل پخش نیست یا آدرس آن معتبر نیست.');
+			});
+		}
+
+		/* لایهٔ ۲ — شبکه بدونِ منبع ماند ولی error نیامد */
+		video.addEventListener('emptied', function () {
+			if (video.networkState === 3 && !video.error) {
+				failMedia('منبع ویدیو پاسخ نداد. اتصال را بررسی کنید.');
+			}
+		});
+
+		/* لایهٔ ۳ — نگهبانِ زمانی. فقط پس از درخواستِ واقعیِ پخش فعال
+		   می‌شود تا با preload="metadata"ِ بی‌اثر تداخل نکند. */
+		var watchdog = null;
+		var watchdogArmed = false;
+
+		function armWatchdog() {
+			if (watchdog) {
+				window.clearTimeout(watchdog);
+			}
+			watchdogArmed = true;
+			watchdog = window.setTimeout(function () {
+				watchdog = null;
+				if (!watchdogArmed || state === 'error' || state === 'playing') {
+					return;
+				}
+				if (video.readyState >= 2) {
+					return;   /* داده آمده؛ فقط کند است */
+				}
+				failMedia('منبع ویدیو پاسخ نداد. اتصال اینترنت را بررسی کنید.');
+			}, 12000);
+		}
+
+		function disarmWatchdog() {
+			watchdogArmed = false;
+			if (watchdog) {
+				window.clearTimeout(watchdog);
+				watchdog = null;
+			}
+		}
+
+		/* ==================================================================
+		 * v3.18.1 — خطای «از قبل رخ‌داده»
+		 * ==================================================================
+		 * اسکریپت در پانوشت بار می‌شود، ولی مرورگر از لحظهٔ پارسِ HTML
+		 * شروع به بارگذاریِ `<source>` می‌کند. اگر منبع ۴۰۴ باشد،
+		 * رویدادِ `error` روی `<source>` **پیش از** اجرای این کد رخ
+		 * می‌دهد و هیچ listenerی آن را نمی‌شنود.
+		 *
+		 * جایگزینِ قابلِ اتکا: خودِ وضعیتِ عنصر. اگر تا این لحظه
+		 * `networkState === NETWORK_NO_SOURCE (3)` است و خطایی هم
+		 * ثبت نشده، یعنی هیچ منبعی قابلِ استفاده نبوده.
+		 * ================================================================== */
+		if (video.networkState === 3 && !video.error) {
+			failMedia('این ویدیو قابل پخش نیست یا آدرس آن معتبر نیست.');
+		}
+
+		video.addEventListener('loadeddata', disarmWatchdog);
+		video.addEventListener('playing', disarmWatchdog);
+		video.addEventListener('error', disarmWatchdog);
+
+		/* درخواستِ پخش، نگهبان را مسلح می‌کند (پایین‌تر در هندلرِ کلیک
+		   هم صدا زده می‌شود؛ این‌جا برای play()های برنامه‌ای). */
+		var nativePlay = video.play;
+		video.play = function () {
+			armWatchdog();
+			return nativePlay.apply(video, arguments);
+		};
 
 		/* دکمهٔ «تلاش دوباره»: همان منبع را از نو بار می‌کند و پخش را
 		   از صفر شروع می‌کند. بدونِ reloadِ صفحه. */
@@ -1397,6 +1542,9 @@
 				if (!src) {
 					return;
 				}
+				/* از خطا بیرون بیا تا loadstartِ بعدی بتواند وضعیت را
+				   به‌روز کند */
+				state = 'idle';
 				setState('loading', 'در حال بارگذاری مجدد…');
 				try {
 					video.load();
@@ -1497,7 +1645,13 @@
 							if (err && err.name === 'NotAllowedError') {
 								setState('error', 'مرورگر اجازهٔ پخش خودکار را نداد. دوباره روی پخش بزنید.');
 							} else if (err && err.name === 'NotSupportedError') {
-								setState('error', 'این ویدیو در مرورگر شما پشتیبانی نمی‌شود.');
+								/* v3.18.1 — اگر خودِ عنصر خطای دقیق‌تری دارد،
+								   همان را نشان بده. مرورگر برای ۴۰۴/۵۰۰ و
+								   فایلِ خراب همه را NotSupportedError می‌بیند،
+								   ولی video.error کدِ ۴ می‌دهد که پیامِ
+								   «منبع نامعتبر» می‌سازد — دقیق‌تر و
+								   درست‌تر از «مرورگر پشتیبانی نمی‌کند». */
+								failMedia(errorMessage());
 							}
 							/* AbortError وقتی pause وسطِ play صدا زده شود —
 							   رفتارِ طبیعی است، پیام لازم ندارد. */
@@ -2030,17 +2184,54 @@
 		}
 		document.addEventListener('fullscreenchange', clearFs);
 		document.addEventListener('webkitfullscreenchange', clearFs);
+		/* v3.18.1 — Escape در سه حالت:
+		   ------------------------------------------------------------------
+		   الف) شبه‌تمام‌صفحه (بدونِ Fullscreen API): کلاس‌ها را خودمان
+		        پاک می‌کنیم. کلید به document می‌رسد و کار می‌کند.
+		   ب) تمام‌صفحهٔ واقعی در مرورگر: **مرورگر** کلیدِ Escape را
+		        مصرف می‌کند و `keydown` هرگز به صفحه نمی‌رسد (در
+		        Chromium 158 با تستِ عینی تأیید شد). پس این‌جا فقط
+		        می‌توانیم مطمئن شویم که `fullscreenchange` واقعاً
+		        اجرا شده. اگر مرورگر اجرا نکند، پاک‌سازیِ ما هم
+		        بی‌فایده است.
+		   پ) بعضی مرورگرها Escape را نمی‌بلعند: همان مسیرِ الف.
+		   برای هر حالتی که `keydown` می‌رسد، خروجِ صریح از تمام‌صفحه
+		   را هم صدا می‌زنیم تا `clearFs` قطعاً اجرا شود. */
 		document.addEventListener('keydown', function (e) {
 			if (e.key !== 'Escape' && e.keyCode !== 27) { return; }
+
+			/* الف) شبه‌تمام‌صفحه */
 			var fsNodes = videoNodes();
+			var hadPseudo = false;
 			for (var i = 0; i < fsNodes.length; i++) {
 				if (fsNodes[i].classList.contains('is-pseudofs')) {
 					fsNodes[i].classList.remove('is-pseudofs', 'is-rotated');
 					document.body.classList.remove('tara-fs-open');
+					hadPseudo = true;
 				}
+			}
+
+			/* ب) تمام‌صفحهٔ واقعی — خروجِ صریح */
+			var wasFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+			if (wasFs) {
+				try {
+					if (document.exitFullscreen) {
+						document.exitFullscreen();
+					} else if (document.webkitExitFullscreen) {
+						document.webkitExitFullscreen();
+					} else if (document.msExitFullscreen) {
+						document.msExitFullscreen();
+					}
+				} catch (err) {}
 			}
 		});
 		window.addEventListener('orientationchange', function () {
+			/* v3.18.1 — این‌جا `fsNodes` بیرون از دامنهٔ clearFs بود ⇒
+			   در هر بار چرخشِ دستگاه `ReferenceError` پرتاب می‌شد و
+			   بقیهٔ کدِ چرخش اجرا نمی‌شد. (باگِ خودم که در تستِ واقعی
+			   با مرورگر پیدا شد؛ jsdom هرگز این را نشان نمی‌داد.) حالا
+			   مثل بقیه جاها زنده پرسیده می‌شود. */
+			var fsNodes = videoNodes();
 			for (var i = 0; i < fsNodes.length; i++) {
 				if (fsNodes[i].classList.contains('is-pseudofs')) {
 					fsNodes[i].classList.toggle('is-rotated', window.innerHeight > window.innerWidth);

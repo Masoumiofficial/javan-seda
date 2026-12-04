@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌نمایش کاوشگر دیتابیس — ترانه‌یار ۳.۱۷.۱۸</title>
+<style>
+  :root{
+    --bg:#f6f7f7; --card:#fff; --ink:#1d2327; --muted:#646970;
+    --line:#dcdcde; --brand:#2271b1; --danger:#b32d2e; --ok:#1a7f37;
+    --warn:#996800;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.7 -apple-system,"Segoe UI",Tahoma,Vazirmatn,sans-serif;
+  }
+  .topbar{
+    background:#1d2327; color:#f0f0f1; padding:10px 24px;
+    display:flex; align-items:center; gap:16px; font-size:13px;
+  }
+  .topbar b{font-weight:600;font-size:14px}
+  .topbar .tag{
+    background:#2271b1; padding:2px 10px; border-radius:99px; font-size:11px;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:28px 24px 72px}
+  .hero{
+    background:linear-gradient(135deg,#101a2b,#1b2f4d);
+    color:#fff; border-radius:14px; padding:24px 28px; margin-bottom:22px;
+    box-shadow:0 8px 24px rgba(16,26,43,.18);
+  }
+  .hero h1{margin:0 0 6px; font-size:22px; font-weight:700}
+  .hero p{margin:0; opacity:.82; font-size:13.5px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:22px 24px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .card h3{margin:0 0 10px; font-size:16px; font-weight:700}
+  .note{color:var(--muted); font-size:13px; margin:0 0 14px}
+  code{
+    background:#f0f0f1; padding:2px 6px; border-radius:4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+  }
+  pre code{display:block; padding:10px 12px; overflow:auto; direction:ltr; text-align:left}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:12px 0}
+  th,td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; direction:ltr}
+  th{background:#f6f7f7; font-weight:600; font-size:12px; color:#3c434a; letter-spacing:.02em}
+  tbody tr:hover{background:#fbfbfc}
+  td.risk{color:var(--danger); font-weight:600; white-space:nowrap}
+  td.safe{color:var(--ok); white-space:nowrap}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .dot.r{background:var(--danger)} .dot.g{background:var(--ok)}
+  .bar{
+    height:6px; background:#e8e8ea; border-radius:99px; overflow:hidden;
+    min-width:90px; margin-top:5px;
+  }
+  .bar > i{display:block; height:100%; border-radius:99px; background:var(--brand)}
+  .bar > i.hot{background:linear-gradient(90deg,#d63638,#b32d2e)}
+  .banner{
+    border-right:4px solid var(--danger); background:#fcf0f1;
+    border-radius:6px; padding:12px 16px; margin:0 0 18px; font-size:13px;
+  }
+  .banner b{color:var(--danger)}
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+  .kv{font-size:13px; margin:0}
+  .kv div{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed #e6e6e8}
+  .kv div:last-child{border-bottom:0}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{font-variant-numeric:tabular-nums; direction:ltr}
+  .pill{
+    display:inline-block; background:#eef3f8; color:#135e96;
+    padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600;
+  }
+  .pill.bad{background:#fcf0f1; color:var(--danger)}
+  .foot{color:#8c8f94; font-size:12px; text-align:center; margin-top:34px}
+  h4{margin:18px 0 8px; font-size:13.5px; color:#3c434a}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <b>ترانه‌یار</b>
+  <span class="tag">۳.۱۷.۱۸</span>
+  <span style="opacity:.6">پیش‌خوان ← ابزارها ← کاوشگرِ دیتابیس</span>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>کاوشگرِ دیتابیس — منبعِ خطای «حافظه تمام شد»</h1>
+    <p>پیش‌نمایشِ همان بخشی که در پیشخوان سایت اضافه شد. داده‌های این صفحه نمونه‌اند.</p>
+  </div>
+
+  <div class="card">
+    <div class="banner">
+      <b>خطای ۲۲۴ مگابایتی در لاگِ شما:</b>
+      <code style="background:#fff">Allowed memory size of 536870912 bytes exhausted (tried to allocate 234885120 bytes) in class-wpdb.php on line 1277</code>
+      <br>
+      خط ۱۲۷۷ همان <code style="background:#fff">mysqli_store_result()</code> است: کلِ نتیجهٔ یک کوئری در حافظه بافر می‌شود.
+      این جدول نشان می‌دهد کدام جدول می‌تواند مقصر باشد.
+    </div>
+
+    <h3>اندازهٔ جدول‌ها</h3>
+    <p class="note">هیچ داده‌ای تغییر نمی‌کند؛ فقط <code>SHOW TABLE STATUS</code> و شمارش. نتیجه ۱۰ دقیقه کش می‌شود.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%">جدول</th>
+          <th style="width:12%">ردیف</th>
+          <th style="width:26%">حجم داده</th>
+          <th style="width:14%">ایندکس</th>
+          <th style="width:22%">وضعیت</th>
+        </tr>
+      </thead>
+      <tbody id="tables"></tbody>
+    </table>
+
+    <h4>چطور بخوانیم؟</h4>
+    <p class="note">
+      جدولِ <strong>پرخطر</strong> یعنی خواندنِ کاملِ آن (کوئریِ بدونِ <code>LIMIT</code>) می‌تواند حافظهٔ PHP را پر کند.
+      اگر <code>wp_postmeta</code> پرخطر است، معمولاً یک <code>get_post_meta()</code> روی همهٔ نوشته‌ها یا یک
+      <code>WP_Query</code> با <code>meta_query</code> سنگین مقصر است.
+      اگر <code>wp_options</code> پرخطر است، یک <code>autoload</code> بزرگ مقصر است.
+    </p>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>گزارشِ OOM — چه چیزی اضافه شد</h3>
+      <p class="note">لاگِ قبلی فقط می‌گفت «۲۲۴ مگابایت». حالا این‌ها را هم می‌گوید:</p>
+      <p class="kv">
+        <div><span>فایل و خط</span><span>class-wpdb.php:1277</span></div>
+        <div><span>آخرین کوئری</span><span style="color:var(--danger)">SELECT * FROM wp_postmeta …</span></div>
+        <div><span>افزونه/قالبِ مقصر</span><span>…/plugins/rtl-careunit/…</span></div>
+        <div><span>مصرف / اوج</span><span>81MB / 584MB</span></div>
+      </p>
+      <p class="note" style="margin-top:14px">
+        برای پیدا کردنِ <em>افزونهٔ</em> مقصر، از <code>debug_backtrace</code> اولین
+        فریمی که در <code>/plugins/</code> است برداشته می‌شود. اگر هیچ فریمی در
+        plugins نبود، اولین فریمِ <code>/themes/</code>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>شکارچیِ کوئری — برای تشخیصِ قطعی</h3>
+      <p class="note">فایل <code>tara-query-hunter.php</code> در بستهٔ قالب هست، ولی <strong>خودکار بار نمی‌شود</strong>.</p>
+      <pre><code>// wp-config.php
+define( 'TARA_QUERY_WATCH', true );</code></pre>
+      <p class="note">سپس فایل را در <code>wp-content/mu-plugins/</code> بگذارید.</p>
+      <p class="note">
+        هر کوئریِ <code>SELECT</code> بدونِ <code>LIMIT</code> را می‌سنجد و در
+        <code>uploads/tara-query-hunter.log</code> می‌نویسد — از جمله
+        <strong>در لحظهٔ OOM</strong>، چون از <code>shutdown</code> استفاده می‌کند نه از فیلتر.
+      </p>
+      <p class="note" style="color:var(--warn)">
+        ⚠ پس از تشخیص، خاموشش کنید. روی سایت شلوغ هزینه دارد.
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>سه خطای لاگ — کدام مالِ ماست؟</h3>
+    <table>
+      <thead><tr><th style="width:30%">خطا</th><th style="width:14%">تعداد</th><th style="width:26%">منبع</th><th style="width:30%">وضعیت</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>Trying to access array offset on false</code><br><span class="note">ot-settings-api.php:399,400</span></td>
+          <td>۳۰</td>
+          <td>قالب ترانه‌یار</td>
+          <td class="safe"><span class="dot g"></span>رفع شد</td>
+        </tr>
+        <tr>
+          <td><code>Undefined array key "REMOTE_ADDR"</code><br><span class="note">RTL-CareUnit/…/Helper.php:0</span></td>
+          <td>۸</td>
+          <td>افزونهٔ دیگر</td>
+          <td><span class="pill bad">دستِ ما نیست</span></td>
+        </tr>
+        <tr>
+          <td><code>Allowed memory size exhausted</code><br><span class="note">class-wpdb.php:1277 / :2353</span></td>
+          <td>۷</td>
+          <td>کوئریِ بدونِ سقف</td>
+          <td><span class="pill">ابزارِ تشخیص اضافه شد</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>قبل و بعدِ add_sections()</h3>
+    <pre><code>// ❌ قبل — خط ۳۹۹/۴۰۰
+foreach ( (array) $this->get_sections( $page ) as $section ) {
+  add_settings_section(
+    $section['id'],      // ← اگر $section === false: هشدار
+    $section['title'],   // ← و تبِ بی‌نام در پیشخوان
+    array( $this, 'display_section' ),
+    $page['menu_slug']
+  );
+}
+
+// ✅ بعد
+foreach ( (array) $this->get_sections( $page ) as $section ) {
+  if ( ! is_array( $section ) ) { continue; }
+  if ( ! isset( $section['id'] ) || '' === (string) $section['id'] ) { continue; }
+  add_settings_section( /* … */ );
+}</code></pre>
+    <p class="note">همین محافظت در ساختِ تب‌ها (<code>ui-tabs-nav</code>) و دو حلقهٔ <code>ot-functions-admin.php</code> هم اضافه شد.</p>
+  </div>
+
+  <div class="foot">پیش‌نمایشِ استاتیک — همان مارک‌آپِ <code>taranehyar_render_tools()</code> با دادهٔ نمونه</div>
+</div>
+
+<script>
+const rows = [
+  { n:'wp_postmeta', r:1284930, d:342*1048576, i:96*1048576 },
+  { n:'wp_posts',     r:184320,  d:268*1048576, i:41*1048576 },
+  { n:'wp_options',   r:4211,    d:18*1048576,  i:2*1048576 },
+  { n:'wp_termmeta',  r:28410,   d:3.2*1048576, i:0.9*1048576 },
+  { n:'wp_comments',  r:9120,    d:2.1*1048576, i:0.6*1048576 },
+  { n:'wp_users',     r:640,     d:0.4*1048576, i:0.1*1048576 },
+];
+
+const LIMIT = 32 * 1048576;
+const max = Math.max(...rows.map(r => r.d + r.i));
+
+function size(b){
+  if (b >= 1048576) return (b/1048576).toFixed(1) + ' MB';
+  if (b >= 1024)    return Math.round(b/1024) + ' KB';
+  return b + ' B';
+}
+function num(n){ return n.toLocaleString('en-US'); }
+
+document.getElementById('tables').innerHTML = rows.map(r => {
+  const total = r.d + r.i;
+  const risk  = total > LIMIT;
+  const pct   = Math.round(total / max * 100);
+  return `
+    <tr>
+      <td><code>${r.n}</code></td>
+      <td>${num(r.r)}</td>
+      <td>
+        ${size(r.d)}
+        <div class="bar"><i class="${risk?'hot':''}" style="width:${pct}%"></i></div>
+      </td>
+      <td>${size(r.i)}</td>
+      <td class="${risk?'risk':'safe'}">
+        <span class="dot ${risk?'r':'g'}"></span>${risk ? '⚠ پرخطر' : '✓ سالم'}
+      </td>
+    </tr>`;
+}).join('');
+</script>
+</body>
+</html>

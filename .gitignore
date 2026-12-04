@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# preview-nav/tara-nav.js و preview-qh/tara-nav.js کپی‌اند — منبع حقیقت taranehyar/js است
+!preview-nav/tara-nav.js
+preview-qh/tara-nav.js
+preview-apex/
+preview-dl/
+preview-album/
+preview-video/

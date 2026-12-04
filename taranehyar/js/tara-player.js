@@ -1920,7 +1920,7 @@
 			var state = Engine.state ? Engine.state() : null;
 			var item = state && state.track ? state.track : null;
 			var src = item && item.src ? item.src : '';
-			var rows = section.querySelectorAll('.ty-album__item');
+			var rows = section.querySelectorAll('.ty-album__row, .ty-album__item');
 
 			for (var i = 0; i < rows.length; i++) {
 				var rowSrc = queue[Number(rows[i].getAttribute('data-tara-track-index'))];

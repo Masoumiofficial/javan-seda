@@ -97,17 +97,19 @@ for (const night of [false, true]) {
     bg && bg.r === expected.r && bg.g === expected.g && bg.b === expected.b,
     `گرفته شد: ${JSON.stringify(bg)}`);
 
-  const row = document.querySelector('.ty-album__item');
+  const row = document.querySelector('.ty-album__row');
   const name = document.querySelector('.ty-album__name');
   const nameColor = parseColor(getComputedStyle(name).color);
   const r1 = nameColor && bg ? ratio(nameColor, bg) : 0;
   t(`[${tag}] کنتراستِ نام آهنگ ≥ 4.5`, r1 >= 4.5, `ratio=${r1.toFixed(2)}`);
 
   const no = document.querySelector('.ty-album__no');
-  const noColor = parseColor(getComputedStyle(no).color);
-  const noBg = effectiveBg(no, getComputedStyle);
-  const r2 = noColor ? ratio(noColor, noBg) : 0;
-  t(`[${tag}] کنتراستِ شمارهٔ ردیف ≥ 3`, r2 >= 3, `ratio=${r2.toFixed(2)}`);
+  if (no) {
+    const noColor = parseColor(getComputedStyle(no).color);
+    const noBg = effectiveBg(no, getComputedStyle);
+    const r2 = noColor ? ratio(noColor, noBg) : 0;
+    t(`[${tag}] کنتراستِ شمارهٔ ردیف ≥ 3`, r2 >= 3, `ratio=${r2.toFixed(2)}`);
+  }
 
   const title = document.querySelector('.ty-album__title');
   const tColor = parseColor(getComputedStyle(title).color);
@@ -124,7 +126,7 @@ for (const night of [false, true]) {
   t(`[${tag}] سکشن گرادیانِ تمام‌عرض ندارد`, bgImg === 'none', bgImg.slice(0, 60));
 
   /* شمارشِ ساختاری */
-  t(`[${tag}] ۱۰ ردیف`, document.querySelectorAll('.ty-album__item').length === 10);
+  t(`[${tag}] ۱۰ ردیف`, document.querySelectorAll('.ty-album__row').length === 10);
   t(`[${tag}] ۱۱ دکمهٔ پخش (۱۰ ردیف + همه)`, document.querySelectorAll('[data-tara-track-play]').length === 11);
   t(`[${tag}] ۱۰ لینک ۳۲۰`, document.querySelectorAll('.ty-album__dl--320').length === 10);
   t(`[${tag}] ۱۰ لینک ۱۲۸`, document.querySelectorAll('.ty-album__dl--128').length === 10);

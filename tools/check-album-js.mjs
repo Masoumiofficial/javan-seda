@@ -80,7 +80,7 @@ const norm = (u) => { try { return new URL(u).href; } catch (e) { return String(
 {
   const { window, played, queue } = makeDom(true);
   const { document } = window;
-  const rows = document.querySelectorAll('.ty-album__item');
+  const rows = document.querySelectorAll('.ty-album__row');
   t('سکشن با ۱۰ ردیف در DOM نشست', rows.length === 10);
 
   const btn = document.querySelector('[data-tara-track-play="6"]');
@@ -90,7 +90,7 @@ const norm = (u) => { try { return new URL(u).href; } catch (e) { return String(
   t('یک فایل به پخش رفت', played.length === 1, `played=${played.length}`);
   t('آدرسِ پخش‌شده = قطعهٔ هفتم', norm(played[0]) === norm(queue[6].src), played[0]);
 
-  const cur = document.querySelectorAll('.ty-album__item.is-current');
+  const cur = document.querySelectorAll('.ty-album__row.is-current');
   t('دقیقاً یک ردیف is-current شد', cur.length === 1, `count=${cur.length}`);
   t('همان ردیفِ هفتم است', cur[0] && cur[0].getAttribute('data-tara-track-index') === '6');
   t('aria-current ست شد', cur[0] && cur[0].getAttribute('aria-current') === 'true');
@@ -115,7 +115,7 @@ const norm = (u) => { try { return new URL(u).href; } catch (e) { return String(
   btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   t('«پخش همه» از قطعهٔ اول شروع می‌کند',
     played.length === 1 && norm(played[0]) === norm(queue[0].src), `played=${played.length}`);
-  const cur = window.document.querySelectorAll('.ty-album__item.is-current');
+  const cur = window.document.querySelectorAll('.ty-album__row.is-current');
   t('پس از «پخش همه» فقط ردیف اول جاری است',
     cur.length === 1 && cur[0].getAttribute('data-tara-track-index') === '0');
 }
@@ -129,14 +129,18 @@ const norm = (u) => { try { return new URL(u).href; } catch (e) { return String(
   const newSection = document.createElement('div');
   newSection.innerHTML = sectionHtml;
   main.innerHTML = '';
-  main.appendChild(newSection.firstElementChild);
+  /* سکشن دیگر اولین فرزند نیست — <style> قبل از آن است */
+  const fresh = newSection.querySelector('[data-tara-track-section]');
+  const freshStyle = newSection.querySelector('style.ty-album__style');
+  if (freshStyle) main.appendChild(freshStyle);
+  main.appendChild(fresh);
   window.TaraPlayerReload();
 
   const btn = document.querySelector('[data-tara-track-play="3"]');
   btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   t('پس از ناوبری، پخشِ ردیفِ چهارم کار می‌کند',
     played.length === 1 && norm(played[0]) === norm(queue[3].src), `played=${played.length}`);
-  const cur = document.querySelectorAll('.ty-album__item.is-current');
+  const cur = document.querySelectorAll('.ty-album__row.is-current');
   t('پس از ناوبری هم فقط یک ردیف جاری است', cur.length === 1, `count=${cur.length}`);
 }
 

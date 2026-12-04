@@ -144,11 +144,15 @@ t( 'عنوانِ فارسی حفظ شد', 'پرچم سفید' === $tracks[0]['ti
 $html = tara_album_tracks_section( $tracks, array( 'album' => 'پرچم سفید' ) );
 
 t( 'سکشن خروجی دارد', strlen( $html ) > 2000, 'len=' . strlen( $html ) );
-t( '۱۰ ردیف رندر شد', 10 === substr_count( $html, 'class="ty-album__item"' ) );
+t( '۱۰ ردیف رندر شد', 10 === substr_count( $html, 'class="ty-album__row"' ) );
+t( 'ساختار جدول است', false !== strpos( $html, '<table class="ty-album__table">' ) );
+t( 'سربرگ ستون‌ها هست', false !== strpos( $html, '<th scope="col">نام اثر</th>' ) );
+t( 'استایل درون‌خطی همراه HTML است', false !== strpos( $html, '<style class="ty-album__style">' ) );
 t( '۱۱ دکمهٔ پخش (۱۰ ردیف + پخشِ همه)', 11 === substr_count( $html, 'data-tara-track-play' ) );
 t( 'دکمهٔ «پخش همه» هست', false !== strpos( $html, 'ty-album__playall' ) );
-t( '۱۰ لینک ۳۲۰', 10 === substr_count( $html, 'ty-album__dl--320' ) );
-t( '۱۰ لینک ۱۲۸', 10 === substr_count( $html, 'ty-album__dl--128' ) );
+/* شمارش فقط روی <a>ها: نامِ کلاس در CSSِ درون‌خطی هم تکرار می‌شود */
+t( '۱۰ لینک ۳۲۰', 10 === preg_match_all( '#<a[^>]*ty-album__dl--320#', $html ) );
+t( '۱۰ لینک ۱۲۸', 10 === preg_match_all( '#<a[^>]*ty-album__dl--128#', $html ) );
 
 /* هر ۱۰ نامِ آهنگ در HTML هست */
 $names_found = 0;
@@ -186,18 +190,22 @@ $broken[3]['src'] = '';
 $broken[3]['src_320'] = '';
 $broken[3]['src_128'] = '';
 $html2 = tara_album_tracks_section( $broken, array( 'album' => 'x' ) );
-t( 'ردیفِ بی‌آدرس رندر نمی‌شود', 9 === substr_count( $html2, 'class="ty-album__item"' ),
-	'rows=' . substr_count( $html2, 'class="ty-album__item"' ) );
-t( 'بقیهٔ ۹ ردیف سالم‌اند', 9 === substr_count( $html2, 'ty-album__dl--320' ) );
+t( 'ردیفِ بی‌آدرس رندر نمی‌شود', 9 === substr_count( $html2, 'class="ty-album__row"' ),
+	'rows=' . substr_count( $html2, 'class="ty-album__row"' ) );
+t( 'بقیهٔ ۹ ردیف سالم‌اند', 9 === preg_match_all( '#<a[^>]*ty-album__dl--320#', $html2 ) );
 
-/* ---------- ۸) کیفیّتِ تکراری: دکمهٔ ۱۲۸ نباید تکرار شود ---------- */
+/* ---------- ۸) قطعه‌ای که فقط یک کیفیت دارد ----------
+ * خواستهٔ صریح: جدول **همیشه** هر دو ستون را دارد. اگر کیفیتی نبود،
+ * به‌جای حذفِ ستون (که چیدمانِ بقیهٔ ردیف‌ها را به‌هم می‌ریخت) یک
+ * خطِ تیره «—» می‌نشیند. پس تعداد <a> یک کم است ولی ستون سرجایش.
+ */
 $same = array(
 	$tracks[0],
-	array_merge( $tracks[1], array( 'src_128' => $tracks[1]['src_320'] ) ),
+	array_merge( $tracks[1], array( 'src_128' => '' ) ),
 );
 $html3 = tara_album_tracks_section( $same, array( 'album' => 'x' ) );
-t( 'آدرسِ ۱۲۸ِ برابر با ۳۲۰ دوباره چاپ نمی‌شود',
-	1 === substr_count( $html3, 'ty-album__dl--128' ) );
+t( 'قطعهٔ بی‌کیفیت، لینک ۱۲۸ ندارد', 1 === preg_match_all( '#<a[^>]*ty-album__dl--128#', $html3 ) );
+t( 'جای خالی با خط تیره پر می‌شود', false !== strpos( $html3, 'ty-album__na' ) );
 
 /* ---------- ۹) امنیتِ پروتکل ---------- */
 $evil = array( $tracks[0], array_merge( $tracks[1], array(
@@ -217,9 +225,9 @@ $css = file_get_contents( $root . '/taranehyar/css/tara-ui.css' );
 $js  = file_get_contents( $root . '/taranehyar/js/tara-player.js' );
 
 t( 'CSS: سکشن با توکنِ --ab-surface سطح می‌گیرد',
-	false !== strpos( $css, '--ty-surface: var(--ab-surface' ) );
-t( 'CSS: حالتِ شب سطحِ تیره دارد', false !== strpos( $css, 'html[data-tara-night="1"] .ty-album' ) );
-t( 'CSS: ریسپانسیو برای موبایل هست', false !== strpos( $css, '@media (max-width: 800px)' ) );
+	false !== strpos( $html, '--ta-surface: var(--ab-surface' ) );
+t( 'CSS: حالتِ شب سطحِ تیره دارد', false !== strpos( $html, 'html[data-tara-night="1"] .ty-album' ) );
+t( 'CSS: ریسپانسیو برای موبایل هست', false !== strpos( $html, '@media (max-width: 560px)' ) );
 t( 'JS: TrackSection تعریف شده', false !== strpos( $js, 'function TrackSection(' ) );
 t( 'JS: در boot() وصل می‌شود',
 	1 === preg_match( '#var sections = document\.querySelectorAll\(\'\[data-tara-track-section\]\'#', $js ) );

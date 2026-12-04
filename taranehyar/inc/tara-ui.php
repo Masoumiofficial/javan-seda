@@ -1393,79 +1393,486 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 
 		ob_start();
 		?>
+		<style class="ty-album__style">
+		/* ==================================================================
+		   v3.17.21 — جدولِ قطعه‌های آلبوم
+		   ------------------------------------------------------------------
+		   چرا استایل **داخلِ خودِ مارکاپ** است و نه در tara-ui.css؟
+		   چون روی سایتِ واقعی مشاهده شد که HTML تازه می‌آمد ولی فایلِ
+		   CSS استاتیک از کش سرو می‌شد؛ نتیجه: جدول بدونِ هیچ استایلی،
+		   عمودی و وسط‌چین، با دکمه‌های خاکستریِ پیش‌فرضِ مرورگر. استایلِ
+		   درون‌خطی همراهِ همان HTML می‌آید که کاربر دریافت می‌کند، پس
+		   هیچ کش یا مینیفایری نمی‌تواند آن را از او بگیرد.
+
+		   قاعده‌ها با پیشوندِ `.ty-album` و با specificityِ بالا نوشته
+		   شده‌اند تا استایلِ `.single_content_box li/table` قالبِ مادر
+		   نتواند بر آن‌ها غلبه کند.
+		   ================================================================== */
+		.ty-album.ty-album {
+			--ta-accent: var(--ab-blue, #185adb);
+			--ta-soft: var(--ab-blue-soft, #eaf1fe);
+			--ta-ink: var(--ab-ink, #111111);
+			--ta-text: var(--ab-text, #2a2a2a);
+			--ta-muted: var(--ab-muted, #6b7280);
+			--ta-line: var(--ab-line, #e6e8ee);
+			--ta-surface: var(--ab-surface, #ffffff);
+
+			display: block;
+			position: relative;
+			direction: rtl;
+			text-align: start;
+			margin: 22px 0;
+			padding: 0;
+			border: 1px solid var(--ta-line);
+			border-radius: 16px;
+			background: var(--ta-surface);
+			color: var(--ta-text);
+			overflow: hidden;
+		}
+
+		/* ---------- سربرگ ---------- */
+		.ty-album.ty-album .ty-album__head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px 14px;
+			margin: 0;
+			padding: 14px 16px;
+			border-bottom: 1px solid var(--ta-line);
+		}
+
+		/* عنوان نباید زیرِ دکمه‌ها برود: هر دو ستون هم‌تراز و قابلِ شکستن‌اند */
+		.ty-album.ty-album .ty-album__heading {
+			flex: 1 1 190px;
+		}
+
+		.ty-album.ty-album .ty-album__tools {
+			flex: 0 1 auto;
+		}
+
+		.ty-album.ty-album .ty-album__heading {
+			display: flex;
+			flex-direction: column;
+			gap: 3px;
+			min-width: 0;
+		}
+
+		.ty-album.ty-album .ty-album__eyebrow {
+			display: block;
+			font-size: 11px;
+			font-weight: 700;
+			line-height: 1.7;
+			color: var(--ta-accent);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.ty-album.ty-album .ty-album__title {
+			display: block;
+			margin: 0;
+			padding: 0;
+			font-size: 16px;
+			font-weight: 700;
+			line-height: 1.6;
+			color: var(--ta-ink);
+		}
+
+		.ty-album.ty-album .ty-album__tools {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex: 0 0 auto;
+		}
+
+		.ty-album.ty-album .ty-album__count {
+			display: inline-block;
+			padding: 3px 11px;
+			border-radius: 999px;
+			background: var(--ta-soft);
+			color: var(--ta-accent);
+			font-size: 11px;
+			font-weight: 700;
+			line-height: 1.9;
+			white-space: nowrap;
+		}
+
+		.ty-album.ty-album .ty-album__playall {
+			appearance: none;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 14px;
+			border: 0;
+			border-radius: 999px;
+			background: linear-gradient(135deg, #2aabee, var(--ta-accent));
+			color: #fff;
+			font-family: inherit;
+			font-size: 12px;
+			font-weight: 700;
+			line-height: 1.8;
+			white-space: nowrap;
+			cursor: pointer;
+			box-shadow: 0 12px 24px -16px rgba(24, 90, 219, 0.95);
+		}
+
+		.ty-album.ty-album .ty-album__playall:hover,
+		.ty-album.ty-album .ty-album__playall:focus-visible {
+			filter: brightness(1.07);
+			outline: none;
+		}
+
+		/* ---------- جدول ----------
+		   ساختارِ واقعیِ <table> چون خواستهٔ صریح «بصورت جدولی» بود و
+		   از نظرِ دسترس‌پذیری هم سربرگِ ستون‌ها را به صفحه‌خوان می‌دهد. */
+		.ty-album.ty-album table.ty-album__table {
+			width: 100%;
+			table-layout: fixed;
+			border-collapse: collapse;
+			border-spacing: 0;
+			margin: 0;
+			font-size: 13px;
+		}
+
+		.ty-album.ty-album .ty-album__table th,
+		.ty-album.ty-album .ty-album__table td {
+			padding: 0;
+			border: 0;
+			vertical-align: middle;
+			text-align: start;
+		}
+
+		.ty-album.ty-album .ty-album__table thead th {
+			padding: 9px 12px;
+			font-size: 10.5px;
+			font-weight: 700;
+			line-height: 1.7;
+			color: var(--ta-muted);
+			background: rgba(17, 24, 39, 0.03);
+			border-bottom: 1px solid var(--ta-line);
+			white-space: nowrap;
+		}
+
+		/* قالبِ مادر به `li` مقدارِ `list-style: inherit` می‌دهد و والدش
+		   `decimal` است؛ روی <tr> هم اگر همین‌طور رها شود مارکرِ لیست
+		   می‌نشیند. جدول هیچ‌گاه مارکرِ لیست نمی‌خواهد. */
+		.ty-album.ty-album table.ty-album__table,
+		.ty-album.ty-album table.ty-album__table thead,
+		.ty-album.ty-album table.ty-album__table tbody,
+		.ty-album.ty-album table.ty-album__table tr,
+		.ty-album.ty-album table.ty-album__table th,
+		.ty-album.ty-album table.ty-album__table td {
+			list-style: none;
+		}
+
+		.ty-album.ty-album .ty-album__table tbody tr + tr td {
+			border-top: 1px solid var(--ta-line);
+		}
+
+		.ty-album.ty-album .ty-album__table tbody tr:hover td {
+			background: var(--ta-soft);
+		}
+
+		.ty-album.ty-album .ty-album__table tbody tr.is-current td {
+			background: var(--ta-soft);
+		}
+
+		/* ستون‌ها: پخش | نام | ۱۲۸ | ۳۲۰ */
+		.ty-album.ty-album .ty-album__col-play { width: 58px; }
+		.ty-album.ty-album .ty-album__col-dl { width: 82px; }
+
+		/* ⚠️ این قاعده‌ها عمداً `td.` دارند.
+		   قاعدهٔ عمومیِ `.ty-album__table td { padding: 0 }` سه کلاس +
+		   یک تگ است (0,3,1). قاعدهٔ `.ty-album__cell-name` فقط سه کلاس
+		   است (0,3,0) — یعنی **کمتر**، و paddingِ ۹px را می‌بلعید.
+		   همین اتفاق روی سایت افتاد: سلول‌ها بی‌فاصله به هم چسبیده
+		   بودند. با افزودنِ `td.` هر دو برابر می‌شوند (0,3,1) و ترتیبِ
+		   فایل برنده را تعیین می‌کند — که این‌جا به نفعِ ماست. */
+		.ty-album.ty-album td.ty-album__cell-play {
+			text-align: center;
+			padding: 6px 4px;
+		}
+
+		.ty-album.ty-album td.ty-album__cell-name {
+			padding: 9px 12px;
+			min-width: 0;
+		}
+
+		.ty-album.ty-album td.ty-album__cell-dl {
+			text-align: center;
+			padding: 6px 6px;
+		}
+
+		.ty-album.ty-album .ty-album__no {
+			display: inline-block;
+			min-width: 17px;
+			margin-inline-end: 5px;
+			font-size: 11px;
+			font-weight: 700;
+			color: var(--ta-muted);
+			font-variant-numeric: tabular-nums;
+		}
+
+		.ty-album.ty-album .ty-album__name {
+			display: inline-block;
+			max-width: calc(100% - 26px);
+			vertical-align: middle;
+			font-size: 13px;
+			font-weight: 600;
+			line-height: 1.8;
+			color: var(--ta-ink);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.ty-album.ty-album .ty-album__table tbody tr.is-current .ty-album__name {
+			color: var(--ta-accent);
+			font-weight: 700;
+		}
+
+		/* ---------- دکمهٔ پخش ---------- */
+		.ty-album.ty-album .ty-album__play {
+			appearance: none;
+			display: inline-grid;
+			place-items: center;
+			width: 34px;
+			height: 34px;
+			padding: 0;
+			margin: 0;
+			border-radius: 50%;
+			border: 1px solid var(--ta-line);
+			background: transparent;
+			color: var(--ta-accent);
+			cursor: pointer;
+			line-height: 0;
+		}
+
+		.ty-album.ty-album .ty-album__play-icon {
+			display: block;
+			width: 0;
+			height: 0;
+			margin-inline-start: 2px;
+			border-style: solid;
+			border-width: 6px 0 6px 9px;
+			border-color: transparent transparent transparent currentColor;
+		}
+
+		.ty-album.ty-album .ty-album__play:hover,
+		.ty-album.ty-album .ty-album__play:focus-visible,
+		.ty-album.ty-album .ty-album__table tbody tr.is-current .ty-album__play {
+			background: var(--ta-accent);
+			border-color: var(--ta-accent);
+			color: #fff;
+			outline: none;
+		}
+
+		/* ---------- دکمهٔ دانلود ---------- */
+		.ty-album.ty-album .ty-album__dl {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 4px 8px;
+			border-radius: 8px;
+			border: 1px solid var(--ta-line);
+			background: transparent;
+			color: var(--ta-text);
+			font-size: 10.5px;
+			font-weight: 700;
+			line-height: 1.7;
+			text-decoration: none;
+			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.ty-album.ty-album .ty-album__dl--320 {
+			border-color: rgba(24, 90, 219, 0.30);
+			background: var(--ta-soft);
+			color: var(--ta-accent);
+		}
+
+		.ty-album.ty-album .ty-album__dl--128 { color: var(--ta-muted); }
+
+		.ty-album.ty-album .ty-album__dl:hover,
+		.ty-album.ty-album .ty-album__dl:focus-visible {
+			border-color: var(--ta-accent);
+			background: var(--ta-accent);
+			color: #fff;
+			text-decoration: none;
+			outline: none;
+		}
+
+		/* جای خالیِ کیفیت: ستون حذف نمی‌شود (که چیدمان نشکند)،
+		   فقط یک خطِ کم‌رنگ می‌نشیند. */
+		.ty-album.ty-album .ty-album__na {
+			display: inline-block;
+			color: var(--ta-muted);
+			opacity: 0.5;
+			font-size: 12px;
+		}
+
+		/* فلشِ دانلود، تمام با CSS — وابسته به فونتِ آیکون نیست */
+		.ty-album.ty-album .ty-album__dl-icon {
+			position: relative;
+			display: inline-block;
+			width: 9px;
+			height: 10px;
+			flex: 0 0 auto;
+			opacity: 0.8;
+		}
+
+		.ty-album.ty-album .ty-album__dl-icon::before {
+			content: "";
+			position: absolute;
+			inset-inline-start: 4px;
+			top: 0;
+			width: 1.5px;
+			height: 7px;
+			border-radius: 2px;
+			background: currentColor;
+		}
+
+		.ty-album.ty-album .ty-album__dl-icon::after {
+			content: "";
+			position: absolute;
+			inset-inline-start: 1.5px;
+			top: 3px;
+			width: 5.5px;
+			height: 5.5px;
+			border-inline-end: 1.5px solid currentColor;
+			border-block-end: 1.5px solid currentColor;
+			transform: rotate(45deg);
+			border-radius: 1px;
+		}
+
+		/* ---------- شب ---------- */
+		.night .ty-album.ty-album,
+		html[data-tara-night="1"] .ty-album.ty-album {
+			--ta-surface: var(--ab-charcoal, #222222);
+			--ta-ink: #f4f4f5;
+			--ta-text: #d9d9de;
+			--ta-muted: #b7bcc6;
+			--ta-line: #34343c;
+			--ta-soft: rgba(24, 90, 219, 0.22);
+		}
+
+		.night .ty-album.ty-album .ty-album__table thead th,
+		html[data-tara-night="1"] .ty-album.ty-album .ty-album__table thead th {
+			background: rgba(255, 255, 255, 0.04);
+		}
+
+		.night .ty-album.ty-album .ty-album__dl--320,
+		html[data-tara-night="1"] .ty-album.ty-album .ty-album__dl--320 {
+			border-color: rgba(126, 170, 255, 0.34);
+			color: #bcd4ff;
+		}
+
+		/* ---------- موبایل ----------
+		   ستونِ نام با `table-layout: fixed` کوچک می‌شود و متن با
+		   ellipsis کوتاه می‌ماند؛ ستون‌های دکمه عرضِ ثابتِ کم دارند. */
+		@media (max-width: 560px) {
+			.ty-album.ty-album .ty-album__head { padding: 12px; gap: 8px; }
+			.ty-album.ty-album .ty-album__table thead th { padding: 7px 4px; font-size: 9.5px; }
+			/* ستون‌های دکمه به حداقلِ کارکردی می‌رسند تا سهمِ «نام اثر»
+			   بیشتر شود — در ۳۲۰px نامِ فارسی به فضا نیاز دارد. */
+			.ty-album.ty-album .ty-album__col-play { width: 40px; }
+			.ty-album.ty-album .ty-album__col-dl { width: 54px; }
+			.ty-album.ty-album td.ty-album__cell-name { padding: 8px 6px; }
+			.ty-album.ty-album td.ty-album__cell-play { padding: 5px 2px; }
+			.ty-album.ty-album td.ty-album__cell-dl { padding: 5px 2px; }
+			.ty-album.ty-album .ty-album__name { font-size: 12px; }
+			.ty-album.ty-album .ty-album__no { display: none; }
+			.ty-album.ty-album .ty-album__play { width: 28px; height: 28px; }
+			.ty-album.ty-album .ty-album__play-icon { border-width: 5px 0 5px 8px; }
+			.ty-album.ty-album .ty-album__dl { padding: 4px 5px; font-size: 10px; }
+			.ty-album.ty-album .ty-album__dl-icon { display: none; }
+		}
+		</style>
+
 		<section class="ty-album" id="<?php echo esc_attr( $uid ); ?>" dir="rtl"
 			data-tara-track-section
 			data-tara-section-total="<?php echo esc_attr( (string) $total ); ?>">
 			<script type="application/json" class="ty-album__data"><?php echo $queue_json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهٔ خودمان ?></script>
 
 			<header class="ty-album__head">
-			<div class="ty-album__heading">
-				<span class="ty-album__eyebrow">
-					<i class="ty-icon-note" aria-hidden="true"></i>
-					<span><?php echo esc_html( '' !== $args['album'] ? $args['album'] : 'آلبوم' ); ?></span>
-				</span>
-				<h2 class="ty-album__title"><?php echo esc_html( $args['title'] ); ?></h2>
-			</div>
+				<div class="ty-album__heading">
+					<span class="ty-album__eyebrow"><?php echo esc_html( '' !== $args['album'] ? $args['album'] : 'آلبوم' ); ?></span>
+					<h2 class="ty-album__title"><?php echo esc_html( $args['title'] ); ?></h2>
+				</div>
 
-			<div class="ty-album__tools">
-				<span class="ty-album__count"><?php echo esc_html( tara_fa_number( $total ) ); ?> قطعه</span>
-				<button type="button" class="ty-album__playall" data-tara-track-play="0">
-					<span class="ty-album__playall-icon" aria-hidden="true"></span>
-					<span>پخش همه</span>
-				</button>
-			</div>
-		</header>
+				<div class="ty-album__tools">
+					<span class="ty-album__count"><?php echo esc_html( tara_fa_number( $total ) ); ?> قطعه</span>
+					<button type="button" class="ty-album__playall" data-tara-track-play="0">
+						<span class="ty-album__play-icon" aria-hidden="true"></span>
+						<span>پخش همه</span>
+					</button>
+				</div>
+			</header>
 
-		<ol class="ty-album__list">
-			<?php foreach ( $valid as $tara_index => $tara_track ) : ?>
-				<?php
-				/* همه‌چیز اعتبارسنجی شده؛ فقط دو کمیتِ نمایشی می‌ماند:
-				   نامِ پیش‌فرض اگر خالی بود، و برچسبِ مدت. */
-				$tara_128  = $tara_track['src_128'];
-				$tara_320  = $tara_track['src_320'];
-				$tara_name = $tara_track['title'];
-				if ( '' === $tara_name ) {
-					$tara_name = 'قطعهٔ ' . tara_fa_number( $tara_index + 1 );
-				}
-				$tara_dur = $tara_track['duration'];
-				?>
-				<li class="ty-album__item" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
-					<span class="ty-album__no" aria-hidden="true" data-tara-track-no><?php echo esc_html( tara_fa_number( $tara_index + 1 ) ); ?></span>
-
-					<div class="ty-album__body">
-						<span class="ty-album__name"><?php echo esc_html( $tara_name ); ?></span>
-						<?php if ( '' !== $tara_dur ) : ?>
-							<span class="ty-album__meta"><?php echo esc_html( $tara_dur ); ?></span>
-						<?php endif; ?>
-					</div>
-
-					<div class="ty-album__actions">
-						<button type="button" class="ty-album__play" data-tara-track-play="<?php echo esc_attr( (string) $tara_index ); ?>" aria-label="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>" title="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>">
-							<span class="ty-album__play-icon" aria-hidden="true"></span>
-						</button>
-
-						<?php if ( '' !== $tara_320 ) : ?>
-							<a class="ty-album__dl ty-album__dl--320" href="<?php echo esc_url( $tara_320 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
-								aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۳۲۰' ); ?>"
-								title="<?php echo esc_attr( 'دانلود با کیفیت ۳۲۰' ); ?>">
-								<span class="ty-album__dl-icon" aria-hidden="true"></span>
-								<span class="ty-album__dl-q">۳۲۰</span>
-							</a>
-						<?php endif; ?>
-
-						<?php if ( '' !== $tara_128 && $tara_128 !== $tara_320 ) : ?>
-							<a class="ty-album__dl ty-album__dl--128" href="<?php echo esc_url( $tara_128 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
-								aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۱۲۸' ); ?>"
-								title="<?php echo esc_attr( 'دانلود با کیفیت ۱۲۸' ); ?>">
-								<span class="ty-album__dl-icon" aria-hidden="true"></span>
-								<span class="ty-album__dl-q">۱۲۸</span>
-							</a>
-						<?php endif; ?>
-					</div>
-				</li>
-			<?php endforeach; ?>
-		</ol>
-
+			<table class="ty-album__table">
+				<colgroup>
+					<col class="ty-album__col-play">
+					<col>
+					<col class="ty-album__col-dl">
+					<col class="ty-album__col-dl">
+				</colgroup>
+				<thead>
+					<tr>
+						<th scope="col">پخش</th>
+						<th scope="col">نام اثر</th>
+						<th scope="col">دانلود ۱۲۸</th>
+						<th scope="col">دانلود ۳۲۰</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $valid as $tara_index => $tara_track ) : ?>
+						<?php
+						$tara_128  = $tara_track['src_128'];
+						$tara_320  = $tara_track['src_320'];
+						$tara_name = $tara_track['title'];
+						if ( '' === $tara_name ) {
+							$tara_name = 'قطعهٔ ' . tara_fa_number( $tara_index + 1 );
+						}
+						?>
+						<tr class="ty-album__row" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
+							<td class="ty-album__cell-play">
+								<button type="button" class="ty-album__play"
+									data-tara-track-play="<?php echo esc_attr( (string) $tara_index ); ?>"
+									aria-label="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>"
+									title="<?php echo esc_attr( 'پخش ' . $tara_name ); ?>">
+									<span class="ty-album__play-icon" aria-hidden="true"></span>
+								</button>
+							</td>
+							<td class="ty-album__cell-name">
+								<span class="ty-album__no"><?php echo esc_html( tara_fa_number( $tara_index + 1 ) ); ?></span><span class="ty-album__name"><?php echo esc_html( $tara_name ); ?></span>
+							</td>
+							<td class="ty-album__cell-dl">
+								<?php if ( '' !== $tara_128 ) : ?>
+									<a class="ty-album__dl ty-album__dl--128" href="<?php echo esc_url( $tara_128 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
+										aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۱۲۸' ); ?>">
+										<span class="ty-album__dl-icon" aria-hidden="true"></span>
+										<span>۱۲۸</span>
+									</a>
+								<?php else : ?>
+									<span class="ty-album__na" aria-hidden="true">—</span>
+								<?php endif; ?>
+							</td>
+							<td class="ty-album__cell-dl">
+								<?php if ( '' !== $tara_320 ) : ?>
+									<a class="ty-album__dl ty-album__dl--320" href="<?php echo esc_url( $tara_320 ); ?>" download rel="noopener nofollow" data-tara-download="audio"
+										aria-label="<?php echo esc_attr( 'دانلود ' . $tara_name . ' با کیفیت ۳۲۰' ); ?>">
+										<span class="ty-album__dl-icon" aria-hidden="true"></span>
+										<span>۳۲۰</span>
+									</a>
+								<?php else : ?>
+									<span class="ty-album__na" aria-hidden="true">—</span>
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
 		</section>
 		<?php
 

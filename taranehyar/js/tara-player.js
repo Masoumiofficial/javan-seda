@@ -1215,8 +1215,94 @@
 			time: root.querySelector('[data-tara-video-time]'),
 			qualityLabel: root.querySelector('[data-tara-video-quality]'),
 			pop: root.querySelector('[data-tara-video-pop]'),
-			settings: root.querySelector('[data-tara-video-settings]')
+			settings: root.querySelector('[data-tara-video-settings]'),
+			/* v3.18.0 — ناحیهٔ وضعیت و دکمهٔ تلاش دوباره */
+			status: root.querySelector('[data-tara-video-status]'),
+			statusText: root.querySelector('[data-tara-video-status-text]'),
+			spinner: root.querySelector('[data-tara-video-spinner]'),
+			retry: root.querySelector('[data-tara-video-retry]'),
+			pip: root.querySelector('[data-tara-video-pip]')
 		};
+
+		/* ==================================================================
+		 * v3.18.0 — ماشینِ وضعیتِ پلیر ویدیو
+		 * ==================================================================
+		 * پیش از این هیچ بازخوردی از وضعیتِ واقعیِ بارگذاری نبود: کاربر روی
+		 * پخش می‌زد و تا وقتی داده می‌رسید هیچ‌چیز اتفاق نمی‌افتاد؛ اگر
+		 * اینترنت ضعیف بود یا فایل ۴۰۴ می‌داد، تصویرِ سیاه می‌ماند.
+		 *
+		 * حالا یک ماشینِ وضعیتِ کوچک داریم که از رویدادهای واقعیِ HTML5
+		 * تغذیه می‌شود و پیامِ **انسانی** نشان می‌دهد — هرگز متنِ خامِ
+		 * مرورگر (که چیزی مثل «MEDIA_ERR_SRC_NOT_SUPPORTED» است و برای
+		 * کاربر بی‌معناست).
+		 * ================================================================== */
+
+		/* آستانهٔ «اینترنت ضعیف»: اگر buffering بیش از این طول بکشد،
+		   پیامِ متفاوتی نشان می‌دهیم که کاربر بداند مشکل از شبکه است. */
+		var SLOW_MS = 4000;
+
+		var state = 'idle';      /* idle|loading|ready|playing|paused|buffering|stalled|error */
+		var slowTimer = null;
+		var retrySrc = '';
+
+		function setState(next, message) {
+			state = next;
+			root.setAttribute('data-video-state', next);
+
+			if (!refs.status) {
+				return;
+			}
+
+			var busy = (next === 'loading' || next === 'buffering' || next === 'stalled');
+			var bad = (next === 'error');
+
+			refs.status.hidden = !(busy || bad);
+			if (refs.spinner) {
+				refs.spinner.hidden = !busy;
+			}
+			if (refs.retry) {
+				refs.retry.hidden = !bad;
+			}
+			if (refs.statusText && message) {
+				refs.statusText.textContent = message;
+			}
+
+			/* کلاس‌های کمکی برای CSS (تاریک‌کردنِ تصویر هنگامِ بافرینگ) */
+			root.classList.toggle('is-loading', busy);
+			root.classList.toggle('is-error', bad);
+
+			if (slowTimer) {
+				window.clearTimeout(slowTimer);
+				slowTimer = null;
+			}
+			if (next === 'buffering' || next === 'loading') {
+				slowTimer = window.setTimeout(function () {
+					if (state === 'buffering' || state === 'loading') {
+						setState('stalled', 'اتصال اینترنت شما ضعیف است. لطفاً صبر کنید…');
+					}
+				}, SLOW_MS);
+			}
+		}
+
+		/* پیامِ انسانی برای هر کدِ خطای استانداردِ HTML5 MediaError. */
+		function errorMessage() {
+			var err = video.error;
+			if (!err) {
+				return 'پخش ویدیو ممکن نشد. دوباره تلاش کنید.';
+			}
+			switch (err.code) {
+				case 1:
+					return 'پخش ویدیو لغو شد.';
+				case 2:
+					return 'خطا در دریافت ویدیو. اتصال اینترنت را بررسی کنید.';
+				case 3:
+					return 'فایل ویدیو خراب است و قابل پخش نیست.';
+				case 4:
+					return 'این ویدیو قابل پخش نیست یا آدرس آن معتبر نیست.';
+				default:
+					return 'پخش ویدیو ممکن نشد. دوباره تلاش کنید.';
+			}
+		}
 
 		function paint() {
 			var duration = video.duration || 0;
@@ -1248,6 +1334,82 @@
 			}
 		}
 
+		/* ==================================================================
+		 * v3.18.0 — اتصالِ رویدادهای واقعی به ماشینِ وضعیت
+		 * ==================================================================
+		 * نگاشتِ رویدادها (استانداردِ HTML5):
+		 *   loadstart      → loading   «در حال بارگذاری…»
+		 *   loadedmetadata → ready     «آمادهٔ پخش»
+		 *   canplay        → ready     (اگر در حال بافر بودیم)
+		 *   waiting        → buffering «در حال بافرینگ…»
+		 *   stalled        → stalled   (پس از آستانهٔ زمانی)
+		 *   playing        → playing   پیام پاک می‌شود
+		 *   pause          → paused
+		 *   ended          → idle + کاور برمی‌گردد
+		 *   error          → error     پیامِ انسانی + دکمهٔ تلاش دوباره
+		 * ================================================================== */
+		video.addEventListener('loadstart', function () {
+			retrySrc = video.currentSrc || video.src || '';
+			setState('loading', 'در حال بارگذاری ویدیو…');
+		});
+
+		video.addEventListener('loadedmetadata', function () {
+			paint();
+			if (state === 'loading') {
+				setState('ready', '');
+			}
+		});
+
+		video.addEventListener('canplay', function () {
+			if (state === 'buffering' || state === 'loading' || state === 'stalled') {
+				setState(video.paused ? 'ready' : 'playing', '');
+			}
+		});
+
+		video.addEventListener('waiting', function () {
+			/* اگر متوقف است، «بافر» معنا ندارد — کاربر خودش pause کرده */
+			if (!video.paused) {
+				setState('buffering', 'در حال بافرینگ…');
+			}
+		});
+
+		video.addEventListener('stalled', function () {
+			if (!video.paused) {
+				setState('stalled', 'دریافت ویدیو کند شده است…');
+			}
+		});
+
+		video.addEventListener('playing', function () {
+			setState('playing', '');
+		});
+
+		video.addEventListener('error', function () {
+			setState('error', errorMessage());
+		});
+
+		/* دکمهٔ «تلاش دوباره»: همان منبع را از نو بار می‌کند و پخش را
+		   از صفر شروع می‌کند. بدونِ reloadِ صفحه. */
+		if (refs.retry) {
+			refs.retry.addEventListener('click', function (event) {
+				event.preventDefault();
+				event.stopPropagation();
+				var src = video.currentSrc || video.src || retrySrc;
+				if (!src) {
+					return;
+				}
+				setState('loading', 'در حال بارگذاری مجدد…');
+				try {
+					video.load();
+					var p3 = video.play();
+					if (p3 && p3.catch) {
+						p3.catch(function () {});
+					}
+				} catch (e) {
+					setState('error', 'تلاش دوباره هم موفق نشد.');
+				}
+			});
+		}
+
 		video.addEventListener('timeupdate', paint);
 		video.addEventListener('durationchange', paint);
 		video.addEventListener('progress', paint);
@@ -1257,11 +1419,48 @@
 		});
 		video.addEventListener('pause', function () {
 			root.classList.remove('is-playing');
+			/* اگر در حال بارگذاری بودیم، pause را وضعیت نشان ندهیم */
+			if (state === 'playing' || state === 'buffering' || state === 'stalled') {
+				setState('paused', '');
+			}
 		});
 		video.addEventListener('ended', function () {
 			root.classList.remove('is-playing');
 			showCover();
+			setState('idle', '');
 		});
+
+		/* ==================================================================
+		 * v3.18.0 — Picture in Picture
+		 * ==================================================================
+		 * پیش از این دکمه همیشه چاپ می‌شد و اگر مرورگر پشتیبانی نداشت،
+		 * کلیک روی آن هیچ کاری نمی‌کرد — کاربر فکر می‌کرد دکمه خراب است.
+		 * حالا فقط وقتی مرورگر واقعاً پشتیبانی می‌کند نمایش داده می‌شود.
+		 * ================================================================== */
+		var pipSupported = !!(document.pictureInPictureEnabled && video.requestPictureInPicture);
+
+		if (refs.pip && !pipSupported) {
+			refs.pip.hidden = true;
+		}
+
+		if (pipSupported) {
+			video.addEventListener('enterpictureinpicture', function () {
+				if (refs.pip) {
+					refs.pip.classList.add('is-active');
+					refs.pip.setAttribute('aria-pressed', 'true');
+				}
+			});
+			video.addEventListener('leavepictureinpicture', function () {
+				if (refs.pip) {
+					refs.pip.classList.remove('is-active');
+					refs.pip.setAttribute('aria-pressed', 'false');
+				}
+			});
+		}
+
+		/* کنترل‌های بومیِ مرورگر را برمی‌داریم — ولی فقط وقتی مطمئنیم
+		   پلیرِ سفارشی واقعاً کار می‌کند (یعنی همین‌جا به آخر تابع رسیدیم). */
+		video.removeAttribute('controls');
 
 		root.addEventListener('click', function (event) {
 			var target = event.target.closest ? event.target.closest('[data-tara-video-toggle], [data-tara-video-play], [data-tara-video-mute], [data-tara-video-fs], [data-tara-video-settings], [data-tara-video-src], [data-tara-video-rate], [data-tara-video-pip]') : null;
@@ -1270,10 +1469,41 @@
 			}
 
 			if (target.hasAttribute('data-tara-video-toggle') || target.hasAttribute('data-tara-video-play')) {
+				/* v3.18.0 — ضدِ کلیکِ پیاپی
+				   ----------------------------------------------------------
+				   `play()` ناهمگام است؛ اگر کاربر سه بار پشتِ‌هم بزند، سه
+				   Promiseِ هم‌زمان ساخته می‌شود و در بعضی مرورگرها باعثِ
+				   پرش/توقفِ عجیب می‌شود. پس شروعِ پخشِ هم‌زمان را قفل
+				   می‌کنیم.
+				   ⚠️ مهم: قفل **فقط** برای شروعِ پخش است. اگر قفل را روی
+				   توقف هم بگذاریم و Promiseی `play()` هرگز حل نشود
+				   (شبکهٔ بسیار کند، منبعِ معلق)، کاربر هرگز نمی‌تواند
+				   pause کند — دکمهٔ پخش/توقف «یخ» می‌زند. توقف همیشه
+				   باید فوری باشد. */
 				if (video.paused) {
+					if (root.__taraPlayBusy) {
+						return;
+					}
+					root.__taraPlayBusy = true;
 					var promise = video.play();
-					if (promise && promise.catch) {
-						promise.catch(function () {});
+					if (promise && promise.then) {
+						promise.then(function () {
+							root.__taraPlayBusy = false;
+						}).catch(function (err) {
+							root.__taraPlayBusy = false;
+							/* NotAllowedError = سیاستِ Autoplayِ مرورگر.
+							   کاربر باید صریحاً دوباره بزند؛ پیامِ راهنما
+							   نشان می‌دهیم نه سکوت. */
+							if (err && err.name === 'NotAllowedError') {
+								setState('error', 'مرورگر اجازهٔ پخش خودکار را نداد. دوباره روی پخش بزنید.');
+							} else if (err && err.name === 'NotSupportedError') {
+								setState('error', 'این ویدیو در مرورگر شما پشتیبانی نمی‌شود.');
+							}
+							/* AbortError وقتی pause وسطِ play صدا زده شود —
+							   رفتارِ طبیعی است، پیام لازم ندارد. */
+						});
+					} else {
+						root.__taraPlayBusy = false;
 					}
 				} else {
 					video.pause();
@@ -1363,12 +1593,21 @@
 					out.then(function () {
 						root.classList.add('is-fullscreen');
 						lockLandscape();
+						/* v3.18.0 — برچسبِ صفحه‌خوان باید همین‌جا به‌روز شود.
+						   پیش از این `syncFsLabels()` در پایانِ هندلرِ کلیک
+						   صدا زده می‌شد، ولی کلاس `is-fullscreen` تازه در
+						   همین `.then()` اضافه می‌شود ⇒ صفحه‌خوان هنوز
+						   «تمام‌صفحه» می‌خواند در حالی که کاربر داخلِ
+						   تمام‌صفحه بود. */
+						syncFsLabels();
 					}).catch(function () {
 						nativeVideo();
+						syncFsLabels();
 					});
 				} else {
 					root.classList.add('is-fullscreen');
 					lockLandscape();
+					syncFsLabels();
 				}
 			} else if (target.hasAttribute('data-tara-video-settings')) {
 				if (refs.pop) {
@@ -1376,11 +1615,24 @@
 					target.setAttribute('aria-expanded', refs.pop.hidden ? 'false' : 'true');
 				}
 			} else if (target.hasAttribute('data-tara-video-src')) {
+				/* v3.18.0 — تغییرِ کیفیت با حفظِ موقعیت و بدونِ listenerِ تکراری
+				   ----------------------------------------------------------
+				   مشکلِ قبلی: اگر کاربر کیفیت را عوض می‌کرد و پیش از
+				   `loadedmetadata` کیفیتِ سوم را می‌زد، دو listenerِ `resume`
+				   هم‌زمان روی یک عنصر می‌ماندند و هر دو `currentTime` را
+				   ست می‌کردند ⇒ پرشِ تصویر. حالا listenerِ قبلی صریحاً
+				   برداشته می‌شود. */
+				if (root.__taraResume) {
+					video.removeEventListener('loadedmetadata', root.__taraResume);
+					root.__taraResume = null;
+				}
+
 				var wasPlaying = !video.paused;
 				var at = video.currentTime || 0;
 				var source = video.querySelector('source');
 				var resume = function () {
 					video.removeEventListener('loadedmetadata', resume);
+					root.__taraResume = null;
 					try {
 						if (at > 0) {
 							video.currentTime = at;
@@ -1398,7 +1650,9 @@
 				} else {
 					video.src = target.getAttribute('data-tara-video-src');
 				}
+				root.__taraResume = resume;
 				video.addEventListener('loadedmetadata', resume);
+				setState('loading', 'در حال تغییر کیفیت…');
 				video.load();
 				if (refs.qualityLabel) {
 					refs.qualityLabel.textContent = target.getAttribute('data-tara-video-q') + 'p';
@@ -1745,8 +1999,21 @@
 		/* v3.7.7 — وقتی کاربر با دکمهٔ Esc یا ژست بومی از تمام‌صفحه بیرون
 		   می‌آید، کلاس‌ها و قفل چرخش باید پاک شوند؛ وگرنه صفحه سیاه/
 		   افقیِ گیرکرده می‌ماند. */
-		var fsNodes = document.querySelectorAll('[data-tara-video]');
+		/* v3.18.0 — رفعِ خطای «پلیرِ پویا».
+		   ----------------------------------------------------------------
+		   پیش از این `fsNodes` **یک‌بار** در boot() گرفته و کش می‌شد. اگر
+		   پلیرِ تازه‌ای بعداً به DOM اضافه شود (بارگذاریِ AJAX، لودِ بیشتر،
+		   ناوبریِ داخلی)، آن پلیر در clearFs و در Escape **اصلاً دیده
+		   نمی‌شد** ⇒ کاربر با Esc از تمام‌صفحه بیرون می‌آمد ولی کلاسِ
+		   `is-pseudofs` روی عنصر می‌ماند و صفحه سیاه/قفل می‌شد.
+		   حالا هر بار زنده پرسیده می‌شود؛ هزینه‌اش ناچیز است (فقط هنگامِ
+		   رویداد، نه در حلقهٔ رندر). */
+		function videoNodes() {
+			return document.querySelectorAll('[data-tara-video]');
+		}
+
 		function clearFs() {
+			var fsNodes = videoNodes();
 			var on = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
 			for (var i = 0; i < fsNodes.length; i++) {
 				if (!on) {
@@ -1765,6 +2032,7 @@
 		document.addEventListener('webkitfullscreenchange', clearFs);
 		document.addEventListener('keydown', function (e) {
 			if (e.key !== 'Escape' && e.keyCode !== 27) { return; }
+			var fsNodes = videoNodes();
 			for (var i = 0; i < fsNodes.length; i++) {
 				if (fsNodes[i].classList.contains('is-pseudofs')) {
 					fsNodes[i].classList.remove('is-pseudofs', 'is-rotated');

@@ -234,9 +234,15 @@ t( 'JS: در boot() وصل می‌شود',
 t( 'JS: در rebindAfterNav هم وصل می‌شود', 2 === substr_count( $js, 'TrackSection(sections[s])' ) + substr_count( $js, 'TrackSection(sections[s]);' ) - 1
 	|| substr_count( $js, 'TrackSection(' ) >= 3 );
 
-/* ---------- ۱۲) نسخه ---------- */
+/* ---------- ۱۲) نسخه ----------
+   v3.18.0 — این آزمون تاریخِ ۳.۱۷.۲۱ را به‌عنوان «کف» می‌سنجد، نه
+   نسخهٔ دقیق. قفل‌کردن روی یک شمارهٔ خاص باعث می‌شد هر انتشارِ بعدی
+   این آزمونِ *قابلیت* را قرمز کند — در حالی که چیزِ کاربری نشکسته
+   بود. آنچه اهمیت دارد این است که نسخه از ۳.۱۷.۲۱ عقب نرود. */
 $style = file_get_contents( $root . '/taranehyar/style.css' );
-t( 'نسخه ۳.۱۷.۲۱ شد', false !== strpos( $style, 'Version: 3.17.21' ) );
+preg_match( '/Version:\s*([0-9.]+)/', $style, $m );
+$tara_ver = isset( $m[1] ) ? $m[1] : '';
+t( 'نسخه ۳.۱۷.۲۱ یا بالاتر است', '' !== $tara_ver && version_compare( $tara_ver, '3.17.21', '>=' ), $tara_ver );
 
 $GLOBALS['t_rows'] = array();
 echo "\nRESULT pass={$GLOBALS['t_pass']} fail={$GLOBALS['t_fail']}\n";

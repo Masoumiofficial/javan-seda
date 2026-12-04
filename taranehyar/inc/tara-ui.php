@@ -421,11 +421,11 @@ if ( ! function_exists( 'tara_video_badge' ) ) {
 		}
 
 		if ( 'row' === $variant ) {
-			return '<span class="ty-track__vid" aria-label="موزیک ویدیو" title="موزیک ویدیو"><i class="icofont-play-alt-2" aria-hidden="true"></i></span>';
+			return '<span class="ty-track__vid" aria-label="موزیک ویدیو" title="موزیک ویدیو"><i class="icofont-video" aria-hidden="true"></i></span>';
 		}
 
 		return '<span class="ab-card-video" aria-label="موزیک ویدیو" title="موزیک ویدیو">'
-			. '<i class="icofont-play-alt-2" aria-hidden="true"></i><em>ویدیو</em></span>';
+			. '<i class="icofont-video" aria-hidden="true"></i><em>ویدیو</em></span>';
 	}
 }
 
@@ -1041,6 +1041,17 @@ if ( ! function_exists( 'tara_video' ) ) {
 			)
 		);
 
+		/* v3.18.0 — نرمال‌سازیِ پوستر
+		   ------------------------------------------------------------------
+		   `get_the_post_thumbnail_url()` وقتی نوشته تصویر شاخص ندارد
+		   **false** برمی‌گرداند، نه رشتهٔ خالی. کدِ قبلی `'' !== $poster`
+		   را می‌سنجید؛ `'' !== false` در PHP درست است ⇒ با posterِ false
+		   وارد شاخه می‌شد و `poster=""` + `<img src="">` چاپ می‌کرد.
+		   نتیجه: یک درخواستِ بی‌مصرف به همان صفحه و تصویرِ شکسته روی
+		   کارت. حالا هر چیزِ غیرِ رشته‌ای یا رشتهٔ خالی ⇒ '' می‌شود. */
+		$args['poster'] = is_string( $args['poster'] ) ? trim( $args['poster'] ) : '';
+		$args['title']  = is_scalar( $args['title'] ) ? trim( (string) $args['title'] ) : '';
+
 		$sources = array();
 		foreach ( (array) $args['sources'] as $quality => $src ) {
 			$url = tara_media_url( $src );
@@ -1067,10 +1078,37 @@ if ( ! function_exists( 'tara_video' ) ) {
 		?>
 		<section class="ty-video" data-tara-video dir="rtl">
 			<div class="ty-video__stage">
-				<video class="ty-video__el" data-tara-video-el playsinline preload="metadata"
-					<?php if ( '' !== $args['poster'] ) : ?>poster="<?php echo esc_url( $args['poster'] ); ?>"<?php endif; ?>>
+				<?php
+				/* v3.18.0 — کنترل‌های بومیِ مرورگر به‌عنوان Fallback.
+				   ------------------------------------------------------------------
+				   تا پیش از این `<video>` هیچ `controls` نداشت؛ اگر جاوااسکریپت
+				   اجرا نمی‌شد (خریدِ فیلتر، خطای اسکریپت، حالت Reader)، ویدیو
+				   **هرگز** قابل پخش نبود چون دکمهٔ سفارشی هم بی‌اثر می‌ماند.
+				   حالا `controls` هست و اسکریپت پس از راه‌اندازیِ موفقِ پلیرِ
+				   سفارشی آن را برمی‌دارد — پس هم Fallback داریم هم ظاهرِ تمیز. */
+				?>
+				<video class="ty-video__el" data-tara-video-el playsinline preload="metadata" controls
+					<?php if ( '' !== $args['poster'] ) : ?>poster="<?php echo esc_url( $args['poster'] ); ?>"<?php endif; ?>
+					aria-label="<?php echo esc_attr( '' !== $args['title'] ? $args['title'] : 'پخش ویدیو' ); ?>">
 					<source src="<?php echo esc_url( $sources[ $default ] ); ?>" type="video/mp4">
+					<?php
+					/* اگر مرورگر هیچ‌کدام از منابع را نتواند بخواند، این متن
+					   به‌جای تصویرِ سیاه دیده می‌شود. */
+					?>
+					مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
+					<a href="<?php echo esc_url( $sources[ $default ] ); ?>" download>دریافت فایل ویدیو</a>
 				</video>
+
+				<?php
+				/* ناحیهٔ وضعیت: بارگذاری، بافرینگ، خطا، اینترنت ضعیف.
+				   `aria-live="polite"` تا صفحه‌خوان تغییر را اعلام کند ولی
+				   وسطِ خواندنِ متنِ صفحه حرف نزند. */
+				?>
+				<div class="ty-video__status" data-tara-video-status hidden role="status" aria-live="polite">
+					<span class="ty-video__spinner" data-tara-video-spinner hidden aria-hidden="true"></span>
+					<span class="ty-video__status-text" data-tara-video-status-text></span>
+					<button type="button" class="ty-video__retry" data-tara-video-retry hidden>تلاش دوباره</button>
+				</div>
 
 				<button type="button" class="ty-video__cover" data-tara-video-toggle aria-label="پخش ویدیو">
 					<?php if ( '' !== $args['poster'] ) : ?>

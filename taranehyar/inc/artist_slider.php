@@ -14,7 +14,7 @@
 	if ( function_exists( 'tara_artist_card' ) ) {
 		echo tara_artist_card( $artise ); /* html امن؛ داخل تابع escape شده است */
 	} else { ?>
-<a rel="noreferrer noopener" href="<?php echo esc_url( $artise['siing_u'] ); ?>"><img src="<?php echo esc_url( $artise['siing_img'] ); ?>" width="150" height="150" alt="<?php echo esc_attr( $artise['title'] ); ?>"><span><?php echo esc_html( $artise['title'] ); ?></span></a>
+<a rel="noreferrer noopener" href="<?php echo esc_url( $artise['siing_u'] ); ?>"><img src="<?php echo esc_url( $artise['siing_img'] ); ?>" width="150" height="150" loading="lazy" decoding="async" alt="<?php echo esc_attr( $artise['title'] ); ?>"><span><?php echo esc_html( $artise['title'] ); ?></span></a>
 <?php }
 } ?>
 </div>

@@ -2257,6 +2257,96 @@ body.has-tara-modal { overflow: hidden; }
 	background: #000;
 }
 
+/* ==================================================================
+   v3.18.0 — ناحیهٔ وضعیتِ پلیر ویدیو
+   ==================================================================
+   پیش از این پلیر هیچ بازخوردی نداشت؛ اگر اینترنت کند بود یا فایل
+   خطا می‌داد، کاربر فقط تصویرِ سیاه می‌دید و نمی‌دانست چه شده.
+   حالا هر وضعیت پیامِ فارسیِ روشن دارد.
+   ================================================================== */
+.ty-video__status {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 10px 14px;
+	background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, 0));
+	color: #fff;
+	font-size: 13px;
+	line-height: 1.7;
+	text-align: center;
+	pointer-events: none;
+}
+
+/* خطا کلِ صحنه را می‌پوشاند تا کاربر پیام را واقعاً ببیند */
+.ty-video.is-error .ty-video__status {
+	inset: 0;
+	background: rgba(0, 0, 0, .78);
+	pointer-events: auto;
+}
+
+.ty-video__status[hidden] { display: none; }
+
+.ty-video__status-text {
+	/* v3.18.0 — `42ch` روی صفحهٔ ۳۶۰pxی موبایل از عرضِ کادر بیشتر
+	   می‌شد چون `ch` به عرضِ رقمِ فونت گره خورده، نه به کادر. `min()`
+	   هر دو قید را با هم نگه می‌دارد: خواناییِ خط و نبودِ سرریز. */
+	max-width: min(42ch, 100%);
+	text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+	overflow-wrap: anywhere;
+}
+
+.ty-video__spinner {
+	width: 18px;
+	height: 18px;
+	flex: 0 0 auto;
+	border: 2px solid rgba(255, 255, 255, .32);
+	border-top-color: #fff;
+	border-radius: 50%;
+	animation: ty-spin .8s linear infinite;
+}
+
+.ty-video__spinner[hidden] { display: none; }
+
+.ty-video__retry {
+	flex: 0 0 auto;
+	padding: 6px 14px;
+	border: 1px solid rgba(255, 255, 255, .5);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .14);
+	color: #fff;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+	transition: background .18s ease, border-color .18s ease;
+}
+
+.ty-video__retry:hover,
+.ty-video__retry:focus-visible {
+	background: rgba(255, 255, 255, .26);
+	border-color: #fff;
+}
+
+.ty-video__retry[hidden] { display: none; }
+
+/* هنگامِ بافرینگ، تصویر کمی محو می‌شود تا معلوم باشد «گیر کرده» */
+.ty-video.is-loading .ty-video__el { opacity: .55; }
+
+/* دکمهٔ PiP فقط وقتی نمایش داده می‌شود که مرورگر پشتیبانی کند */
+.ty-video__pip[hidden] { display: none; }
+.ty-video__pip.is-active { color: var(--ta-accent, #2aabee); }
+
+/* احترام به کاربرانی که انیمیشن نمی‌خواهند */
+@media (prefers-reduced-motion: reduce) {
+	.ty-video__spinner { animation-duration: 2.4s; }
+	.ty-video.is-loading .ty-video__el { opacity: 1; }
+}
+
 .ty-video__cover {
 	position: absolute;
 	inset: 0;
@@ -2354,8 +2444,19 @@ body.has-tara-modal { overflow: hidden; }
 	cursor: pointer;
 }
 
-.ty-video__btn:hover,
-.ty-video__btn:focus-visible { background: rgba(255, 255, 255, .12); outline: 0; }
+.ty-video__btn:hover { background: rgba(255, 255, 255, .12); }
+
+/* v3.18.0 — حلقهٔ فوکوسِ روشن برای کاربرانِ صفحه‌کلید.
+   ------------------------------------------------------------------
+   پیش از این `outline: 0` روی `:focus-visible` گذاشته شده بود: کاربری
+   که با Tab بینِ دکمه‌ها می‌گشت **هیچ نشانه‌ای** نمی‌دید کجاست. این
+   هم دسترس‌پذیری را می‌شکند (WCAG 2.4.7) و هم روی تلویزیون/ریموت
+   آزاردهنده است. حالا حلقهٔ روشن داریم و پس‌زمینه هم عوض می‌شود. */
+.ty-video__btn:focus-visible {
+	background: rgba(255, 255, 255, .18);
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
 
 .ty-video__btn.is-muted { color: #f0a8bd; }
 

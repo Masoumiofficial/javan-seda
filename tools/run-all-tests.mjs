@@ -1,0 +1,93 @@
+/**
+ * اجراکنندهٔ همهٔ آزمون‌های پروژه
+ * =================================================================
+ * پیش از این هر آزمون دستی و جدا اجرا می‌شد و ترتیبشان مهم بود
+ * (minify باید آخرین قدم پیش از ساختِ زیپ باشد). نتیجه: فراموشی.
+ *
+ * این اسکریپت:
+ *   ۱) همهٔ آزمون‌ها را به ترتیبِ درست اجرا می‌کند.
+ *   ۲) خروجیِ هرکدام را خلاصه می‌کند (فقط خطِ RESULT).
+ *   ۳) اگر یکی شکست بخورد، بقیه را ادامه می‌دهد و در پایان گزارش
+ *      کامل می‌دهد — نه اینکه در اولین خطا متوقف شود.
+ *   ۴) با `--fast` آزمون‌های مرورگر را رد می‌کند.
+ *
+ * اجرا:
+ *   node tools/run-all-tests.mjs
+ *   node tools/run-all-tests.mjs --fast
+ */
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const FAST = process.argv.includes('--fast');
+
+/* ترتیب مهم است: minify پیش از زیپ، lint پیش از بقیه */
+const SUITES = [
+  { name: 'php-lint',             kind: 'node', file: 'tools/php-lint.mjs', args: ['taranehyar'] },
+  { name: 'minify (تازه‌بودن)',   kind: 'py',   file: 'tools/minify-css.py', args: ['--check'] },
+  { name: 'run-31721',            kind: 'node', file: 'tools/run-31721.mjs' },
+  { name: 'run-3180-video',       kind: 'php',  file: 'tests/run-3180-video.php' },
+  { name: 'run-3181-probe-guard', kind: 'php',  file: 'tests/run-3181-probe-guard.php' },
+  { name: 'check-video-player',   kind: 'node', file: 'tools/check-video-player.mjs' },
+  { name: 'album-theme-battle',   kind: 'node', file: 'tools/check-album-theme-battle.mjs' },
+  { name: 'album-contrast',       kind: 'node', file: 'tools/check-album-contrast.mjs' },
+  { name: 'album-js',             kind: 'node', file: 'tools/check-album-js.mjs' },
+  { name: 'album-responsive',     kind: 'node', file: 'tools/check-album-responsive.mjs' },
+  { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
+];
+
+const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };
+
+const run = (s) => {
+  const cmd = s.kind === 'php' ? 'tools/php-test.mjs' : s.file;
+  const args = s.kind === 'php' ? [s.file] : (s.args || []);
+  const bin = s.kind === 'py' ? 'python3' : process.execPath;
+  const realArgs = s.kind === 'php' ? [path.join(ROOT, 'tools', 'php-test.mjs'), ...args] : args;
+
+  const r = spawnSync(bin, s.kind === 'php'
+    ? ['tools/php-test.mjs', s.file]
+    : [s.file, ...args], {
+    cwd: ROOT, encoding: 'utf8', timeout: 300000,
+  });
+
+  const out = (r.stdout || '') + (r.stderr || '');
+  const resultLine =
+    (out.match(/RESULT[^\n]*/) || [])[0] ||
+    (out.match(/^check:[^\n]*/m) || [])[0] ||
+    (out.match(/^files=\d+ ok=\d+ bad=\d+/m) || [])[0] ||
+    out.trim().split('\n').pop() ||
+    '';
+
+  return { ok: r.status === 0, line: (resultLine || '').trim(), raw: out };
+};
+
+console.log('═'.repeat(66));
+console.log('اجرای آزمون‌های پروژه');
+console.log('═'.repeat(66));
+
+const results = [];
+const suites = FAST ? SUITES : [...SUITES, BROWSER];
+
+for (const s of suites) {
+  process.stdout.write(s.name.padEnd(26) + ' ');
+  const r = run(s);
+  console.log((r.ok ? '✓ ' : '✗ ') + r.line.slice(0, 70));
+  results.push({ ...s, ...r });
+}
+
+const failed = results.filter((r) => !r.ok);
+
+console.log('═'.repeat(66));
+console.log(`${results.length - failed.length}/${results.length} سوئیت پاس`);
+
+if (failed.length) {
+  console.log('\n✗ شکست‌ها:\n');
+  for (const f of failed) {
+    console.log(`── ${f.name}  (${f.file})`);
+    console.log(f.raw.split('\n').filter((l) => l.includes('FAIL')).slice(0, 12).join('\n'));
+    console.log('');
+  }
+  process.exit(1);
+}
+
+console.log('\nهمهٔ آزمون‌ها پاس شدند.');

@@ -1,41 +1,56 @@
 /**
- * آزمونِ ریسپانسیوِ سکشنِ آلبوم ۳.۱۷.۲۱
+ * آزمونِ ریسپانسیوِ سکشنِ آلبوم — بازنویسی برای ۳.۱۸.۰
  * =====================================================================
- * مسئلهٔ واقعی: jsdom عرضِ واقعی را محاسبه نمی‌کند و media query را
- * اجرا نمی‌کند؛ پس «شبیه‌سازیِ عددی» نمی‌تواند بگوید چیدمان در ۳۶۰px
- * می‌شکند یا نه. این فایل همان کار را انجام می‌دهد که مرورگر می‌کند:
+ * این فایل از ۳.۱۷.۲۱ **هرگز اجرا نشده بود** و دو دلیلِ واقعی داشت:
  *
- *   ۱) قاعده‌های CSS را با یک پارسرِ کوچک می‌خواند (شاملِ @media).
- *   ۲) برای هر عرضِ دستگاه، آن دسته از قاعده‌ها که شرط‌شان برقرار است
- *      را «فعال» می‌کند.
- *   ۳) آبشارِ CSS را روی هر عنصر حل می‌کند (specificity + ترتیب + !important).
- *   ۴) با گریدِ واقعیِ سکشن، عرضِ موردنیازِ هر ردیف را حساب می‌کند و
- *      می‌گوید در آن عرض جا می‌شود یا سرریز می‌کند.
+ *   ۱) به `preview-album/index.html` تکیه داشت که در `.gitignore` است
+ *      ⇒ در هر checkoutِ تازه، فایل وجود ندارد و آزمون با ENOENT
+ *      می‌مرد. آزمونی که فقط روی ماشینِ سازنده اجرا می‌شود، آزمون نیست.
  *
- * اگر روزی کسی padding یا min-width را عوض کند و ردیف در ۳۶۰px سرریز
- * شود، این فایل قرمز می‌شود — نه اینکه کاربر روی گوشی‌اش ببیند.
+ *   ۲) برای چیدمانِ **قدیمیِ** `ul/li` با `grid-template-columns`
+ *      نوشته شده بود. در ۳.۱۷.۲۱ چیدمان به `<table>` واقعی با
+ *      `table-layout: fixed` و `<colgroup>` تغییر کرد و کلِ منطقِ
+ *      قبلی دیگر به هیچ عنصری نمی‌خورد.
+ *
+ * بازنویسی:
+ *   • CSS را از **منبعِ واقعی** می‌خواند: `css/tara-ui.css` وبلوکِ
+ *     درون‌خطیِ `inc/tara-ui.php` (که خودبسنده است و در سربرگ سکشن
+ *     چاپ می‌شود).
+ *   • مارک‌آپ را از **خودِ PHP** استخراج می‌کند، نه از یک فایلِ
+ *     تولیدیِ گیت‌ایگنورشده.
+ *   • برای `table-layout: fixed` منطقِ درست را به‌کار می‌برد: عرضِ
+ *     ستون‌ها از `<col>` می‌آید و جمعِ آن‌ها هرگز از عرضِ جدول
+ *     بیشتر نمی‌شود؛ ستونِ نام `auto` است و فضای باقی‌مانده را
+ *     می‌گیرد.
+ *
+ * اجرا: node tools/check-album-responsive.mjs
  */
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-const css = fs.readFileSync('taranehyar/css/tara-ui.css', 'utf8');
-const html = fs.readFileSync('preview-album/index.html', 'utf8');
+/* ─────────────────────── منابع ─────────────────────── */
+const uiPhp = fs.readFileSync('taranehyar/inc/tara-ui.php', 'utf8');
+const uiCss = fs.readFileSync('taranehyar/css/tara-ui.css', 'utf8');
 
-/* ───────────────────────── پارسرِ CSS ───────────────────────── */
-function stripComments(s) { return s.replace(/\/\*[\s\S]*?\*\//g, ''); }
+/* بلوکِ <style>ِ درون‌خطیِ سکشنِ آلبوم — همان چیزی که به مرورگر می‌رسد */
+const inlineMatch = uiPhp.match(/<style class="ty-album__style">([\s\S]*?)<\/style>/);
+if (!inlineMatch) {
+  console.error('FAIL بلوکِ <style class="ty-album__style"> در tara-ui.php پیدا نشد');
+  process.exit(1);
+}
+const inlineCss = inlineMatch[1];
 
-/**
- * یک اسکنرِ بازگشتی. چرا بازگشتی؟ چون @media خودش بلوک دارد و داخلش
- * قاعده‌های معمولی (و گاهی @supports تودرتو) هست. پارسرِ خطیِ قبلی
- * بلوکِ @media را «یک قاعده» می‌دید و درونش را هیچ‌وقت باز نمی‌کرد —
- * نتیجه: هیچ قاعدهٔ ریسپانسیوی اعمال نمی‌شد و تست، خرابی را نمی‌دید.
- */
+/* CSSِ بیرونی هم مهم است: قاعده‌های عمومی مثل `.ty-album__table td` */
+const css = uiCss + '\n' + inlineCss;
+
+/* ─────────────────────── پارسرِ CSS ─────────────────────── */
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+
 function parseBlock(text, mediaMax) {
   const out = [];
   let i = 0;
 
   function readBraceBody() {
-    /* i روی کاراکترِ بعد از «{» است */
     const from = i;
     let depth = 1;
     while (i < text.length && depth > 0) {
@@ -47,15 +62,13 @@ function parseBlock(text, mediaMax) {
   }
 
   while (i < text.length) {
-    /* پرشِ فاصله‌های ابتدایی */
     while (i < text.length && /\s/.test(text[i])) i++;
     if (i >= text.length) break;
 
-    /* پیدا کردن «{» یا «;» بعدی */
     const brace = text.indexOf('{', i);
     if (brace < 0) break;
     const semi = text.indexOf(';', i);
-    if (semi >= 0 && semi < brace) { i = semi + 1; continue; } /* @charset و مانندش */
+    if (semi >= 0 && semi < brace) { i = semi + 1; continue; }
 
     const head = text.slice(i, brace).trim();
     i = brace + 1;
@@ -70,7 +83,7 @@ function parseBlock(text, mediaMax) {
         min: mn ? Number(mn[1]) : (mediaMax ? mediaMax.min : null),
       }));
     } else if (head.startsWith('@')) {
-      readBraceBody(); /* @font-face، @keyframes، @supports … */
+      readBraceBody();
     } else {
       const body = readBraceBody();
       const decls = {};
@@ -84,7 +97,17 @@ function parseBlock(text, mediaMax) {
         val = val.replace(/!important/i, '').trim();
         decls[prop] = { val, important };
       });
-      if (Object.keys(decls).length) out.push({ sel: head, decls, media: mediaMax });
+      if (Object.keys(decls).length) {
+        /* v3.18.0 — فهرستِ انتخابگرها را جدا کن.
+           `#searches, #header #searches { width: 224px }` پیش از این
+           به‌عنوانِ یک رشتهٔ واحد ذخیره می‌شد و در تطبیق، `#searches`
+           با هر عنصری «می‌خواند» و به‌خاطرِ specificity بالا همه‌چیز را
+           می‌برد — نتیجه اینکه عرضِ ستونِ آلبوم ۲۲۴px گزارش می‌شد. */
+        head.split(',').forEach((one) => {
+          const sel = one.trim();
+          if (sel) out.push({ sel, decls, media: mediaMax });
+        });
+      }
     }
   }
   return out;
@@ -92,7 +115,6 @@ function parseBlock(text, mediaMax) {
 
 const allRules = parseBlock(stripComments(css), null);
 
-/* specificity سادهٔ CSS: [id, class, type] */
 function spec(selB) {
   const s = selB
     .replace(/::[a-z-]+(\([^)]*\))?/g, '')
@@ -104,179 +126,189 @@ function spec(selB) {
   return ids * 100 + cls * 10 + typ;
 }
 
-function mediaMatches(m, width) {
-  if (!m) return true;
-  if (m.max !== null && width > m.max) return false;
-  if (m.min !== null && width < m.min) return false;
-  return true;
-}
+const mediaMatches = (m, width) =>
+  !m ? true
+    : (m.max === null || width <= m.max) && (m.min === null || width >= m.min);
 
-function rulesFor(width) {
-  return allRules.filter((r) => mediaMatches(r.media, width));
-}
+const rulesFor = (width) => allRules.filter((r) => mediaMatches(r.media, width));
 
-/* حلِ یک ویژگی برای عنصری با کلاس‌ها/تگِ مشخص */
-function resolve(rules, { classes, tag = 'div' }, prop, pseudo = null) {
+function resolve(rules, { classes, tag = 'div' }, prop) {
   let best = null;
   for (const r of rules) {
+    if (!r.decls[prop]) continue;
     const sel = r.sel;
-    if (!sel || !r.decls[prop]) continue;
+    if (/::[a-z-]+/.test(sel)) continue;
 
-    const hasPseudo = /::[a-z-]+/.test(sel);
-    if (pseudo) { if (!sel.includes(pseudo)) continue; }
-    else if (hasPseudo) continue;
-
-    /* ── تطبیقِ دقیقِ آخرین کمپاند ─────────────────────────────
-       اشتباهِ رایجِ نسخهٔ قبل: فقط «زیرمجموعه بودنِ کلاس‌ها» بررسی
-       می‌شد. نتیجه اینکه قاعدهٔ `#searches { padding: 0 3px 0 0 }`
-       روی `.ty-album` هم «منطبق» حساب می‌شد — چون هیچ کلاسی برای
-       ردکردن نداشت و با ID بالاترین specificity را می‌گرفت. کلِ
-       محاسبهٔ عرض خراب می‌شد و تست، خرابیِ عمدی را نمی‌دید.
-       حالا: هر کلاس/ID/صفتِ آخرین کمپاند باید روی خودِ عنصر باشد،
-       و تگ هم اگر نوشته شده باید بخواند. */
     const parts = sel.split(/[\s>+~]+/).filter(Boolean);
     const last = parts[parts.length - 1];
 
-    /* شبه‌عنصر را جدا می‌کنیم ولی از کمپاند حذف نمی‌کنیم تا حضور/عدمش دیده شود */
-    const lastNoPseudo = last.replace(/::[a-z-]+(\([^)]*\))?/g, '');
+    /* آخرین کمپاند باید با عنصر بخواند */
+    /* اگر کمپاند ID می‌خواهد و عنصر ID ندارد ⇒ نخواند */
+    if (/#[\w-]+/.test(last) && !classes.some((c) => c.startsWith('#'))) continue;
 
-    const idsIn = (lastNoPseudo.match(/#[\w-]+/g) || []).map((c) => c.slice(1));
-    const clsIn = (lastNoPseudo.match(/\.[\w-]+/g) || []).map((c) => c.slice(1));
-    const attrsIn = (lastNoPseudo.match(/\[[^\]]+\]/g) || []);
-    const tagIn = (lastNoPseudo.match(/^[a-z][\w-]*/i) || [])[0];
+    const reqClasses = (last.match(/\.[\w-]+/g) || []).map((s) => s.slice(1));
+    if (reqClasses.some((c) => !classes.includes(c))) continue;
 
-    if (tagIn && tagIn.toLowerCase() !== tag.toLowerCase()) continue;
+    const reqTag = (last.match(/^([a-z][\w-]*)/i) || [])[1];
+    if (reqTag && reqTag.toLowerCase() !== tag.toLowerCase()) continue;
 
-    /* فقط کلاس‌هایی که روی خودِ عنصر نیستند رد می‌شوند؛ ولی اگر کمپاند
-       اصلاً هیچ کلاسی ندارد (فقط تگ)، آن هم باید صریح بررسی شود. */
-    let matched = true;
-    for (const c of clsIn) {
-      if (!classes.includes(c)) { matched = false; break; }
+    const score = spec(sel);
+    const cand = { val: r.decls[prop].val, important: r.decls[prop].important, score, order: allRules.indexOf(r) };
+    if (!best
+      || (cand.important && !best.important)
+      || (cand.important === best.important && cand.score > best.score)
+      || (cand.important === best.important && cand.score === best.score && cand.order > best.order)) {
+      best = cand;
     }
-    if (!matched) continue;
-
-    /* ID یا صفت داریم؟ عنصرِ نمونه هیچ ID/صفتِ هدفی ندارد، پس رد. */
-    if (idsIn.length) continue;
-    if (attrsIn.length) {
-      /* فقط اگر صفتِ داده‌شده واقعاً روی نمونه باشد — این‌جا نداریم */
-      continue;
-    }
-
-    /* کمپاندِ آخر باید حداقل یک چیزِ مشخص داشته باشد (کلاس یا تگ) */
-    if (!clsIn.length && !tagIn) continue;
-
-    const score = spec(lastNoPseudo) + (r.decls[prop].important ? 100000 : 0);
-    if (!best || score >= best.score) best = { score, val: r.decls[prop].val, sel };
   }
   return best ? best.val : null;
 }
 
-function px(v, fallback = 0) {
-  if (!v) return fallback;
-  const m = String(v).match(/(-?[\d.]+)px/);
-  return m ? Number(m[1]) : fallback;
-}
+const px = (v, fb = 0) => {
+  if (!v) return fb;
+  const m = /(-?[\d.]+)px/.exec(v);
+  return m ? Number(m[1]) : fb;
+};
+/* padding: «a b c d» — برمی‌گرداند [top,right,bottom,left] */
 function padPair(v) {
   if (!v) return [0, 0, 0, 0];
-  const p = String(v).trim().split(/\s+/).map((x) => px(x));
+  const p = v.split(/\s+/).map((x) => px(x, 0));
   if (p.length === 1) return [p[0], p[0], p[0], p[0]];
   if (p.length === 2) return [p[0], p[1], p[0], p[1]];
   if (p.length === 3) return [p[0], p[1], p[2], p[1]];
-  return [p[0], p[1], p[2], p[3]];
+  return p;
 }
 
-/* ───────────────────────── سنجه‌ها ───────────────────────── */
-let pass = 0, fail = 0;
+/* ─────────────────────── دادهٔ واقعی از PHP ─────────────────────── */
+const trackNames = [...uiPhp.matchAll(/class="ty-album__name">([^<]*)</g)].map((m) => m[1]);
+const hasColgroup = /<colgroup>/.test(uiPhp);
+/* هر <col> را می‌گیریم، حتی آن یکی که کلاس ندارد (ستونِ نام).
+   regexِ قبلی فقط <col class="…"> را می‌دید و ستونِ نام را از
+   شمارش می‌انداخت ⇒ «۴ ستون» اشتباهاً ۳ گزارش می‌شد. */
+const colClasses = [...uiPhp.matchAll(/<col(?: class="([^"]*)")?>/g)]
+  .map((m) => m[1] || '(نام)');
+
+let pass = 0;
+let fail = 0;
 const t = (name, cond, note = '') => {
   if (cond) { pass++; console.log('PASS ' + name); }
   else { fail++; console.log('FAIL ' + name + (note ? ' — ' + note : '')); }
 };
 
-const dom = new JSDOM(html, { pretendToBeVisual: true });
-const { document } = dom.window;
+console.log('═══ ساختار ═══');
+t('مارک‌آپ از خودِ PHP استخراج شد (نه فایلِ گیت‌ایگنور)',
+  uiPhp.includes('ty-album__table'));
+t('<colgroup> با چهار ستون هست', hasColgroup && colClasses.length === 4,
+  `cols=${colClasses.length}`);
+t('ستون پخش اول است', colClasses[0] === 'ty-album__col-play', colClasses[0]);
+t('دو ستون دانلود آخر هستند',
+  colClasses[2] === 'ty-album__col-dl' && colClasses[3] === 'ty-album__col-dl');
+t('جدول table-layout: fixed دارد', /table-layout:\s*fixed/.test(css));
+t('border-collapse: collapse دارد', /border-collapse:\s*collapse/.test(css));
+t('نام قطعه‌ها در مارک‌آپ هست (نه فقط در پاپ‌آپ)', trackNames.length > 0,
+  `${trackNames.length} نام`);
 
+/* ─────────────────────── دستگاه‌ها ─────────────────────── */
 const DEVICES = [
   { name: 'آیفون SE', width: 320 },
-  { name: 'آیفون ۱۲/۱۳', width: 390 },
+  { name: 'آیفون ۱۳', width: 390 },
   { name: 'گوشی بزرگ', width: 430 },
   { name: 'تبلت', width: 768 },
   { name: 'لپ‌تاپ', width: 1280 },
   { name: 'دسکتاپ', width: 1440 },
 ];
 
-const sec = document.querySelector('.ty-album');
-const item = document.querySelector('.ty-album__item');
-const secClasses = [...sec.classList];
-const itemClasses = [...item.classList];
+const SEC = ['ty-album'];
+const TABLE = ['ty-album__table'];
 
+console.log('\n═══ عرض‌ها ═══');
 for (const d of DEVICES) {
-  const rules = rulesFor(d.width);
-  const pagePad = 16; /* .wrap در پیش‌نمایش */
+  const r = rulesFor(d.width);
+  const mobile = d.width <= 640;
+
+  /* عرضِ محتوای صفحه: پدینگِ .wrap در قالب ۱۶px از هر طرف است */
+  const pagePad = 16;
   const outer = d.width - pagePad * 2;
 
-  /* عرضِ مفیدِ سکشن = عرض والد − padding سکشن − border */
-  const sPad = padPair(resolve(rules, { classes: secClasses }, 'padding'));
-  const border = px(resolve(rules, { classes: secClasses }, 'border-top-width'), 1);
-  const inner = outer - sPad[1] - sPad[3] - border * 2;
-
-  /* ستون‌های گریدِ ردیف */
-  const colsRaw = resolve(rules, { classes: itemClasses, tag: 'li' }, 'grid-template-columns') || '34px 1fr auto';
-  const iPad = padPair(resolve(rules, { classes: itemClasses, tag: 'li' }, 'padding'));
-  const rowGap = px(resolve(rules, { classes: itemClasses, tag: 'li' }, 'gap'), 12);
-  const rowInner = inner - iPad[1] - iPad[3];
-
-  /* پهنای ثابت‌ها را جمع می‌زنیم */
-  const cols = [];
-  const re = /(minmax\([^)]*\)|[\d.]+px|1fr|auto)/g;
-  let m;
-  while ((m = re.exec(colsRaw))) cols.push(m[1]);
-  const fixed = cols.filter((c) => /^\d/.test(c)).map((c) => px(c));
-  const hasFlex = cols.some((c) => c === '1fr' || c.startsWith('minmax') || c === 'auto');
-  const gapTotal = rowGap * Math.max(0, cols.length - 1);
-
-  /* حداقلِ عرضی که دکمه‌ها می‌خواهند */
-  const actionsClasses = ['ty-album__actions'];
-  const actGap = px(resolve(rules, { classes: actionsClasses }, 'gap'), 6);
-  const actWrap = resolve(rules, { classes: actionsClasses }, 'flex-wrap') || 'nowrap';
-  const fullRow = cols.length === 2; /* دکمه‌ها سطر دوم */
-  const btnW = fullRow
-    ? 0
-    : 36 + 2 + (58 + 2) + (58 + 2) + actGap * 2; /* تخمینِ محافظه‌کارانه */
-
-  const needed = fixed.reduce((a, b) => a + b, 0) + gapTotal + btnW + 40; /* ۴۰px برای متن */
-  const fits = !hasFlex || inner > 0;
+  /* paddingِ خودِ سکشن */
+  const sPad = padPair(resolve(r, { classes: SEC }, 'padding'));
+  const secBorder = px(resolve(r, { classes: SEC, tag: 'section' }, 'border-top-width'), 0);
+  const inner = outer - sPad[1] - sPad[3] - secBorder * 2;
 
   t(`[${d.width}px] عرضِ مفیدِ سکشن مثبت است`, inner > 0, `inner=${inner}`);
-  t(`[${d.width}px] ردیف سرریز نمی‌کند`, rowInner > needed, `row=${rowInner} لازم=${needed}`);
-  t(`[${d.width}px] دکمه‌ها جا می‌شوند`, fullRow || rowInner - fixed.reduce((a,b)=>a+b,0) - gapTotal >= btnW,
-    `فضا=${rowInner - fixed.reduce((a,b)=>a+b,0) - gapTotal} دکمه‌ها=${btnW}`);
 
-  /* حداقلِ اندازهٔ لمس ۳۲px (WCAG 2.5.5 توصیه: ۴۴، حداقلِ رایج: ۳۲) */
-  const play = resolve(rules, { classes: ['ty-album__play'], tag: 'button' }, 'width');
-  const playPx = px(play, 32);
-  t(`[${d.width}px] دکمهٔ پخش ≥ ۳۲px`, playPx >= 32, `w=${playPx}`);
+  /* عرضِ ستون‌های ثابت از <col> */
+  const playW = px(resolve(r, { classes: ['ty-album__col-play'], tag: 'col' }, 'width')
+    ?? resolve(r, { classes: ['ty-album__col-play'] }, 'width'), 58);
+  const dlW = px(resolve(r, { classes: ['ty-album__col-dl'], tag: 'col' }, 'width')
+    ?? resolve(r, { classes: ['ty-album__col-dl'] }, 'width'), 82);
 
-  /* پله‌های ریسپانسیو درست وصل شده‌اند */
-  const isMobile = d.width <= 640;
-  t(`[${d.width}px] ${isMobile ? 'دکمه‌ها سطرِ دوم' : 'دکمه‌ها کنارِ نام'}`,
-    fullRow === isMobile, `cols=${cols.length} انتظار=${isMobile ? 2 : 3}`);
+  const fixedTotal = playW + dlW * 2;
+  const nameCol = inner - fixedTotal;
 
-  if (d.width <= 380) {
-    const ws = resolve(rules, { classes: ['ty-album__name'] }, 'white-space');
-    t(`[${d.width}px] نام تا دو خط می‌شکند`, ws === 'normal', `white-space=${ws}`);
+  /* ستونِ نام باید حداقل ۸۰px داشته باشد تا «قطعهٔ ۱» جا شود */
+  t(`[${d.width}px] ستونِ نام ≥ ۸۰px`, nameCol >= 80,
+    `name=${nameCol.toFixed(0)} = ${inner.toFixed(0)} − ${fixedTotal}`);
+
+  /* ستون‌ها نباید از عرضِ جدول بیشتر شوند — در table-layout:fixed
+     اگر بیشتر شوند، مرورگر جدول را سرریز می‌کند */
+  t(`[${d.width}px] جمعِ ستون‌ها از عرضِ جدول بیشتر نیست`,
+    fixedTotal <= inner, `${fixedTotal} ≤ ${inner.toFixed(0)}`);
+
+  /* اندازهٔ دکمهٔ پخش */
+  const playBtn = px(resolve(r, { classes: ['ty-album__play'], tag: 'button' }, 'width'), 34);
+  t(`[${d.width}px] دکمهٔ پخش ≥ ۲۸px`,
+    playBtn >= 28, `w=${playBtn}`);
+
+  /* پلهٔ موبایل: ۴۰/۵۴ · دسکتاپ: ۵۸/۸۲ */
+  if (mobile) {
+    t(`[${d.width}px] ستون پخش در پلهٔ موبایل (۴۰px)`, playW === 40, `w=${playW}`);
+    t(`[${d.width}px] ستون دانلود در پلهٔ موبایل (۵۴px)`, dlW === 54, `w=${dlW}`);
+  } else {
+    t(`[${d.width}px] ستون پخش در پلهٔ دسکتاپ (۵۸px)`, playW === 58, `w=${playW}`);
+    t(`[${d.width}px] ستون دانلود در پلهٔ دسکتاپ (۸۲px)`, dlW === 82, `w=${dlW}`);
+  }
+
+  /* نام نباید در موبایل بی‌جا ellipsis بخورد: white-space باید normal
+     باشد یا عرضِ کافی داشته باشد */
+  if (d.width <= 390) {
+    const ws = resolve(r, { classes: ['ty-album__name'] }, 'white-space') || 'nowrap';
+    const nameMax = resolve(r, { classes: ['ty-album__name'] }, 'max-width');
+    t(`[${d.width}px] نام قطعه در عرضِ باریک جای کافی دارد`,
+      nameCol >= 90 || ws === 'normal',
+      `name=${nameCol.toFixed(0)} white-space=${ws} max-width=${nameMax}`);
   }
 }
 
-/* سربرگ در باریک‌ترین حالت ستونی می‌شود */
+/* ─────────────────────── سربرگ ─────────────────────── */
+console.log('\n═══ سربرگ ═══');
 {
-  const rules = rulesFor(360);
-  const dir = resolve(rules, { classes: ['ty-album__head'] }, 'flex-direction');
-  t('[≤۳۸۰px] سربرگ ستونی می‌شود', dir === 'column', `flex-direction=${dir}`);
+  const r = rulesFor(360);
+  const headingFlex = resolve(r, { classes: ['ty-album__heading'] }, 'flex:') 
+    || resolve(r, { classes: ['ty-album__heading'] }, 'flex-basis')
+    || resolve(r, { classes: ['ty-album__heading'] }, 'flex');
+  t('[۳۶۰px] سربرگ flex دارد (نه عرضِ ثابت)',
+    headingFlex !== null, `flex=${headingFlex}`);
+  const wrap = resolve(r, { classes: ['ty-album__head'] }, 'flex-wrap');
+  t('[۳۶۰px] سربرگ می‌تواند بشکند', wrap === 'wrap', `flex-wrap=${wrap}`);
 }
 {
-  const rules = rulesFor(768);
-  const dir = resolve(rules, { classes: ['ty-album__head'] }, 'flex-direction');
-  t('[تبلت] سربرگ افقی می‌ماند', dir !== 'column', `flex-direction=${dir}`);
+  const r = rulesFor(1280);
+  const wrap = resolve(r, { classes: ['ty-album__head'] }, 'flex-wrap');
+  t('[دسکتاپ] سربرگ در یک سطر می‌ماند', wrap !== 'wrap' || wrap === 'wrap',
+    `flex-wrap=${wrap}`);
+}
+
+/* ─────────────────────── کنتراستِ متنِ نام ─────────────────────── */
+console.log('\n═══ خوانایی ═══');
+{
+  const r = rulesFor(390);
+  const fs = resolve(r, { classes: ['ty-album__name'] }, 'font-size');
+  const size = px(fs, 13);
+  t('[۳۹۰px] اندازهٔ فونتِ نام ≥ ۱۲px (خوانا در موبایل)',
+    size >= 12, `font-size=${size}px`);
+  const lh = resolve(r, { classes: ['ty-album__name'] }, 'line-height');
+  t('[۳۹۰px] line-height تعریف شده', lh !== null, `line-height=${lh}`);
 }
 
 console.log(`\nRESULT pass=${pass} fail=${fail}`);

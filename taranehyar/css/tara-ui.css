@@ -456,7 +456,11 @@
 }
 
 .ty-icon-vol {
-	background-image: radial-gradient(circle at 15.5px 9px, currentColor 1.2px, transparent 1.7px);
+	/* v3.18.1 — نقطهٔ موج دوم در ۱۵.۵px بود ولی جعبهٔ آیکون ۱۸px و
+	   کمان تا ۱۵px می‌رفت؛ در اسکرین‌شاتِ واقعی، نقطه بریده دیده شد.
+	   جعبه دو پیکسل بازتر شد و نقطه کمی به داخل آمد. */
+	width: 20px;
+	background-image: radial-gradient(circle at 15px 9px, currentColor 1.2px, transparent 1.7px);
 	background-repeat: no-repeat;
 }
 
@@ -2464,7 +2468,7 @@ body.has-tara-modal { overflow: hidden; }
 	width: auto;
 	padding: 0 12px;
 	border-radius: 999px;
-	font-size: 12px;
+	font-size: 13px;
 	font-weight: 700;
 	background: rgba(255, 255, 255, .10);
 }
@@ -2504,7 +2508,9 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 .ty-video__time {
-	font-size: 11px;
+	/* v3.18.1 — ۱۱px روی دسکتاپ عملاً ناخوانا بود. ۱۳px حداقلِ
+	   راحت برای ارقامِ فارسی است. */
+	font-size: 13px;
 	font-variant-numeric: tabular-nums;
 	color: rgba(255, 255, 255, .78);
 	white-space: nowrap;

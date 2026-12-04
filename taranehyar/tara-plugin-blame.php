@@ -24,13 +24,89 @@
  * بعد از تشخیص حذفش کنید.
  */
 
-$SECRET = 'taranehyar';
-$restore_only = isset( $_GET['restore'] );
-if ( ! isset( $_GET['key'] ) || $SECRET !== (string) $_GET['key'] ) {
+/* =====================================================================
+ * v3.18.1 — قفلِ امنیتیِ این ابزارِ تشخیصی
+ * =====================================================================
+ * مشکل: پیش از این تنها محافظ، یک کلیدِ ثابت و **هاردکدشده** بود:
+ *
+ *     $SECRET = 'taranehyar';
+ *
+ * این کلید در مخزنِ عمومیِ گیت‌هاب است. یعنی هر کسی که نامِ فایل را
+ * حدس بزند (یا از فهرستِ فایل‌های زیپ ببیند) می‌تواند این ابزار را
+ * روی سایتِ زنده اجرا کند. برای tara-plugin-blame.php این یعنی
+ * غیرفعال/فعال‌کردنِ افزونه‌های سایت از راهِ یک درخواستِ GET.
+ *
+ * سه لایهٔ محافظ حالا لازم است — تا وقتی یک لایه شکست، بقیه بندند:
+ *
+ *   ۱) کلید دیگر هاردکد نیست. از ثابتِ `TARA_PROBE_KEY` در
+ *      wp-config.php خوانده می‌شود، یا از فایلِ
+ *      `wp-content/tara-probe.key` (بیرونِ این پوشه).
+ *   ۲) فقط کاربرِ وارد‌شده با مجوزِ `manage_options` (مدیرِ سایت).
+ *      این تنها لایه‌ای است که با حدس‌زدن شکسته نمی‌شود.
+ *   ۳) اگر کلیدی تنظیم نشده باشد، ابزار **کاملاً غیرفعال** است.
+ *
+ * راهِ استفاده:
+ *   در wp-config.php این خط را اضافه کنید (رشتهٔ تصادفیِ بلند):
+ *     define( 'TARA_PROBE_KEY', 'یک-رشتهٔ-تصادفیِ-۶۴-کاراکتری' );
+ *   سپس:  ?key=همان-رشته
+ *   بعد از تشخیص، فایل را حذف کنید.
+ *
+ * اگر وردپرس بار نشود (مثلاً برای اندازه‌گیریِ خطای پیش از بارگذاری)،
+ * فقط بررسیِ کلید انجام می‌شود و لایهٔ ۲ در دسترس نیست — پس کلید
+ * باید واقعاً تصادفی باشد، نه یک واژه.
+ * ===================================================================== */
+function tara_probe_key() {
+	/* ۱) ثابتِ wp-config.php — امن‌ترین جا، بیرونِ کنترلِ گیت */
+	if ( defined( 'TARA_PROBE_KEY' ) && is_string( TARA_PROBE_KEY ) && '' !== TARA_PROBE_KEY ) {
+		return (string) TARA_PROBE_KEY;
+	}
+	/* ۲) فایلِ کلید بیرونِ قالب (wp-content/tara-probe.key) */
+	$candidates = array(
+		dirname( __FILE__, 2 ) . '/tara-probe.key',   // wp-content/tara-probe.key
+		dirname( __FILE__, 3 ) . '/tara-probe.key',   // یک پله بالاتر
+	);
+	foreach ( $candidates as $f ) {
+		if ( is_readable( $f ) ) {
+			$k = trim( (string) file_get_contents( $f ) );
+			if ( '' !== $k ) {
+				return $k;
+			}
+		}
+	}
+	return '';
+}
+
+function tara_probe_deny() {
 	header( 'HTTP/1.1 404 Not Found' );
 	echo 'Not found.';
 	exit;
 }
+
+$SECRET = tara_probe_key();
+
+/* اگر کلیدی تنظیم نشده، ابزار کامل خاموش است — نه با یک پیش‌فرضِ حدس‌زدنی */
+if ( '' === $SECRET ) {
+	tara_probe_deny();
+}
+
+if ( ! isset( $_GET['key'] ) || ! hash_equals( $SECRET, (string) $_GET['key'] ) ) {
+	tara_probe_deny();
+}
+
+/* لایهٔ دوم: فقط مدیرِ وارد‌شده. اگر وردپرس در دسترس است، این شرط
+   الزامی است. اگر وردپرس بار نشده (ابزارِ پیش از بارگذاری)، این
+   بررسی ممکن نیست و به کلیدِ تصادفی تکیه می‌کنیم. */
+if ( ! defined( 'TARA_PROBE_SKIP_CAP' ) ) {
+	$tara_wp_load = dirname( __FILE__ ) . '/wp-load.php';
+	if ( is_readable( $tara_wp_load ) && ! function_exists( 'current_user_can' ) ) {
+		require_once $tara_wp_load;
+	}
+	if ( function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+		tara_probe_deny();
+	}
+}
+
+$restore_only = isset( $_GET['restore'] );
 
 @ini_set( 'display_errors', '0' );
 @ini_set( 'max_execution_time', '900' );

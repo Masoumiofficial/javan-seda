@@ -12,9 +12,13 @@
  */
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { albumFixture } from './album-fixture.mjs';
 
 const css = fs.readFileSync('taranehyar/css/tara-ui.css', 'utf8');
-const section = fs.readFileSync('preview-album/_section.html', 'utf8');
+/* v3.18.1 — سکشن از **کدِ واقعیِ PHP** ساخته می‌شود، نه از
+   `preview-album/_section.html` که در .gitignore است و در checkoutِ
+   تازه وجود ندارد. */
+const section = albumFixture().html;
 
 function build(night) {
   const html = `<!doctype html><html dir="rtl"${night ? ' data-tara-night="1"' : ''}>

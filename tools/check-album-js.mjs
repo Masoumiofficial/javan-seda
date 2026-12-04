@@ -11,9 +11,11 @@
  */
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { albumFixture } from './album-fixture.mjs';
 
 const js = fs.readFileSync('taranehyar/js/tara-player.js', 'utf8');
-const sectionHtml = fs.readFileSync('preview-album/_section.html', 'utf8');
+/* v3.18.1 — فیکسچر از PHPِ واقعی ساخته می‌شود (نه فایلِ گیت‌ایگنور) */
+const sectionHtml = albumFixture().html;
 
 let pass = 0, fail = 0;
 const t = (name, cond, note = '') => {

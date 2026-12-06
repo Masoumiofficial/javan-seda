@@ -47,8 +47,9 @@ add_action( 'admin_post_tara_release_manage', 'tara_release_admin_post' );
 
 function tara_release_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	$page = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
-	$target_user = isset( $_GET['user_id'] ) ? absint( $_GET['user_id'] ) : 0;
+	/* v4.0.0 — tara_get آرایه را رد می‌کند؛ `(int) array()` در PHP ۸ هشدار می‌داد. */
+	$page        = max( 1, tara_get( 'paged', 'int', 1 ) );
+	$target_user = tara_get( 'user_id', 'absint', 0 );
 	$args = array( 'meta_key' => 'tara_artist_requests', 'number' => 50, 'offset' => ( $page - 1 ) * 50, 'orderby' => 'ID', 'order' => 'ASC' );
 	if ( $target_user > 0 ) { $args['include'] = array( $target_user ); }
 	$users = get_users( $args );

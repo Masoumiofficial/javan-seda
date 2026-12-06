@@ -116,7 +116,13 @@ while ( ob_get_level() > 0 ) {
 }
 header( 'Content-Type: text/html; charset=utf-8' );
 
-$TARGET = isset( $_GET['target'] ) ? (string) $_GET['target'] : 'sections';
+/* v4.0.0 — whitelist، مثلِ tara-apex-probe.php */
+$TARGET = isset( $_GET['target'] ) && is_string( $_GET['target'] )
+	? sanitize_key( wp_unslash( $_GET['target'] ) )
+	: 'sections';
+if ( ! in_array( $TARGET, array( 'sections', 'plugins', 'db' ), true ) ) {
+	$TARGET = 'sections';
+}
 
 /* ------------------------------------------------------------------ */
 /* ابزار                                                               */

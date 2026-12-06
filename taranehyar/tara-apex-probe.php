@@ -123,7 +123,15 @@ header( 'X-Accel-Buffering: no' );
 
 $T0     = microtime( true );
 $LAST   = '(شروع)';
-$TARGET = isset( $_GET['target'] ) ? (string) $_GET['target'] : 'apex';
+/* v4.0.0 — whitelist به‌جای (string) خام. مقدار در خروجیِ text/plain
+   چاپ می‌شود و با === مقایسه می‌شد، پس XSS نبود — ولی whitelist
+   هم ساده‌تر است و هم هر مقدارِ ناشناخته را زودتر رد می‌کند. */
+$TARGET = isset( $_GET['target'] ) && is_string( $_GET['target'] )
+	? sanitize_key( wp_unslash( $_GET['target'] ) )
+	: 'apex';
+if ( ! in_array( $TARGET, array( 'apex', 'vip', 'db', 'hty' ), true ) ) {
+	$TARGET = 'apex';
+}
 
 function say( $m ) {
 	global $T0, $LAST;

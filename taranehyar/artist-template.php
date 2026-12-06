@@ -198,18 +198,19 @@ foreach ( tara_artists_chars( $ab_alphabet ) as $ab_char ) {
 	$ab_pos++;
 }
 
-$ab_letter = isset( $_GET['letter'] ) ? sanitize_text_field( wp_unslash( $_GET['letter'] ) ) : '';
+/* v4.0.0 — خواندن از لایهٔ استانداردِ tara_get() به‌جای الگوی دستی.
+   رفتار عیناً همان است: متنِ پاک‌شده، پیش‌فرضِ رشتهٔ خالی. */
+$ab_letter = tara_get( 'letter', 'text', '' );
 $ab_letter = tara_artists_normalize( $ab_letter );
 if ( '' !== $ab_letter && ! isset( $ab_index[ $ab_letter ] ) && '#' !== $ab_letter ) {
 	$ab_letter = '';
 }
 
-$ab_sort = isset( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : 'name';
-if ( ! in_array( $ab_sort, array( 'name', 'songs' ), true ) ) {
-	$ab_sort = 'name';
-}
+/* v4.0.0 — اعتبارسنجی داخلِ تابع، نه بعدش. مقدارِ خارج از فهرست
+   همان‌جا به پیش‌فرض برمی‌گردد. */
+$ab_sort = tara_get( 'sort', 'enum', 'name', array( 'name', 'songs' ) );
 
-$ab_search      = isset( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
+$ab_search      = trim( tara_get( 'q', 'text', '' ) );
 $ab_search_norm = tara_artists_normalize( $ab_search );
 
 /* صفحه‌های ?sort= و ?q= ارزش ایندکس‌شدن ندارند (محتوای تکراری/نتیجه جست‌وجو) */

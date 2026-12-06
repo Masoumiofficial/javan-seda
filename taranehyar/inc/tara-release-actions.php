@@ -258,9 +258,10 @@ function tara_release_wc_paid( $order_id ) {
 
 /** Authorized forced download; the token is looked up in the owner's request, never accepted as a path. */
 function tara_release_download() {
-	$user_id = isset( $_GET['user_id'] ) ? (int) $_GET['user_id'] : 0;
-	$id = isset( $_GET['request_id'] ) && is_string( $_GET['request_id'] ) ? sanitize_text_field( wp_unslash( $_GET['request_id'] ) ) : '';
-	$key = isset( $_GET['file'] ) && is_string( $_GET['file'] ) ? sanitize_key( wp_unslash( $_GET['file'] ) ) : '';
+	/* v4.0.0 — tara_get هم آرایه را رد می‌کند و هم نوع را اعتبارسنجی می‌کند. */
+	$user_id = tara_get( 'user_id', 'int', 0 );
+	$id      = tara_get( 'request_id', 'text', '' );
+	$key     = tara_get( 'file', 'key', '' );
 	if ( ! is_user_logged_in() || $user_id <= 0 || ( get_current_user_id() !== $user_id && ! current_user_can( 'manage_options' ) ) || ! tara_release_file_key_valid( $key ) ) { wp_die( 'دسترسی مجاز نیست.', '', array( 'response' => 403 ) ); }
 	check_admin_referer( 'tara_release_file_' . $user_id . '_' . $id . '_' . $key );
 	$file = null;

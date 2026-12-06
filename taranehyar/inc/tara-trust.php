@@ -544,9 +544,13 @@ if ( ! function_exists( 'tara_trust_admin_notice' ) ) {
 		}
 
 		// تایید دستی: ?tara_fw_ok=<term>&_wpnonce=…
-		if ( isset( $_GET['tara_fw_ok'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$term_id = (int) $_GET['tara_fw_ok']; // phpcs:ignore WordPress.Security.NonceVerification
-			$nonce   = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['_wpnonce'] ) ) : '';
+		/* v4.0.0 — `(int) $_GET[...]` روی آرایه در PHP ۸ هشدار می‌داد.
+		   tara_get آرایه را رد می‌کند و پیش‌فرض (صفر) می‌دهد.
+		   امنیت این‌جا از capability + nonce می‌آید، نه از نوعِ ورودی. */
+		$tara_fw_term = tara_get( 'tara_fw_ok', 'absint', 0 );
+		if ( $tara_fw_term > 0 ) {
+			$term_id = $tara_fw_term;
+			$nonce   = tara_get( '_wpnonce', 'text', '' );
 			if ( $term_id > 0 && wp_verify_nonce( $nonce, 'tara_fw_ok_' . $term_id ) ) {
 					$warnings = tara_follower_warnings();
 				if ( isset( $warnings[ $term_id ] ) ) {

@@ -677,10 +677,10 @@ if ( ! function_exists( 'tara_radio_ajax' ) ) {
 			wp_send_json_error( array( 'message' => 'نشست منقضی شده است. صفحه را دوباره باز کنید.' ), 403 );
 		}
 
-		$taxonomy = isset( $_GET['tax'] ) ? sanitize_key( wp_unslash( $_GET['tax'] ) ) : '';
+		$taxonomy = tara_get( 'tax', 'key', '' );
 		$allowed  = function_exists( 'tara_music_taxonomy_ids' ) ? tara_music_taxonomy_ids() : array();
 		if ( function_exists( 'tara_artist_tax' ) ) { $allowed[] = tara_artist_tax(); }
-		$term_id = isset( $_GET['term'] ) ? absint( $_GET['term'] ) : 0;
+		$term_id = tara_get( 'term', 'absint', 0 );
 		if ( isset( $_GET['tax'] ) || isset( $_GET['term'] ) ) {
 			if ( '' === $taxonomy || ! in_array( $taxonomy, $allowed, true ) || ! $term_id || ! taxonomy_exists( $taxonomy ) ) {
 				wp_send_json_error( array( 'message' => 'آرشیو رادیو نامعتبر است.' ), 400 );
@@ -691,8 +691,10 @@ if ( ! function_exists( 'tara_radio_ajax' ) ) {
 			}
 		}
 
-		$mode   = isset( $_GET['mode'] ) ? sanitize_key( wp_unslash( $_GET['mode'] ) ) : 'mixed';
+		/* v4.0.0 — لیستِ مجاز از همان منبعی می‌آید که قبلاً for-check
+		   می‌شد، ولی حالا اعتبارسنجی داخلِ tara_get() است. */
 		$modes  = tara_radio_modes();
+		$mode   = tara_get( 'mode', 'enum', 'mixed', array_keys( is_array( $modes ) ? $modes : array() ) );
 		if ( ! isset( $modes[ $mode ] ) ) {
 			$mode = 'mixed';
 		}

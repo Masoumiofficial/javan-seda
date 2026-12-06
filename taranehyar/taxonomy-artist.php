@@ -172,10 +172,8 @@ if ( ! function_exists( 'tara_artist_directory_url' ) ) {
 /* ==================================================================================
    ۲) ورودی‌های آدرس (?sort=)
    ================================================================================== */
-$taranehyar_sort = isset( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : 'new';
-if ( ! in_array( $taranehyar_sort, array( 'new', 'old', 'title' ), true ) ) {
-	$taranehyar_sort = 'new';
-}
+/* v4.0.0 — اعتبارسنجی داخلِ tara_get() به‌جای in_array بعدش. */
+$taranehyar_sort = tara_get( 'sort', 'enum', 'new', array( 'new', 'old', 'title' ) );
 
 /* v3.7.3 — ترتیب مستقل برای هر بخش (آهنگ‌ها / آلبوم‌ها / موزیک‌ویدیوها / سایر).
    ?sort_audio=title  ?sort_album=old  ?sort_video=...  ?sort_other=...
@@ -185,12 +183,15 @@ $taranehyar_bucket_keys  = array( 'audio', 'album', 'video', 'other' );
 $taranehyar_sorts        = array();
 $taranehyar_sort_choices = array( 'new', 'old', 'title' );
 foreach ( $taranehyar_bucket_keys as $taranehyar_bk ) {
-	$taranehyar_val = 'new';
-	$taranehyar_get = isset( $_GET[ 'sort_' . $taranehyar_bk ] ) ? sanitize_key( wp_unslash( $_GET[ 'sort_' . $taranehyar_bk ] ) ) : '';
-	if ( in_array( $taranehyar_get, $taranehyar_sort_choices, true ) ) {
-		$taranehyar_val = $taranehyar_get;
-	} elseif ( 'audio' === $taranehyar_bk ) {
+	/* v4.0.0 — کلیدِ داینامیک از یک آرایهٔ ثابت می‌آید (`$taranehyar_bk`)،
+	   پس تزریقِ نامِ پارامتر ممکن نیست. نوعِ enum خودش اعتبارسنجی می‌کند. */
+	$taranehyar_val = tara_get( 'sort_' . $taranehyar_bk, 'enum', '', $taranehyar_sort_choices );
+	if ( '' === $taranehyar_val && 'audio' === $taranehyar_bk ) {
+		/* بخشِ آهنگ‌ها برای سازگاری با لینک‌های قدیمی به ?sort= هم گوش می‌دهد */
 		$taranehyar_val = $taranehyar_sort;
+	}
+	if ( '' === $taranehyar_val ) {
+		$taranehyar_val = 'new';
 	}
 	$taranehyar_sorts[ $taranehyar_bk ] = $taranehyar_val;
 }

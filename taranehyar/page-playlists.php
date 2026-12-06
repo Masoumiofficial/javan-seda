@@ -2,9 +2,12 @@
 /** Template Name: پلی‌لیست‌های ترانه یار */
 get_header();
 $page_url = get_permalink();
-$selected_id = isset( $_GET['list'] ) && is_scalar( $_GET['list'] ) ? absint( $_GET['list'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-$mood_id = isset( $_GET['mood'] ) && is_scalar( $_GET['mood'] ) ? absint( $_GET['mood'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-$number = isset( $_GET['list_page'] ) && is_scalar( $_GET['list_page'] ) ? max( 1, absint( $_GET['list_page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+/* v4.0.0 — `is_scalar` و `absint` دستی جایش را به tara_get داد.
+   رفتار عیناً یکی است: آرایه رد می‌شود، عددِ منفی مثبت می‌شود.
+   (این‌ها فقط پارامترِ نمایش‌اند، نه عملیاتِ تغییردهنده — پس nonce لازم نیست.) */
+$selected_id = tara_get( 'list', 'absint', 0 );
+$mood_id     = tara_get( 'mood', 'absint', 0 );
+$number      = max( 1, tara_get( 'list_page', 'absint', 1 ) );
 $list = $selected_id ? get_post( $selected_id ) : null;
 if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->post_status || ! empty( $list->post_password ) ) ) { $list = null; }
 ?>

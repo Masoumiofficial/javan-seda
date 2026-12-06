@@ -765,6 +765,16 @@ if ( is_readable( $taranehyar_critical ) ) {
 }
 unset( $taranehyar_critical );
 
+/* ۶-الف-۵) لایهٔ استانداردِ ورودی (v4.0.0)
+   `tara_get()` / `tara_post()` — یک جا برای خواندنِ امنِ ورودی، با
+   اعتبارسنجیِ نوع به‌جای پاک‌سازیِ کور. پیش از این ۶۱ جای مختلف
+   `$_GET` را با ۶۱ الگوی متفاوت می‌خواندند. --- */
+$taranehyar_input = TARANEHYAR_DIR . '/inc/tara-input.php';
+if ( is_readable( $taranehyar_input ) ) {
+	require_once $taranehyar_input;
+}
+unset( $taranehyar_input );
+
 /* ۶-ب) ابزارک‌های اختصاصی (خودشان روی widgets_init هوک می‌زنند) */
 $taranehyar_widgets = TARANEHYAR_DIR . '/inc/widgets.php';
 if ( is_readable( $taranehyar_widgets ) ) {

@@ -27,30 +27,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* -------------------------------------------------------------------------
  * ۱) CSS ضروری — درون‌خطی
  * ---------------------------------------------------------------------- */
+if ( ! function_exists( 'tara_night_mode_on' ) ) {
+	/**
+	 * آیا کاربر مود شب را روشن کرده است؟
+	 *
+	 * v4.0.0 — پیش از این ۴٬۵۹۵ بایت قواعدِ مود شب در **هر** صفحه چاپ
+	 * می‌شد، حتی برای کاربرانی که مود شب ندارند. کوکی را
+	 * `js/tara-player.js` می‌گذارد (کنار localStorage که از قبل بود).
+	 * توجه: همان مقدار از localStorage هم خوانده می‌شود، چون کاربرانی
+	 * که از نسخهٔ قبل localStorage دارند هنوز کوکی ندارند.
+	 */
+	function tara_night_mode_on() {
+		$v = isset( $_COOKIE['tara_night'] ) ? $_COOKIE['tara_night'] : '';
+		$on = ( '1' === $v || 'on' === $v );
+		return (bool) apply_filters( 'tara_night_mode_on', $on );
+	}
+}
+
+/*
+ * ضدِ فلشِ مود شب — v4.0.0
+ * ----------------------------------------------------------------------
+ * CSSِ مود شب حالا فقط با کوکی چاپ می‌شود. مشکل: کاربری که مود شب
+ * دارد، صفحه اول با تمِ روشن می‌آید و بعد تیره می‌شود (یک پرشِ رنگی).
+ *
+ * این اسکریپتِ ۳۰۰ بایتی در `wp_head` و **قبل از** هر رنگی اجرا
+ * می‌شود و اگر mtime در localStorage بود ولی کوکی نبود، کوکی را ست
+ * می‌کند و صفحه را دوباره می‌گیرد — یک بار، فقط برای مهاجرت.
+ */
+if ( ! function_exists( 'tara_night_boot' ) ) {
+	function tara_night_boot() {
+		if ( is_admin() ) {
+			return;
+		}
+		?>
+		<script id="tara-night-boot">
+		(function () {
+			try {
+				var d = document.documentElement;
+				var cookieOn = /(?:^|;\s*)tara_night=1(?:;|$)/.test(document.cookie);
+				/* همان کلیدی که js/tara-player.js می‌نویسد */
+				var ls = window.localStorage.getItem('tara-night');
+				if (cookieOn) {
+					d.setAttribute('data-tara-night', '1');
+				} else if (ls === '1' || ls === '0') {
+					/* مهاجرت: localStorage هست ولی کوکی نیست */
+					document.cookie = 'tara_night=' + ls + '; path=/; max-age=31536000; SameSite=Lax';
+					if (ls === '1') {
+						d.setAttribute('data-tara-night', '1');
+						document.location.reload();
+					}
+				}
+			} catch (e) {}
+		})();
+		</script>
+		<?php
+	}
+	add_action( 'wp_head', 'tara_night_boot', 1 );
+}
+
 if ( ! function_exists( 'tara_critical_css' ) ) {
 	function tara_critical_css() {
 		$ui = defined( 'TARANEHYAR_URI' ) ? TARANEHYAR_URI : get_template_directory_uri();
+		$night = tara_night_mode_on();
 		?>
 		<style id="tara-critical-css">
-		/* ---------- مود شب (مستقل از متغیرهای پوسته) ---------- */
-		body.night, html[data-tara-night="1"] body { background: #101014 !important; color: #ecebf3 !important; }
-		body.night #header, html[data-tara-night="1"] #header { background: #17171d !important; }
-		body.night #footer, html[data-tara-night="1"] #footer { background: #0b0b0e !important; }
-		body.night a, html[data-tara-night="1"] a { color: #d9d6ee; }
-		body.night .single_posts, body.night .songs_post, body.night .artist_box_tarlanweb,
-		body.night .related_posts, body.night .single_content_box, body.night .music_box_player,
-		body.night .tarlanweb_side_box, body.night .song_boxs,
-		html[data-tara-night="1"] .single_posts, html[data-tara-night="1"] .songs_post,
-		html[data-tara-night="1"] .artist_box_tarlanweb, html[data-tara-night="1"] .single_content_box,
-		html[data-tara-night="1"] .tarlanweb_side_box, html[data-tara-night="1"] .song_boxs {
-			background: #191920 !important; color: #ecebf3 !important; box-shadow: none !important;
-		}
-		body.night .liner, html[data-tara-night="1"] .liner { border-color: rgba(255, 255, 255, .12) !important; }
-		body.night h1, body.night h2, body.night h3, body.night .songs_title_box a,
-		html[data-tara-night="1"] h1, html[data-tara-night="1"] h2, html[data-tara-night="1"] h3 {
-			color: #f4f2ff !important;
-		}
-
 		/* ---------- کادر جست‌وجوی سربرگ + نتایج زنده ---------- */
 		/* v3.7.7 — کادر جست‌وجو: ساده‌تر و «خاص‌تر»، و هم‌رنگ با مود روشن/تاریک.
 		   قبلا کادر سفید ثابت با دکمه بنفش تمام‌قد بود؛ در مود شب سفید
@@ -76,22 +116,6 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			background: linear-gradient(135deg, #4c1d95, #6d28d9) !important; color: #fff !important;
 			font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px -6px rgba(76, 29, 149, .9); }
 		#searches button:hover { background: #4c1d95 !important; }
-		/* مود شب: شیشه نیمه‌شفاف روی سربرگ تیره */
-		body.night #searches, html[data-tara-night="1"] #searches {
-			border-color: rgba(255, 255, 255, .14) !important;
-			background: rgba(255, 255, 255, .07) !important;
-			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
-		body.night #searches:focus-within, html[data-tara-night="1"] #searches:focus-within {
-			background: rgba(255, 255, 255, .12) !important;
-			border-color: rgba(196, 181, 253, .6) !important;
-			box-shadow: 0 0 0 3px rgba(167, 139, 250, .16); }
-		body.night #searches #lsds, body.night #searches .searchfield,
-		html[data-tara-night="1"] #searches #lsds, html[data-tara-night="1"] #searches .searchfield {
-			background: transparent !important; color: #f4f2ff !important; }
-		body.night #searches #lsds::placeholder, body.night #searches .searchfield::placeholder,
-		html[data-tara-night="1"] #searches #lsds::placeholder,
-		html[data-tara-night="1"] #searches .searchfield::placeholder {
-			color: rgba(255, 255, 255, .55) !important; }
 		@media (max-width: 600px) { #searches { width: 176px; } }
 
 		#tara-search-results { position: absolute; z-index: 100000; top: calc(100% + 10px);
@@ -100,17 +124,6 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			display: none; border: 1px solid #e6e4ef;
 			border-radius: 16px; background: #fff; box-shadow: 0 24px 44px -22px rgba(17, 16, 28, .55);
 			direction: rtl; text-align: right; }
-		body.night #tara-search-results, html[data-tara-night="1"] #tara-search-results {
-			border-color: rgba(255, 255, 255, .12); background: #1c1b24;
-			box-shadow: 0 24px 44px -22px rgba(0, 0, 0, .8); }
-		body.night #tara-search-results .tara-sr__head,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__head {
-			border-color: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .6); }
-		body.night #tara-search-results a.tara-sr__row,
-		html[data-tara-night="1"] #tara-search-results a.tara-sr__row { color: #eee9ff; }
-		body.night #tara-search-results a.tara-sr__row:hover,
-		html[data-tara-night="1"] #tara-search-results a.tara-sr__row:hover {
-			background: rgba(255, 255, 255, .06); }
 		#tara-search-results.is-open { display: block; }
 		#tara-search-results .tara-sr__head { padding: 8px 12px; border-bottom: 1px solid #f1eff8;
 			font-size: 11px; font-weight: 700; color: #6b6a7b; }
@@ -127,22 +140,12 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		/* v3.16.0 — برچسب نوع اثر و دکمه تلاش دوباره در حالت خطا */
 		#tara-search-results .tara-sr__type { display: inline-block; margin-top: 3px; padding: 1px 8px;
 			border-radius: 999px; background: #eef3ff; color: #195adb; font-size: 10.5px; font-weight: 700; }
-		body.night #tara-search-results .tara-sr__type,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__type { background: rgba(25,90,219,.28); color: #c9d8ff; }
 		#tara-search-results .tara-sr__empty--err { color: #7a2c2c; }
-		body.night #tara-search-results .tara-sr__empty--err,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__empty--err { color: #ffbdbd; }
 		#tara-search-results .tara-sr__retry { margin-inline-start: 6px; padding: 3px 10px; border: 1px solid currentColor;
 			border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 		#tara-search-results a.tara-sr__row.is-active,
 		#tara-search-results a.tara-sr__row:hover { background: #f4f1ff; }
-		body.night #tara-search-results a.tara-sr__row.is-active,
-		html[data-tara-night="1"] #tara-search-results a.tara-sr__row.is-active { background: rgba(255, 255, 255, .10); }
 		#tara-search-results .tara-sr__a { color: #615e78; }
-		body.night #tara-search-results .tara-sr__a,
-		body.night #tara-search-results .tara-sr__empty,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__a,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__empty { color: #b9b6cd; }
 
 		/* v3.8.3 — اسکلت لودینگ: تا رسیدن پاسخ، ردیف‌های خاکستری متحرک
 		   با همان ارتفاع نتیجه واقعی، تا کادر نپرد و کاربر بداند چیزی در راه است.
@@ -154,24 +157,16 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			background-size: 220% 100%; animation: tara-sk 1.15s linear infinite; }
 		#tara-search-results .tara-sr__sk--img { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; }
 		#tara-search-results .tara-sr__sk--sm { width: 55%; height: 9px; }
-		body.night #tara-search-results .tara-sr__sk,
-		html[data-tara-night="1"] #tara-search-results .tara-sr__sk {
-			background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.08) 80%);
-			background-size: 220% 100%; }
 		@keyframes tara-sk { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 		@media (prefers-reduced-motion: reduce) {
 			#tara-search-results .tara-sr__sk { animation: none !important; }
 		}
-
 		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
 		.ab-credits.ab-credits { border: 0 !important; border-radius: 0 !important;
 			background: transparent !important; box-shadow: none !important; padding: 0 !important; }
 		.ab-credits.ab-credits .ab-credit { background: transparent !important; }
 		.ab-credits.ab-credits .ab-credit__k { color: #6b7280; font-size: 11px; }
 		.ab-credits.ab-credits .ab-credit__v { color: #16121f; }
-		body.night .ab-credits.ab-credits .ab-credit__v { color: #f2f0ff; }
-		body.night .ab-credits.ab-credits .ab-credit__k { color: rgba(255, 255, 255, .62); }
-
 		/* ---------- چیپ‌های ژانر/حال‌وهوا و ردیف شناسه ---------- */
 		.ty-single-meta { display: flex !important; flex-wrap: wrap; gap: 10px 18px;
 			align-items: center; margin: 10px 0 2px; padding: 0 !important;
@@ -182,20 +177,87 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			color: #4c1d95 !important; font-size: 11.5px; font-weight: 700;
 			line-height: 1.7; text-decoration: none !important; }
 		.ty-chip:hover { background: #efe9ff; }
-		body.night .ty-chip { border-color: #3a3550; background: rgba(255, 255, 255, .07); color: #d9d3ff !important; }
 		.ty-single-meta .ty-chip { font-size: 12px; padding: 5px 13px; }
 		.tarlanweb_post_ft { float: none !important; display: inline-flex; align-items: center;
 			gap: 5px; height: auto; line-height: 1.9; margin: 0 0 0 16px; font-size: 12px; }
 		header .tarlanweb_post_ft i { font-size: 14px; color: #6d28d9; }
-
 		/* ---------- دکمه «بالا» ---------- */
 		.top_page { display: flex !important; align-items: center; justify-content: center;
 			opacity: 0; visibility: hidden; transform: translateY(6px);
 			transition: opacity .2s ease, transform .2s ease, visibility .2s; }
 		.top_page.is-shown { opacity: 1; visibility: visible; transform: none; }
-
 		/* ---------- پلیر: پیام خطای خوانا ---------- */
 		.ty-player__error { color: #b91c1c; font-size: 12px; }
+		<?php if ( $night ) : ?>
+
+		/* ---------- مود شب (مستقل از متغیرهای پوسته) ---------- */
+		body.night, html[data-tara-night="1"] body { background: #101014 !important; color: #ecebf3 !important; }
+		body.night #header, html[data-tara-night="1"] #header { background: #17171d !important; }
+		body.night #footer, html[data-tara-night="1"] #footer { background: #0b0b0e !important; }
+		body.night a, html[data-tara-night="1"] a { color: #d9d6ee; }
+		body.night .single_posts, body.night .songs_post, body.night .artist_box_tarlanweb,
+		body.night .related_posts, body.night .single_content_box, body.night .music_box_player,
+		body.night .tarlanweb_side_box, body.night .song_boxs,
+		html[data-tara-night="1"] .single_posts, html[data-tara-night="1"] .songs_post,
+		html[data-tara-night="1"] .artist_box_tarlanweb, html[data-tara-night="1"] .single_content_box,
+		html[data-tara-night="1"] .tarlanweb_side_box, html[data-tara-night="1"] .song_boxs {
+			background: #191920 !important; color: #ecebf3 !important; box-shadow: none !important;
+		}
+		body.night .liner, html[data-tara-night="1"] .liner { border-color: rgba(255, 255, 255, .12) !important; }
+		body.night h1, body.night h2, body.night h3, body.night .songs_title_box a,
+		html[data-tara-night="1"] h1, html[data-tara-night="1"] h2, html[data-tara-night="1"] h3 {
+			color: #f4f2ff !important;
+		}
+		/* ---------- کادر جست‌وجوی سربرگ + نتایج زنده ---------- */
+		/* مود شب: شیشه نیمه‌شفاف روی سربرگ تیره */
+		body.night #searches, html[data-tara-night="1"] #searches {
+			border-color: rgba(255, 255, 255, .14) !important;
+			background: rgba(255, 255, 255, .07) !important;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+		body.night #searches:focus-within, html[data-tara-night="1"] #searches:focus-within {
+			background: rgba(255, 255, 255, .12) !important;
+			border-color: rgba(196, 181, 253, .6) !important;
+			box-shadow: 0 0 0 3px rgba(167, 139, 250, .16); }
+		body.night #searches #lsds, body.night #searches .searchfield,
+		html[data-tara-night="1"] #searches #lsds, html[data-tara-night="1"] #searches .searchfield {
+			background: transparent !important; color: #f4f2ff !important; }
+		body.night #searches #lsds::placeholder, body.night #searches .searchfield::placeholder,
+		html[data-tara-night="1"] #searches #lsds::placeholder,
+		html[data-tara-night="1"] #searches .searchfield::placeholder {
+			color: rgba(255, 255, 255, .55) !important; }
+		body.night #tara-search-results, html[data-tara-night="1"] #tara-search-results {
+			border-color: rgba(255, 255, 255, .12); background: #1c1b24;
+			box-shadow: 0 24px 44px -22px rgba(0, 0, 0, .8); }
+		body.night #tara-search-results .tara-sr__head,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__head {
+			border-color: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .6); }
+		body.night #tara-search-results a.tara-sr__row,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row { color: #eee9ff; }
+		body.night #tara-search-results a.tara-sr__row:hover,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row:hover {
+			background: rgba(255, 255, 255, .06); }
+		body.night #tara-search-results .tara-sr__type,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__type { background: rgba(25,90,219,.28); color: #c9d8ff; }
+		body.night #tara-search-results .tara-sr__empty--err,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__empty--err { color: #ffbdbd; }
+		body.night #tara-search-results a.tara-sr__row.is-active,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row.is-active { background: rgba(255, 255, 255, .10); }
+		body.night #tara-search-results .tara-sr__a,
+		body.night #tara-search-results .tara-sr__empty,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__a,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__empty { color: #b9b6cd; }
+		body.night #tara-search-results .tara-sr__sk,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__sk {
+			background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.08) 80%);
+			background-size: 220% 100%; }
+		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
+		body.night .ab-credits.ab-credits .ab-credit__v { color: #f2f0ff; }
+		body.night .ab-credits.ab-credits .ab-credit__k { color: rgba(255, 255, 255, .62); }
+		/* ---------- چیپ‌های ژانر/حال‌وهوا و ردیف شناسه ---------- */
+		body.night .ty-chip { border-color: #3a3550; background: rgba(255, 255, 255, .07); color: #d9d3ff !important; }
+		/* ---------- دکمه «بالا» ---------- */
+		/* ---------- پلیر: پیام خطای خوانا ---------- */
+		<?php endif; ?>
 		</style>
 		<?php
 	}

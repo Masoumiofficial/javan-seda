@@ -138,6 +138,41 @@ def out_path(src):
     return src[:-4] + '.min.css'
 
 
+def rebase_urls(css, src, dst):
+    """مسیرهای نسبی url() را برای محل جدید بازنویسی می‌کند.
+
+    چرا لازم است؟  style.css در ریشه url('fonts/x.woff2') دارد که درست
+    است. ولی خروجی‌اش در css/ می‌نشیند و همان مسیر از آن‌جا به
+    css/fonts/x.woff2 اشاره می‌کند — که وجود ندارد. نتیجه: ۴۰۴ و
+    بارنشدنِ فونتِ اصلیِ سایت (باگِ تأییدشدهٔ ۳.۱۹.۰).
+
+    این تابع عمقِ نسبیِ هر دو مسیر را حساب می‌کند و فقط وقتی لازم
+    است پیشوندِ ../ اضافه می‌کند.
+    """
+    if os.path.dirname(src) == os.path.dirname(dst):
+        return css
+
+    src_rel = os.path.dirname(os.path.relpath(src, THEME))   # '' برای ریشه
+    dst_rel = os.path.dirname(os.path.relpath(dst, THEME))   # 'css'
+
+    depth = dst_rel.count(os.sep) + 1 if dst_rel else 0
+    if not depth:
+        return css
+
+    up = '../' * depth
+
+    def fix(m):
+        quote, path = m.group(1), m.group(2)
+        if path.startswith(('data:', 'http:', 'https:', '//', '/', '#')):
+            return m.group(0)
+        if path.startswith('../'):
+            # از قبل نسبی است؛ نسبت به منبع درست بوده، بازنویسی نکن
+            return m.group(0)
+        return 'url(%s%s%s%s)' % (quote, up, path, quote)
+
+    return re.sub(r"url\((['\"]?)([^)'\"]+)\1\)", fix, css)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='فقط گزارشِ تازه‌بودن')
@@ -156,8 +191,8 @@ def main():
             continue
 
         css = io.open(src, encoding='utf-8').read()
-        mini = minify(css)
-        if counts(css) != counts(mini):
+        mini = minify(rebase_urls(css, src, dst))
+        if counts(rebase_urls(css, src, dst)) != counts(mini):
             print('رد شد (ساختار عوض شد): %s  %s != %s' % (os.path.relpath(src, ROOT), counts(css), counts(mini)))
             return 1
         io.open(dst, 'w', encoding='utf-8', newline='').write(mini + '\n')

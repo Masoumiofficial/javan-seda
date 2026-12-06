@@ -625,20 +625,44 @@ if ( ! function_exists( 'tara_artist_views_html' ) ) {
    ۶) ابطال کش — با تغییر رابطه/انتشار/حذف
    ================================================================================== */
 
+if ( ! function_exists( 'tara_artists_list_flush' ) ) {
+	/**
+	 * ابطالِ کشِ فهرستِ هنرمندان (v4.0.0).
+	 *
+	 * `artist-template.php` فهرست را ۱۰ دقیقه کش می‌کند. بدونِ این،
+	 * هنرمندِ تازه تا ۱۰ دقیقه در فهرست دیده نمی‌شد و شمارشِ آهنگ‌ها
+	 * کهنه می‌ماند.
+	 *
+	 * چرا epoch و نه delete_transient؟ چون نامِ transient با epoch
+	 * عوض می‌شود، پس لازم نیست بدانیم چه کلیدهایی وجود دارند —
+	 * همان الگویی که `tara_artist_views_flush` استفاده می‌کند.
+	 */
+	function tara_artists_list_flush() {
+		$next = (int) get_option( 'tara_artists_epoch', 1 ) + 1;
+		update_option( 'tara_artists_epoch', $next, false );
+	}
+}
+
 if ( ! function_exists( 'tara_views_flush_on_terms' ) ) {
 	function tara_views_flush_on_terms() {
 		tara_artist_views_flush();
+		tara_artists_list_flush();
 	}
 }
 add_action( 'set_object_terms', 'tara_views_flush_on_terms' );
 add_action( 'edited_term', 'tara_views_flush_on_terms' );
 add_action( 'delete_term', 'tara_views_flush_on_terms' );
+add_action( 'created_term', 'tara_views_flush_on_terms' );
 
 if ( ! function_exists( 'tara_views_flush_on_post' ) ) {
 	function tara_views_flush_on_post( $post_id ) {
 		$post = get_post( $post_id );
 		if ( $post && 'revision' !== $post->post_type ) {
 			tara_artist_views_flush();
+			/* v4.0.0 — شمارشِ آهنگِ هر هنرمند عوض شده، پس فهرستِ
+			   کش‌شده باید باطل شود. بدونِ این، ستونِ «تعداد آهنگ»
+			   تا ۱۰ دقیقه عددِ قدیمی نشان می‌داد. */
+			tara_artists_list_flush();
 		}
 	}
 }

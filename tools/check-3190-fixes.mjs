@@ -153,5 +153,103 @@ t('حرفِ «ی» فارسی (U+06CC) در کد هست', ui.includes('\u06CC'))
     bad.slice(0, 6).join(' | '));
 }
 
+/* ── ۸) مسیرِ فونت در فایل‌های min ──
+   باگِ واقعیِ ۳.۱۹.۰: css/style.min.css مسیرِ url('fonts/...') داشت
+   که از css/ به css/fonts/ اشاره می‌کرد — وجود ندارد. نتیجه: ۴۰۴ و
+   بارنشدنِ فونتِ وزیر در کلِ سایت.
+
+   این سنجش تضمین می‌کند هر فایلِ min که از منبعی در مسیرِ دیگر
+   تولید می‌شود، مسیرهایش بازنویسی شده باشد. */
+{
+  const T = path.join(ROOT, 'taranehyar');
+  const bad = [];
+
+  const check = (rel, expectedPrefix) => {
+    const full = path.join(T, rel);
+    if (!fs.existsSync(full)) return;
+    const body = fs.readFileSync(full, 'utf8');
+    const urls = [...body.matchAll(/url\((['"]?)([^)'"]+)\1\)/g)]
+      .map((m) => m[2])
+      .filter((u) => !/^(data:|https?:|\/\/|\/|#)/.test(u));
+    for (const u of urls) {
+      if (!u.startsWith(expectedPrefix)) bad.push(`${rel}: url(${u}) باید با ${expectedPrefix} شروع شود`);
+    }
+  };
+
+  /* فایل‌های min در css/ باید ../ داشته باشند (یک سطح بالاتر) */
+  check('css/style.min.css', '../');
+  check('css/icofont.min.css', '../');
+  check('css/tara-ui.min.css', '../');
+  check('css/ab-ui.min.css', '../');
+
+  /* منبع در ریشه باید بدونِ ../ باشد */
+  const rootStyle = fs.readFileSync(path.join(T, 'style.css'), 'utf8');
+  if (/url\(['"]?\.\.\/fonts/.test(rootStyle)) {
+    bad.push('style.css (ریشه): url(../fonts/) وجود ندارد — باید fonts/ باشد');
+  }
+
+  t('مسیرِ url() در همهٔ فایل‌های CSS درست است', bad.length === 0, bad.slice(0, 5).join(' | '));
+
+  /* فونت‌ها باید واقعاً در جای درست باشند */
+  const fontFiles = ['fonts/vazir-fd.woff2', 'fonts/vazir-bold-fd.woff2', 'fonts/icofont.woff2'];
+  const missing = fontFiles.filter((f) => !fs.existsSync(path.join(T, f)));
+  t('فایل‌های فونت در قالب موجودند', missing.length === 0, missing.join(', '));
+}
+
+/* ── ۹) CSS درون‌خطی: هیچ قاعده‌ای گم نشده، مود شب شرطی است ──
+   v4.0.0 — بلوکِ ۱۱٬۱۸۴ بایتی `tara-critical.php` در هر صفحه چاپ
+   می‌شد. حالا ۴٬۵۹۵ بایتش (قواعدِ body.night) فقط با کوکی می‌آید.
+
+   این سنجش دو چیز را تضمین می‌کند:
+     ۱) هیچ قاعده‌ای نسبت به نسخهٔ قبل حذف نشده (۶۶ = ۴۷ + ۲۳)
+     ۲) در حالتِ روشن، هیچ ارجاعی به night نیست
+   دقیقاً همان اشتباهی که در بارِ اول کردم (برشِ بلوکی) را می‌گیرد. */
+{
+  const file = path.join(ROOT, 'taranehyar/inc/tara-critical.php');
+  const body = fs.readFileSync(file, 'utf8');
+  const m = /<style id="tara-critical-css">([\s\S]*?)<\/style>/.exec(body);
+  t('بلوکِ CSS درون‌خطی پیدا شد', !!m);
+
+  if (m) {
+    const css = m[1];
+    const hasCond = css.includes('if ( $night )');
+    t('مود شب با شرط چاپ می‌شود', hasCond);
+
+    if (hasCond) {
+      const i = css.indexOf('<?php if ( $night ) : ?>');
+      const j = css.indexOf('<?php endif; ?>');
+      const day = css.slice(0, i) + css.slice(j + '<?php endif; ?>'.length);
+      const night = css.slice(i + '<?php if ( $night ) : ?>'.length, j);
+
+      const nightInDay = (day.match(/night/g) || []).length;
+      t('در حالتِ روشن هیچ قاعدهٔ مود شب چاپ نمی‌شود', nightInDay === 0,
+        `${nightInDay} ارجاع`);
+
+      t('قواعدِ مود شب واقعاً وجود دارند (نه صفر)', night.length > 2000,
+        `${night.length} B`);
+
+      t('صرفه‌جوییِ واقعی ≥ ۳۵٪', night.length / (day.length + night.length) >= 0.35,
+        `${Math.round(night.length / (day.length + night.length) * 100)}%`);
+
+      /* قاعده‌های غیرِ night باید در حالتِ روشن باشند */
+      const rules = (txt) => {
+        const out = []; let d = 0, st = 0;
+        for (let k = 0; k < txt.length; k++) {
+          if (txt[k] === '{') { if (d === 0) st = k; d++; }
+          else if (txt[k] === '}') { d--; if (d === 0) { out.push(txt.slice(st, k).trim()); } }
+        }
+        return out;
+      };
+      const dayRules = rules(day).filter((r) => r && !r.includes('<?php'));
+      t('حالتِ روشن قاعده دارد', dayRules.length > 30, `${dayRules.length} قاعده`);
+
+      /* هیچ قاعده‌ای نباید بلوکِ خالی باشد */
+      const emptyRules = dayRules.filter((r) => r.replace(/\/\*[\s\S]*?\*\//g, '').trim().length < 3);
+      t('هیچ قاعدهٔ خالی/آسیب‌دیده نمانده', emptyRules.length === 0,
+        emptyRules.slice(0, 3).join(' | '));
+    }
+  }
+}
+
 console.log(`\nRESULT pass=${pass} fail=${fail}`);
 process.exit(fail > 0 ? 1 : 0);

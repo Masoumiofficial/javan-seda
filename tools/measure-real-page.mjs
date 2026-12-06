@@ -151,7 +151,8 @@ async function measure(browser, vp) {
         for (const e of l.getEntries()) {
           if (!e.hadRecentInput) {
             window.__perf.cls += e.value;
-            if (e.value > 0.001) window.__perf.shifts.push({ v: e.value, t: Math.round(e.startTime) });
+            if (e.value > 0.001) window.__perf.shifts.push({ v: +e.value.toFixed(4), t: Math.round(e.startTime),
+              nodes: (e.sources || []).map((s) => ({ tag: s.node && s.node.tagName, cls: s.node && String(s.node.className).slice(0, 40), y: s.previousRect ? Math.round(s.previousRect.y) : null, y2: s.currentRect ? Math.round(s.currentRect.y) : null })) });
           }
         }
       }).observe({ type: 'layout-shift', buffered: true });
@@ -167,9 +168,15 @@ async function measure(browser, vp) {
   });
 
   await tab.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
+  /* فونت‌ها صریحاً منتظر می‌مانیم؛ وگرنه فونتِ دیرآمده یک shift
+     مصنوعی می‌سازد که به صفحه ربطی ندارد. */
+  await tab.evaluate(() => document.fonts.ready.then(() => true)).catch(() => {});
   await sleep(1500);
 
   const perf = await tab.evaluate(() => window.__perf);
+  if (process.env.DEBUG_CLS && perf.shifts.length) {
+    console.log('\n  shifts:', JSON.stringify(perf.shifts, null, 1));
+  }
   const nav = await tab.evaluate(() => {
     const n = performance.getEntriesByType('navigation')[0] || {};
     return {

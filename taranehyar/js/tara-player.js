@@ -1928,6 +1928,13 @@
 			try {
 				window.localStorage.setItem(nightKey, on ? '1' : '0');
 			} catch (error) {}
+			/* v4.0.0 — کوکی هم می‌گذاریم تا PHP بتواند ۴٬۵۹۵ بایت قواعدِ
+			   مود شب را فقط برای همین کاربر چاپ کند، نه برای همه.
+			   localStorage سمتِ کلاینت است و PHP نمی‌بیندش. */
+			try {
+				document.cookie = 'tara_night=' + (on ? '1' : '0') +
+					'; path=/; max-age=31536000; SameSite=Lax';
+			} catch (error) {}
 			document.documentElement.setAttribute('data-tara-night', on ? '1' : '0');
 		};
 

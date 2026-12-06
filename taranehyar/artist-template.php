@@ -300,15 +300,37 @@ $ab_terms = array();
 if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 	$ab_error = new WP_Error( 'no_tax', 'تاکسونومی «' . $ab_taxonomy . '» روی این سایت ثبت نشده است.' );
 } else {
-	$ab_terms = get_terms(
-		array(
-			'taxonomy'   => $ab_taxonomy,
-			'hide_empty' => ! empty( $ab_cfg['hide_empty'] ),
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-			'number'     => 0,
-		)
-	);
+	/* v4.0.0 — کشِ فهرستِ هنرمندان.
+	   ------------------------------------------------------------------
+	   پیش از این `get_terms()` با `number => 0` **همهٔ** هنرمندان را
+	   می‌گرفت، بعد `update_termmeta_cache()` برای همه متا می‌خواند،
+	   بعد ۷ کلیدِ رشته‌ای برای هر ترم در PHP ساخته می‌شد و کلِ آرایه
+	   دو بار sort می‌شد — فقط برای نمایش ۶۰ ردیف.
+
+	   روی سایتی با ۷٬۰۰۰ هنرمند این یعنی یک SELECTِ بی‌LIMIT + یک
+	   کوئریِ متا + آرایه‌ای چند مگابایتی در **هر** بازدید.
+
+	   کش ۱۰ دقیقه‌ای با کلیدِ نسخه‌دار. هر تغییر در تاکسونومی نسخه را
+	   عوض می‌کند، پس invalidation درست است و کشِ کهنه سرو نمی‌شود. */
+	$ab_cache_ver = (int) get_option( 'tara_artists_epoch', 1 );
+	$ab_cache_key = 'tara_artists_' . md5( $ab_taxonomy . '|' . $ab_cache_ver . '|' . (int) ! empty( $ab_cfg['hide_empty'] ) );
+	$ab_terms     = get_transient( $ab_cache_key );
+
+	if ( false === $ab_terms ) {
+		$ab_terms = get_terms(
+			array(
+				'taxonomy'   => $ab_taxonomy,
+				'hide_empty' => ! empty( $ab_cfg['hide_empty'] ),
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+				'number'     => 0,
+			)
+		);
+		if ( ! is_wp_error( $ab_terms ) ) {
+			set_transient( $ab_cache_key, $ab_terms, 10 * MINUTE_IN_SECONDS );
+		}
+	}
+	unset( $ab_cache_key, $ab_cache_ver );
 
 	if ( is_wp_error( $ab_terms ) ) {
 		$ab_error = $ab_terms;
@@ -370,6 +392,21 @@ foreach ( $ab_items as $ab_item ) {
 /* پرکارترین هنرمندان — ردیف لینک‌های سریع (قبل از اعمال فیلترها) */
 $ab_top = array();
 if ( ! empty( $ab_cfg['show_top'] ) ) {
+	/* v4.0.0 — اندازه‌گیری نشان داد الگوریتمِ «n بزرگ‌ترین» کندتر است.
+	   ------------------------------------------------------------------
+	   ایدهٔ اولیه: به‌جای usort کلِ آرایه، فقط n بزرگ‌ترین را نگه دار.
+	   نتیجهٔ واقعی (php-wasm، ۲۰ تکرار):
+
+	     N=  500   usort:  4.4ms   n-largest:  4.7ms   ×۰٫۹
+	     N= 2000   usort:  8.9ms   n-largest: 12.6ms   ×۰٫۷
+	     N= 7000   usort: 28.5ms   n-largest: 44.4ms   ×۰٫۶
+
+	   یعنی بدتر شد. دلیل: usort در C نوشته شده و مقایسه‌هایش تقریباً
+	   رایگان است؛ حلقهٔ PHP با array_splice در هر گام، هزینهٔ
+	   تفسیرِ PHP را چند برابر می‌کند.
+
+	   درس: پیچیدگیِ الگوریتمیک در PHP با ثابتِ بزرگِ مفسر شکست
+	   می‌خورد. اندازه‌گیری، نه تحلیل. برگشت به usort. */
 	$ab_by_count = $ab_items;
 	usort(
 		$ab_by_count,

@@ -1003,6 +1003,10 @@ html.ty-acct-lock { overflow: hidden; }
 	align-items: center;
 	gap: 9px;
 	padding: 9px 11px;
+	/* WCAG 2.5.8: هدفِ لمسی حداقل ۲۴×۲۴px. در چیدمانِ تب‌های افقی
+	   ارتفاع به ۱۶px می‌رسید. min-height ظاهرِ دسکتاپ را عوض نمی‌کند
+	   چون padding از قبل ارتفاعِ بیشتری می‌دهد. */
+	min-height: 24px;
 	border-radius: 11px;
 	font-size: 12.5px;
 	font-weight: 600;
@@ -1346,7 +1350,11 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct-artist__art img { width: 100%; height: 100%; object-fit: cover; }
 .ty-acct-artist__ph { color: var(--ty-accent, #185adb); display: inline-flex; }
-.ty-acct-artist__name { font-size: 12.5px; font-weight: 700; color: inherit; text-decoration: none; }
+/* color صریح است، نه inherit: در حالت شب والد (ty-acct-artist) پس‌زمینهٔ
+   #121826 می‌گیرد ولی رنگِ متن را از body به ارث می‌برد که #5b6472 است
+   ⇒ کنتراست ۲٫۹۶:۱ برای متنِ ۱۲٫۵px. متغیر --ty-text در night تعریف
+   نشده، پس مقدارِ روشن را صریح می‌گذاریم. */
+.ty-acct-artist__name { font-size: 12.5px; font-weight: 700; color: var(--ty-ink, #16121f); text-decoration: none; }
 .ty-acct-artist__name:hover { color: var(--ty-accent, #185adb); }
 .ty-acct-artist__meta { margin: 0; font-size: 10px; color: var(--ty-muted, #5b6472); }
 
@@ -2368,12 +2376,22 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 	.ty-acct__navlink { padding: 7px 9px; gap: 5px; }
 }
 
-/* نسخه شب */
+/* نسخه شب
+   ─ چرا color روشن‌تر شد: #cfd4dd روی پس‌زمینهٔ نیمه‌شفاف
+     rgba(255,255,255,.04) روی #121826 ⇒ #1c222f ⇒ کنتراست ۱٫۴۹:۱.
+     حدِ WCAG برای متنِ ۱۱٫۵px برابر ۴٫۵:۱ است. #eef1f6 روی #1c222f
+     ⇒ ۱۰٫۹:۱. پس‌زمینه هم مات شد تا نتیجه به والد وابسته نباشد. */
 body.night .ty-acct__navlink,
 html[data-tara-night="1"] .ty-acct__navlink {
-	background: rgba(255, 255, 255, 0.04);
-	border-color: rgba(255, 255, 255, 0.12);
-	color: #cfd4dd;
+	background: #1c2434;
+	border-color: rgba(255, 255, 255, 0.14);
+	color: #eef1f6;
+}
+
+/* نامِ هنرمند در حالت شب: --ty-ink در night تعریف نمی‌شود، پس صریح */
+body.night .ty-acct-artist__name,
+html[data-tara-night="1"] .ty-acct-artist__name {
+	color: #eef1f6;
 }
 
 body.night .ty-acct__navlink.is-active,

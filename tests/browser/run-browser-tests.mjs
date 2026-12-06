@@ -132,6 +132,8 @@ const SUITES = [
   { name: 'responsive', file: 'responsive.mjs', label: 'چیدمان در ۵ عرض' },
   { name: 'flicker', file: 'flicker.mjs', label: 'پرشِ چیدمان (CLS)' },
   { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
+  { name: 'contrast-audit', file: 'contrast-audit.mjs', label: 'کنتراستِ WCAG AA (روز/شب)' },
+  { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },
 ];
 
 const results = [];

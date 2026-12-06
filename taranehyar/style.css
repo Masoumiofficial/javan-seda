@@ -1342,7 +1342,12 @@ border: 1px solid transparent;transition: background .2s ease,color .2s ease,bor
 .music_lyrics_more i{font-size: 15px;transition: transform .25s ease;}
 .music_lyrics_more.is-open i{transform: rotate(180deg);}
 .music_lyrics_more:hover,.music_lyrics_more:focus-visible{background: var(--ab-blue);color: #fff;border-color: var(--ab-blue);}
-/* حالت شب با بازنویسی متغیرها در .night انجام می‌شود؛ نیازی به قاعده جداگانه نیست. */
+/* حالت شب با بازنویسی متغیرها در .night انجام می‌شود؛ نیازی به قاعده جداگانه نیست.
+   استثنا: --ab-blue-accent (#4C8BFF) روی --ab-blue-soft (۲۲٪ روی #111
+   ⇒ #121c31) کنتراستِ ۴٫۱۵:۱ می‌دهد، کمی زیرِ ۴٫۵. #A9C7FF روی همان
+   زمینه ⇒ ۹٫۱:۱. فقط در شب، فقط همین دکمه. */
+.night .music_lyrics_more,
+html[data-tara-night="1"] .music_lyrics_more{color: #A9C7FF;}
 @media (max-width: 767px){
 .music_lyrics_head{padding: 13px 12px 12px 12px;}
 .music_lyrics_title{font-size: 15px;}
@@ -1481,7 +1486,11 @@ font-size: 12px;border: unset;background: rgba(167,167,167,0.3);color: #444;padd
 border-radius: 5px;}
 .tarlanweb_post_ft a:hover,#breadcrumbs a:hover{color: var(--ab-blue-accent);}
 .socials_shares,.star_rates{float: left;}
-.socials_shares a{font-size: 24px;margin-right: 10px;width: 22px;height: 22px;line-height: 22px;float: left;}
+/* WCAG 2.5.8: هدفِ لمسیِ آیکون‌های اشتراک ۲۲×۲۲ بود (حد ۲۴×۲۴).
+   padding به‌جای تغییرِ width/height: اندازهٔ آیکون و چیدمانِ شناور
+   دست‌نخورده می‌ماند، فقط ناحیهٔ قابلِ لمس بزرگ‌تر می‌شود.
+   22 + 1px×2 = 24px. margin-right از ۱۰ به ۸ تا فاصلهٔ بصری حفظ شود. */
+.socials_shares a{font-size: 24px;margin-right: 8px;width: 22px;min-width: 24px;min-height: 24px;line-height: 24px;float: left;}
 .socials_shares_box p{float: right;font-size: 15px;font-weight: bold;}
 .kk-star-ratings{display: block !important;}
 .kksr-stars{display: block !important;float: left;}
@@ -1547,6 +1556,14 @@ box-shadow: 0 6px 20px rgba(17,17,17,.08);border-radius: 5px;}
 .night #header{background: var(--ab-head-bg, var(--ab-charcoal)) !important;-webkit-box-shadow: 0 8px 3px -5px #000;-moz-box-shadow: 0 8px 3px -5px #000;box-shadow: 0 8px 3px -5px #000;}
 .night .menu_right .menu-item-has-children:hover::after{color: #fff;}
 .night .music_box_player{background: var(--ab-charcoal);color: #fff;box-shadow: unset;}
+/* دکمهٔ «فهرست» در night: چون .single_content_box پس‌زمینهٔ پلیر را
+   transparent می‌کند، rgba(255,255,255,.07) روی زمینهٔ تیره تقریباً
+   همان زمینه است و متنِ #fff کنتراستِ ۱:۱ می‌داد. پس‌زمینهٔ مات و
+   رنگِ متنِ صریح. */
+.night .album_show_hide,
+.night .music_box_player .album_show_hide,
+html[data-tara-night="1"] .album_show_hide,
+html[data-tara-night="1"] .music_box_player .album_show_hide{background: rgba(255,255,255,.14);color: #fff;border-radius: 6px;}
 .night .disabled{color: #666;}
 .night .music_box_player .progress-box .progress-cell .progress .progress-buffer{background: var(--ab-blue);}
 .night #footer{background: var(--ab-ink);}

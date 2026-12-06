@@ -6,6 +6,9 @@
 .ty-hub__form input,.ty-hub__form select,.ty-hub__form textarea {box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:var(--ab-surface,#fff);color:inherit;font:inherit}
 .ty-hub__btn,.ty-list-more {border:0;border-radius:10px;background:#185adb;color:#fff;padding:10px 16px;cursor:pointer;font:inherit}
 .ty-hub__btn--ghost {background:transparent;color:#185adb;border:1px solid currentColor}
+/* #185adb روی #111111 ⇒ ۳٫۱۷:۱. #6ea8ff روی #111111 ⇒ ۶٫۳:۱. */
+.night .ty-hub__btn--ghost,
+html[data-tara-night="1"] .ty-hub__btn--ghost {color:#6ea8ff}
 .ty-hub__plans,.ty-hub__stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .ty-hub__plan,.ty-hub__stats>div {padding:14px;border:1px solid var(--ab-line,#e6e8ee);border-radius:12px}
 .ty-hub__stats span,.ty-hub__stats b {display:block}

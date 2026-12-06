@@ -36,7 +36,10 @@ const CSS = {
   radio: ['css/tara-radio.css', 'css/ab-ui.css'],
   account: ['css/tara-account.css', 'css/tara-ui.css'],
   playlists: ['css/tara-playlists.css', 'css/ab-ui.css'],
-  hub: ['css/tara-hub.css', 'css/ab-ui.css'],
+  /* hub از تبِ artist در صفحهٔ حساب رندر می‌شود (tara-artisthub.php)،
+     پس tara-account.css هم لازم است — وگرنه .ty-acct__* بی‌استایل
+     می‌مانند و «هدفِ لمسیِ ۲۲px» می‌سازند که در سایت نیست. */
+  hub: ['css/tara-hub.css', 'css/tara-account.css', 'css/ab-ui.css'],
   tax: ['css/tara-tax.css', 'css/ab-ui.css'],
 };
 
@@ -112,24 +115,32 @@ const home = `${head('خانه', [...CSS.base, ...CSS.ui, ...CSS.home])}
 ${foot}`;
 
 /* ── ۲) آرشیوِ هنرمندان ─────────────────────────────────────── */
-const artist = `${head('هنرمندان', [...CSS.base, ...CSS.ui, ...CSS.artist])}
-<main class="ty-archive">
-  <header class="ty-archive__head">
-    <span class="ty-archive__eyebrow">آرشیو</span>
-    <h1>همهٔ هنرمندان</h1>
-    <p class="ty-archive__desc">توضیحِ آرشیو با متنِ بلندتر تا شکستنِ خط سنجیده شود.</p>
-    <p class="ty-archive__count">۲۴۷ هنرمند</p>
-  </header>
-  <div class="ty-artist__sort"><select><option>الفبا</option><option>تازه‌ترین</option></select></div>
-  <div class="ty-archive__list">
-    ${Array.from({ length: 6 }, (_, i) => `
-    <a class="ty-artist__card" href="#">
-      ${img('ty-artist__portrait', 300, 300)}
-      <div class="ty-artist__card-text">
-        <h3 class="ty-artist__name">نامِ هنرمند ${i + 1}</h3>
-        <span class="ty-artist__latin">Artist ${i + 1}</span>
-      </div>
-    </a>`).join('')}
+/* ساختار از artist-template.php استخراج شد: .ab-artists / .ab-artist
+   (نه .ty-artist که مالِ صفحهٔ تکِ هنرمند در taxonomy-artist.php است).
+   نسخهٔ اولِ هارنس این را اشتباه گرفته بود و «سفید روی سفید» می‌ساخت. */
+const artist = `${head('هنرمندان', [...CSS.base, ...CSS.ui])}
+<main class="tarlanweb_center">
+  <div class="ab-artists">
+    <div class="ab-artists__top">
+      <h1 class="ab-artists__intro">همهٔ هنرمندان</h1>
+      <div class="ab-artists__stats"><span>۲۴۷ هنرمند</span></div>
+    </div>
+    <div class="ab-artists__toolbar">
+      ${'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'.split('').map((c, i) => `<a class="ab-artists__chip${i === 0 ? ' is-active' : ''}" href="#">${c}</a>`).join('')}
+    </div>
+    <div class="ab-artists__group">
+      <div class="ab-artists__letter"><span class="ab-artists__letter-char">آ</span></div>
+      <ul class="song_boxs singers_box_tarlanweb ab-artists__grid">
+        ${Array.from({ length: 6 }, (_, i) => `
+        <li class="ab-artist">
+          <a class="ab-artist__link" href="#">
+            <span class="ab-artist__thumb">${img('ab-artist__img', 120, 120)}</span>
+            <span class="ab-artist__name">نامِ هنرمند ${i + 1}</span>
+            <span class="ab-artist__latin">Artist ${i + 1}</span>
+          </a>
+        </li>`).join('')}
+      </ul>
+    </div>
   </div>
 </main>
 ${foot}`;
@@ -262,33 +273,57 @@ const tax = `${head('آرشیو', [...CSS.base, ...CSS.ui, ...CSS.tax])}
 ${foot}`;
 
 
-/* ── ۹) صفحهٔ ترانه (پخش‌کننده + فهرستِ پخش) ─────────────────── */
-const song = `${head('ترانه', [...CSS.base, ...CSS.ui, ...CSS.radio])}
-<main class="single_content_box">
-  <div class="music_box_player">
-    <div class="info-box">
-      <div class="track-info-box"><h1>نامِ ترانه</h1><span>نامِ هنرمند</span></div>
-      <div class="progress-box"><div class="progress"></div></div>
-      <button class="prev-track-btn">‹</button>
-      <button class="play-pause-btn">▶</button>
-      <button class="next-track-btn">›</button>
-      <button class="album_show_hide">فهرست</button>
-    </div>
-    <div class="play-list">
-      ${Array.from({ length: 5 }, (_, i) => `
-      <div class="play-list-row">
-        <button class="small-toggle-btn"><span class="small-play-btn"></span></button>
-        <span class="track-number">${i + 1}</span>
-        <div class="track-title"><a class="playlist-track" href="#">نامِ ترانهٔ شمارهٔ ${i + 1}</a></div>
-      </div>`).join('')}
-    </div>
-  </div>
-  <div class="single_posts">
-    <article class="songs_post">${img('', 400, 300)}<h2>متنِ ترانه</h2></article>
-  </div>
-  <div class="dl_links_box">
-    <a class="dl_link_128" href="#">دانلود ۱۲۸</a>
-    <a class="dl_links_320" href="#">دانلود ۳۲۰</a>
+/* ── ۹) صفحهٔ ترانه ─────────────────────────────────────────── */
+/* ساختار از single.php استخراج شد. نسخهٔ اولِ هارنس .music_box_player
+   و .play-list و .previous-track-btn داشت که **در هیچ فایلِ PHPای
+   رندر نمی‌شوند** — یعنی ساختارِ خیالی بود و «۴ هدفِ لمسیِ کوچک»
+   می‌ساخت که در سایت وجود ندارند. کلاس‌های زیر واقعاً در single.php
+   هستند: single_content_box · single_posts · dl_links_box ·
+   dl_linksv_box · music_lyrics_text · ty-single-meta · socials_shares. */
+const song = `${head('ترانه', [...CSS.base, ...CSS.ui, ...CSS.home])}
+<main class="tarlanweb_center">
+  <div class="single_content_box">
+    <article class="single_posts tarlanweb_post_box">
+      <h1 class="songs_title_box">نامِ ترانه</h1>
+      <div class="ty-single-meta">
+        <span><i class="icofont-clock-time"></i> ۱۴۰۵/۰۷/۲۳</span>
+        <span><i class="icofont-eye-alt"></i> ۱۲٬۳۴۵ بازدید</span>
+        <span><i class="icofont-comment"></i> ۳۲ نظر</span>
+      </div>
+      <figure>${img('ty-cover', 600, 600)}</figure>
+      <div class="music_lyrics_box">
+        <h2 class="music_lyrics_title">متنِ ترانه</h2>
+        <div class="music_lyrics_text is-folded">
+          <p>${'متنِ نمونهٔ ترانه برای سنجشِ طولِ خط و رِسپانسیو. '.repeat(8)}</p>
+        </div>
+        <button class="music_lyrics_more">بیشتر</button>
+      </div>
+      <div class="dl_title">دانلودِ ترانه</div>
+      <div class="dl_links_box">
+        <a class="dl_link_128 ty-download-link" href="#">دانلود ۱۲۸</a>
+        <a class="dl_links_320 ty-download-link" href="#">دانلود ۳۲۰</a>
+      </div>
+      <div class="dl_title">دانلودِ ویدیو</div>
+      <div class="dl_linksv_box">
+        <ul>
+          <li><a class="ty-download-link ty-download-link--video" href="#">دانلود ویدیو ۱۰۸۰</a></li>
+          <li><a class="ty-download-link ty-download-link--video" href="#">دانلود ویدیو ۷۲۰</a></li>
+        </ul>
+      </div>
+      <div class="socials_shares_box single_posts">
+        <div class="socials_shares">
+          <a href="#" aria-label="تلگرام"><i class="icofont-paper-plane"></i></a>
+          <a href="#" aria-label="فیسبوک"><i class="icofont-facebook"></i></a>
+        </div>
+      </div>
+      <div class="tara-tags-box single_posts"><span>پاپ</span><span>عاشقانه</span></div>
+      <div class="tarlanweb_post_ft">نویسنده: تحریریه</div>
+    </article>
+    <aside class="single_posts_right">
+      <div class="single_posts related_posts"><h3>ترانه‌های مرتبط</h3>
+        ${Array.from({ length: 3 }, (_, i) => `<a href="#">ترانهٔ مرتبط ${i + 1}</a>`).join('')}
+      </div>
+    </aside>
   </div>
 </main>
 ${foot}`;

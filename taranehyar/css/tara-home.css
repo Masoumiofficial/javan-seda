@@ -326,7 +326,10 @@
 /* ---- فهرست اخبار ---- */
 .tara-news-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	/* min() به‌جای ۲۶۰px ثابت: در عرض‌های زیرِ ۲۶۰ (Galaxy Fold بسته)
+	   گرید نمی‌توانست کوچک‌تر شود و ۱۰px سرریز می‌کرد. با min() ستون
+	   هرگز از ظرف بزرگ‌تر نمی‌شود. */
+	grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
 	gap: 12px;
 	margin: 0;
 	padding: 0;

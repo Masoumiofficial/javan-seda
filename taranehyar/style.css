@@ -2930,7 +2930,7 @@ html{-webkit-text-size-adjust: 100%;text-size-adjust: 100%}
    بلوک تمام‌عرض روی هم می‌چینند — یعنی در مرورگر خیلی قدیمی هم نمی‌شکند. */
 .song_boxs_posts ul{display: grid;grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));gap: var(--ab-gap);margin: 0;padding: 0;list-style: none}
 .song_boxs_posts ul li{width: auto;float: none;padding: 0;margin: 0;min-width: 0}
-.vip_img_box ul{display: grid;grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));gap: var(--ab-gap);margin: 0;padding: 0}
+.vip_img_box ul{display: grid;grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));gap: var(--ab-gap);margin: 0;padding: 0}
 .vip_img_box ul li{width: auto;float: none;padding: 0;margin: 0}
 
 /* ۳) ریتم بخش‌ها */

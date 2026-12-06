@@ -131,6 +131,7 @@ const SUITES = [
   { name: 'real-player', file: 'real-player.mjs', label: 'رفتارِ پلیر (۶۶ سنجش)' },
   { name: 'responsive', file: 'responsive.mjs', label: 'چیدمان در ۵ عرض' },
   { name: 'flicker', file: 'flicker.mjs', label: 'پرشِ چیدمان (CLS)' },
+  { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
 ];
 
 const results = [];

@@ -430,7 +430,9 @@
    ====================================================================== */
 .ty-artist__grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	/* min() به‌جای ۳۰۰px ثابت: در ۲۵۰px گرید ۶۵px سرریز می‌کرد
+	   (کارت ۳۰۰px بود، صفحه ۲۵۰px). */
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 	gap: 16px;
 	margin: 18px 0;
 	align-items: start;

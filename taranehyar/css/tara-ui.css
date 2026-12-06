@@ -4055,7 +4055,7 @@ html[data-tara-night="1"] .ty-bot-song__note {
    ====================================================================== */
 .dl_links_box {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
 	gap: 10px;
 	margin: 16px 0 8px;
 	text-align: start;
@@ -4145,7 +4145,7 @@ html[data-tara-night="1"] .ty-bot-song__note {
 .dl_linksv_box { margin: 10px 0 16px; }
 .dl_linksv_box ul {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
 	gap: 10px;
 	margin: 0;
 	padding: 0;

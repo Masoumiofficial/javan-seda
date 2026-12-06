@@ -1,0 +1,137 @@
+[
+  {
+    "file": "account.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "account.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "account.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "artist-archive.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "artist-archive.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "artist-archive.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "artist-single.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "artist-single.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "artist-single.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "home.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "home.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "home.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "hub.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "hub.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "hub.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "playlists.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "playlists.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "playlists.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "radio.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "radio.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "radio.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "song.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "song.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "song.html",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "taxonomy.html",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "taxonomy.html",
+    "width": 768,
+    "overflow": 0
+  },
+  {
+    "file": "taxonomy.html",
+    "width": 1440,
+    "overflow": 0
+  }
+]

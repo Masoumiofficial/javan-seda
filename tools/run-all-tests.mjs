@@ -34,6 +34,7 @@ const SUITES = [
   { name: 'album-js',             kind: 'node', file: 'tools/check-album-js.mjs' },
   { name: 'album-responsive',     kind: 'node', file: 'tools/check-album-responsive.mjs' },
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
+  { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
 ];
 
 const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };

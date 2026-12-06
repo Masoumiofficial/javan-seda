@@ -2,7 +2,7 @@
 /* ---------------------------------------------------------------------------
    v3.4.1 — «کنترل رابط» (inc/ab-controls.php)
    گزینه‌های تنظیمات قالب (بخش «کنترل رابط») + اولویت define() در wp-config.php.
-   این include باید پیش از بقیۀ لایه‌ها بیاید، چون آن‌ها توابع همین فایل را صدا می‌زنند.
+   این include باید پیش از بقیهی لایه‌ها بیاید، چون آن‌ها توابع همین فایل را صدا می‌زنند.
    ------------------------------------------------------------------------- */
 $_tara_controls = trailingslashit( get_template_directory() ) . 'inc/ab-controls.php';
 if ( is_readable( $_tara_controls ) ) {
@@ -11,8 +11,8 @@ if ( is_readable( $_tara_controls ) ) {
 unset( $_tara_controls );
 /* ---------------------------------------------------------------------------
    v3.4.7 — «نامک یکتای هنرمند» (inc/ab-tax-artist.php)
-   تاکسونومی خواننده‌ها در مادر singer است ولی بقیۀ پروژه artist را به کار می‌برد
-   (فیلد ACFِ artist، کلاس‌های ab-artist__*، فایل artist-template.php). این لایه
+   تاکسونومی خواننده‌ها در مادر singer است ولی بقیهی پروژه artist را به کار می‌برد
+   (فیلد ACF artist، کلاس‌های ab-artist__*، فایل artist-template.php). این لایه
    همان داده را زیر نامک artist می‌برد و نامک قدیمی را پنهان نگه می‌دارد.
    باید پیش از لایه‌های دیگر بیاید چون آن‌ها توابعش را صدا می‌زنند.
    خاموشی کامل:  define( 'TARA_ARTIST_TAX', false );  در wp-config.php
@@ -24,8 +24,8 @@ if ( is_readable( $_tara_artist_tax ) ) {
 unset( $_tara_artist_tax );
 
 /* ---------------------------------------------------------------------------
-   v3.5.2 — «دادهٔ هنرمند» (inc/ab-artist-fields.php)
-   خواندنِ یکدستِ کلیدهای موجودِ هنرمند (aimg2, afacebook, …, ab_bio_short,
+   v3.5.2 — «دادهی هنرمند» (inc/ab-artist-fields.php)
+   خواندن یکدست کلیدهای موجود هنرمند (aimg2, afacebook, …, ab_bio_short,
    ab_bio_post) با ترتیب «ACF → term meta»، به‌همراه مجموع بازدید آثار.
    باید پیش از فرم‌های پیشخوان و پیش از قالب‌ها بیاید.
    ------------------------------------------------------------------------- */
@@ -37,7 +37,7 @@ unset( $_tara_artist_fields );
 
 /* ---------------------------------------------------------------------------
    v3.5.2 — «فرم‌های پیشخوان» (inc/ab-terms-admin.php + inc/ab-post-artist.php)
-   فیلدهای هنرمند و توضیح کوتاه/کامل دسته، جست‌وجوی AJAX و جعبهٔ «هنرمندِ اثر».
+   فیلدهای هنرمند و توضیح کوتاه/کامل دسته، جست‌وجوی AJAX و جعبهی «هنرمند اثر».
    این فایل‌ها فقط هوک ثبت می‌کنند؛ اگر نبودند قالب مثل قبل کار می‌کند.
    ------------------------------------------------------------------------- */
 $_tara_terms_admin = trailingslashit( get_template_directory() ) . 'inc/ab-terms-admin.php';
@@ -62,8 +62,8 @@ if ( is_readable( $_tara_cat_desc ) ) {
 unset( $_tara_cat_desc );
 
 /* ---------------------------------------------------------------------------
-   v3.5.3 — «کارتِ هنرمند» (inc/ab-artist-cards.php)
-   ریل «هنرمندان منتخب» صفحهٔ اصلی: همان لایهٔ ماتِ کارت‌های آهنگ + مجموع بازدید.
+   v3.5.3 — «کارت هنرمند» (inc/ab-artist-cards.php)
+   ریل «هنرمندان منتخب» صفحهی اصلی: همان لایهی مات کارت‌های آهنگ + مجموع بازدید.
    فقط خواندنی است و هیچ کلید/تنظیمی را عوض نمی‌کند؛ اگر نبود، اسلایدر مثل قبل است.
    ------------------------------------------------------------------------- */
 $_tara_artist_cards = trailingslashit( get_template_directory() ) . 'inc/ab-artist-cards.php';
@@ -73,8 +73,8 @@ if ( is_readable( $_tara_artist_cards ) ) {
 unset( $_tara_artist_cards );
 
 /* ---------------------------------------------------------------------------
-   v3.5.3 — «متای صفحهٔ اصلی» (inc/ab-home-meta.php)
-   عنوان متا و توضیحات متای صفحهٔ اصلی از «تنظیمات قالب → صفحه اصلی» می‌آید.
+   v3.5.3 — «متای صفحهی اصلی» (inc/ab-home-meta.php)
+   عنوان متا و توضیحات متای صفحهی اصلی از «تنظیمات قالب → صفحه اصلی» می‌آید.
    اگر خالی باشد، رفتار ۳.۵.۲ (نام سایت / توضیح کوتاه) حفظ می‌شود.
    ------------------------------------------------------------------------- */
 $_tara_home_meta = trailingslashit( get_template_directory() ) . 'inc/ab-home-meta.php';
@@ -85,7 +85,7 @@ unset( $_tara_home_meta );
 
 /* ---------------------------------------------------------------------------
    v3.5.4 — «دیدگاه‌ها» (inc/ab-comments.php)
-   صفحه‌بندیِ استانداردِ وردپرس روی فرانت + ناوبریِ شماره‌دار و شمارشِ فارسی.
+   صفحه‌بندی استاندارد وردپرس روی فرانت + ناوبری شماره‌دار و شمارش فارسی.
    تعداد در «تنظیمات قالب → کنترل رابط» است؛ خاموشی: TARA_COMMENT_PAGING.
    ------------------------------------------------------------------------- */
 $_tara_comments = trailingslashit( get_template_directory() ) . 'inc/ab-comments.php';
@@ -97,8 +97,8 @@ $_tara_more_comments = trailingslashit( get_template_directory() ) . 'inc/tara-c
 if ( is_readable( $_tara_more_comments ) ) { require_once $_tara_more_comments; }
 unset( $_tara_more_comments );
 
-/* اگر لایۀ بالا روی سرور نبود، همه‌چیز دقیقاً مثل قبل کار می‌کند: نامک singer
-   و آدرسِ همان صفحۀ «همهٔ خواننده‌ها». (هیچ فایلی به تنهایی نمی‌تواند بشکند.) */
+/* اگر لایهی بالا روی سرور نبود، همه‌چیز دقیقا مثل قبل کار می‌کند: نامک singer
+   و آدرس همان صفحهی «همهی خواننده‌ها». (هیچ فایلی به تنهایی نمی‌تواند بشکند.) */
 if ( ! function_exists( 'tara_artist_tax' ) ) {
 	function tara_artist_tax() {
 		return 'singer';
@@ -132,7 +132,7 @@ if ( ! function_exists( 'tara_artist_term_link' ) ) {
 	}
 }
 if ( ! function_exists( 'tara_artists_index_url' ) ) {
-	/** فالبک — لایۀ inc/ab-tax-artist.php این را با نسخهٔ کش‌دار جایگزین می‌کند */
+	/** فالبک — لایهی inc/ab-tax-artist.php این را با نسخهی کش‌دار جایگزین می‌کند */
 	function tara_artists_index_url() {
 		$opt = function_exists( 'ot_get_option' ) ? trim( (string) ot_get_option( 'arti_url', '' ) ) : '';
 		if ( '' !== $opt && preg_match( '#^https?://#i', $opt ) ) {
@@ -151,8 +151,8 @@ if ( ! function_exists( 'tara_artists_index_url' ) ) {
 	}
 }
 /* ---------------------------------------------------------------------------
-   v3.4.3 — پوستۀ صفحۀ «تنظیمات قالب» (فقط پیشخوان؛ inc/ab-admin-ui.php)
-   این فایل روی صفحۀ سایت هیچ چیزی چاپ نمی‌کند؛ اگر نبود، همه‌چیز مثل قبل.
+   v3.4.3 — پوستهی صفحهی «تنظیمات قالب» (فقط پیشخوان؛ inc/ab-admin-ui.php)
+   این فایل روی صفحهی سایت هیچ چیزی چاپ نمی‌کند؛ اگر نبود، همه‌چیز مثل قبل.
    ------------------------------------------------------------------------- */
 $_tara_admin_ui = trailingslashit( get_template_directory() ) . 'inc/ab-admin-ui.php';
 if ( is_admin() && is_readable( $_tara_admin_ui ) ) {
@@ -160,43 +160,43 @@ if ( is_admin() && is_readable( $_tara_admin_ui ) ) {
 }
 unset( $_tara_admin_ui );
 /* ---------------------------------------------------------------------------
-   لایهٔ ایمنی «سایدبار / ابزارک نوشته‌ها» (v3.0.2)
+   لایهی ایمنی «سایدبار / ابزارک نوشته‌ها» (v3.0.2)
    اگر این include حذف شود، ناحیه‌های left_side / left_side2 / left_side1
-   فقط به فایل رمزنگاری‌شدهٔ functions.php وابسته می‌مانند.
+   فقط به فایل رمزنگاری‌شدهی functions.php وابسته می‌مانند.
    ------------------------------------------------------------------------- */
 $_tara_sidebars = trailingslashit( get_template_directory() ) . 'inc/ab-sidebars.php';
 if ( is_readable( $_tara_sidebars ) ) {
 	require_once $_tara_sidebars;
 }
 unset( $_tara_sidebars );
-/* v3.1.2 — لایهٔ «اخبار روز»: فقط تابع/شورت‌کد [ab_news] را تعریف می‌کند (بدون هوکِ رندر) */
+/* v3.1.2 — لایهی «اخبار روز»: فقط تابع/شورت‌کد [ab_news] را تعریف می‌کند (بدون هوک رندر) */
 $_tara_news = trailingslashit( get_template_directory() ) . 'inc/ab-news-ticker.php';
 if ( is_readable( $_tara_news ) ) {
 	require_once $_tara_news;
 }
 unset( $_tara_news );
-/* v3.1.4 — لایۀ «دیده‌شدن» (meta description + og:/twitter: + BreadcrumbList + wp_robots)
+/* v3.1.4 — لایهی «دیده‌شدن» (meta description + og:/twitter: + BreadcrumbList + wp_robots)
    برای خاموش‌کردن همه:  define( 'TARA_SEO', false );  در wp-config.php */
 $_tara_seo = trailingslashit( get_template_directory() ) . 'inc/ab-seo.php';
 if ( is_readable( $_tara_seo ) ) {
 	require_once $_tara_seo;
 }
 unset( $_tara_seo );
-/* v3.1.3 — لایۀ «بایتِ سرعت»: defer / preload فونت / حذف بارِ <head> / lazy تصاویر + گزارش perf.
+/* v3.1.3 — لایهی «بایت سرعت»: defer / preload فونت / حذف بار <head> / lazy تصاویر + گزارش perf.
    برای خاموش‌کردن همه:  define( 'TARA_PERF', false );  در wp-config.php */
 $_tara_perf = trailingslashit( get_template_directory() ) . 'inc/ab-perf.php';
 if ( is_readable( $_tara_perf ) ) {
 	require_once $_tara_perf;
 }
 unset( $_tara_perf );
-/* v3.2.0 — لایۀ «باکس اجتماعیِ صفحهٔ پست + نوارِ چسبانِ پخش» (inc/ab-post-extras.php).
-   خاموشی کامل:  define( 'TARA_POST_EXTRAS', false );  ·  فقط نوارِ پخش:  define( 'TARA_STICKY_PLAYER', false ); */
+/* v3.2.0 — لایهی «باکس اجتماعی صفحهی پست + نوار چسبان پخش» (inc/ab-post-extras.php).
+   خاموشی کامل:  define( 'TARA_POST_EXTRAS', false );  ·  فقط نوار پخش:  define( 'TARA_STICKY_PLAYER', false ); */
 $_tara_extras = trailingslashit( get_template_directory() ) . 'inc/ab-post-extras.php';
 if ( is_readable( $_tara_extras ) ) {
 	require_once $_tara_extras;
 }
 unset( $_tara_extras );
-/* v3.2.1 — لایۀ «شناسنامۀ آهنگ» (inc/ab-credits.php) — ردیف‌های آهنگساز/ترانه‌سرا/تنظیم/میکس/تولید.
+/* v3.2.1 — لایهی «شناسنامهی آهنگ» (inc/ab-credits.php) — ردیف‌های آهنگساز/ترانه‌سرا/تنظیم/میکس/تولید.
    خاموشی:  define( 'TARA_CREDITS', false );  ·  فقط کادر ویرایش:  define( 'TARA_CREDITS_METABOX', false ); */
 $_tara_credits = trailingslashit( get_template_directory() ) . 'inc/ab-credits.php';
 if ( is_readable( $_tara_credits ) ) {
@@ -205,9 +205,9 @@ if ( is_readable( $_tara_credits ) ) {
 unset( $_tara_credits );
 
 
-/* v3.1.0 — لایهٔ سازگاری ACF: فقط وقتی ACF فعال نباشد توابع را تعریف می‌کند
-   و از خطای کشندهٔ «Call to undefined function get_field()» در single.php جلوگیری می‌کند. */
-/* v3.3.0 — لایۀ شیشه‌ای (css/ab-glass.css) : فقط پوسته؛ خاموشی:  define( 'TARA_GLASS_UI', false ); */
+/* v3.1.0 — لایهی سازگاری ACF: فقط وقتی ACF فعال نباشد توابع را تعریف می‌کند
+   و از خطای کشندهی «Call to undefined function get_field()» در single.php جلوگیری می‌کند. */
+/* v3.3.0 — لایهی شیشه‌ای (css/ab-glass.css) : فقط پوسته؛ خاموشی:  define( 'TARA_GLASS_UI', false ); */
 $_tara_glass = trailingslashit( get_template_directory() ) . 'inc/ab-glass.php';
 if ( is_readable( $_tara_glass ) ) {
 	require_once $_tara_glass;
@@ -218,7 +218,7 @@ if ( is_readable( $_tara_acf ) ) {
 	require_once $_tara_acf;
 }
 unset( $_tara_acf );
-/* v3.3.8 — گاردِ لایۀ UI (css/ab-ui.css را فقط اگر مارکر از style.css رفت enqueue می‌کند) */
+/* v3.3.8 — گارد لایهی UI (css/ab-ui.css را فقط اگر مارکر از style.css رفت enqueue می‌کند) */
 $_tara_uiguard = function_exists( 'locate_template' ) ? locate_template( 'inc/ab-ui-guard.php' ) : trailingslashit( get_template_directory() ) . 'inc/ab-ui-guard.php';
 if ( $_tara_uiguard && is_readable( $_tara_uiguard ) ) {
 	require_once $_tara_uiguard;
@@ -227,10 +227,10 @@ unset( $_tara_uiguard );
 add_theme_support( 'post-thumbnails' );
 if ( function_exists( 'add_theme_support' ) ) { /* v3.3.8 — مارک‌اپ مدرن برای فرم/گالری/کپشن و حذف type از enqueueها */
 	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
-	/* v3.5.3 — عنوانِ استاندارد: تا ۳.۵.۲ در header.php دستی چاپ می‌شد و برای صفحهٔ اصلی
-	   همیشه فقط نام سایت بود (نه فیلدِ قابل ویرایش، نه سازگاری با افزونهٔ سئو). حالا
-	   `document_title_parts` مرجع است و inc/ab-home-meta.php فقط صفحهٔ اصلی را بازنویسی
-	   می‌کند؛ بقیهٔ صفحه‌ها همان عنوانِ وردپرس را می‌گیرند. */
+	/* v3.5.3 — عنوان استاندارد: تا ۳.۵.۲ در header.php دستی چاپ می‌شد و برای صفحهی اصلی
+	   همیشه فقط نام سایت بود (نه فیلد قابل ویرایش، نه سازگاری با افزونهی سئو). حالا
+	   `document_title_parts` مرجع است و inc/ab-home-meta.php فقط صفحهی اصلی را بازنویسی
+	   می‌کند؛ بقیهی صفحه‌ها همان عنوان وردپرس را می‌گیرند. */
 	add_theme_support( 'title-tag' );
 }
 if (function_exists('add_image_size')){
@@ -241,7 +241,7 @@ add_image_size( 'thumb2x', 380, 380, true); /* v3.3.8 — برای srcset/دست
 add_image_size( 'thumb1', 640, 360, true);
 add_image_size( 'tara-og', 1200, 630, true); /* v3.8.0 — تصویر کارت شبکه‌های اجتماعی (OG/Twitter) */
 add_image_size( 'tara-vip', 1920, 840, true); /* v3.8.3 — بنر اسلایدر ویژه، نسبت ۱۶:۷ */
-add_image_size( 'ab_cover', 500, 500, true); /* v3.4.5 — کادر کاور پست؛ برای آپلودهای تازه فایل ۵۰۰² می‌سازد (برای بقیه fallback خودِ وردپرس) */
+add_image_size( 'ab_cover', 500, 500, true); /* v3.4.5 — کادر کاور پست؛ برای آپلودهای تازه فایل ۵۰۰² می‌سازد (برای بقیه fallback خود وردپرس) */
 } ?>
 <?php
 function shapeSpace_script_loader_tag($tag, $handle, $src) {
@@ -269,7 +269,7 @@ $args = array(
 'id'            => 'left_side',
 'class'         => 'leftside',
 'name'          => 'سایدبار نوشته‌ها — بالا (single.php)',
-'description'   => 'ابزارک‌های بالای ستون چپ صفحهٔ نوشته/آهنگ را اینجا بگذارید. شناسه: left_side',
+'description'   => 'ابزارک‌های بالای ستون چپ صفحهی نوشته/آهنگ را اینجا بگذارید. شناسه: left_side',
 'before_widget' => '<aside id="%1$s" class="related_posts %2$s">',
 'before_title'  => '<h3 class="tarlanweb_side_titles">',
 'after_title'   => '</h3><div class="liner clear"></div><div class="tarlanweb_side_box">',
@@ -283,7 +283,7 @@ $args = array(
 'id'            => 'left_side2',
 'class'         => 'leftside2',
 'name'          => 'سایدبار نوشته‌ها — پایین (single.php)',
-'description'   => 'ابزارک‌های پایین ستون چپ صفحهٔ نوشته (بعد از نوشته‌های مرتبط). شناسه: left_side2',
+'description'   => 'ابزارک‌های پایین ستون چپ صفحهی نوشته (بعد از نوشته‌های مرتبط). شناسه: left_side2',
 'before_widget' => '<aside id="%1$s" class="related_posts %2$s">',
 'before_title'  => '<h3 class="tarlanweb_side_titles">',
 'after_title'   => '</h3><div class="liner clear"></div><div class="tarlanweb_side_box">',
@@ -297,7 +297,7 @@ $args = array(
 'id'            => 'left_side1',
 'class'         => 'leftside1',
 'name'          => 'سایدبار برگه‌ها (page.php)',
-'description'   => 'ستون چپ «برگه‌ها» — روی صفحهٔ نوشته/آهنگ نمایش داده نمی‌شود! شناسه: left_side1',
+'description'   => 'ستون چپ «برگه‌ها» — روی صفحهی نوشته/آهنگ نمایش داده نمی‌شود! شناسه: left_side1',
 'before_widget' => '<aside id="%1$s" class="related_posts %2$s">',
 'before_title'  => '<h3 class="tarlanweb_side_titles">',
 'after_title'   => '</h3><div class="liner clear"></div><div class="tarlanweb_side_box">',
@@ -308,22 +308,22 @@ register_sidebar($args);
 add_action('widgets_init','leftsides1');
 ?>
 <?php
-/* v3.17.4 — این «آرایشگرِ خروجی» با ob_start در template_redirect کل صفحه را
-   در حافظه نگه می‌داشت و تا پایانِ رندر هیچ بایتی به مرورگر نمی‌رفت. روی
-   هاست‌های fastcgi/proxy این یعنی صفحه دقیقاً تا کامل‌شدن «در حال لودینگ»
-   می‌مانَد، و اگر ریدایرکتی (redirect_canonical) وسط کار خارج شود، بافر
+/* v3.17.4 — این «آرایشگر خروجی» با ob_start در template_redirect کل صفحه را
+   در حافظه نگه می‌داشت و تا پایان رندر هیچ بایتی به مرورگر نمی‌رفت. روی
+   هاست‌های fastcgi/proxy این یعنی صفحه دقیقا تا کامل‌شدن «در حال لودینگ»
+   می‌ماند، و اگر ریدایرکتی (redirect_canonical) وسط کار خارج شود، بافر
    باز می‌ماند و محتوای نیمه‌کاره نشت می‌کند.
 
    دو اصلاح:
-     ۱) فقط وقتی بافر باز می‌شود که واقعاً در حال تولید HTML باشیم و
+     ۱) فقط وقتی بافر باز می‌شود که واقعا در حال تولید HTML باشیم و
         ریدایرکتی در جریان نباشد.
-     ۲) خودِ فیلتر در برابر خروجِ ناگهانی محافظت می‌شود (ob_get_level). */
+     ۲) خود فیلتر در برابر خروج ناگهانی محافظت می‌شود (ob_get_level). */
 add_action( 'template_redirect', function () {
-	/* راهِ فرار: اگر روی هاستی اینجاست که دردسر می‌سازد، در wp-config.php
+	/* راه فرار: اگر روی هاستی اینجاست که دردسر می‌سازد، در wp-config.php
 	   این خط را بگذارید و کار تمام است (بدون ویرایش قالب):
 	       define( 'TARA_OB_FILTER', false );
-	   همچنین با define( 'TARA_OB_FILTER', false ) فیلترِ CSS/JS هم خاموش
-	   می‌شود — قیمتش این است که چند صفتِ type اضافی در HTML می‌مانَد. */
+	   همچنین با define( 'TARA_OB_FILTER', false ) فیلتر CSS/JS هم خاموش
+	   می‌شود — قیمتش این است که چند صفت type اضافی در HTML می‌ماند. */
 	if ( defined( 'TARA_OB_FILTER' ) && ! TARA_OB_FILTER ) {
 		return;
 	}
@@ -333,7 +333,7 @@ add_action( 'template_redirect', function () {
 	if ( function_exists( 'is_feed' ) && is_feed() ) {
 		return;
 	}
-	/* اگر تا اینجا هدرِ Location ست شده، درخواست ریدایرکت است؛ دست نزن. */
+	/* اگر تا اینجا هدر Location ست شده، درخواست ریدایرکت است؛ دست نزن. */
 	if ( function_exists( 'headers_sent' ) && ! headers_sent() ) {
 		$ty_hdrs = headers_list();
 		foreach ( (array) $ty_hdrs as $ty_h ) {
@@ -343,8 +343,8 @@ add_action( 'template_redirect', function () {
 		}
 	}
 	$ty_level = ob_get_level();
-	/* اندازهٔ قطعه: بافر هر ۸ کیلوبایت تخلیه می‌شود، نه یک‌جا در پایانِ
-	   رندر. نتیجه: مرورگر اولین بایتِ HTML را زود می‌گیرد و صفحه در حالتِ
+	/* اندازهی قطعه: بافر هر ۸ کیلوبایت تخلیه می‌شود، نه یک‌جا در پایان
+	   رندر. نتیجه: مرورگر اولین بایت HTML را زود می‌گیرد و صفحه در حالت
 	   «در حال لودینگ» گیر نمی‌کند. (با اندازه‌گیری آزمودیم: با chunk_size،
 	   callback چندبار صدا زده می‌شود و تکه‌تکه flush می‌کند.) */
 	ob_start( function ( $buffer ) {
@@ -354,7 +354,7 @@ add_action( 'template_redirect', function () {
 		$buffer = str_replace( array( 'scrolling="no"', "scrolling='no'" ), '', $buffer );
 		return $buffer;
 	}, 8192 );
-	/* بستنِ تضمینی در پایانِ درخواست، تا بافری معلق نماند. */
+	/* بستن تضمینی در پایان درخواست، تا بافری معلق نماند. */
 	add_action( 'shutdown', function () use ( $ty_level ) {
 		while ( ob_get_level() > $ty_level ) {
 			@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -380,10 +380,10 @@ add_action( 'template_redirect', function () {
 <div class="comment-content"> 
 <footer>
 <?php
-/* v3.17.12 — تاریخِ دیدگاه قابلِ خاموش‌کردن شد (تنظیمات قالب ← دیدگاه‌ها).
-   نکتهٔ سئو: حذفِ تاریخ هیچ اثری روی ایندکس ندارد — تاریخ در HTML
-   دیده می‌شود ولی schema.org/Comment هیچ‌جا تاریخِ الزامی ندارد و
-   علامت‌گذاری‌ِ ساختاریافتهٔ دیدگاه (اگر افزونه‌ای بسازد) از خودِ
+/* v3.17.12 — تاریخ دیدگاه قابل خاموش‌کردن شد (تنظیمات قالب ← دیدگاه‌ها).
+   نکتهی سئو: حذف تاریخ هیچ اثری روی ایندکس ندارد — تاریخ در HTML
+   دیده می‌شود ولی schema.org/Comment هیچ‌جا تاریخ الزامی ندارد و
+   علامت‌گذاری‌ ساختاریافتهی دیدگاه (اگر افزونه‌ای بسازد) از خود
    دیتابیس می‌خواند، نه از این مارک‌آپ.
 
    خاموش‌کردن:
@@ -400,7 +400,7 @@ $tara_show_cdate = (bool) apply_filters( 'tara_comment_dates', $tara_show_cdate 
 
 printf( '%1$s', sprintf( '<span class="fn">%s</span>', get_comment_author_link() ) );
 
-/* v3.17.12 — متنِ تاریخ یک‌بار ساخته می‌شود، بعد در هر دو جا چاپ می‌شود. */
+/* v3.17.12 — متن تاریخ یک‌بار ساخته می‌شود، بعد در هر دو جا چاپ می‌شود. */
 $tara_cdate_txt = '';
 if ( $tara_show_cdate ) {
 	$tara_reltime = function_exists( 'tara_opt_on' ) ? tara_opt_on( 'comment_reltime', false ) : false;
@@ -557,12 +557,12 @@ if ( TARA_COVER_IN_CONTENT ) {
 
 
 /* ==================================================================================
-   «صفحهٔ خواننده» — تشخیص و ایمنی  (پیش‌فرض: خاموش)
+   «صفحهی خواننده» — تشخیص و ایمنی  (پیش‌فرض: خاموش)
    ----------------------------------------------------------------------------------
    • این بخش به‌صورت پیش‌فرض هیچ کاری نمی‌کند و رفتار سایت را تغییر نمی‌دهد.
-   • اگر صفحهٔ /singer/... شما قبلاً کار می‌کرد، همان‌طور خاموش بماند؛ هیچ ثابتی هم
-     لازم نیست تعریف شود. (پیش‌تر در نسخهٔ اول این فایل، همین بخش پیش‌فرض روشن بود و
-     می‌توانست با ثبت قالب/افزونهٔ خودتان تداخل کند — عذرخواهی، اصلاح شد.)
+   • اگر صفحهی /singer/... شما قبلا کار می‌کرد، همان‌طور خاموش بماند؛ هیچ ثابتی هم
+     لازم نیست تعریف شود. (پیش‌تر در نسخهی اول این فایل، همین بخش پیش‌فرض روشن بود و
+     می‌توانست با ثبت قالب/افزونهی خودتان تداخل کند — عذرخواهی، اصلاح شد.)
    • فعال‌کردن (فقط وقتی گزارش تشخیصی می‌گوید تاکسونومی singer ثبت نشده است):
         ۱) خط پایین را true کن، یا
         ۲) در wp-config.php بنویس:  define( 'TARA_SINGER_FIX', true );
@@ -571,13 +571,13 @@ if ( TARA_COVER_IN_CONTENT ) {
      و قوانین پیوند یکتا یک‌بار (نسخه‌دار) بازسازی می‌شوند.
    • گزارش تشخیصی زیر همیشه فعال است، فقط برای مدیر و فقط خواندنی. بهترین کار: همان
      آدرسی که خطا می‌دهد را با ?ab_singer_diag=1 باز کن تا ببینی وردپرس آن درخواست را
-     «آرشیو تاکسونومی» می‌بیند، «نوشتهٔ تک»، «آرشیو پست‌تایپ» یا «۴۰۴».
+     «آرشیو تاکسونومی» می‌بیند، «نوشتهی تک»، «آرشیو پست‌تایپ» یا «۴۰۴».
    ================================================================================== */
 
 if ( ! defined( 'TARA_SINGER_FIX' ) ) {
 	define( 'TARA_SINGER_FIX', false ); // برای فعال‌کردن: true
 }
-/* 3.4.8 — نامکِ تازه؛ TARA_SINGER_FIX هم همچنان کار می‌کند */
+/* 3.4.8 — نامک تازه؛ TARA_SINGER_FIX هم همچنان کار می‌کند */
 if ( ! defined( 'TARA_ARTIST_FIX' ) ) {
 	define( 'TARA_ARTIST_FIX', TARA_SINGER_FIX );
 }
@@ -590,7 +590,7 @@ if ( TARA_SINGER_FIX || TARA_ARTIST_FIX ) {
 		function () {
 			$jv_tax = function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer';
 			if ( taxonomy_exists( $jv_tax ) ) {
-				return; // قبلاً ثبت شده است؛ دست نزن
+				return; // قبلا ثبت شده است؛ دست نزن
 			}
 			if ( post_type_exists( $jv_tax ) ) {
 				return; // پست‌تایپ هم‌نام وجود دارد؛ ثبت تاکسونومی هم‌نام باعث تداخل rewrite و ۴۰۴ می‌شود
@@ -619,7 +619,7 @@ if ( TARA_SINGER_FIX || TARA_ARTIST_FIX ) {
 		99
 	);
 
-	/* بازسازی یک‌بارهٔ قوانین پیوند یکتا (soft، بدون دست‌زدن به .htaccess) */
+	/* بازسازی یک‌بارهی قوانین پیوند یکتا (soft، بدون دست‌زدن به .htaccess) */
 	add_action(
 		'admin_init',
 		function () {
@@ -658,18 +658,18 @@ add_filter(
 		header( 'Content-Type: text/plain; charset=utf-8' );
 
 		$lines   = array();
-		$lines[] = '=== گزارش تشخیص «صفحهٔ خواننده» — ترانه‌یار / ترانه یار ===';
+		$lines[] = '=== گزارش تشخیص «صفحهی خواننده» — ترانه‌یار / ترانه یار ===';
 		$lines[] = 'WordPress: ' . get_bloginfo( 'version' ) . ' | PHP: ' . PHP_VERSION;
 		$lines[] = 'permalink_structure: ' . (string) get_option( 'permalink_structure' );
 		$lines[] = 'TARA_SINGER_FIX / TARA_ARTIST_FIX: ' . ( ( TARA_SINGER_FIX || TARA_ARTIST_FIX ) ? 'ON' : 'OFF (پیش‌فرض)' );
-		$lines[] = 'نامکِ فعالِ هنرمند: ' . ( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' );
-		$lines[] = 'آدرسِ فهرستِ هنرمندان: ' . ( function_exists( 'tara_artists_index_url' ) ? tara_artists_index_url() : '-' );
+		$lines[] = 'نامک فعال هنرمند: ' . ( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' );
+		$lines[] = 'آدرس فهرست هنرمندان: ' . ( function_exists( 'tara_artists_index_url' ) ? tara_artists_index_url() : '-' );
 
 		$lines[] = '';
 		$jv_tax_name = function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer';
 		$lines[]    = '--- نوع ثبت «' . $jv_tax_name . '» ---';
 		$lines[] = 'taxonomy_exists(' . $jv_tax_name . '): ' . ( taxonomy_exists( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' ) ? 'YES' : 'NO' );
-		$lines[] = 'post_type_exists(' . $jv_tax_name . '): ' . ( post_type_exists( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' ) ? 'YES  <-- صفحهٔ خواننده در این سایت «پست‌تایپ» است، نه آرشیو تاکسونومی' : 'NO' );
+		$lines[] = 'post_type_exists(' . $jv_tax_name . '): ' . ( post_type_exists( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' ) ? 'YES  <-- صفحهی خواننده در این سایت «پست‌تایپ» است، نه آرشیو تاکسونومی' : 'NO' );
 		$lines[] = 'taxonomy_exists(post_tag): ' . ( taxonomy_exists( 'post_tag' ) ? 'YES' : 'NO' );
 		if ( taxonomy_exists( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' ) ) {
 			$object  = get_taxonomy( function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' );
@@ -799,10 +799,10 @@ add_filter(
 	PHP_INT_MAX
 );
 /* ------------------------------------------------------------------------- v3.3.8 */
-/* شمارندۀ پلیرها. JS قالب (js/scripts.js:88,135) با getElementById('audio') فقط اولین پلیر را
+/* شمارندهی پلیرها. JS قالب (js/scripts.js:88,135) با getElementById('audio') فقط اولین پلیر را
    bind می‌کند؛ اگر در یک نوشته هم «تک‌آهنگ» و هم «آلبوم» باشد، id تکراری و کنترل بی‌حرکت
    می‌ساخت. اولی همان `audio` می‌ماند (پس JS دست‌نخورده کار می‌کند) و بعدی‌ها `audio-2`،
-   `audio-3` … می‌شوند + خصیصۀ data-ab-player که در CSS کنترل‌های مردهٔ پلیر دوم را پنهان می‌کند. */
+   `audio-3` … می‌شوند + خصیصهی data-ab-player که در CSS کنترل‌های مردهی پلیر دوم را پنهان می‌کند. */
 if ( ! function_exists( 'tara_player_uid' ) ) {
 	function tara_player_uid() {
 		static $n = 0;

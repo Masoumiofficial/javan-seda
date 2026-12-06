@@ -724,9 +724,9 @@ if ( ! function_exists( 'tara_acc_user_phone' ) ) {
 
 if ( ! function_exists( 'tara_acc_make_user' ) ) {
 	/**
-	 * ساختن حساب برای شماره‌ای که تازه تأیید شده است.
+	 * ساختن حساب برای شماره‌ای که تازه تایید شده است.
 	 *
-	 * @param string $phone شماره تأییدشده.
+	 * @param string $phone شماره تاییدشده.
 	 * @return int|WP_Error شناسه کاربر.
 	 */
 	function tara_acc_make_user( $phone ) {
@@ -794,7 +794,7 @@ if ( ! function_exists( 'tara_acc_signin' ) ) {
 	/**
 	 * ورود به حساب (و ساخت خودکار اگر نبود).
 	 *
-	 * @param string $phone   شماره تأییدشده.
+	 * @param string $phone   شماره تاییدشده.
 	 * @param bool   $remember مرا به خاطر بسپار.
 	 * @return int|WP_Error
 	 */
@@ -2617,7 +2617,7 @@ if ( ! function_exists( 'tara_acc_rest_auth' ) ) {
 		}
 
 		if ( '' === $token ) {
-			return new WP_Error( 'tara_no_auth', 'هویت تأیید نشد.', array( 'status' => 401 ) );
+			return new WP_Error( 'tara_no_auth', 'هویت تایید نشد.', array( 'status' => 401 ) );
 		}
 
 		$expected = tara_acc_rest_token();

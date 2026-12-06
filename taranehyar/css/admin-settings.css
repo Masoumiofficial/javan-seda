@@ -1,14 +1,14 @@
 /**
- * ترانه یار — ظاهر صفحهٔ «تنظیمات قالب» (۳.۷.۲)
+ * ترانه یار — ظاهر صفحهی «تنظیمات قالب» (۳.۷.۲)
  * ===========================================================================
- * این فایل فقط روی صفحهٔ `taranehyar_page_ot-theme-options` بار می‌شود و همهٔ
- * قاعده‌هایش زیر `body.tara-settings-screen` قفل شده‌اند؛ هیچ صفحهٔ دیگری از
+ * این فایل فقط روی صفحهی `taranehyar_page_ot-theme-options` بار می‌شود و همهی
+ * قاعده‌هایش زیر `body.tara-settings-screen` قفل شده‌اند؛ هیچ صفحهی دیگری از
  * پیشخوان حتی یک پیکسل تغییر نمی‌کند.
  *
- * زبان بصری، دقیقاً همان زبان پنل «ترانه یار» است (css/admin-panel.css):
- *   بنفشِ #6d28d9 / #4c1d95، خطِ #e6e4ef، گوشهٔ ۱۴–۱۸px، آیکون‌های tile یاسی،
+ * زبان بصری، دقیقا همان زبان پنل «ترانه یار» است (css/admin-panel.css):
+ *   بنفش #6d28d9 / #4c1d95، خط #e6e4ef، گوشهی ۱۴–۱۸px، آیکون‌های tile یاسی،
  *   سربرگ گرادیانی، کارت‌های سفید و نشان‌های قرصی — تا کاربر حس نکند از یک
- *   پنل به یک افزونهٔ بیرونی رفته است.
+ *   پنل به یک افزونهی بیرونی رفته است.
  *
  * چیدمان تازه:
  *   ستون راست  = فهرست بخش‌ها (sticky) + جست‌وجو
@@ -186,14 +186,14 @@ body.tara-settings-screen .wrap.settings-wrap > h2 {
 	white-space: nowrap;
 }
 
-/* نوار قدیمیِ OptionTree بالای فرم */
+/* نوار قدیمی OptionTree بالای فرم */
 body.tara-settings-screen #option-tree-header-wrap,
 body.tara-settings-screen #option-tree-options-layouts-form {
 	display: none;
 }
 
 /* =========================================================================
-   ۳) نوار چسبانِ جست‌وجو و ذخیره (بالای دو ستون)
+   ۳) نوار چسبان جست‌وجو و ذخیره (بالای دو ستون)
    ====================================================================== */
 body.tara-settings-screen #option-tree-sub-header {
 	position: sticky;
@@ -240,7 +240,7 @@ body.tara-settings-screen #option-tree-sub-header button.button-primary:hover {
 	background: linear-gradient(135deg, #3b1673, #5b21b6) !important;
 }
 
-/* کادر جست‌وجو (ساختهٔ JS) */
+/* کادر جست‌وجو (ساختهی JS) */
 body.tara-settings-screen .tara-find {
 	position: relative;
 	display: flex;
@@ -375,7 +375,7 @@ body.tara-settings-screen .ui-tabs .ui-tabs-nav li.is-tara-dim a {
 	opacity: 0.45;
 }
 
-/* شمارندهٔ نتیجهٔ جست‌وجو روی هر بخش */
+/* شمارندهی نتیجهی جست‌وجو روی هر بخش */
 body.tara-settings-screen .ui-tabs .ui-tabs-nav .tara-nav-count {
 	margin-inline-start: auto;
 	padding: 1px 8px;
@@ -438,7 +438,7 @@ body.tara-settings-screen .ui-tabs-panel.postbox > .inside {
 	border: 0;
 }
 
-/* سرصفحهٔ کوچک هر بخش (ساختهٔ JS) */
+/* سرصفحهی کوچک هر بخش (ساختهی JS) */
 body.tara-settings-screen .tara-section-head {
 	display: flex;
 	align-items: center;
@@ -712,7 +712,7 @@ body.tara-settings-screen .option-tree-ui-upload {
 /* =========================================================================
    ۸) دکمه‌های تکراری و «بازیابی تنظیمات»
    ====================================================================== */
-/* دکمهٔ ذخیرهٔ تکراریِ پایین فرم پنهان می‌شود؛ همان دکمه در نوار چسبان و
+/* دکمهی ذخیرهی تکراری پایین فرم پنهان می‌شود؛ همان دکمه در نوار چسبان و
    سربرگ هست و هر دو همان submit اصلی را می‌زنند. */
 body.tara-settings-screen .option-tree-ui-buttons {
 	display: none;
@@ -749,7 +749,7 @@ body.tara-settings-screen .reset-settings:focus {
 }
 
 /* =========================================================================
-   ۹) جست‌وجو: وقتی کلمه‌ای نوشته شده، همهٔ بخش‌ها باز می‌شوند
+   ۹) جست‌وجو: وقتی کلمه‌ای نوشته شده، همهی بخش‌ها باز می‌شوند
    ====================================================================== */
 body.tara-settings-screen .ui-tabs.is-tara-searching .ui-tabs-panel {
 	display: block !important;
@@ -845,7 +845,7 @@ body.tara-settings-screen .tara-empty.is-on {
 }
 
 /* =========================================================================
-   ۱۱) نشان وضعیت (نسخهٔ ۳.۷.۴) — مطمئن می‌شویم فایل‌های تازه روی سایت‌اند
+   ۱۱) نشان وضعیت (نسخهی ۳.۷.۴) — مطمئن می‌شویم فایل‌های تازه روی سایت‌اند
    ====================================================================== */
 body.tara-settings-screen .tara-settings-status {
 	display: flex;
@@ -897,7 +897,7 @@ body.tara-settings-screen .tara-settings-hero__ver {
 	letter-spacing: 0.3px;
 }
 
-/* دکمهٔ روشن/خاموش OptionTree — پهن‌تر و خواناتر تا «کدام انتخاب شده» معلوم باشد */
+/* دکمهی روشن/خاموش OptionTree — پهن‌تر و خواناتر تا «کدام انتخاب شده» معلوم باشد */
 body.tara-settings-screen .on-off-switch {
 	position: relative;
 	display: inline-flex;
@@ -950,8 +950,8 @@ body.tara-settings-screen .on-off-switch input[type="radio"]:focus-visible + lab
 body.tara-settings-screen .on-off-switch .slide-button { display: none !important; }
 
 /* =========================================================================
-   ۱۲) ریشهٔ Option Tree — قواعدِ اضطراری
-   اگر به هر دلیلی کلاس body نرسید، خودِ ساختار صفحه هم مرتب دیده شود.
+   ۱۲) ریشهی Option Tree — قواعد اضطراری
+   اگر به هر دلیلی کلاس body نرسید، خود ساختار صفحه هم مرتب دیده شود.
    ====================================================================== */
 #option-tree-settings-api {
 	direction: rtl;
@@ -1011,10 +1011,10 @@ body.tara-settings-screen .on-off-switch .slide-button { display: none !importan
 }
 
 /* ===========================================================================
-   v3.7.7 — زیربخش‌های باز/بستنی صفحهٔ تنظیمات
+   v3.7.7 — زیربخش‌های باز/بستنی صفحهی تنظیمات
    ---------------------------------------------------------------------------
    هر تیتر میانی (ردیف ab-h) به یک <details> تبدیل می‌شود. پیش‌فرض باز است؛
-   کاربر می‌تواند جمعش کند. ظاهر: سرصفحهٔ نازک با فلش، بقیهٔ ردیف‌ها داخل قاب.
+   کاربر می‌تواند جمعش کند. ظاهر: سرصفحهی نازک با فلش، بقیهی ردیف‌ها داخل قاب.
    =========================================================================== */
 .tara-head {
   margin: 26px 0 10px !important;
@@ -1064,7 +1064,7 @@ body.tara-settings-screen .on-off-switch .slide-button { display: none !importan
   user-select: none;
 }
 
-/* تیترِ داخل summary: بی‌حاشیه و یک‌خطی، با تورفتگی برای فلش */
+/* تیتر داخل summary: بی‌حاشیه و یک‌خطی، با تورفتگی برای فلش */
 .tara-fold__sum > .format-settings,
 .tara-fold__sum .tara-head {
   flex: 1 1 auto;
@@ -1125,7 +1125,7 @@ body.tara-settings-screen .on-off-switch .slide-button { display: none !importan
 }
 
 /* =========================================================================
-   v3.8.0 — «اندازهٔ استاندارد تصاویر» در صفحهٔ تنظیمات
+   v3.8.0 — «اندازهی استاندارد تصاویر» در صفحهی تنظیمات
    -------------------------------------------------------------------------
    یک <details> ساده و بسته؛ تا مدیر بازش نکند ارتفاع اضافه نمی‌گیرد.
    ====================================================================== */

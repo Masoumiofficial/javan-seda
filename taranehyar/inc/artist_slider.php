@@ -9,8 +9,8 @@
 <div class="artist_boxs">
 <div class="artists_slider owl-carousel owl-theme">
 <?php $artista = ot_get_option('siing_t',array()); foreach($artista as $artise){
-	/* v3.5.3 — کارتِ یکدست با صفحهٔ اصلی: لایهٔ «مات» + مجموع بازدید روی عکس + نام زیرِ عکس.
-	   اگر لایهٔ تازه روی سرور نبود، دقیقاً همان مارکاپِ قبلی چاپ می‌شود. */
+	/* v3.5.3 — کارت یکدست با صفحهی اصلی: لایهی «مات» + مجموع بازدید روی عکس + نام زیر عکس.
+	   اگر لایهی تازه روی سرور نبود، دقیقا همان مارکاپ قبلی چاپ می‌شود. */
 	if ( function_exists( 'tara_artist_card' ) ) {
 		echo tara_artist_card( $artise ); /* html امن؛ داخل تابع escape شده است */
 	} else { ?>

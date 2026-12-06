@@ -8,8 +8,8 @@
  *   کد ویرایش می‌شد. اکنون همه از «تنظیمات قالب ← رنگ‌ها و هویت» کنترل می‌شوند
  *   و به شکل متغیرهای CSS در `wp_head` چاپ می‌شوند (بدون دست‌زدن به فایل‌ها).
  *
- * نکتهٔ مهم: هیچ‌کدام از این‌ها داده یا ساختار صفحه را عوض نمی‌کنند؛ فقط
- * چند متغیر CSS و چند قاعدهٔ رنگ تولید می‌شود. اگر همه خالی بمانند، همان
+ * نکتهی مهم: هیچ‌کدام از این‌ها داده یا ساختار صفحه را عوض نمی‌کنند؛ فقط
+ * چند متغیر CSS و چند قاعدهی رنگ تولید می‌شود. اگر همه خالی بمانند، همان
  * رنگ‌های پیش‌فرض قبلی استفاده می‌شود (سایت دست‌نخورده).
  *
  * @package Taranehyar
@@ -23,7 +23,7 @@ if ( ! function_exists( 'tara_brand_option' ) ) {
 	/**
 	 * خواندن یک تنظیم رنگ با پیش‌فرض.
 	 *
-	 * @param string $key     شناسهٔ تنظیم.
+	 * @param string $key     شناسهی تنظیم.
 	 * @param string $default پیش‌فرض.
 	 * @return string
 	 */
@@ -46,7 +46,7 @@ if ( ! function_exists( 'tara_brand_option' ) ) {
 
 if ( ! function_exists( 'tara_hex_rgb' ) ) {
 	/**
-	 * تبدیل hex به آرایهٔ RGB (برای ساختن نسخهٔ روشن/تیره).
+	 * تبدیل hex به آرایهی RGB (برای ساختن نسخهی روشن/تیره).
 	 *
 	 * @param string $hex رنگ.
 	 * @return array{0:int,1:int,2:int}
@@ -76,7 +76,7 @@ if ( ! function_exists( 'tara_hex_rgb' ) ) {
 
 if ( ! function_exists( 'tara_tone' ) ) {
 	/**
-	 * نسخهٔ روشن‌تر/تیره‌تر یک رنگ hex.
+	 * نسخهی روشن‌تر/تیره‌تر یک رنگ hex.
 	 *
 	 * @param string $hex   رنگ.
 	 * @param int    $delta مثبت = روشن‌تر، منفی = تیره‌تر (۰ تا ۱۰۰).
@@ -96,7 +96,7 @@ if ( ! function_exists( 'tara_tone' ) ) {
 
 if ( ! function_exists( 'tara_rgba' ) ) {
 	/**
-	 * نسخهٔ شفافِ یک رنگ hex.
+	 * نسخهی شفاف یک رنگ hex.
 	 *
 	 * @param string $hex   رنگ.
 	 * @param float  $alpha شفافیت ۰ تا ۱.
@@ -150,7 +150,7 @@ if ( ! function_exists( 'tara_brand_css' ) ) {
 		$c    = tara_brand_palette();
 		$vars = array();
 
-		/* رنگ اصلی/فرعی: هم متغیرهای قدیمی قالب، هم متغیرهای لایهٔ تازه */
+		/* رنگ اصلی/فرعی: هم متغیرهای قدیمی قالب، هم متغیرهای لایهی تازه */
 		$vars[] = '--ab-blue:' . $c['primary'];
 		$vars[] = '--ab-blue-dark:' . $c['primary_dark'];
 		$vars[] = '--ab-blue-accent:' . $c['primary'];
@@ -163,7 +163,7 @@ if ( ! function_exists( 'tara_brand_css' ) ) {
 
 		$out = '<style id="tara-brand-css">:root{' . implode( ';', $vars ) . ';}' . "\n";
 
-		/* رنگ موبایل — همه با پیش‌فرض‌های خودِ قالب، تا ظاهر قبلی عوض نشود */
+		/* رنگ موبایل — همه با پیش‌فرض‌های خود قالب، تا ظاهر قبلی عوض نشود */
 		$mob = array();
 
 		if ( $c['mob_bar_bg'] !== '#ffffff' ) {

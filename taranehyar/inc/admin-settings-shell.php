@@ -1,22 +1,22 @@
 <?php
 /**
- * پوستهٔ صفحهٔ «تنظیمات قالب» — نسخهٔ ۳.۷.۲
+ * پوستهی صفحهی «تنظیمات قالب» — نسخهی ۳.۷.۲
  * ==========================================================================
  * چه مشکلی را حل می‌کند؟
- *   صفحهٔ تنظیماتِ OptionTree با مارکاپِ ویرایشگرِ نوشته رندر می‌شود
+ *   صفحهی تنظیمات OptionTree با مارکاپ ویرایشگر نوشته رندر می‌شود
  *   (`#poststuff` · `#post-body` · `.postbox`) و همان‌جا هم بدون پوست، «شبیه
- *   یک برگه» دیده می‌شد. این فایل همان یک صفحه را به یک صفحهٔ تنظیمات مدرن
+ *   یک برگه» دیده می‌شد. این فایل همان یک صفحه را به یک صفحهی تنظیمات مدرن
  *   تبدیل می‌کند — با همان زبان بصری پنل «ترانه یار».
  *
  * چه کاری می‌کند؟
  *   • فقط روی همان صفحه (`taranehyar_page_ot-theme-options`) یک CSS و یک JS
- *     بار می‌کند؛ هیچ صفحهٔ دیگری از پیشخوان تغییر نمی‌کند.
+ *     بار می‌کند؛ هیچ صفحهی دیگری از پیشخوان تغییر نمی‌کند.
  *   • هیچ رفتاری از OptionTree عوض نمی‌شود: تب‌ها همان jQuery UI هستند، فرم
  *     همان `options.php` است و ذخیره‌سازی همان است. فقط ظاهر و چیدمان.
  *   • سربرگ گرادیانی (مثل داشبورد پنل)، ستون فهرست بخش‌ها، نوار چسبان
  *     جست‌وجو/ذخیره و ردیف‌های فیلد خوانا اضافه می‌کند.
  *
- * خاموش‌کردن: تنظیمات قالب → کنترل رابط → «پوستۀ همین صفحه» = خاموش
+ * خاموش‌کردن: تنظیمات قالب → کنترل رابط → «پوستهی همین صفحه» = خاموش
  *             یا define( 'TARANEHYAR_SETTINGS_SKIN', false ); در wp-config.php
  *
  * @package Taranehyar
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! function_exists( 'tara_settings_shell_on' ) ) {
 	/**
-	 * آیا پوستهٔ تازهٔ صفحهٔ تنظیمات روشن است؟
+	 * آیا پوستهی تازهی صفحهی تنظیمات روشن است؟
 	 *
 	 * @return bool
 	 */
@@ -37,7 +37,7 @@ if ( ! function_exists( 'tara_settings_shell_on' ) ) {
 			return (bool) TARANEHYAR_SETTINGS_SKIN;
 		}
 
-		/* v3.7.4 — گزینهٔ قدیمی «پوستۀ همین صفحه» دیگر پوسته را خاموش نمی‌کند.
+		/* v3.7.4 — گزینهی قدیمی «پوستهی همین صفحه» دیگر پوسته را خاموش نمی‌کند.
 		   دلیل: اگر یک بار روی «خاموش» می‌ماند، صفحه به ظاهر خام Option Tree
 		   برمی‌گشت و کاربر فکر می‌کرد آپدیت اعمال نشده است. برای خاموش‌کردن،
 		   define( 'TARANEHYAR_SETTINGS_SKIN', false ) در wp-config.php. */
@@ -47,7 +47,7 @@ if ( ! function_exists( 'tara_settings_shell_on' ) ) {
 
 if ( ! function_exists( 'tara_settings_shell_screen' ) ) {
 	/**
-	 * شناسهٔ صفحهٔ تنظیماتِ همین قالب.
+	 * شناسهی صفحهی تنظیمات همین قالب.
 	 *
 	 * @return string
 	 */
@@ -58,13 +58,13 @@ if ( ! function_exists( 'tara_settings_shell_screen' ) ) {
 
 if ( ! function_exists( 'tara_settings_shell_is_page' ) ) {
 	/**
-	 * آیا همین حالا روی صفحهٔ «تنظیمات قالب» هستیم؟
+	 * آیا همین حالا روی صفحهی «تنظیمات قالب» هستیم؟
 	 *
-	 * سه راه بررسی می‌شود تا اگر نام منو/پدرِ صفحه عوض شد (که شناسهٔ صفحه را
+	 * سه راه بررسی می‌شود تا اگر نام منو/پدر صفحه عوض شد (که شناسهی صفحه را
 	 * عوض می‌کند) پوسته از کار نیفتد:
-	 *   ۱) شناسهٔ صفحهٔ استاندارد
+	 *   ۱) شناسهی صفحهی استاندارد
 	 *   ۲) پارامتر آدرس `?page=ot-theme-options`
-	 *   ۳) بودنِ ریشهٔ مارکاپ خودِ Option Tree در صفحه
+	 *   ۳) بودن ریشهی مارکاپ خود Option Tree در صفحه
 	 *
 	 * @return bool
 	 */
@@ -87,25 +87,25 @@ if ( ! function_exists( 'tara_settings_shell_is_page' ) ) {
 
 if ( ! function_exists( 'tara_settings_shell_sections' ) ) {
 	/**
-	 * عنوان و آیکون هر بخش — برای ستون فهرست و سرصفحهٔ کارت.
-	 * کلیدها همان شناسهٔ بخش‌های inc/theme-options.php هستند.
+	 * عنوان و آیکون هر بخش — برای ستون فهرست و سرصفحهی کارت.
+	 * کلیدها همان شناسهی بخش‌های inc/theme-options.php هستند.
 	 *
 	 * @return array
 	 */
 	function tara_settings_shell_sections() {
 		$sections = array(
-			'general' => array( 'title' => 'همگانی', 'icon' => 'dashicons-admin-generic', 'hint' => 'نشانک (فاویکون)، لوگو، عنوان و رفتار پایهٔ سایت' ),
+			'general' => array( 'title' => 'همگانی', 'icon' => 'dashicons-admin-generic', 'hint' => 'نشانک (فاویکون)، لوگو، عنوان و رفتار پایهی سایت' ),
 			'brand'   => array( 'title' => 'رنگ‌ها و هویت', 'icon' => 'dashicons-art', 'hint' => 'رنگ اصلی و فرعی سایت، رنگ منو و جست‌وجوی گوشی' ),
-			'homes'   => array( 'title' => 'صفحه اصلی', 'icon' => 'dashicons-admin-home', 'hint' => 'اسلایدر، بخش‌ها و ترتیب مطالب صفحهٔ اصلی' ),
-			'dl_pages' => array( 'title' => 'صفحه دانلود آهنگ', 'icon' => 'dashicons-download', 'hint' => 'چیدمان صفحهٔ آهنگ و دکمه‌های دانلود' ),
+			'homes'   => array( 'title' => 'صفحه اصلی', 'icon' => 'dashicons-admin-home', 'hint' => 'اسلایدر، بخش‌ها و ترتیب مطالب صفحهی اصلی' ),
+			'dl_pages' => array( 'title' => 'صفحه دانلود آهنگ', 'icon' => 'dashicons-download', 'hint' => 'چیدمان صفحهی آهنگ و دکمه‌های دانلود' ),
 			'ab_ui'   => array( 'title' => 'ظاهر و رفتار ترانه یار', 'icon' => 'dashicons-admin-appearance', 'hint' => 'پلیر، کارت‌ها، مود شب و جزئیات ظاهری همین قالب' ),
-			'radio'   => array( 'title' => 'رادیو و دی‌جی', 'icon' => 'dashicons-controls-volumeon', 'hint' => 'میکس خودکار، وکال معرفی سایت، منبع آهنگ‌ها و صفحهٔ رادیو' ),
+			'radio'   => array( 'title' => 'رادیو و دی‌جی', 'icon' => 'dashicons-controls-volumeon', 'hint' => 'میکس خودکار، وکال معرفی سایت، منبع آهنگ‌ها و صفحهی رادیو' ),
 			'account' => array( 'title' => 'حساب کاربری و ورود', 'icon' => 'dashicons-admin-users', 'hint' => 'ورود با پیامک، پنل کاربری، علاقه‌مندی و اتصال به ربات تلگرام' ),
-			'notices' => array( 'title' => 'اعلان‌ها و بروزرسانی‌ها', 'icon' => 'dashicons-megaphone', 'hint' => 'پیام‌های مدیر که در پنلِ کاربری به همه نشان داده می‌شود' ),
+			'notices' => array( 'title' => 'اعلان‌ها و بروزرسانی‌ها', 'icon' => 'dashicons-megaphone', 'hint' => 'پیام‌های مدیر که در پنل کاربری به همه نشان داده می‌شود' ),
 			'footer'  => array( 'title' => 'پانوشت', 'icon' => 'dashicons-editor-insertmore', 'hint' => 'متن، دسته‌ها و کپی‌رایت پایین سایت' ),
 			'socials' => array( 'title' => 'شبکه‌های اجتماعی', 'icon' => 'dashicons-share', 'hint' => 'آدرس اینستاگرام، تلگرام و بقیه' ),
 			'ads1'    => array( 'title' => 'تبلیغات', 'icon' => 'dashicons-megaphone', 'hint' => 'کدهای تبلیغاتی بالای سایت و کنار مطالب' ),
-			'about'   => array( 'title' => 'درباره سایت', 'icon' => 'dashicons-info-outline', 'hint' => 'متنی که در پانوشت و صفحهٔ هنرمند دیده می‌شود' ),
+			'about'   => array( 'title' => 'درباره سایت', 'icon' => 'dashicons-info-outline', 'hint' => 'متنی که در پانوشت و صفحهی هنرمند دیده می‌شود' ),
 			'dev'     => array( 'title' => 'توسعه دهنده', 'icon' => 'dashicons-editor-code', 'hint' => 'تنظیمات فنی و ریز — برای کاربر عادی لازم نیست' ),
 		);
 
@@ -117,10 +117,10 @@ if ( ! function_exists( 'tara_settings_shell_assets' ) ) {
 	/**
 	 * بارگذاری CSS/JS — فقط روی همان صفحه.
 	 *
-	 * @param string $hook شناسهٔ صفحهٔ جاری.
+	 * @param string $hook شناسهی صفحهی جاری.
 	 */
 	function tara_settings_shell_assets( $hook = '' ) {
-		/* فقط همان یک صفحه — با سه راه تشخیص (شناسهٔ صفحه، پارامتر آدرس، …) */
+		/* فقط همان یک صفحه — با سه راه تشخیص (شناسهی صفحه، پارامتر آدرس، …) */
 		if ( tara_settings_shell_screen() !== $hook && ! tara_settings_shell_is_page() ) {
 			return;
 		}
@@ -150,12 +150,12 @@ if ( ! function_exists( 'tara_settings_shell_assets' ) ) {
 					'sections' => tara_settings_shell_sections(),
 					'i18n'     => array(
 						'back'    => 'بازگشت به پنل',
-						'save'    => 'ذخیرهٔ تغییرات',
+						'save'    => 'ذخیرهی تغییرات',
 						'visit'   => 'دیدن سایت',
 						'find'    => 'جست‌وجوی تنظیم…',
-						'none'    => 'چیزی با این نام پیدا نشد. کلمهٔ کوتاه‌تری بنویسید.',
+						'none'    => 'چیزی با این نام پیدا نشد. کلمهی کوتاه‌تری بنویسید.',
 						'found'   => 'تنظیم پیدا شد',
-						'searching' => 'جست‌وجو در همهٔ بخش‌ها',
+						'searching' => 'جست‌وجو در همهی بخش‌ها',
 					),
 				)
 			);
@@ -167,7 +167,7 @@ if ( ! function_exists( 'tara_settings_shell_assets' ) ) {
 	 * OptionTree استایل خودش را روی `admin_print_styles-<screen>` چاپ می‌کند؛
 	 * اگر ما هم همان‌جا (با اولویت بالا) صدا زده نشویم، فایل OT بعد از ما چاپ
 	 * می‌شود و بعضی قاعده‌های قدیمی‌اش روی ظاهر تازه می‌نشیند. این هوک فقط
-	 * تضمین می‌کند فایل ما آخرین نفر باشد. enqueue دوبارهٔ همان handle بی‌خطر است.
+	 * تضمین می‌کند فایل ما آخرین نفر باشد. enqueue دوبارهی همان handle بی‌خطر است.
 	 */
 	if ( ! function_exists( 'tara_settings_shell_late_styles' ) ) {
 		function tara_settings_shell_late_styles() {
@@ -178,9 +178,9 @@ if ( ! function_exists( 'tara_settings_shell_assets' ) ) {
 
 	/*
 	 * تضمین دوم (v3.7.4): اگر به هر دلیلی enqueue بالا چاپ نشد (کش افزونه‌های
-	 * بهینه‌سازی، فیلتر سوم‌شخص، یا شناسهٔ صفحهٔ متفاوت)، خودمان تگ‌ها را
+	 * بهینه‌سازی، فیلتر سوم‌شخص، یا شناسهی صفحهی متفاوت)، خودمان تگ‌ها را
 	 * مستقیم چاپ می‌کنیم. CSS در سر صفحه، JS در پانوشت. این کار فقط روی
-	 * همان صفحه انجام می‌شود و اگر قبلاً چاپ شده باشد تکرار نمی‌شود.
+	 * همان صفحه انجام می‌شود و اگر قبلا چاپ شده باشد تکرار نمی‌شود.
 	 */
 	if ( ! function_exists( 'tara_settings_shell_hard_print' ) ) {
 		function tara_settings_shell_hard_print( $where = 'css' ) {
@@ -233,7 +233,7 @@ if ( ! function_exists( 'tara_settings_shell_body_class' ) ) {
 		}
 
 		/*
-		 * bug واقعی ۳.۷.۰–۳.۷.۳: هستهٔ وردپرس این فیلتر را با **رشته** صدا می‌زند
+		 * bug واقعی ۳.۷.۰–۳.۷.۳: هستهی وردپرس این فیلتر را با **رشته** صدا می‌زند
 		 * (`' wp-admin wp-core-ui …'`) و `$classes[] = …` روی رشته در PHP 8 خطای
 		 * کشنده می‌دهد. آزمون‌ها آرایه می‌فرستادند، پس باگ دیده نمی‌شد.
 		 * حالا هر دو حالت پشتیبانی می‌شود.
@@ -274,14 +274,14 @@ if ( ! function_exists( 'tara_settings_shell_title' ) ) {
 				<span class="tara-settings-hero__badge">تنظیمات قالب</span>
 				<h1>تنظیمات ترانه یار</h1>
 				<p>
-					هر بخش در ستون کنار فهرست شده است؛ تغییرها را با «ذخیرهٔ تغییرات» ثبت کنید.
-					همهٔ گزینه‌ها در همان کلید <code><?php echo esc_html( $store ); ?></code> می‌مانند،
+					هر بخش در ستون کنار فهرست شده است؛ تغییرها را با «ذخیرهی تغییرات» ثبت کنید.
+					همهی گزینه‌ها در همان کلید <code><?php echo esc_html( $store ); ?></code> می‌مانند،
 					پس هیچ تنظیمی جابه‌جا نمی‌شود.
 				</p>
 				<div class="tara-settings-hero__actions">
 					<button type="button" class="tara-hero-btn tara-hero-btn--primary" data-tara-save>
 						<span class="dashicons dashicons-yes-alt"></span>
-						<?php esc_html_e( 'ذخیرهٔ تغییرات', 'taranehyar' ); ?>
+						<?php esc_html_e( 'ذخیرهی تغییرات', 'taranehyar' ); ?>
 					</button>
 					<a class="tara-hero-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=taranehyar' ) ); ?>">
 						<span class="dashicons dashicons-arrow-right-alt"></span>
@@ -294,7 +294,7 @@ if ( ! function_exists( 'tara_settings_shell_title' ) ) {
 				</div>
 			</div>
 			<div class="tara-settings-hero__art" aria-hidden="true">
-				<span class="tara-settings-hero__ver">نسخهٔ <?php echo esc_html( $ver ); ?></span>
+				<span class="tara-settings-hero__ver">نسخهی <?php echo esc_html( $ver ); ?></span>
 				<span class="dashicons dashicons-admin-settings"></span>
 			</div>
 		</div>
@@ -314,37 +314,37 @@ if ( ! function_exists( 'tara_settings_shell_title' ) ) {
 			</span>
 			<span class="tara-settings-status__item">
 				<span class="dashicons dashicons-editor-help"></span>
-				اگر این کارت را می‌بینید، یعنی فایل‌های نسخهٔ تازه روی سایت هستند.
+				اگر این کارت را می‌بینید، یعنی فایل‌های نسخهی تازه روی سایت هستند.
 			</span>
 		</div>
 
 		<?php
-		/* v3.8.0 — «سایز استاندارد بنر اصلی باید چند باشد؟» پرسش تکرارشوندهٔ
+		/* v3.8.0 — «سایز استاندارد بنر اصلی باید چند باشد؟» پرسش تکرارشوندهی
 		   مدیر است. جواب همین‌جا و کنار تنظیمات است، نه در ایمیل و پیام. */
 		?>
 		<details class="tara-settings-sizes">
 			<summary>
 				<span class="dashicons dashicons-format-image"></span>
-				اندازهٔ استاندارد تصاویر سایت
+				اندازهی استاندارد تصاویر سایت
 			</summary>
 			<div class="tara-settings-sizes__body">
 				<table>
 					<thead>
-						<tr><th>کاربرد</th><th>نسبت</th><th>اندازهٔ پیشنهادی</th><th>حجم</th></tr>
+						<tr><th>کاربرد</th><th>نسبت</th><th>اندازهی پیشنهادی</th><th>حجم</th></tr>
 					</thead>
 					<tbody>
-						<tr><td>بنر اسلایدر صفحهٔ اصلی</td><td>۱۶:۷</td><td><b>۱۹۲۰×۸۴۰</b></td><td>≤ ۳۰۰ کیلوبایت</td></tr>
-						<tr><td>همان بنر، نسخهٔ همه‌کاره</td><td>۱۶:۹</td><td>۱۹۲۰×۱۰۸۰</td><td>≤ ۳۰۰ کیلوبایت</td></tr>
+						<tr><td>بنر اسلایدر صفحهی اصلی</td><td>۱۶:۷</td><td><b>۱۹۲۰×۸۴۰</b></td><td>≤ ۳۰۰ کیلوبایت</td></tr>
+						<tr><td>همان بنر، نسخهی همه‌کاره</td><td>۱۶:۹</td><td>۱۹۲۰×۱۰۸۰</td><td>≤ ۳۰۰ کیلوبایت</td></tr>
 						<tr><td>حداقل قابل قبول بنر</td><td>—</td><td>۱۲۰۰×۵۲۵</td><td>—</td></tr>
-						<tr><td>بنر صفحهٔ هنرمند</td><td>۳:۱</td><td>۱۶۰۰×۵۳۳</td><td>≤ ۲۵۰ کیلوبایت</td></tr>
+						<tr><td>بنر صفحهی هنرمند</td><td>۳:۱</td><td>۱۶۰۰×۵۳۳</td><td>≤ ۲۵۰ کیلوبایت</td></tr>
 						<tr><td>کاور آهنگ / آلبوم</td><td>۱:۱</td><td>۸۰۰×۸۰۰</td><td>≤ ۲۰۰ کیلوبایت</td></tr>
 						<tr><td>عکس هنرمند (دایره‌ای)</td><td>۱:۱</td><td>۶۰۰×۶۰۰</td><td>≤ ۱۲۰ کیلوبایت</td></tr>
 					</tbody>
 				</table>
 				<p class="tara-settings-sizes__note">
-					قالب خودش نسخه‌های کوچک‌تر را می‌سازد، پس آپلودِ نسخهٔ بزرگ کافی است.
+					قالب خودش نسخه‌های کوچک‌تر را می‌سازد، پس آپلود نسخهی بزرگ کافی است.
 					فرمت <b>WebP</b> با کیفیت ۸۰ کمترین حجم را می‌دهد. در بنر اسلایدر،
-					نوشتهٔ مهم را داخل ناحیهٔ وسط (نسبت ۱۶:۹) نگه دارید؛ گوشی همان ناحیه را نشان می‌دهد.
+					نوشتهی مهم را داخل ناحیهی وسط (نسبت ۱۶:۹) نگه دارید؛ گوشی همان ناحیه را نشان می‌دهد.
 				</p>
 			</div>
 		</details>
@@ -358,7 +358,7 @@ if ( ! function_exists( 'tara_settings_persian_switches' ) ) {
 	 * برچسب‌های کلید روشن/خاموش را فارسی می‌کند.
 	 *
 	 * OptionTree خودش «On» و «Off» را با فیلتر می‌دهد؛ پس بدون دست‌زدن به فایل‌های
-	 * خودش، فقط برچسب عوض می‌شود. مقدارِ ذخیره‌شده همان `on`/`off` می‌ماند، پس
+	 * خودش، فقط برچسب عوض می‌شود. مقدار ذخیره‌شده همان `on`/`off` می‌ماند، پس
 	 * هیچ تنظیمی جابه‌جا نمی‌شود.
 	 */
 	function tara_settings_persian_switches() {
@@ -380,9 +380,9 @@ if ( ! function_exists( 'tara_settings_persian_switches' ) ) {
 
 if ( ! function_exists( 'tara_settings_persian_strings' ) ) {
 	/**
-	 * رشته‌های انگلیسیِ خودِ OptionTree در همین صفحه فارسی می‌شوند.
+	 * رشته‌های انگلیسی خود OptionTree در همین صفحه فارسی می‌شوند.
 	 *
-	 * @param string $translated ترجمهٔ فعلی.
+	 * @param string $translated ترجمهی فعلی.
 	 * @param string $text       متن اصلی.
 	 * @param string $domain     دامنه.
 	 * @return string
@@ -393,7 +393,7 @@ if ( ! function_exists( 'tara_settings_persian_strings' ) ) {
 		}
 
 		$map = array(
-			'Save Changes'        => 'ذخیرهٔ تغییرات',
+			'Save Changes'        => 'ذخیرهی تغییرات',
 			'Save'                => 'ذخیره',
 			'New Layout'          => 'چیدمان تازه',
 			'Reset'               => 'بازگردانی',
@@ -431,14 +431,14 @@ if ( ! function_exists( 'tara_settings_persian_strings' ) ) {
 
 if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 	/**
-	 * هستهٔ کاربردیِ صفحهٔ تنظیمات — درون‌خطی و بی‌وابستگی (v3.7.5)
+	 * هستهی کاربردی صفحهی تنظیمات — درون‌خطی و بی‌وابستگی (v3.7.5)
 	 * =====================================================================
-	 * چرا؟ گزارش کاربر: «همهٔ بخش‌ها با هم روی یک صفحه باز هستند و کلی فضا
-	 * اشغال کرده‌اند». علتش این بود که جابه‌جاییِ بخش‌ها فقط به تب‌های
-	 * jQuery UI (خودِ OptionTree) تکیه داشت؛ اگر آن اسکریپت بارگذاری یا
-	 * مقداردهی نمی‌شد، همهٔ پنل‌ها هم‌زمان دیده می‌شدند.
+	 * چرا؟ گزارش کاربر: «همهی بخش‌ها با هم روی یک صفحه باز هستند و کلی فضا
+	 * اشغال کرده‌اند». علتش این بود که جابه‌جایی بخش‌ها فقط به تب‌های
+	 * jQuery UI (خود OptionTree) تکیه داشت؛ اگر آن اسکریپت بارگذاری یا
+	 * مقداردهی نمی‌شد، همهی پنل‌ها هم‌زمان دیده می‌شدند.
 	 *
-	 * این تکه **درون خودِ صفحه** چاپ می‌شود (نه فایل بیرونی)، پس هیچ کش،
+	 * این تکه **درون خود صفحه** چاپ می‌شود (نه فایل بیرونی)، پس هیچ کش،
 	 * فیلتر یا خطای اسکریپتی نمی‌تواند از کار بیندازدش:
 	 *   • با کلیک هر تب، فقط پنل همان بخش دیده می‌شود
 	 *   • هر گزینه یک ردیف جمع‌شونده است (پیش‌فرض باز) + «باز/بستن همه»
@@ -448,9 +448,9 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 		?>
 		<style id="tara-settings-core-css">
 		/* ---------- چیدمان دوستونی: فهرست بخش‌ها کنار، محتوا روبه‌رویش ----------
-		   v3.7.6 — پیش از این، فهرست بخش‌ها یک <ul> عمودیِ بی‌استایل بود و
+		   v3.7.6 — پیش از این، فهرست بخش‌ها یک <ul> عمودی بی‌استایل بود و
 		   محتوای هر بخش «زیر» تمام فهرست می‌افتاد. حالا در RTL فهرست سمت
-		   راست ستون می‌شود و محتوای بخش دقیقاً روبه‌روی آن (ستون چپ) می‌آید. */
+		   راست ستون می‌شود و محتوای بخش دقیقا روبه‌روی آن (ستون چپ) می‌آید. */
 		#option-tree-settings-api .ui-tabs {
 			display: grid !important;
 			grid-template-columns: minmax(170px, 232px) minmax(0, 1fr);
@@ -575,10 +575,10 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 		#option-tree-settings-api .format-settings.has-label.is-open > .format-setting-wrap { padding-bottom: 6px; }
 
 		/* ---------- آیتم‌های فهرستی (مثل «باکس مطالب») — v3.7.9 ----------
-		   این‌ها مارکاپِ خودِ OptionTree هستند: هر آیتم یک سرتیتر (`.open`) و یک
-		   بدنه دارد که تا امروز فقط با دکمهٔ «ویرایش» باز/بسته می‌شد و کاربر
-		   فکر می‌کرد «قابل جمع‌شدن نیست». حالا سرتیتر خودش دکمهٔ باز/بستن است
-		   (با فلش، هاور و دسترس‌پذیری) و شکل کارتِ مرتب گرفته است. */
+		   این‌ها مارکاپ خود OptionTree هستند: هر آیتم یک سرتیتر (`.open`) و یک
+		   بدنه دارد که تا امروز فقط با دکمهی «ویرایش» باز/بسته می‌شد و کاربر
+		   فکر می‌کرد «قابل جمع‌شدن نیست». حالا سرتیتر خودش دکمهی باز/بستن است
+		   (با فلش، هاور و دسترس‌پذیری) و شکل کارت مرتب گرفته است. */
 		#option-tree-settings-api .option-tree-setting-wrap { margin: 0; padding: 0; list-style: none; }
 		#option-tree-settings-api .list-list-item { margin: 0 0 8px; padding: 0; border: 0; background: transparent; }
 		#option-tree-settings-api .option-tree-setting {
@@ -621,7 +621,7 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 		#option-tree-settings-api .option-tree-setting.tara-li-open > .open::after { content: "▴"; }
 		#option-tree-settings-api .option-tree-setting .button-section { padding: 0 14px 8px; background: transparent; }
 		#option-tree-settings-api .option-tree-setting .option-tree-setting-body { padding: 4px 14px 12px; }
-		/* پشتیبانِ CSS برای همان باز/بستن: تا وقتی اسکریپت آماده نشده، همه بازند
+		/* پشتیبان CSS برای همان باز/بستن: تا وقتی اسکریپت آماده نشده، همه بازند
 		   (تا هیچ گزینه‌ای پنهان نماند)؛ بعد از آماده‌شدن، فقط آیتم باز دیده می‌شود. */
 		#option-tree-settings-api.tara-tabs-ready .option-tree-setting:not(.tara-li-open) > .option-tree-setting-body { display: none; }
 		#option-tree-settings-api .option-tree-setting .option-tree-setting-body .format-setting { border: 0; background: transparent; padding: 6px 0; }
@@ -713,7 +713,7 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 					if (!label) {
 						continue;
 					}
-					/* v3.7.7 — همهٔ گزینه‌ها «باز» شروع می‌شوند.
+					/* v3.7.7 — همهی گزینه‌ها «باز» شروع می‌شوند.
 					   پیش‌تر هر ردیف بسته بود و کاربر باید یکی‌یکی بازش می‌کرد
 					   (همان «باز بسته»ای که لوگو و فاویکون را پنهان می‌کرد).
 					   حالا مقدار همه دیده می‌شود؛ فقط اگر خواست می‌تواند جمعش کند. */
@@ -758,8 +758,8 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 					lb.click();
 				});
 
-				/* ---------- جمع‌شدنِ آیتم‌های فهرستی (باکس مطالب و مانند آن) ----
-				   سرتیتر هر آیتم خودش دکمهٔ باز/بستن می‌شود؛ دکمهٔ «ویرایش» خودِ
+				/* ---------- جمع‌شدن آیتم‌های فهرستی (باکس مطالب و مانند آن) ----
+				   سرتیتر هر آیتم خودش دکمهی باز/بستن می‌شود؛ دکمهی «ویرایش» خود
 				   OptionTree هم سر جایش می‌ماند و هیچ‌کدام دیگری را خراب نمی‌کند. */
 				function itemBody(box) {
 					return box.querySelector('.option-tree-setting-body');
@@ -791,7 +791,7 @@ if ( ! function_exists( 'tara_settings_shell_core_ui' ) ) {
 						}
 						head.setAttribute('role', 'button');
 						head.setAttribute('tabindex', '0');
-						/* سرتیترِ خالی (وقتی مدیر عنوان آیتم را ننوشته) بی‌معنا و
+						/* سرتیتر خالی (وقتی مدیر عنوان آیتم را ننوشته) بی‌معنا و
 						   «بی‌دکمه» دیده می‌شد؛ یک برچسب خنثی می‌گذاریم. */
 						if (!head.textContent.replace(/\s+/g, '')) {
 							head.textContent = 'مورد بدون عنوان';

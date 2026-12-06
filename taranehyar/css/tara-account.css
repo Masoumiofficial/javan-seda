@@ -1,13 +1,13 @@
 /* =========================================================================
-   ترانه یار — حساب کاربری: ورودِ پیامکی، پنلِ کاربری و دکمه‌های اجتماعی
-   نسخهٔ ۳.۱۰.۰
+   ترانه یار — حساب کاربری: ورود پیامکی، پنل کاربری و دکمه‌های اجتماعی
+   نسخهی ۳.۱۰.۰
    -------------------------------------------------------------------------
    قاعده‌ها:
-     • همه‌چیز با متغیرهای خودِ قالب (--ty-*) رنگ می‌گیرد؛ رنگِ اصلیِ سایت
+     • همه‌چیز با متغیرهای خود قالب (--ty-*) رنگ می‌گیرد؛ رنگ اصلی سایت
        خودکار روی دکمه‌ها و نوارها می‌آید.
-     • حالتِ شب با همان دو سلکتورِ بقیهٔ قالب (`body.night` و
+     • حالت شب با همان دو سلکتور بقیهی قالب (`body.night` و
        `html[data-tara-night="1"]`) کار می‌کند.
-     • هیچ عرضِ ثابتی ندارد؛ در ۳۲۰px هم اسکرولِ افقی نمی‌دهد.
+     • هیچ عرض ثابتی ندارد؛ در ۳۲۰px هم اسکرول افقی نمی‌دهد.
    ========================================================================= */
 
 .ty-acct__svg {
@@ -19,7 +19,7 @@
 }
 
 /* =========================================================================
-   ۱) دکمهٔ هدر
+   ۱) دکمهی هدر
    ====================================================================== */
 .ty-acct-slot {
 	display: inline-flex;
@@ -88,7 +88,7 @@
 	line-height: 1;
 }
 
-/* نوارِ موبایل */
+/* نوار موبایل */
 .ty-acct-slot--mobile { margin: 0 6px; }
 .ty-acct-btn--mobile { padding: 6px; width: 40px; height: 40px; justify-content: center; }
 .ty-acct-btn--mobile .ty-acct-btn__txt { display: none; }
@@ -103,7 +103,7 @@
 }
 
 /* =========================================================================
-   ۲) مودالِ ورود
+   ۲) مودال ورود
    ====================================================================== */
 html.ty-acct-lock { overflow: hidden; }
 
@@ -174,7 +174,7 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct-modal__x:hover { background: rgba(12, 18, 32, 0.68); }
 
-/* پنلِ هنریِ سمتِ راست */
+/* پنل هنری سمت راست */
 .ty-acct-modal__art {
 	position: relative;
 	min-height: 420px;
@@ -257,7 +257,7 @@ html.ty-acct-lock { overflow: hidden; }
 	to { transform: rotate(360deg); }
 }
 
-/* بدنهٔ فرم */
+/* بدنهی فرم */
 .ty-acct-modal__body {
 	padding: 34px clamp(18px, 3.2vw, 34px) 26px;
 	display: flex;
@@ -376,8 +376,8 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct-field__box--area { padding: 8px 12px; align-items: flex-start; }
 
-/* v3.11.0 — میدانِ شمارهٔ موبایل: «+۹۸» همیشه سمتِ راست و ارقام هم چسبیده
-   به همان سمت. پیش از این ارقام از سمتِ چپ شروع می‌شدند و فاصلهٔ خالی
+/* v3.11.0 — میدان شمارهی موبایل: «+۹۸» همیشه سمت راست و ارقام هم چسبیده
+   به همان سمت. پیش از این ارقام از سمت چپ شروع می‌شدند و فاصلهی خالی
    بین پیشوند و شماره می‌افتاد (در گوشی بدتر دیده می‌شد). */
 .ty-acct-field__box--phone {
 	direction: rtl;
@@ -452,7 +452,7 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct-field--inline { margin-top: 8px; }
 
-/* دکمهٔ اصلی */
+/* دکمهی اصلی */
 .ty-acct-submit {
 	position: relative;
 	display: inline-flex;
@@ -508,7 +508,7 @@ html.ty-acct-lock { overflow: hidden; }
 	flex-wrap: wrap;
 }
 
-/* کدِ ۶رقمی */
+/* کد ۶رقمی */
 .ty-acct-code__head {
 	display: flex;
 	align-items: center;
@@ -600,7 +600,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-link:hover { text-decoration: underline; }
 
 /* =========================================================================
-   ۴) برگهٔ پلی‌لیست
+   ۴) برگهی پلی‌لیست
    ====================================================================== */
 .ty-acct-sheet {
 	position: fixed;
@@ -717,7 +717,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-sheet__new input:focus { border-color: var(--ty-accent, #185adb); }
 
 /* =========================================================================
-   ۵) پیامِ شناور
+   ۵) پیام شناور
    ====================================================================== */
 .ty-acct-toasts {
 	position: fixed;
@@ -752,7 +752,7 @@ html.ty-acct-lock { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۶) قلبِ ذخیره و دکمهٔ دنبال‌کردن
+   ۶) قلب ذخیره و دکمهی دنبال‌کردن
    ====================================================================== */
 .ty-acct-like,
 .ty-acct-follow {
@@ -801,8 +801,8 @@ html.ty-acct-lock { overflow: hidden; }
 	margin: 14px 0 6px;
 }
 
-/* v3.11.0 — در صفحهٔ آهنگ، «ذخیره» و «پلی‌لیست» وسطِ ستون می‌نشینند
-   و عرضِ برابر می‌گیرند تا مثلِ یک جفت دکمه دیده شوند. */
+/* v3.11.0 — در صفحهی آهنگ، «ذخیره» و «پلی‌لیست» وسط ستون می‌نشینند
+   و عرض برابر می‌گیرند تا مثل یک جفت دکمه دیده شوند. */
 .single_content_box .ty-acct-actions,
 .single_posts .ty-acct-actions { justify-content: center; }
 
@@ -844,7 +844,7 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct-follow--sm { padding: 6px 10px; font-size: 11px; }
 
-/* دکمه‌های کوچکِ ردیف */
+/* دکمه‌های کوچک ردیف */
 .ty-acct-mini {
 	width: 30px;
 	height: 30px;
@@ -877,7 +877,7 @@ html.ty-acct-lock { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۷) کارتِ «وارد شوید» و صفحهٔ ورود
+   ۷) کارت «وارد شوید» و صفحهی ورود
    ====================================================================== */
 .ty-acct-guest {
 	max-width: 560px;
@@ -939,7 +939,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-login-alt a { color: var(--ty-accent, #185adb); }
 
 /* =========================================================================
-   ۸) پنلِ کاربری
+   ۸) پنل کاربری
    ====================================================================== */
 .ty-acct {
 	display: grid;
@@ -1064,7 +1064,7 @@ html.ty-acct-lock { overflow: hidden; }
 
 .ty-acct__logout:hover { color: #dc2626; border-color: rgba(220, 38, 38, 0.4); }
 
-/* ---- ستونِ محتوا ---- */
+/* ---- ستون محتوا ---- */
 .ty-acct__main { min-width: 0; }
 .ty-acct-tab { display: flex; flex-direction: column; gap: 16px; }
 
@@ -1191,7 +1191,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-mini-card__t { font-size: 11.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ty-acct-mini-card__a { font-size: 10.5px; color: var(--ty-muted, #5b6472); }
 
-/* شروعِ خالی */
+/* شروع خالی */
 .ty-acct-start {
 	text-align: center;
 	padding: 26px 18px;
@@ -1225,7 +1225,7 @@ html.ty-acct-lock { overflow: hidden; }
 	text-align: center;
 }
 
-/* فهرستِ آهنگ */
+/* فهرست آهنگ */
 .ty-acct-tracks { background: transparent; }
 .ty-acct-tracks li { list-style: none; }
 .ty-acct-tracks .ty-track { margin-bottom: 4px; }
@@ -1479,7 +1479,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-danger__title { margin: 0 0 4px; font-size: 13px; color: #b91c1c; }
 .ty-acct-danger__sub { margin: 0 0 10px; font-size: 11.5px; line-height: 1.9; color: var(--ty-muted, #5b6472); }
 
-/* پلی‌لیستِ عمومی */
+/* پلی‌لیست عمومی */
 .ty-acct-public {
 	padding: 20px;
 	border-radius: 22px;
@@ -1505,7 +1505,7 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-locked .ty-acct-btn2 { margin-top: 10px; }
 
 /* =========================================================================
-   ۹) حالتِ شب
+   ۹) حالت شب
    ====================================================================== */
 body.night .ty-acct__side,
 body.night .ty-acct-stat,
@@ -1616,7 +1616,7 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 }
 
 /* =========================================================================
-   ۱۱) کاهشِ حرکت
+   ۱۱) کاهش حرکت
    ====================================================================== */
 @media (prefers-reduced-motion: reduce) {
 	.ty-acct-modal__ring,
@@ -1632,7 +1632,7 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 }
 
 /* =========================================================================
-   ۹) شورت‌کدها، کارتِ «وارد شده» و سربرگِ پلی‌لیستِ اشتراکی (۳.۱۰.۰)
+   ۹) شورت‌کدها، کارت «وارد شده» و سربرگ پلی‌لیست اشتراکی (۳.۱۰.۰)
    ====================================================================== */
 .ty-acct-sc,
 .ty-acct-sc--account {
@@ -1655,7 +1655,7 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 	margin: 0 auto;
 }
 
-/* کاربری که از قبل وارد شده است (شورت‌کدِ ورود) */
+/* کاربری که از قبل وارد شده است (شورت‌کد ورود) */
 .ty-acct-guest--in {
 	max-width: 520px;
 	margin: 24px auto;
@@ -1697,14 +1697,14 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 	transform: scale(0.98);
 }
 
-/* سربرگِ پلی‌لیستِ اشتراکی */
+/* سربرگ پلی‌لیست اشتراکی */
 .ty-acct-public__head {
 	margin: 0 0 16px;
 	padding-bottom: 14px;
 	border-bottom: 1px solid var(--ty-line, #e5e8ee);
 }
 
-/* ستونِ اکشنِ ردیفِ آهنگ در فهرست‌های حساب */
+/* ستون اکشن ردیف آهنگ در فهرست‌های حساب */
 .ty-acct-like__txt,
 .ty-acct-follow__txt {
 	white-space: nowrap;
@@ -1716,11 +1716,11 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 }
 
 /* =========================================================================
-   ۱۲) دکمهٔ حساب در نوار بالای موبایل — v3.11.0
-   کاربر: «آیکونِ ورود/عضویت جای بدی است؛ کنارِ آیکونِ جست‌وجو باشد و
-   مثلِ همان دو آیکونِ منو و جست‌وجو دیده شود.»
-   پس دقیقاً همان زبانِ بصری: دایرهٔ ۴۶px با گرادیانِ تیره، حلقهٔ نازکِ
-   روشن، سایهٔ نرم و مرکزِ عمودیِ نوار؛ جای آن هم کنارِ جست‌وجو
+   ۱۲) دکمهی حساب در نوار بالای موبایل — v3.11.0
+   کاربر: «آیکون ورود/عضویت جای بدی است؛ کنار آیکون جست‌وجو باشد و
+   مثل همان دو آیکون منو و جست‌وجو دیده شود.»
+   پس دقیقا همان زبان بصری: دایرهی ۴۶px با گرادیان تیره، حلقهی نازک
+   روشن، سایهی نرم و مرکز عمودی نوار؛ جای آن هم کنار جست‌وجو
    (چپ: ۱۰ → منو · ۶۴ → جست‌وجو · ۱۱۸ → حساب).
    ====================================================================== */
 @media (max-width: 800px) {
@@ -1787,7 +1787,7 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 		object-fit: cover;
 	}
 
-	/* نقطهٔ پیامِ تازه داخلِ همان دایره می‌ماند */
+	/* نقطهی پیام تازه داخل همان دایره می‌ماند */
 	#mobiles_header .ty-acct-btn--mobile .ty-acct-btn__dot {
 		top: 1px;
 		inset-inline-start: 1px;
@@ -1811,8 +1811,8 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 	}
 }
 
-/* صفحه‌های خیلی باریک: سه دایرهٔ کمی کوچک‌تر با فاصلهٔ کمتر تا با لوگو
-   (که از سمتِ راست می‌آید و تا ۱۵۰px عرض دارد) تصادم نکنند. */
+/* صفحه‌های خیلی باریک: سه دایرهی کمی کوچک‌تر با فاصلهی کمتر تا با لوگو
+   (که از سمت راست می‌آید و تا ۱۵۰px عرض دارد) تصادم نکنند. */
 @media (max-width: 400px) {
 	#mobiles_header .ty-acct-slot--mobile { left: 110px; }
 	#mobiles_header .ty-acct-btn--mobile { width: 42px; height: 42px; }
@@ -1827,8 +1827,8 @@ html[data-tara-night="1"] .ty-acct-sheet__head .ty-acct-modal__x { border-color:
 }
 
 /* =========================================================================
-   ۱۳) برگهٔ مستقلِ «ورود و ثبت‌نام» (v3.11.0)
-   دو تبِ جدا برای ورود و ثبت‌نام، بدونِ هیچ اشاره‌ای به مسیرِ مدیریتی.
+   ۱۳) برگهی مستقل «ورود و ثبت‌نام» (v3.11.0)
+   دو تب جدا برای ورود و ثبت‌نام، بدون هیچ اشاره‌ای به مسیر مدیریتی.
    ====================================================================== */
 .ty-login-page {
 	max-width: 620px;
@@ -1910,7 +1910,7 @@ html[data-tara-night="1"] .ty-login-tabs {
 }
 
 /* =========================================================================
-   ۱۴) آپلودِ تصویرِ پروفایل (v3.11.0) — جای میدانِ آدرسِ اینترنتی
+   ۱۴) آپلود تصویر پروفایل (v3.11.0) — جای میدان آدرس اینترنتی
    ====================================================================== */
 .ty-acct-avatar {
 	margin-top: 14px;
@@ -2008,8 +2008,8 @@ html[data-tara-night="1"] .ty-acct-avatar {
 }
 
 /* =========================================================================
-   ۱۵) کارتِ «اعلان‌ها و بروزرسانی‌ها» (v3.11.0)
-   متن از تنظیماتِ قالب؛ در تبِ «پیام‌ها» کامل و در پیشخوان فشرده.
+   ۱۵) کارت «اعلان‌ها و بروزرسانی‌ها» (v3.11.0)
+   متن از تنظیمات قالب؛ در تب «پیام‌ها» کامل و در پیشخوان فشرده.
    ====================================================================== */
 .ty-acct-notices {
 	margin: 16px 0 4px;
@@ -2106,9 +2106,9 @@ html[data-tara-night="1"] .ty-acct-notices {
 }
 
 /* =========================================================================
-   ۱۶) تبِ «تلگرام» — طراحیِ تازهٔ v3.11.0
-   یک سربرگِ روشن + دو گامِ شماره‌دار + یک دکمهٔ اصلی.
-   «رفتن به ربات» دیگر پیش از ساختِ کد دیده نمی‌شود تا سردرگمی نباشد.
+   ۱۶) تب «تلگرام» — طراحی تازهی v3.11.0
+   یک سربرگ روشن + دو گام شماره‌دار + یک دکمهی اصلی.
+   «رفتن به ربات» دیگر پیش از ساخت کد دیده نمی‌شود تا سردرگمی نباشد.
    ====================================================================== */
 .ty-acct-tg__hero {
 	display: flex;
@@ -2237,11 +2237,11 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 }
 
 /* =========================================================================
-   ۱۷) پنلِ کاربری در موبایل — v3.11.0
-   شکایتِ مالک: «منوهای حساب کاربری در موبایل خیلی به‌هم‌ریخته است.»
-   قبل: منو به‌صورت چند ردیفِ wrap‌شدهٔ بی‌نظم زیرِ پروفایل می‌نشست.
-   حالا: پروفایلِ فشرده در یک ردیف + منویی که با یک کشوی افقیِ منظم
-   (قرص‌های ۴۰px، اسنپ، بدونِ اسکرول‌بار) جابه‌جا می‌شود.
+   ۱۷) پنل کاربری در موبایل — v3.11.0
+   شکایت مالک: «منوهای حساب کاربری در موبایل خیلی به‌هم‌ریخته است.»
+   قبل: منو به‌صورت چند ردیف wrap‌شدهی بی‌نظم زیر پروفایل می‌نشست.
+   حالا: پروفایل فشرده در یک ردیف + منویی که با یک کشوی افقی منظم
+   (قرص‌های ۴۰px، اسنپ، بدون اسکرول‌بار) جابه‌جا می‌شود.
    ====================================================================== */
 @media (max-width: 980px) {
 	.ty-acct {
@@ -2255,7 +2255,7 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 		box-shadow: 0 12px 30px -28px rgba(10, 18, 34, 0.55);
 	}
 
-	/* --- سربرگِ فشرده --- */
+	/* --- سربرگ فشرده --- */
 	.ty-acct__me {
 		display: flex;
 		align-items: center;
@@ -2289,7 +2289,7 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 	.ty-acct__since { display: none; }
 	.ty-acct__linked { margin: 4px 0 0; font-size: 10px; padding: 2px 8px; }
 
-	/* --- منوی قرصیِ افقی --- */
+	/* --- منوی قرصی افقی --- */
 	.ty-acct__nav {
 		display: flex;
 		flex-direction: row;
@@ -2301,7 +2301,7 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 		-webkit-overflow-scrolling: touch;
 		scroll-snap-type: x proximity;
 		scrollbar-width: none;
-		/* سایهٔ نرمِ محو در دو لبه، نشانهٔ اینکه منو ادامه دارد */
+		/* سایهی نرم محو در دو لبه، نشانهی اینکه منو ادامه دارد */
 		mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 		-webkit-mask-image: linear-gradient(to left, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 	}
@@ -2357,7 +2357,7 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 	.ty-acct__navlink { padding: 7px 11px; font-size: 11.5px; min-height: 36px; }
 	.ty-acct__logout { min-height: 36px; font-size: 11px; }
 
-	/* تب‌های درونِ حساب (مثلِ ورود/ثبت‌نام و فیلترها) هم مرتب‌تر */
+	/* تب‌های درون حساب (مثل ورود/ثبت‌نام و فیلترها) هم مرتب‌تر */
 	.ty-acct-tab { gap: 12px; }
 	.ty-acct-head__title { font-size: 16px; }
 	.ty-acct-head__sub { font-size: 11.5px; }
@@ -2368,7 +2368,7 @@ html[data-tara-night="1"] .ty-acct-tg__step b { color: #f2f4f8; }
 	.ty-acct__navlink { padding: 7px 9px; gap: 5px; }
 }
 
-/* نسخهٔ شب */
+/* نسخهی شب */
 body.night .ty-acct__navlink,
 html[data-tara-night="1"] .ty-acct__navlink {
 	background: rgba(255, 255, 255, 0.04);
@@ -2383,7 +2383,7 @@ html[data-tara-night="1"] .ty-acct__navlink.is-active {
 	color: #fff;
 }
 
-/* ۳.۱۲.۱ — محدودکردن عرض ستونِ grid، تا محتوای منو خودِ منو را اسکرول کند. */
+/* ۳.۱۲.۱ — محدودکردن عرض ستون grid، تا محتوای منو خود منو را اسکرول کند. */
 @media (max-width: 980px) {
   .ty-acct { grid-template-columns: minmax(0, 1fr); }
   .ty-acct__side { min-width: 0; max-width: 100%; }
@@ -2392,7 +2392,7 @@ html[data-tara-night="1"] .ty-acct__navlink.is-active {
 /* ارقام و نمونه شماره از چپ آغاز می‌شوند؛ پیش‌شماره در سمت راست باقی می‌ماند. */
 .ty-acct-field__box--phone input[dir="ltr"] { text-align: left; direction: ltr; min-width: 0; }
 .ty-acct-field__box--phone input::placeholder { text-align: left; }
-/* پیش‌شمارهٔ تلفن در چپ، شماره نیز چپ‌چین. */
+/* پیش‌شمارهی تلفن در چپ، شماره نیز چپ‌چین. */
 .ty-acct-field__box--phone {direction:ltr}
 .ty-acct-field__box--phone .ty-acct-field__pre {order:0;direction:ltr;padding:0 10px 0 2px;margin:0 10px 0 0;border:0;border-right:1px solid var(--ty-line,#e5e8ee)}
 .ty-acct-field__box--phone input[dir="ltr"] {order:1;text-align:left}

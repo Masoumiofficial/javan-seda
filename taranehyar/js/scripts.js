@@ -6,11 +6,11 @@ var n=jQuery(this).find(" > ul");n.length>0&&jQuery(window).width()>900&&n.stop(
 function(){var n=jQuery(this).find(" > ul");n.length>0&&jQuery(window).width()>900&&n.stop().slideUp(200)
 });
 
-/* v3.7.8 — اسلایدر ویژهٔ صفحهٔ اصلی دیگر owl نیست (js/hero-slider.js).
-   دلیل: با owl ناحیهٔ سفیدِ سه‌برابرِ عرض اسلاید می‌ماند و تصویری دیده نمی‌شد. */
+/* v3.7.8 — اسلایدر ویژهی صفحهی اصلی دیگر owl نیست (js/hero-slider.js).
+   دلیل: با owl ناحیهی سفید سه‌برابر عرض اسلاید می‌ماند و تصویری دیده نمی‌شد. */
 
-/* v3.7.8 — owl فقط در صفحهٔ اصلی بار می‌شود و فقط برای ریل هنرمندان؛
-   اگر به هر دلیلی نبود، هیچ خطایی نمی‌دهیم و بقیهٔ رفتارهای صفحه سالم می‌مانند. */
+/* v3.7.8 — owl فقط در صفحهی اصلی بار می‌شود و فقط برای ریل هنرمندان؛
+   اگر به هر دلیلی نبود، هیچ خطایی نمی‌دهیم و بقیهی رفتارهای صفحه سالم می‌مانند. */
 if ($.fn.owlCarousel && $('.artists_slider').length) {
 $('.artists_slider').owlCarousel({
 nav:true,rtl:true,autoplay:true,autoplayTimeout:4000,autoplayHoverPause:true,margin:20,dots:false,

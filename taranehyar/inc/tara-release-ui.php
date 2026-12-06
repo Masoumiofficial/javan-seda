@@ -45,7 +45,7 @@ function tara_release_render_wizard( $user_id = 0, $view = 'all' ) {
 			<label class="tara-release__check"><input type="checkbox" name="rights" value="1" required> صاحب حقوق اثر هستم یا مجوز لازم را دارم.</label>
 			<label class="tara-release__check"><input type="checkbox" name="terms" value="1" required> <a href="<?php echo $rules_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url above ?>" target="_blank" rel="noopener noreferrer">قوانین و جزئیات پلن‌ها</a> را با دقت مطالعه کردم و می‌پذیرم.</label>
 			<p class="tara-release__hint">با ثبت درخواست، فاکتور به مبلغ پلن انتخابی صادر می‌شود و به درگاه پرداخت منتقل می‌شوید.</p>
-			<?php if ( ! $payment_ready ) : ?><p class="tara-release__warning">پرداخت آنلاین موقتاً فعال نیست؛ درخواست شما ثبت می‌شود و مدیر برای هماهنگی پرداخت پیگیری می‌کند.</p><?php endif; ?>
+			<?php if ( ! $payment_ready ) : ?><p class="tara-release__warning">پرداخت آنلاین موقتا فعال نیست؛ درخواست شما ثبت می‌شود و مدیر برای هماهنگی پرداخت پیگیری می‌کند.</p><?php endif; ?>
 			</fieldset>
 			<div class="tara-release__actions"><button type="button" data-release-prev>قبلی</button><button type="button" data-release-next>بعدی</button><button type="submit" data-release-submit>ثبت درخواست و پرداخت</button></div>
 			<p data-release-message role="status" aria-live="polite"></p>

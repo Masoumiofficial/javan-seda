@@ -1,25 +1,25 @@
 <?php
 /**
- * ab-post-extras.php — دو افزودۀ کوچک روی صفحۀ پست/آهنگ (3.2.0 · در 3.2.4 نوار پخش ارتقا یافت)
+ * ab-post-extras.php — دو افزودهی کوچک روی صفحهی پست/آهنگ (3.2.0 · در 3.2.4 نوار پخش ارتقا یافت)
  * -----------------------------------------------------------------------------------------
  *  ۱) tara_social_box() : باکس «شبکه‌های اجتماعی» (تلگرام · اینستاگرام · بله · روبیکا)
- *     که در single.php دقیقاً بالای لینک‌های دانلود چاپ می‌شود. لینک‌ها و متنِ دکمه‌ها از
- *     تنظیمات قالب → بخش «شبکه‌های اجتماعی» می‌آیند. اگر هیچ لینکی پر نباشد، باکس اصلاً
- *     رندر نمی‌شود (جای خالی نمی‌ماند). با گزینهٔ «باکس شبکه‌های اجتماعی در صفحهٔ پست» هم
+ *     که در single.php دقیقا بالای لینک‌های دانلود چاپ می‌شود. لینک‌ها و متن دکمه‌ها از
+ *     تنظیمات قالب → بخش «شبکه‌های اجتماعی» می‌آیند. اگر هیچ لینکی پر نباشد، باکس اصلا
+ *     رندر نمی‌شود (جای خالی نمی‌ماند). با گزینهی «باکس شبکه‌های اجتماعی در صفحهی پست» هم
  *     می‌شود روشن/خاموشش کرد (کلید fixbtn).
- *  ۲) tara_sticky_player() : نوارِ چسبانِ پخش در پایین صفحه که همان عنصر <audio>
- *     خودِ قالب را کنترل می‌کند (پخش/توقف، میلهٔ پیشرفت، زمان، بستن). پلیرِ قالب سرِ جایش
- *     می‌ماند؛ این فقط یک کنترلِ دوم است برای وقتی کاربر اسکرول می‌کند.
- *     از نسخۀ 3.2.4 : رنگ‌ها از متغیرهای قالب (پس در حالت شب تیره است) · ارتفاع کمتر ·
- *     دکمۀ «قبلی/بعدی» (بین قطعه‌های آلبوم، یا بین آهنگ‌های سایت) · پخش روی صفحۀ اصلی
+ *  ۲) tara_sticky_player() : نوار چسبان پخش در پایین صفحه که همان عنصر <audio>
+ *     خود قالب را کنترل می‌کند (پخش/توقف، میلهی پیشرفت، زمان، بستن). پلیر قالب سر جایش
+ *     می‌ماند؛ این فقط یک کنترل دوم است برای وقتی کاربر اسکرول می‌کند.
+ *     از نسخهی 3.2.4 : رنگ‌ها از متغیرهای قالب (پس در حالت شب تیره است) · ارتفاع کمتر ·
+ *     دکمهی «قبلی/بعدی» (بین قطعه‌های آلبوم، یا بین آهنگ‌های سایت) · پخش روی صفحهی اصلی
  *     با پلیر مستقل. خاموشی‌ها: TARA_STICKY_PLAYER=false · TARA_STICKY_ON_HOME=false
  *
  * خاموشی کامل این فایل:  define( 'TARA_POST_EXTRAS', false );   در wp-config.php
- * خاموشی فقط نوارِ پخش :  define( 'TARA_STICKY_PLAYER', false );
+ * خاموشی فقط نوار پخش :  define( 'TARA_STICKY_PLAYER', false );
  *
- * قاعدۀ پروژه: هیچ فیلتری روی the_content / template_include نیست. باکس اجتماعی با یک
- * فراخوانی محافظت‌شدۀ تابع در single.php چاپ می‌شود و نوارِ پخش فقط روی wp_footer می‌نشیند.
- * همه ساختارها با PHP 5.6 سازگارند (بدون بستۀ static، بدون ??، بدون fn()).
+ * قاعدهی پروژه: هیچ فیلتری روی the_content / template_include نیست. باکس اجتماعی با یک
+ * فراخوانی محافظت‌شدهی تابع در single.php چاپ می‌شود و نوار پخش فقط روی wp_footer می‌نشیند.
+ * همه ساختارها با PHP 5.6 سازگارند (بدون بستهی static، بدون ??، بدون fn()).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,9 +30,9 @@ if ( ! defined( 'TARA_POST_EXTRAS' ) ) {
 	define( 'TARA_POST_EXTRAS', true );
 }
 /*
- * v3.7.7 — «نوار چسبانِ قدیمی» پیش‌فرض خاموش شد.
- * کاربر دو پلیر هم‌زمان می‌دید: همین نوارِ قدیمی (`#ab-sticky-player` با
- * `<audio id="ab-sp-audio">` مستقل) و پلیر تازهٔ قالب (`ty-player` + dock).
+ * v3.7.7 — «نوار چسبان قدیمی» پیش‌فرض خاموش شد.
+ * کاربر دو پلیر هم‌زمان می‌دید: همین نوار قدیمی (`#ab-sticky-player` با
+ * `<audio id="ab-sp-audio">` مستقل) و پلیر تازهی قالب (`ty-player` + dock).
  * پلیر تازه کامل‌تر است (فهرست پاپ‌آپ، نوار چسبان با صدا، همگام با کارت)،
  * پس این یکی دیگر چاپ نمی‌شود. برای برگرداندن:
  *   define( 'TARA_STICKY_PLAYER', true );  در wp-config.php
@@ -48,7 +48,7 @@ if ( ! function_exists( 'tara_x_on' ) ) {
 }
 
 if ( ! function_exists( 'tara_x_option' ) ) {
-	/** ot_get_option با احتیاط (اگر option-tree جایی فعال نبود، رشتهٔ خالی می‌دهیم نه خطا) */
+	/** ot_get_option با احتیاط (اگر option-tree جایی فعال نبود، رشتهی خالی می‌دهیم نه خطا) */
 	function tara_x_option( $key, $default = '' ) {
 		static $cache = array();
 		if ( isset( $cache[ $key ] ) ) {
@@ -71,7 +71,7 @@ if ( ! function_exists( 'tara_x_option' ) ) {
 }
 
 if ( ! function_exists( 'tara_x_field' ) ) {
-	/** فیلد ACF را به‌شکل رشتهٔ امن برمی‌گرداند (لینک دانلود/پخش) */
+	/** فیلد ACF را به‌شکل رشتهی امن برمی‌گرداند (لینک دانلود/پخش) */
 	function tara_x_field( $key, $post_id = 0 ) {
 		if ( false ) {
 			return '';
@@ -105,10 +105,10 @@ if ( ! function_exists( 'tara_social_box' ) ) {
 		if ( 'off' === tara_x_option( 'fixbtn', 'on' ) ) {
 			return $html; /* کاربر خودش از تنظیمات قالب خاموش کرده */
 		}
-		/* ترتیب کلیدها: option لینک · option متن دکمه · متن پیش‌فرض · کلاسِ رنگ · آیکن (همه در css/icofont.min.css موجودند) */
+		/* ترتیب کلیدها: option لینک · option متن دکمه · متن پیش‌فرض · کلاس رنگ · آیکن (همه در css/icofont.min.css موجودند) */
 		$networks = array(
 			array( 'telegram',  'teltxt',    'کانال تلگرام',       'telegram',  'icofont-paper-plane' ),
-			array( 'instagram', 'instxt',    'صفحهٔ اینستاگرام',   'instagram', 'icofont-instagram' ),
+			array( 'instagram', 'instxt',    'صفحهی اینستاگرام',   'instagram', 'icofont-instagram' ),
 			array( 'bale',      'baletxt',   'کانال بله',          'bale',      'icofont-chat' ),
 			array( 'rubika',    'rubikatxt', 'کانال روبیکا',       'rubika',    'icofont-comment' ),
 		);
@@ -124,7 +124,7 @@ if ( ! function_exists( 'tara_social_box' ) ) {
 			}
 			$host = trim( preg_replace( '#/+$#', '', preg_replace( '/^https?:\/\//', '', preg_replace( '/\?.*$/', '', (string) $url ) ) ) );
 			/* v3.8.2 — `aria-label` اضافه شد: در گوشی فقط آیکون دیده می‌شود و
-			   بدون این برچسب، لینک برای صفحه‌خوان «لینکِ بی‌نام» بود. */
+			   بدون این برچسب، لینک برای صفحه‌خوان «لینک بی‌نام» بود. */
 			$items[] = '<a class="ab-social ab-social--' . esc_attr( $net[3] ) . '" href="' . esc_url( $url ) . '"'
 				. ' aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"'
 				. ' target="_blank" rel="noreferrer noopener nofollow">'
@@ -156,25 +156,25 @@ if ( ! function_exists( 'tara_social_box' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۲) نوارِ چسبانِ پخش (mini-player) — پایین صفحه
- *     نسخۀ 3.2.4 — سه چیزی که خواسته شد:
- *       الف) رنگ‌ها از متغیرهای خودِ قالب می‌آیند (--ab-surface/--ab-text/--ab-line…)
- *          ⇒ در حالت شب (بدنۀ صفحه کلاس `night` می‌گیرد) نوار هم تیره می‌شود، نه سفید.
+ * ۲) نوار چسبان پخش (mini-player) — پایین صفحه
+ *     نسخهی 3.2.4 — سه چیزی که خواسته شد:
+ *       الف) رنگ‌ها از متغیرهای خود قالب می‌آیند (--ab-surface/--ab-text/--ab-line…)
+ *          ⇒ در حالت شب (بدنهی صفحه کلاس `night` می‌گیرد) نوار هم تیره می‌شود، نه سفید.
  *       ب) ارتفاع کمتر: از ≈ ۸۴px به ≈ ۶۰px (دسکتاپ) و ≈ ۵۰px در موبایل.
- *       ج) دکمۀ «قبلی / بعدی» + پخش روی صفحۀ اصلی:
- *            - صفحۀ آلبوم  : بین قطعه‌های همان آلبوم می‌رود؛ کار با کلیک روی ردیفِ
- *                            خودِ پلیرِ قالب انجام می‌شود (منطق پلیر کپی نشده، فقط
- *                            هدایت می‌شود) ⇒ نوارِ پایین و پلیرِ صفحه همیشه هم‌خوان‌اند.
- *            - تک‌آهنگ     : آهنگ قبلی / بعدیِ همان دسته.
- *            - صفحۀ اصلی   : تازه‌ترین آهنگ‌های سایت با پلیر مستقل (#ab-sp-audio).
- *          `href` دکمه‌ها آدرس واقعی نوشتۀ مقصد است ⇒ اگر جاوااسکریپت اجرا نشود،
- *          دکمه‌ها مثل لینکِ معمولی کار می‌کنند (چیزی نمی‌شکند).
- *     پخش/توقف، میلهٔ پیشرفت و زمان همان عنصر <audio id="audio"> قالب را کنترل می‌کند؛
- *     اگر پلیرِ صفحه نبود، نوار از پلیر مستقل خودش استفاده می‌کند.
+ *       ج) دکمهی «قبلی / بعدی» + پخش روی صفحهی اصلی:
+ *            - صفحهی آلبوم  : بین قطعه‌های همان آلبوم می‌رود؛ کار با کلیک روی ردیف
+ *                            خود پلیر قالب انجام می‌شود (منطق پلیر کپی نشده، فقط
+ *                            هدایت می‌شود) ⇒ نوار پایین و پلیر صفحه همیشه هم‌خوان‌اند.
+ *            - تک‌آهنگ     : آهنگ قبلی / بعدی همان دسته.
+ *            - صفحهی اصلی   : تازه‌ترین آهنگ‌های سایت با پلیر مستقل (#ab-sp-audio).
+ *          `href` دکمه‌ها آدرس واقعی نوشتهی مقصد است ⇒ اگر جاوااسکریپت اجرا نشود،
+ *          دکمه‌ها مثل لینک معمولی کار می‌کنند (چیزی نمی‌شکند).
+ *     پخش/توقف، میلهی پیشرفت و زمان همان عنصر <audio id="audio"> قالب را کنترل می‌کند؛
+ *     اگر پلیر صفحه نبود، نوار از پلیر مستقل خودش استفاده می‌کند.
  *
  *   خاموشی کل نوار            :  define( 'TARA_STICKY_PLAYER', false );
- *   خاموشی فقط روی صفحۀ اصلی  :  define( 'TARA_STICKY_ON_HOME', false );
- *   تعداد آهنگ صفحۀ اصلی      :  define( 'TARA_STICKY_HOME_LIMIT', 8 );
+ *   خاموشی فقط روی صفحهی اصلی  :  define( 'TARA_STICKY_ON_HOME', false );
+ *   تعداد آهنگ صفحهی اصلی      :  define( 'TARA_STICKY_HOME_LIMIT', 8 );
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARA_STICKY_ON_HOME' ) ) {
 	define( 'TARA_STICKY_ON_HOME', true );
@@ -197,7 +197,7 @@ if ( ! function_exists( 'tara_sticky_player_src' ) ) {
 }
 
 if ( ! function_exists( 'tara_sticky_fa_num' ) ) {
-	/** رقم لاتین ⇒ رقم فارسی (برای شمارۀ قطعه) */
+	/** رقم لاتین ⇒ رقم فارسی (برای شمارهی قطعه) */
 	function tara_sticky_fa_num( $n ) {
 		return str_replace(
 			array( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ),
@@ -208,7 +208,7 @@ if ( ! function_exists( 'tara_sticky_fa_num' ) ) {
 }
 
 if ( ! function_exists( 'tara_x_sub' ) ) {
-	/** get_sub_field با احتیاط (اگر نه ACF بود و نه لایۀ سازگاری، رشتهٔ خالی) */
+	/** get_sub_field با احتیاط (اگر نه ACF بود و نه لایهی سازگاری، رشتهی خالی) */
 	function tara_x_sub( $key ) {
 		if ( false ) {
 			return '';
@@ -253,7 +253,7 @@ if ( ! function_exists( 'tara_sticky_track' ) ) {
 }
 
 if ( ! function_exists( 'tara_sticky_album_tracks' ) ) {
-	/** قطعه‌های آلبوم — همان فیلد تکرارشوندۀ `album` که single.php با آن پلیر می‌سازد */
+	/** قطعه‌های آلبوم — همان فیلد تکرارشوندهی `album` که single.php با آن پلیر می‌سازد */
 	function tara_sticky_album_tracks( $post_id = 0 ) {
 		$tracks  = array();
 		$post_id = (int) $post_id;
@@ -270,8 +270,8 @@ if ( ! function_exists( 'tara_sticky_album_tracks' ) ) {
 		while ( tara_have_rows( 'album', $post_id ) ) {
 			tara_the_row();
 			$n++;
-			/* v3.17.20 — اولویت مثلِ single.php: ۳۲۰ بهتر از ۱۲۸.
-			   قبلاً این‌جا برعکس بود و فهرستِ چسبان با پلیرِ صفحه فرق می‌کرد. */
+			/* v3.17.20 — اولویت مثل single.php: ۳۲۰ بهتر از ۱۲۸.
+			   قبلا این‌جا برعکس بود و فهرست چسبان با پلیر صفحه فرق می‌کرد. */
 			$src = tara_x_sub( 'albumlink320' );
 			if ( '' === $src ) {
 				$src = tara_x_sub( 'albumlink128' );
@@ -295,7 +295,7 @@ if ( ! function_exists( 'tara_sticky_album_tracks' ) ) {
 }
 
 if ( ! function_exists( 'tara_sticky_adjacent' ) ) {
-	/** آهنگ قبلی و بعدیِ همین نوشته (در همان دسته) — هرکدام پخش آنلاین داشته باشد */
+	/** آهنگ قبلی و بعدی همین نوشته (در همان دسته) — هرکدام پخش آنلاین داشته باشد */
 	function tara_sticky_adjacent( $post_id = 0 ) {
 		$out     = array( 'tracks' => array(), 'index' => 0 );
 		$post_id = (int) $post_id;
@@ -338,7 +338,7 @@ if ( ! function_exists( 'tara_sticky_adjacent' ) ) {
 }
 
 if ( ! function_exists( 'tara_sticky_recent' ) ) {
-	/** تازه‌ترین آهنگ‌های دارای پخش آنلاین (برای صفحۀ اصلی) — قدیمی‌ترین در ابتدا */
+	/** تازه‌ترین آهنگ‌های دارای پخش آنلاین (برای صفحهی اصلی) — قدیمی‌ترین در ابتدا */
 	function tara_sticky_recent( $limit = 8 ) {
 		$out   = array( 'tracks' => array(), 'index' => 0 );
 		$limit = (int) $limit;
@@ -352,7 +352,7 @@ if ( ! function_exists( 'tara_sticky_recent' ) ) {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
-				'posts_per_page' => (int) ( $limit * 3 ), /* تا ۳ برابر می‌گردیم تا فهرستِ پُرمصرف پر شود */
+				'posts_per_page' => (int) ( $limit * 3 ), /* تا ۳ برابر می‌گردیم تا فهرست پرمصرف پر شود */
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 				'fields'         => 'ids',
@@ -369,12 +369,12 @@ if ( ! function_exists( 'tara_sticky_recent' ) ) {
 			}
 			$t = tara_sticky_track( (int) $id );
 			if ( $t ) {
-				array_unshift( $list, $t ); /* ⇒ «بعدی» = آهنگِ تازه‌تر */
+				array_unshift( $list, $t ); /* ⇒ «بعدی» = آهنگ تازه‌تر */
 			}
 		}
 		$out['tracks'] = $list;
 		if ( $list ) {
-			$out['index'] = count( $list ) - 1; /* در صفحۀ اصلی تازه‌ترین انتخاب شود */
+			$out['index'] = count( $list ) - 1; /* در صفحهی اصلی تازه‌ترین انتخاب شود */
 		}
 		return $out;
 	}
@@ -388,7 +388,7 @@ if ( ! function_exists( 'tara_sticky_eq' ) ) {
 }
 
 if ( ! function_exists( 'tara_sticky_thumb' ) ) {
-	/** تصویر بندانگشتیِ نوار (یا جاینگهدارِ آیکن) + اکولایزر */
+	/** تصویر بندانگشتی نوار (یا جاینگهدار آیکن) + اکولایزر */
 	function tara_sticky_thumb( $post_id = 0, $img_url = '' ) {
 		$eq = tara_sticky_eq();
 		if ( '' !== $img_url ) {
@@ -450,14 +450,14 @@ if ( ! function_exists( 'tara_sticky_player' ) ) {
 			$index  = $built['index'];
 		}
 		if ( ! $tracks ) {
-			return; /* هیچ آهنگِ قابل‌پخشی نیست ⇒ نوار تهی چاپ نمی‌شود */
+			return; /* هیچ آهنگ قابل‌پخشی نیست ⇒ نوار تهی چاپ نمی‌شود */
 		}
 		if ( ! isset( $tracks[ $index ] ) ) {
 			$index = 0;
 		}
 		$cur   = $tracks[ $index ];
 		$count = count( $tracks );
-		/* در آلبوم تا کاربر قطعه‌ای را انتخاب نکرده، عنوانِ خودِ آلبوم نشان داده می‌شود */
+		/* در آلبوم تا کاربر قطعه‌ای را انتخاب نکرده، عنوان خود آلبوم نشان داده می‌شود */
 		if ( 'album' === $mode && $post_id ) {
 			$song = tara_x_field( 'song', $post_id );
 			if ( '' === $song ) {
@@ -494,8 +494,8 @@ if ( ! function_exists( 'tara_sticky_player' ) ) {
 
 		if ( $nav ) {
 			if ( 'album' === $mode ) {
-				$nav_prev = '<button type="button" class="ab-sp-nav" data-ab-sp-go="prev" aria-label="قطیعۀ قبلی" title="قطیعۀ قبلی"><i class="icofont-forward" aria-hidden="true"></i></button>';
-				$nav_next = '<button type="button" class="ab-sp-nav" data-ab-sp-go="next" aria-label="قطیعۀ بعدی" title="قطیعۀ بعدی"><i class="icofont-rewind" aria-hidden="true"></i></button>';
+				$nav_prev = '<button type="button" class="ab-sp-nav" data-ab-sp-go="prev" aria-label="قطیعهی قبلی" title="قطیعهی قبلی"><i class="icofont-forward" aria-hidden="true"></i></button>';
+				$nav_next = '<button type="button" class="ab-sp-nav" data-ab-sp-go="next" aria-label="قطیعهی بعدی" title="قطیعهی بعدی"><i class="icofont-rewind" aria-hidden="true"></i></button>';
 			} else {
 				$nav_prev = '<a class="ab-sp-nav" href="' . esc_url( $prev['u'] ) . '" data-ab-sp-go="prev" aria-label="آهنگ قبلی" title="آهنگ قبلی"><i class="icofont-forward" aria-hidden="true"></i></a>';
 				$nav_next = '<a class="ab-sp-nav" href="' . esc_url( $next['u'] ) . '" data-ab-sp-go="next" aria-label="آهنگ بعدی" title="آهنگ بعدی"><i class="icofont-rewind" aria-hidden="true"></i></a>';
@@ -508,8 +508,8 @@ if ( ! function_exists( 'tara_sticky_player' ) ) {
 		$html = '<div id="ab-sticky-player" class="ab-sticky" role="region" aria-label="پخش آهنگ"'
 			. ' data-ab-sp-mode="' . esc_attr( $mode ) . '" data-ab-sp-index="' . (int) $index . '">'
 			. '<div class="ab-sp__in">';
-		/* در صفحۀ اصلی $post_id به آخرین نوشتهٔ حلقۀ لیست اشاره می‌کند ⇒ تصویر را
-		   فقط از همان آیتمِ انتخابی می‌گیریم، نه از global. */
+		/* در صفحهی اصلی $post_id به آخرین نوشتهی حلقهی لیست اشاره می‌کند ⇒ تصویر را
+		   فقط از همان آیتم انتخابی می‌گیریم، نه از global. */
 		$thumb_post = ( 'post' === $ctx ) ? $post_id : 0;
 		$html .= tara_sticky_thumb( $thumb_post, $cur['img'] );
 		$html .= $nav_prev;
@@ -739,7 +739,7 @@ if ( ! function_exists( 'tara_sticky_player' ) ) {
  * چرا؟ کاربر سه بار گزارش داد که «یک پلیر دوم» و «لینک یک آهنگ دیگر روی کاور»
  * می‌بیند. منبعش همین نوار بود: در `wp_footer` با اولویت ۳۰ چاپ می‌شد،
  * `position:fixed` کنار پلیر تازه می‌نشست و لینک «آهنگ بعدی» را روی کارت‌ها
- * نشان می‌داد. تعویض «پیش‌فرض» کافی نبود، چون مقدار ذخیره‌شدهٔ قبلی در
+ * نشان می‌داد. تعویض «پیش‌فرض» کافی نبود، چون مقدار ذخیره‌شدهی قبلی در
  * دیتابیس `on` بود و همچنان چاپ می‌شد.
  *
  * حالا هویتش حذف شده است؛ `tara_sticky_player()` فقط برای سازگاری باقی

@@ -26,7 +26,7 @@ const t = (name, ok, note = '') => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({
-  executablePath: '/tmp/chromium',
+  executablePath: CHROME,
   headless: true,
   args: [
     '--no-sandbox',

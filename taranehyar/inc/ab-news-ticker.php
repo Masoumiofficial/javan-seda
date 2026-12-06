@@ -1,13 +1,13 @@
 <?php
 /**
- * ترانه یار — «اخبار روز» (جایگزین نوار دسترسی سریع زیر هدر) — نسخهٔ 3.1.2
+ * ترانه یار — «اخبار روز» (جایگزین نوار دسترسی سریع زیر هدر) — نسخهی 3.1.2
  * =========================================================================
  * این فایل تنها «تولید» می‌کند؛ هیچ هوکی ثبت نمی‌کند، چیزی ذخیره نمی‌کند و
- * در خطِ رندرِ صفحاتِ دیگر دخالت ندارد. فراخوانی آن اختیاری است:
- *   - اگر myfunctions.php اعمال نشده، خودِ home.php هم همین فایل را require می‌کند.
- *   - اگر فایل نبود، home.php به همان نوارِ سه‌تاییِ قدیمی برمی‌گردد (بدون خطا).
+ * در خط رندر صفحات دیگر دخالت ندارد. فراخوانی آن اختیاری است:
+ *   - اگر myfunctions.php اعمال نشده، خود home.php هم همین فایل را require می‌کند.
+ *   - اگر فایل نبود، home.php به همان نوار سه‌تایی قدیمی برمی‌گردد (بدون خطا).
  *
- * منبع داده: تازه‌ترین نوشته‌های «دستهٔ اخبار» با slug = news (یا id عددی).
+ * منبع داده: تازه‌ترین نوشته‌های «دستهی اخبار» با slug = news (یا id عددی).
  *   قابل تنظیم با define در wp-config.php (یا بالای functions.php):
  *     define( 'TARA_NEWS_CATEGORY', 'news' );  // slug یا id دسته
  *     define( 'TARA_NEWS_COUNT', 8 );          // تعداد خبر در نوار
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'tara_news_category_slugs' ) ) {
-	/** نامک‌هایی که به‌ترتیب برای «دستهٔ اخبار» جست‌وجو می‌شوند. */
+	/** نامک‌هایی که به‌ترتیب برای «دستهی اخبار» جست‌وجو می‌شوند. */
 	function tara_news_category_slugs() {
 		$slugs = array();
 		if ( defined( 'TARA_NEWS_CATEGORY' ) ) {
@@ -36,7 +36,7 @@ if ( ! function_exists( 'tara_news_category_slugs' ) ) {
 }
 
 if ( ! function_exists( 'tara_news_category_id' ) ) {
-	/** شناسهٔ دستهٔ اخبار: slug/نام در فهرست بالا (یا id عددی). ۰ = پیدا نشد. */
+	/** شناسهی دستهی اخبار: slug/نام در فهرست بالا (یا id عددی). ۰ = پیدا نشد. */
 	function tara_news_category_id() {
 		static $cached = null;
 		if ( null !== $cached ) {
@@ -101,7 +101,7 @@ if ( ! function_exists( 'tara_news_posts' ) ) {
 		$items = array(
 			'items'   => array(),
 			'cat_id'  => $cat,
-			'fallback'=> ( $cat ? 0 : 1 ), // ۱ = دستهٔ اخبار پیدا نشد
+			'fallback'=> ( $cat ? 0 : 1 ), // ۱ = دستهی اخبار پیدا نشد
 		);
 		if ( $q->have_posts() ) {
 			while ( $q->have_posts() ) {
@@ -117,8 +117,8 @@ if ( ! function_exists( 'tara_news_posts' ) ) {
 		}
 		wp_reset_postdata();
 
-		/* اگر دستهٔ اخبار پیدا نشد: در حالت سخت‌گیر (پیش‌فرض v3.1.3) نوار «چیزی» نمایش
-		   نمی‌دهد، چون مالک خواست فقط نوشته‌های دستهٔ news بیاید. برای بازگشت به
+		/* اگر دستهی اخبار پیدا نشد: در حالت سخت‌گیر (پیش‌فرض v3.1.3) نوار «چیزی» نمایش
+		   نمی‌دهد، چون مالک خواست فقط نوشته‌های دستهی news بیاید. برای بازگشت به
 		   «آخرین نوشته‌ها» :  define( 'TARA_NEWS_STRICT', false );  */
 		if ( ! $cat && defined( 'TARA_NEWS_STRICT' ) && false === TARA_NEWS_STRICT ) {
 			$fallback = $args;
@@ -138,10 +138,10 @@ if ( ! function_exists( 'tara_news_posts' ) ) {
 			$items['fallback'] = 2;
 		}
 
-		/* v3.17.3 — نتیجهٔ «خالی» هم کش می‌شود، ولی با TTL کوتاه (۶۰
-		   ثانیه). پیش‌تر شرطِ `$items['items']` باعث می‌شد اگر دستهٔ خبر
+		/* v3.17.3 — نتیجهی «خالی» هم کش می‌شود، ولی با TTL کوتاه (۶۰
+		   ثانیه). پیش‌تر شرط `$items['items']` باعث می‌شد اگر دستهی خبر
 		   وجود نداشت یا خالی بود، کش هرگز ساخته نشود و در «هر» بازدید
-		   صفحهٔ اصلی یک WP_Query اضافه اجرا شود. ۶۰ ثانیه کوتاه است تا
+		   صفحهی اصلی یک WP_Query اضافه اجرا شود. ۶۰ ثانیه کوتاه است تا
 		   به‌محض انتشار نخستین خبر، نوار حداکثر یک دقیقه بعد پر شود. */
 		if ( $ttl > 0 ) {
 			set_transient( $ck, $items, $items['items'] ? $ttl : min( 60, $ttl ) );
@@ -152,7 +152,7 @@ if ( ! function_exists( 'tara_news_posts' ) ) {
 
 if ( ! function_exists( 'tara_news_ticker' ) ) {
 	/**
-	 * چاپِ نوار «اخبار روز».
+	 * چاپ نوار «اخبار روز».
 	 * @param bool $echo  false = رشته بده (برای استفاده در هر قالب/بلاک/شورت‌کد)
 	 * @return string
 	 */
@@ -161,7 +161,7 @@ if ( ! function_exists( 'tara_news_ticker' ) ) {
 		$items = ! empty( $data['items'] ) ? $data['items'] : array();
 
 		if ( ! $items ) {
-			$out = '<!-- taranehyar: news ticker — مطلبی در دستهٔ اخبار نیست -->';
+			$out = '<!-- taranehyar: news ticker — مطلبی در دستهی اخبار نیست -->';
 			if ( $echo ) {
 				echo $out;
 				return '';
@@ -196,7 +196,7 @@ if ( ! function_exists( 'tara_news_ticker' ) ) {
 		foreach ( $items as $it ) {
 			$track .= $one( $it );
 		}
-		/* نسخهٔ دوم فقط برای حرکتِ بی‌درز (marquee) در دسکتاپ — برای صفحه‌خوان پنهان */
+		/* نسخهی دوم فقط برای حرکت بی‌درز (marquee) در دسکتاپ — برای صفحه‌خوان پنهان */
 		$dup = count( $items ) > 3 ? $track : '';
 
 		$style = ' style="--ab-news-n:' . (int) count( $items ) . ';"';
@@ -207,7 +207,7 @@ if ( ! function_exists( 'tara_news_ticker' ) ) {
 			. '<div class="ab-news-viewport">'
 			. '<ul class="ab-news-track">' . $track . $dup . '</ul>'
 			. '</div>'
-			. ( $more ? '<a class="ab-news-more" href="' . esc_url( $more ) . '">همهٔ اخبار <i class="icofont-arrow-left" aria-hidden="true"></i></a>' : '' )
+			. ( $more ? '<a class="ab-news-more" href="' . esc_url( $more ) . '">همهی اخبار <i class="icofont-arrow-left" aria-hidden="true"></i></a>' : '' )
 			. '</div>'
 			. '<!-- taranehyar: news ticker | cat=' . ( $cat_id ? $cat_id : 'NONE' ) . ' | ' . count( $items ) . ' خبر | strict=' . ( defined( 'TARA_NEWS_STRICT' ) && false === TARA_NEWS_STRICT ? 'off' : 'on' ) . ' -->'
 			. '</nav>';

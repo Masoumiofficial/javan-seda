@@ -81,7 +81,7 @@ function tara_cm_render_batch( $post_id, $parent, $cursor, &$budget, $depth, $li
 function tara_comments_load_more() {
 	$post_id = (int) get_queried_object_id();
 	$need_login = get_option( 'comment_registration' ) && ! is_user_logged_in();
-	if ( $need_login ) { echo '<p class="nopassword">لطفاً براي ارسال دیدگاه، ابتدا وارد حساب كاربري خود بشويد</p>'; }
+	if ( $need_login ) { echo '<p class="nopassword">لطفا برای ارسال دیدگاه، ابتدا وارد حساب کاربری خود بشوید</p>'; }
 	elseif ( function_exists( 'comment_form_cd' ) ) { comment_form_cd(); }
 	if ( (int) get_comments_number( $post_id ) > 0 ) {
 		if ( function_exists( 'tara_comments_heading' ) ) { echo tara_comments_heading( $post_id ); }

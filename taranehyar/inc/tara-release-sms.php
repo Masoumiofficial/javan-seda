@@ -66,9 +66,9 @@ function tara_release_sms_process( $user_id, $id, $event ) {
 			? ( ! empty( $event_data['url'] ) && isset( $row['publication_url'] ) && $event_data['url'] === $row['publication_url'] )
 			: ( 'awaiting_payment' === $row['status'] && 'international' !== ( isset( $row['service'] ) ? $row['service'] : '' ) && ! empty( $event_data['url'] ) && ( 'quote_ready' === $event ? empty( $row['order_id'] ) : ! empty( $row['order_id'] ) ) ) );
 	$defaults = array(
-		'quote_ready' => 'پیش‌فاکتور درخواست انتشار شما آماده است. مبلغ و شرایط را در حساب کاربری ببینید و تأیید کنید: {url} {site}',
+		'quote_ready' => 'پیش‌فاکتور درخواست انتشار شما آماده است. مبلغ و شرایط را در حساب کاربری ببینید و تایید کنید: {url} {site}',
 		'payment_ready' => 'فاکتور انتشار اثر شما با تعرفه ثابت صادر شد. پرداخت از این لینک: {url} {site}',
-		'paid' => 'پرداخت شما تأیید و اثر ثبت شد. پس از بررسی و در صورت تأیید، درباره انتشار به شما اطلاع می‌دهیم. {site}',
+		'paid' => 'پرداخت شما تایید و اثر ثبت شد. پس از بررسی و در صورت تایید، درباره انتشار به شما اطلاع می‌دهیم. {site}',
 		'published' => 'اثر شما منتشر شد: {url} {site}',
 	);
 	$default = isset( $defaults[ $event ] ) ? $defaults[ $event ] : $defaults['paid'];

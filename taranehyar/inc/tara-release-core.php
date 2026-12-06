@@ -38,7 +38,7 @@ function tara_release_catalog( $include_disabled = false ) {
 }
 
 function tara_release_statuses() {
-	return array( 'new' => 'درخواست جدید', 'review' => 'در انتظار بررسی', 'documents' => 'نیازمند تکمیل مدارک', 'approved' => 'تأییدشده', 'awaiting_payment' => 'در انتظار پرداخت', 'paid' => 'پرداخت‌شده', 'preparing' => 'آماده‌سازی', 'published' => 'منتشرشده', 'refunded' => 'بازپرداخت‌شده', 'rejected' => 'ردشده', 'cancelled' => 'لغوشده' );
+	return array( 'new' => 'درخواست جدید', 'review' => 'در انتظار بررسی', 'documents' => 'نیازمند تکمیل مدارک', 'approved' => 'تاییدشده', 'awaiting_payment' => 'در انتظار پرداخت', 'paid' => 'پرداخت‌شده', 'preparing' => 'آماده‌سازی', 'published' => 'منتشرشده', 'refunded' => 'بازپرداخت‌شده', 'rejected' => 'ردشده', 'cancelled' => 'لغوشده' );
 }
 
 /** Allowed workflow transitions; a paid state must only come from a verified gateway event. */
@@ -95,7 +95,7 @@ function tara_release_validate( $input, $has_file = false ) {
 		$date = DateTime::createFromFormat( '!Y-m-d', $data['release_date'] );
 		if ( ! $date || $date->format( 'Y-m-d' ) !== $data['release_date'] ) { return new WP_Error( 'release_date', 'تاریخ معتبر وارد کنید.' ); }
 	}
-	if ( ! isset( $input['rights'], $input['terms'] ) || '1' !== $input['rights'] || '1' !== $input['terms'] ) { return new WP_Error( 'release_consent', 'تأیید مالکیت و شرایط الزامی است.' ); }
+	if ( ! isset( $input['rights'], $input['terms'] ) || '1' !== $input['rights'] || '1' !== $input['terms'] ) { return new WP_Error( 'release_consent', 'تایید مالکیت و شرایط الزامی است.' ); }
 	if ( $v2 ) {
 		if ( 'international' === $service ) { return new WP_Error( 'release_plan', 'این خدمت در فرم آنلاین قابل سفارش نیست.' ); }
 		$data['wizard_version'] = 2;

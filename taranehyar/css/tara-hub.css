@@ -23,10 +23,10 @@
 .ty-list--collapsed>li:nth-child(n+5),.ty-list--collapsed>.play-list-row:nth-child(n+5) {display:none!important}
 .ty-list-more {margin:8px auto;display:block}
 .ty-acct-wrap {position:relative}.ty-acct-menu {display:none;position:absolute;top:100%;inset-inline-end:0;min-width:200px;z-index:1000;padding:8px;border:1px solid var(--ab-line,#ddd);border-radius:12px;background:var(--ab-surface,#fff);box-shadow:0 12px 30px #0002}.ty-acct-wrap:hover .ty-acct-menu,.ty-acct-wrap:focus-within .ty-acct-menu {display:grid}.ty-acct-menu a {display:block;padding:8px 12px;color:var(--ab-text,#222);border-radius:8px}.ty-acct-menu a:hover,.ty-acct-menu a:focus {background:#eaf1fe;color:#185adb}
-/* v3.17.20 — این قاعده قبلاً هر دو باکسِ دانلود را توپرِ آبی می‌کرد
-   (متنِ سفید روی #185adb). چون این فایل فقط برای کاربرانِ واردشده
-   بار می‌شود، نتیجه این بود که باکسِ موزیک‌ویدیو برای مدیر توپرِ آبی
-   و برای مهمان شیشه‌ایِ روشن دیده می‌شد — یعنی همان «رنگش با باکس
+/* v3.17.20 — این قاعده قبلا هر دو باکس دانلود را توپر آبی می‌کرد
+   (متن سفید روی #185adb). چون این فایل فقط برای کاربران واردشده
+   بار می‌شود، نتیجه این بود که باکس موزیک‌ویدیو برای مدیر توپر آبی
+   و برای مهمان شیشه‌ای روشن دیده می‌شد — یعنی همان «رنگش با باکس
    آهنگ یکی نیست» که گزارش شد.
    حالا فقط چیدمان را می‌دهد؛ رنگ و پس‌زمینه از tara-ui.css می‌آید
    که برای همه یکسان است. */
@@ -58,7 +58,7 @@
 
 .ty-dm__status:not(:empty) {padding:8px 12px;margin:0;color:#b91c1c;background:#fef2f2}
 
-/* نمای تأیید هنرمند و اصلاح پنل */
+/* نمای تایید هنرمند و اصلاح پنل */
 .ty-verified {flex:0 0 auto;justify-content:center;line-height:1;margin-inline-start:5px}
 .ty-verified svg {display:block;width:19px;height:19px;max-width:none;overflow:visible}
 .ty-artist__name .ty-verified {vertical-align:middle}
@@ -99,7 +99,7 @@
 
 @media(max-width:980px){.ty-acct-slot--mobile{margin-inline-start:4px}}
 
-/* نشان استاندارد با اندازهٔ ثابت، هم در نام و هم روی تصویر. */
+/* نشان استاندارد با اندازهی ثابت، هم در نام و هم روی تصویر. */
 .ty-verified {color:#1686e8;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;flex:none}
 .ty-verified svg {display:block;flex:none;width:19px;height:19px;max-width:none}
 .ty-verified--sm svg {width:15px;height:15px}

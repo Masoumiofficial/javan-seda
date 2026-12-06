@@ -10,7 +10,7 @@
  *      برای ویرایش متن ترانه/مشخصات درخواست می‌دهد و پلن می‌خرد.
  *
  * پرداخت:
- *   • سفارش و مبلغ سمت سرور در ووکامرس ساخته و بعد از تأیید پرداخت ثبت می‌شود.
+ *   • سفارش و مبلغ سمت سرور در ووکامرس ساخته و بعد از تایید پرداخت ثبت می‌شود.
  *
  * @package Taranehyar
  */
@@ -146,7 +146,7 @@ function tara_hub_wc_order( $user_id, $request_id, $plan, $amount ) {
 	}
 }
 
-/** هیچ بازگشتی از مرورگر به‌تنهایی پرداخت را تأیید نمی‌کند. */
+/** هیچ بازگشتی از مرورگر به‌تنهایی پرداخت را تایید نمی‌کند. */
 function tara_hub_wc_paid( $order_id ) {
 	if ( ! function_exists( 'wc_get_order' ) ) { return; }
 	$order = wc_get_order( $order_id );
@@ -384,7 +384,7 @@ if ( ! function_exists( 'tara_hub_ajax' ) ) {
 				$plan = isset( $_POST['plan'] ) ? sanitize_key( wp_unslash( (string) $_POST['plan'] ) ) : '';
 				$plans = tara_hub_plans();
 				if ( $term <= 0 || ! tara_artist_is_verified( $term ) ) {
-					wp_send_json_error( array( 'message' => 'خرید پلن برای هنرمند تأییدشده فعال است.' ) );
+					wp_send_json_error( array( 'message' => 'خرید پلن برای هنرمند تاییدشده فعال است.' ) );
 				}
 				if ( ! isset( $plans[ $plan ] ) ) { wp_send_json_error( array( 'message' => 'پلن پیدا نشد.' ) ); }
 				$views = tara_hub_total_views( $term );
@@ -419,7 +419,7 @@ if ( ! function_exists( 'tara_hub_ajax' ) ) {
 
 			case 'submit_track':
 				if ( $term <= 0 || ! tara_artist_is_verified( $term ) ) {
-					wp_send_json_error( array( 'message' => 'ارسال اثر فقط برای هنرمند تأییدشده فعال است.' ) );
+					wp_send_json_error( array( 'message' => 'ارسال اثر فقط برای هنرمند تاییدشده فعال است.' ) );
 				}
 				$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['title'] ) ) : '';
 				$artist = isset( $_POST['artist_fa'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['artist_fa'] ) ) : '';
@@ -483,7 +483,7 @@ if ( ! function_exists( 'tara_hub_ajax' ) ) {
 
 			case 'request':
 				if ( $term <= 0 ) {
-					wp_send_json_error( array( 'message' => 'هنوز حساب هنرمندی شما تأیید نشده است.' ) );
+					wp_send_json_error( array( 'message' => 'هنوز حساب هنرمندی شما تایید نشده است.' ) );
 				}
 				$type  = isset( $_POST['rtype'] ) ? sanitize_key( wp_unslash( (string) $_POST['rtype'] ) ) : 'support';
 				$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['title'] ) ) : '';
@@ -521,7 +521,7 @@ if ( ! function_exists( 'tara_hub_status_label' ) ) {
 		$map = array(
 			'new' => 'درخواست جدید', 'review' => 'در انتظار بررسی', 'documents' => 'نیازمند تکمیل مدارک', 'awaiting_payment' => 'در انتظار پرداخت', 'preparing' => 'آماده‌سازی', 'published' => 'منتشرشده', 'cancelled' => 'لغوشده',
 			'pending'  => 'در انتظار بررسی',
-			'approved' => 'تأیید شده',
+			'approved' => 'تایید شده',
 			'paid'     => 'پرداخت شده',
 			'refunded' => 'مسترد شده',
 			'done'     => 'انجام شده',
@@ -577,7 +577,7 @@ if ( ! function_exists( 'tara_hub_tab_artist' ) ) {
 				<?php if ( $term_id <= 0 ) : ?>
 					<section class="ty-hub__card ty-hub__card--claim">
 						<h3>ارتقا به حساب هنرمند</h3>
-						<p>برای دیدن آثار و صفحه اختصاصی، ابتدا درخواست ارتقا بدهید. پس از تأیید مدیر، صفحه هنرمند به حساب شما وصل می‌شود.</p>
+						<p>برای دیدن آثار و صفحه اختصاصی، ابتدا درخواست ارتقا بدهید. پس از تایید مدیر، صفحه هنرمند به حساب شما وصل می‌شود.</p>
 						<a class="ty-hub__btn" href="<?php echo esc_url( add_query_arg( 'artist_section', 'panel', tara_acc_profile_url( 'artist' ) ) ); ?>">رفتن به پنل هنرمند</a>
 					</section>
 				<?php else : ?>
@@ -610,7 +610,7 @@ if ( ! function_exists( 'tara_hub_tab_artist' ) ) {
 				<?php if ( $term_id <= 0 ) : ?>
 					<section class="ty-hub__card ty-hub__card--claim">
 						<h3>ارتقا به حساب هنرمند</h3>
-						<p>اگر خواننده، آهنگساز یا صاحب اثر هستید، درخواست بدهید. بعد از تأیید مدیر، صفحه هنرمند به حساب شما وصل می‌شود، تیک آبی می‌گیرید و می‌توانید آثارتان را مدیریت کنید.</p>
+						<p>اگر خواننده، آهنگساز یا صاحب اثر هستید، درخواست بدهید. بعد از تایید مدیر، صفحه هنرمند به حساب شما وصل می‌شود، تیک آبی می‌گیرید و می‌توانید آثارتان را مدیریت کنید.</p>
 						<form class="ty-hub__form" data-tara-hub="claim">
 							<label>نام هنری<input type="text" name="artist_name" required maxlength="80" placeholder="مثلا: نام خواننده"></label>
 							<label>لینک نمونه‌کار یا مدرک مالکیت<textarea name="body" rows="3" maxlength="800" placeholder="لینک اینستاگرام، کانال یا مدرکی که نشان بدهد این صفحه مال شماست…"></textarea></label>
@@ -741,7 +741,7 @@ if ( ! function_exists( 'tara_dm_tab' ) ) {
 				<h3>گفت‌وگوهای من با هنرمندان</h3>
 				<?php $mine = function_exists( 'tara_dm_threads_for_user' ) ? tara_dm_threads_for_user( $user_id ) : array(); ?>
 				<?php if ( empty( $mine ) ) : ?>
-					<p class="ty-hub__empty">هنوز به هنرمندی پیام نداده‌اید. از صفحه هر هنرمند تأییدشده، دکمه «پیام مستقیم» را بزنید.</p>
+					<p class="ty-hub__empty">هنوز به هنرمندی پیام نداده‌اید. از صفحه هر هنرمند تاییدشده، دکمه «پیام مستقیم» را بزنید.</p>
 				<?php else : ?>
 					<ul class="ty-hub__threads">
 						<?php foreach ( $mine as $row ) : ?>
@@ -862,7 +862,7 @@ if ( ! function_exists( 'tara_hub_admin_page' ) ) {
 		?>
 		<div class="wrap">
 			<h1>درخواست‌های هنرمندان</h1>
-			<p>برای تأیید ارتقا: هنرمند را از فهرست انتخاب و «تأیید» را بزنید؛ حساب کاربر همان لحظه به صفحه هنرمند وصل می‌شود.</p>
+			<p>برای تایید ارتقا: هنرمند را از فهرست انتخاب و «تایید» را بزنید؛ حساب کاربر همان لحظه به صفحه هنرمند وصل می‌شود.</p>
 			<table class="widefat striped">
 				<thead><tr><th>کاربر</th><th>درخواست</th><th>جزئیات</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
 				<tbody>
@@ -888,7 +888,7 @@ if ( ! function_exists( 'tara_hub_admin_page' ) ) {
 									<?php endforeach; ?>
 								</select>
 								<label><input type="checkbox" name="verify" value="1"> تیک آبی</label>
-								<button class="button button-primary" name="hub_action" value="approve">تأیید</button>
+								<button class="button button-primary" name="hub_action" value="approve">تایید</button>
 								<button class="button" name="hub_action" value="paid">پرداخت شد</button>
 								<button class="button" name="hub_action" value="done">انجام شد</button>
 								<button class="button" name="hub_action" value="reject">رد</button>
@@ -910,8 +910,8 @@ if ( ! function_exists( 'tara_hub_admin_page' ) ) {
 if ( ! function_exists( 'tara_hub_assets' ) ) {
 	/** CSS/JS پنل هنرمند و دایرکت — فقط برای کاربر واردشده. */
 	function tara_hub_assets() {
-		/* v3.17.3 — شرطِ «فقط کاربر واردشده» در مستندات بود ولی در کد نبود؛
-		   نتیجه: تارِهٔ دایرکت و JS پنل برای هر مهمان هم بار می‌شد.
+		/* v3.17.3 — شرط «فقط کاربر واردشده» در مستندات بود ولی در کد نبود؛
+		   نتیجه: تارهی دایرکت و JS پنل برای هر مهمان هم بار می‌شد.
 		   مهمان هیچ‌وقت این دارایی‌ها را لازم ندارد. */
 		if ( function_exists( 'is_user_logged_in' ) && ! is_user_logged_in() ) {
 			return;
@@ -939,8 +939,8 @@ function tara_hub_order_received_message( $message, $order ) {
 		return 'از پرداخت شما سپاسگزاریم. درخواست پنل هنرمند ثبت شد و وضعیت آن در حساب کاربری قابل پیگیری است.';
 	}
 	if ( $order->has_status( array( 'failed', 'cancelled', 'refunded' ) ) ) {
-		return 'پرداخت سفارش پنل هنرمند تأیید نشده یا برگشت خورده است؛ وضعیت سفارش را در حساب کاربری بررسی کنید.';
+		return 'پرداخت سفارش پنل هنرمند تایید نشده یا برگشت خورده است؛ وضعیت سفارش را در حساب کاربری بررسی کنید.';
 	}
-	return 'سفارش پنل هنرمند ثبت شده و در انتظار تأیید پرداخت است؛ وضعیت آن را در حساب کاربری پیگیری کنید.';
+	return 'سفارش پنل هنرمند ثبت شده و در انتظار تایید پرداخت است؛ وضعیت آن را در حساب کاربری پیگیری کنید.';
 }
 add_filter( 'woocommerce_thankyou_order_received_text', 'tara_hub_order_received_message', 10, 2 );

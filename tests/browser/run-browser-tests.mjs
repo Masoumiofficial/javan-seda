@@ -75,16 +75,26 @@ if (!fs.existsSync(path.join(FIXTURE, 'index.html'))) {
   fail('هارنس ساخته نشد: ' + path.join(FIXTURE, 'index.html'));
 }
 
-/* ── ۳) Chromium ── */
+/* ── ۳) Chromium ──
+   اگر CHROME_PATH از بیرون داده شده و معتبر است، همان استفاده می‌شود
+   (مثلاً Chromiumِ سیستمی). وگرنه نسخهٔ خودِ مخزن ساخته می‌شود. */
 hr('آماده‌سازیِ Chromium');
-const chromiumPath = path.join(ROOT, '.cache-chromium', 'chromium');
-if (!fs.existsSync(chromiumPath)) {
+const localChromium = path.join(ROOT, '.cache-chromium', 'chromium');
+const localLib      = path.join(ROOT, '.cache-chromium', 'lib');
+
+const externalOk = process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH);
+
+if (!externalOk && !fs.existsSync(localChromium)) {
   const r = spawnSync(process.execPath, [path.join(HERE, 'ensure-chromium.mjs')], {
     cwd: ROOT, stdio: 'inherit',
   });
   if (r.status !== 0) fail('آماده‌سازیِ Chromium شکست خورد.');
 }
-process.env.CHROME_PATH = process.env.CHROME_PATH || chromiumPath;
+
+if (!externalOk) {
+  process.env.CHROME_PATH = localChromium;
+  process.env.CHROME_LIB = process.env.CHROME_LIB || localLib;
+}
 
 /* ── ۴) سرور ── */
 hr('سرورِ فیکسچر');

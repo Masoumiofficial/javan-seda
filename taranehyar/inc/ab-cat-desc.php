@@ -1,17 +1,17 @@
 <?php
 /**
- * ترانه یار ۳.۵.۲ — توضیح کوتاه و کاملِ دسته‌بندی در فرانت
+ * ترانه یار ۳.۵.۲ — توضیح کوتاه و کامل دسته‌بندی در فرانت
  * ==========================================================================
- * کوتاه: بالای آرشیو، در همان کادرِ `archive_txt_box` که نسخهٔ مبنا استفاده می‌کرد.
- *         اگر فیلد تازه خالی باشد، به توضیحِ خودِ دسته برمی‌گردد ⇒ هیچ محتوای
- *         قبلی‌ای از دست نمی‌رود و ظاهرِ نسخهٔ مبنا عوض نمی‌شود.
+ * کوتاه: بالای آرشیو، در همان کادر `archive_txt_box` که نسخهی مبنا استفاده می‌کرد.
+ *         اگر فیلد تازه خالی باشد، به توضیح خود دسته برمی‌گردد ⇒ هیچ محتوای
+ *         قبلی‌ای از دست نمی‌رود و ظاهر نسخهی مبنا عوض نمی‌شود.
  * کامل:  پایین آرشیو، با «نمایش بیشتر/کمتر».
  *
  * چطور بدون JavaScript هم درست است؟
- *   متنِ کامل همیشه در HTML هست و کلاسِ جمع‌شده فقط با JS اضافه می‌شود؛
+ *   متن کامل همیشه در HTML هست و کلاس جمع‌شده فقط با JS اضافه می‌شود؛
  *   دکمه هم در HTML با `hidden` می‌آید و JS آن را نشان می‌دهد. پس:
- *     • خزندهٔ گوگل و کاربرِ بدون JS ⇒ کل متن را می‌بیند،
- *     • کاربرِ با JS ⇒ فقط بخشی، با دکمهٔ استاندارد (aria-expanded/aria-controls).
+ *     • خزندهی گوگل و کاربر بدون JS ⇒ کل متن را می‌بیند،
+ *     • کاربر با JS ⇒ فقط بخشی، با دکمهی استاندارد (aria-expanded/aria-controls).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +23,7 @@ if ( ! function_exists( 'tara_category_term' ) ) {
 		if ( $term instanceof WP_Term ) {
 			return $term;
 		}
-		/* شناسه یا slug هم پذیرفته می‌شود (همان قراردادِ بقیهٔ توابعِ این نسخه) */
+		/* شناسه یا slug هم پذیرفته می‌شود (همان قرارداد بقیهی توابع این نسخه) */
 		if ( ( is_numeric( $term ) || ( is_string( $term ) && '' !== $term ) ) && function_exists( 'tara_term' ) ) {
 			$found = tara_term( $term, 'category' );
 			if ( $found ) {
@@ -41,7 +41,7 @@ if ( ! function_exists( 'tara_category_term' ) ) {
 }
 
 if ( ! function_exists( 'tara_category_desc_short_text' ) ) {
-	/** متنِ خامِ توضیح کوتاه (با fallback به توضیح دسته). */
+	/** متن خام توضیح کوتاه (با fallback به توضیح دسته). */
 	function tara_category_desc_short_text( $term = null ) {
 		$term = tara_category_term( $term );
 		if ( ! $term ) {
@@ -51,13 +51,13 @@ if ( ! function_exists( 'tara_category_desc_short_text' ) ) {
 		if ( '' !== $short ) {
 			return $short;
 		}
-		/* سازگاری با نسخهٔ مبنا: همان category_description() قبلی */
+		/* سازگاری با نسخهی مبنا: همان category_description() قبلی */
 		return trim( (string) term_description( $term->term_id, $term->taxonomy ) );
 	}
 }
 
 if ( ! function_exists( 'tara_category_desc_full_html' ) ) {
-	/** متنِ کاملِ پاک‌سازی‌شده (HTML مجازِ نوشته) یا رشتهٔ خالی. */
+	/** متن کامل پاک‌سازی‌شده (HTML مجاز نوشته) یا رشتهی خالی. */
 	function tara_category_desc_full_html( $term = null ) {
 		$term = tara_category_term( $term );
 		if ( ! $term ) {
@@ -72,7 +72,7 @@ if ( ! function_exists( 'tara_category_desc_full_html' ) ) {
 }
 
 if ( ! function_exists( 'tara_category_desc_short' ) ) {
-	/** خروجیِ آمادهٔ بالای آرشیو. */
+	/** خروجی آمادهی بالای آرشیو. */
 	function tara_category_desc_short( $term = null ) {
 		$term = tara_category_term( $term );
 		if ( ! $term ) {
@@ -89,7 +89,7 @@ if ( ! function_exists( 'tara_category_desc_short' ) ) {
 }
 
 if ( ! function_exists( 'tara_category_desc_full' ) ) {
-	/** خروجیِ آمادهٔ پایین آرشیو، با دکمهٔ نمایش بیشتر/کمتر. */
+	/** خروجی آمادهی پایین آرشیو، با دکمهی نمایش بیشتر/کمتر. */
 	function tara_category_desc_full( $term = null ) {
 		static $n = 0;
 		$html = tara_category_desc_full_html( $term );
@@ -100,7 +100,7 @@ if ( ! function_exists( 'tara_category_desc_full' ) ) {
 		$id = 'ab-cat-desc-' . $n;
 
 		/* v3.7.8 — تیتر پویا: «درباره {نام دسته}» به‌جای «درباره این دسته».
-		   عنوان دسته از خودِ ترم خوانده می‌شود؛ اگر ترم در دسترس نبود،
+		   عنوان دسته از خود ترم خوانده می‌شود؛ اگر ترم در دسترس نبود،
 		   همان عبارت عمومی می‌ماند تا هیچ صفحه‌ای تیتر خالی نگیرد. */
 		$term_obj = tara_category_term( $term );
 		$title    = ( $term_obj && '' !== trim( (string) $term_obj->name ) )

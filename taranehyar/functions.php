@@ -1,16 +1,16 @@
 <?php
 /**
- * ترانه یار — هستهی قالب (Taranehyar Theme Core)
+ * ترانه یار — هسته قالب (Taranehyar Theme Core)
  * =============================================================================
- * این فایل جای هستهی رمزگذاری‌شدهی قالب مادر را گرفته است:
+ * این فایل جای هسته رمزگذاری‌شده قالب مادر را گرفته است:
  *   • هیچ فایل رمزگذاری‌شده‌ای در قالب نیست (نه هسته، نه فایل لایسنس)
  *   • هیچ اتصالی به سرور لایسنس یا دامنه وجود ندارد
  *   • همه‌چیز خوانا و قابل تغییر است
  *
- * کارهایی که این فایل انجام می‌دهد (همان کارهایی که هستهی قبلی می‌کرد):
+ * کارهایی که این فایل انجام می‌دهد (همان کارهایی که هسته قبلی می‌کرد):
  *   ۱) خواندن تنظیمات با `ot_get_option()` — دقیقا با همان کلید و همان رفتار
  *      (`option_tree`) تا هیچ تنظیمی از دست نرود.
- *   ۲) راه‌اندازی قالب: منوها، پشتیبانی‌ها، اندازهی تصاویر.
+ *   ۲) راه‌اندازی قالب: منوها، پشتیبانی‌ها، اندازه تصاویر.
  *   ۳) بارگذاری دارایی‌ها: style.css، icofont، owl-carousel، scripts.js.
  *   ۴) شمارش و نمایش بازدید (`the_views()`).
  *   ۵) صفحه‌بندی آرشیوها با همان مارکاپ `.pagination_box`.
@@ -46,7 +46,7 @@ if ( ! defined( 'TARA_VERSION' ) ) {
  * ۱) تنظیمات قالب — سازگار با داده‌های موجود (`option_tree`)
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'taranehyar_options_id' ) ) {
-	/** شناسهی آپشنی که همهی تنظیمات در آن ذخیره شده‌اند (همان کلید قدیمی). */
+	/** شناسه آپشنی که همه تنظیمات در آن ذخیره شده‌اند (همان کلید قدیمی). */
 	function taranehyar_options_id() {
 		return (string) apply_filters( 'ot_options_id', 'option_tree' );
 	}
@@ -55,7 +55,7 @@ if ( ! function_exists( 'taranehyar_options_id' ) ) {
 if ( ! function_exists( 'ot_get_option' ) ) {
 	/**
 	 * خواندن یک تنظیم — رفتار یکسان با OptionTree:
-	 * مقدار رشتهی خالی مانند «ذخیره‌نشده» تلقی می‌شود و پیش‌فرض برمی‌گردد.
+	 * مقدار رشته خالی مانند «ذخیره‌نشده» تلقی می‌شود و پیش‌فرض برمی‌گردد.
 	 *
 	 * @param string $option_id کلید تنظیم.
 	 * @param mixed  $default   مقدار پیش‌فرض.
@@ -79,7 +79,7 @@ if ( ! function_exists( 'ot_get_option' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'taranehyar_setup' ) ) {
 	function taranehyar_setup() {
-		/* ترجمه — همان دامنهی متنی قبلی تا رشته‌های موجود از دست نروند */
+		/* ترجمه — همان دامنه متنی قبلی تا رشته‌های موجود از دست نروند */
 		load_theme_textdomain( 'taranehyar', TARANEHYAR_DIR . '/languages' );
 
 		add_theme_support( 'automatic-feed-links' );
@@ -100,10 +100,10 @@ if ( ! function_exists( 'taranehyar_setup' ) ) {
 			add_image_size( 'thumb1', 640, 360, true );
 			/* v3.8.0 — کارت شبکه‌های اجتماعی (OG/Twitter) به ۱۲۰۰×۶۳۰ نیاز دارد؛
 			   پیش از این از thumb1 (۶۴۰×۳۶۰) استفاده می‌شد. برای تصویرهای
-			   آپلودشدهی قدیمی این سایز ساخته نمی‌شود و همان مسیر قبلی می‌ماند. */
+			   آپلودشده قدیمی این سایز ساخته نمی‌شود و همان مسیر قبلی می‌ماند. */
 			add_image_size( 'tara-og', 1200, 630, true );
 			/* v3.8.3 — بنر اسلایدر ویژه: نسبت استاندارد کادر ۱۶:۷ ⇒ ۱۹۲۰×۸۴۰.
-			   اندازهی قبلی همین بنر در فیلد ACF «۶۴۰×۳۶۰» بود و در کادر
+			   اندازه قبلی همین بنر در فیلد ACF «۶۴۰×۳۶۰» بود و در کادر
 			   تمام‌عرض کشیده می‌شد. */
 			add_image_size( 'tara-vip', 1920, 840, true );
 		}
@@ -121,17 +121,17 @@ if ( ! function_exists( 'taranehyar_setup' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۳) دارایی‌ها (فقط یک‌بار و با نسخهی قالب برای شکستن کش)
+ * ۳) دارایی‌ها (فقط یک‌بار و با نسخه قالب برای شکستن کش)
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'taranehyar_asset_ver' ) ) {
 	/**
-	 * نسخهی دارایی = نسخهی قالب + زمان آخرین تغییر فایل.
+	 * نسخه دارایی = نسخه قالب + زمان آخرین تغییر فایل.
 	 *
-	 * چرا؟ اگر فایل JS/CSS عوض شود ولی شمارهی نسخه در style.css یادمان برود،
-	 * مرورگر و افزونه‌های کش نسخهی قدیمی را سرو می‌کنند و کاربر فکر می‌کند
+	 * چرا؟ اگر فایل JS/CSS عوض شود ولی شماره نسخه در style.css یادمان برود،
+	 * مرورگر و افزونه‌های کش نسخه قدیمی را سرو می‌کنند و کاربر فکر می‌کند
 	 * «هیچ چیز عوض نشده». با mtime، آدرس فایل به‌طور خودکار تغییر می‌کند.
 	 *
-	 * @param string $relative مسیر نسبی از ریشهی قالب.
+	 * @param string $relative مسیر نسبی از ریشه قالب.
 	 * @return string
 	 */
 	function taranehyar_asset_ver( $relative ) {
@@ -146,9 +146,9 @@ if ( ! function_exists( 'taranehyar_asset_ver' ) ) {
 }
 
 if ( ! function_exists( 'tara_page_is_home' ) ) {
-	/** آیا این صفحه، صفحهی اصلی است؟ (یک‌جا، برای enqueue و نگهبان دارایی‌ها) */
+	/** آیا این صفحه، صفحه اصلی است؟ (یک‌جا، برای enqueue و نگهبان دارایی‌ها) */
 	function tara_page_is_home() {
-		/* home.php هم برای «صفحهی اصلی» و هم برای «صفحهی نوشته‌ها» رندر می‌شود؛
+		/* home.php هم برای «صفحه اصلی» و هم برای «صفحه نوشته‌ها» رندر می‌شود؛
 		   پس هر دو حالت باید همین CSS/JS را بگیرند. */
 		return ( function_exists( 'is_front_page' ) && is_front_page() )
 			|| ( function_exists( 'is_home' ) && is_home() );
@@ -186,8 +186,8 @@ if ( ! function_exists( 'tara_asset_styles' ) ) {
 	/**
 	 * فهرست «چه CSS‌ای در این صفحه لازم است».
 	 *
-	 * v3.7.8 — سبک‌بارسازی: `tara-home.css` فقط صفحهی اصلی و `tara-artist.css`
-	 * فقط آرشیو هنرمند بار می‌شود. پیش از این هر سه فایل (حدود ۱۵۰KB) در همهی
+	 * v3.7.8 — سبک‌بارسازی: `tara-home.css` فقط صفحه اصلی و `tara-artist.css`
+	 * فقط آرشیو هنرمند بار می‌شود. پیش از این هر سه فایل (حدود ۱۵۰KB) در همه
 	 * صفحه‌ها دانلود می‌شد. `tara-ui.css` چون پلیر/کارت‌ها همه‌جا هستند سراسری
 	 * می‌ماند. همین فهرست، هم در enqueue و هم در «نگهبان دارایی‌ها» استفاده
 	 * می‌شود تا این دو هرگز از هم جدا نشوند.
@@ -208,7 +208,7 @@ if ( ! function_exists( 'tara_asset_styles' ) ) {
 			$styles['taranehyar-tax'] = '/css/tara-tax.css';
 		}
 
-		/* v3.8.3 — اگر نسخهی فشرده هست، همان سرو می‌شود (بدون ترکیب). */
+		/* v3.8.3 — اگر نسخه فشرده هست، همان سرو می‌شود (بدون ترکیب). */
 		foreach ( $styles as $tara_handle => $tara_rel ) {
 			$styles[ $tara_handle ] = tara_css_rel( $tara_rel );
 		}
@@ -225,7 +225,7 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 		}
 
 		/* اولویت ۵ تا لایه‌های شیشه‌ای/رابط (۲۰ به بعد) بعد از آن بیایند */
-		/* v3.8.3 — نسخهی فشردهی style.css اگر موجود و تازه باشد. فایل اصلی
+		/* v3.8.3 — نسخه فشرده style.css اگر موجود و تازه باشد. فایل اصلی
 		   سر جایش می‌ماند (هدر قالب، ابزارهای وردپرس و بازگشت آسان). */
 		$tara_main_css = TARANEHYAR_DIR . '/style.css';
 		$tara_min_css  = TARANEHYAR_DIR . '/css/style.min.css';
@@ -241,13 +241,13 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 		}
 
 		/* اسکریپت‌ها در پانوشت؛ jquery را خود هسته می‌دهد.
-		   v3.7.8 — owl.carousel (۹۰KB) فقط برای ریل هنرمندان صفحهی اصلی لازم است؛
-		   پیش از این در همهی صفحه‌ها دانلود می‌شد. `scripts.js` هم دیگر به آن
+		   v3.7.8 — owl.carousel (۹۰KB) فقط برای ریل هنرمندان صفحه اصلی لازم است؛
+		   پیش از این در همه صفحه‌ها دانلود می‌شد. `scripts.js` هم دیگر به آن
 		   وابسته نیست و خودش وجودش را بررسی می‌کند. */
 		/* v3.17.14 — owl (۹۰KB) فقط اگر ریل هنرمندان واقعا چیزی برای نشان‌دادن
 		   داشته باشد. -----------------------------------------------------------------
-		   پیش از این صرفا با «صفحهی اصلی بودن» بار می‌شد، حتی وقتی:
-		     • گزینهی `arti_off` ریل را خاموش کرده بود،
+		   پیش از این صرفا با «صفحه اصلی بودن» بار می‌شد، حتی وقتی:
+		     • گزینه `arti_off` ریل را خاموش کرده بود،
 		     • یا فهرست `siing_t` (هنرمندان انتخابی) خالی بود.
 		   در آن دو حالت مارک‌آپ `<div class="artists_slider">` اصلا چاپ نمی‌شد
 		   ولی ۹۰KB جاوااسکریپت + وابستگی‌اش (jQuery) دانلود و پارس می‌شد. */
@@ -268,7 +268,7 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 			wp_enqueue_script( 'taranehyar-scripts', TARANEHYAR_URI . '/js/scripts.js', array( 'jquery' ), taranehyar_asset_ver( '/js/scripts.js' ), true );
 		}
 
-		/* لایهی تازهی ۳.۷.۰ — پلیر «رادیو»، ردیف آهنگ‌ها و چیپ‌ها.
+		/* لایه تازه ۳.۷.۰ — پلیر «رادیو»، ردیف آهنگ‌ها و چیپ‌ها.
 		   بدون jQuery و بدون وابستگی؛ اگر فایل نبود، هیچ‌چیز نمی‌شکند. */
 		/* v3.7.8 — فقط CSS لازم همین صفحه (فهرست در tara_asset_styles). */
 		foreach ( tara_asset_styles() as $tara_handle => $tara_rel ) {
@@ -280,7 +280,7 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 		}
 		unset( $tara_handle, $tara_rel, $tara_deps );
 
-		/* v3.7.8 — اسلایدر تازهی خانه فقط همان‌جا بار می‌شود (بدون jQuery). */
+		/* v3.7.8 — اسلایدر تازه خانه فقط همان‌جا بار می‌شود (بدون jQuery). */
 		if ( tara_page_is_home() && file_exists( TARANEHYAR_DIR . '/js/hero-slider.js' ) ) {
 			wp_enqueue_script( 'taranehyar-hero', TARANEHYAR_URI . '/js/hero-slider.js', array(), taranehyar_asset_ver( '/js/hero-slider.js' ), true );
 		}
@@ -291,16 +291,16 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 
 		/* v3.17.14 — پلیر (۵۷KB) فقط جایی که واقعا آهنگ هست.
 		   ------------------------------------------------------------------
-		   پیش از این این اسکریپت در **همهی** صفحات بار می‌شد، از جمله
-		   صفحهی ثابت (page.php)، ۴۰۴، جست‌وجو و برچسب — که هیچ‌کدام
+		   پیش از این این اسکریپت در **همه** صفحات بار می‌شد، از جمله
+		   صفحه ثابت (page.php)، ۴۰۴، جست‌وجو و برچسب — که هیچ‌کدام
 		   `tara_player()` یا ردیف آهنگ چاپ نمی‌کنند. نتیجه: ۵۷KB
 		   دانلود و پارس بی‌مصرف روی هر بازدید.
 
 		   جاهایی که پلیر لازم است:
-		     • صفحهی اصلی        (بخش‌های آهنگ/ویدیو/آلبوم)
+		     • صفحه اصلی        (بخش‌های آهنگ/ویدیو/آلبوم)
 		     • single            (آهنگ تکی + آلبوم)
 		     • آرشیو تاکسونومی   (tax-listing و taxonomy-artist)
-		     • صفحهی پلی‌لیست و حساب کاربری
+		     • صفحه پلی‌لیست و حساب کاربری
 		     • هر جای دیگری که فیلتر tara_player_context لازم بداند
 
 		   اگر کاربر افزونه‌ای جای دیگری پلیر گذاشته باشد، فیلتر
@@ -326,7 +326,7 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
  * ۴) بازدید: شمارش و نمایش
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'taranehyar_is_bot' ) ) {
-	/** تشخیص سادهی خزنده‌ها (تا بازدید گوگل/تلگرام در آمار حساب نشود). */
+	/** تشخیص ساده خزنده‌ها (تا بازدید گوگل/تلگرام در آمار حساب نشود). */
 	function taranehyar_is_bot() {
 		if ( empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
 			return false;
@@ -378,13 +378,13 @@ if ( ! function_exists( 'the_views' ) ) {
 
 if ( ! function_exists( 'taranehyar_other_view_counter' ) ) {
 	/**
-	 * آیا افزونهی دیگری هم بازدید می‌شمارد؟ (v3.7.7)
+	 * آیا افزونه دیگری هم بازدید می‌شمارد؟ (v3.7.7)
 	 *
 	 * چرا مهم است: WP-PostViews و Post Views Counter هم دقیقا روی همین متای
 	 * `views` می‌نویسند. اگر هر دو فعال باشند، هر بازدید **دو** واحد اضافه
 	 * می‌شد — همان چیزی که کاربر دید («هر بازدید ۲ بازدید»).
 	 *
-	 * @return string نام افزونه یا رشتهی خالی.
+	 * @return string نام افزونه یا رشته خالی.
 	 */
 	function taranehyar_other_view_counter() {
 		if ( defined( 'WP_POSTVIEWS_VER' ) || class_exists( 'WP_PostViews' ) || function_exists( 'process_postviews' ) ) {
@@ -431,10 +431,10 @@ if ( ! function_exists( 'taranehyar_other_view_counter' ) ) {
 
 if ( ! function_exists( 'taranehyar_count_views' ) ) {
 	/**
-	 * یک بازدید به نوشتهی در حال نمایش اضافه می‌کند.
-	 * شرایط: فقط نوشتهی تکی منتشرشده، فقط در فرانت، بدون خزنده، یک‌بار در هر درخواست
+	 * یک بازدید به نوشته در حال نمایش اضافه می‌کند.
+	 * شرایط: فقط نوشته تکی منتشرشده، فقط در فرانت، بدون خزنده، یک‌بار در هر درخواست
 	 * و **یک‌بار برای هر بازدیدکننده در هر ۶ ساعت** (v3.7.7)، تا رفرش/بازگشت
-	 * شمارنده را دو برابر نکند. اگر افزونهی دیگری هم بشمارد، اصلا نمی‌شماریم.
+	 * شمارنده را دو برابر نکند. اگر افزونه دیگری هم بشمارد، اصلا نمی‌شماریم.
 	 * این تابع هیچ عددی «برای آمار» نمی‌سازد؛ فقط متای `views` موجود را یک واحد
 	 * بالا می‌برد — همان چیزی که مرتب‌سازی «پربازدیدترین‌ها» بر آن استوار است.
 	 */
@@ -486,17 +486,17 @@ if ( ! function_exists( 'taranehyar_count_views' ) ) {
 		}
 
 		/**
-		 * خاموش‌کردن شمارش (مثلا وقتی افزونهی دیگری بازدید می‌شمارد).
+		 * خاموش‌کردن شمارش (مثلا وقتی افزونه دیگری بازدید می‌شمارد).
 		 *
 		 * @param bool $count پیش‌فرض true.
-		 * @param int  $post_id شناسهی نوشته.
+		 * @param int  $post_id شناسه نوشته.
 		 */
 		if ( ! apply_filters( 'taranehyar_count_views', true, $post_id ) ) {
 			return;
 		}
 
 		/*
-		 * v3.7.7 — اگر افزونهی دیگری هم می‌شمارد، ما نمی‌شماریم (جلوگیری از ۲ شدن).
+		 * v3.7.7 — اگر افزونه دیگری هم می‌شمارد، ما نمی‌شماریم (جلوگیری از ۲ شدن).
 		 * با فیلتر می‌شود این تصمیم را عوض کرد:
 		 *   add_filter( 'taranehyar_skip_view_count', '__return_false' );
 		 */
@@ -511,9 +511,9 @@ if ( ! function_exists( 'taranehyar_count_views' ) ) {
 		 * تشخیص بالا فقط می‌گوید «APEX نصب و فعال است». ولی ممکن است
 		 * مدیر APEX را روشن گذاشته باشد و «شمارش خودکار»اش را خاموش
 		 * کرده باشد — در آن صورت اگر ما هم دست بکشیم، هیچ‌کس نمی‌شمارد
-		 * و همهی آهنگ‌ها صفر می‌مانند.
+		 * و همه آهنگ‌ها صفر می‌مانند.
 		 *
-		 * APEX وضعیت خودش را در گزینهی `apex_omega_light_mode` نگه
+		 * APEX وضعیت خودش را در گزینه `apex_omega_light_mode` نگه
 		 * می‌دارد (در لاگ واقعی سایت دیده شد: مقدار «1»). اگر آن
 		 * گزینه صفر بود، یعنی APEX نمی‌شمارد و ما باید بشماریم.
 		 *
@@ -558,7 +558,7 @@ if ( ! function_exists( 'pagination' ) ) {
 	 * صفحه‌بندی شماره‌دار.
 	 *
 	 * @param int $pages کل صفحه‌ها (پیش‌فرض: از کوئری اصلی).
-	 * @param int $range شعاع شماره‌های اطراف صفحهی جاری.
+	 * @param int $range شعاع شماره‌های اطراف صفحه جاری.
 	 */
 	function pagination( $pages = '', $range = 2 ) {
 		global $wp_query, $paged;
@@ -583,7 +583,7 @@ if ( ! function_exists( 'pagination' ) ) {
 		echo '<div class="pagination_box"><ul class="pagination" aria-label="صفحه‌بندی">';
 
 		if ( $current > 1 ) {
-			echo '<li><a rel="prev" class="ab-pg-prev" href="' . esc_url( get_pagenum_link( $current - 1 ) ) . '" aria-label="صفحهی قبل">';
+			echo '<li><a rel="prev" class="ab-pg-prev" href="' . esc_url( get_pagenum_link( $current - 1 ) ) . '" aria-label="صفحه قبل">';
 			echo $num( '‹' );
 			echo '</a></li>';
 		}
@@ -601,7 +601,7 @@ if ( ! function_exists( 'pagination' ) ) {
 		}
 
 		if ( $current < $pages ) {
-			echo '<li><a rel="next" class="ab-pg-next" href="' . esc_url( get_pagenum_link( $current + 1 ) ) . '" aria-label="صفحهی بعد">';
+			echo '<li><a rel="next" class="ab-pg-next" href="' . esc_url( get_pagenum_link( $current + 1 ) ) . '" aria-label="صفحه بعد">';
 			echo $num( '›' );
 			echo '</a></li>';
 		}
@@ -614,7 +614,7 @@ if ( ! function_exists( 'pagination' ) ) {
  * ۶) بارگذاری لایه‌های قالب
  * ---------------------------------------------------------------------- */
 
-/* ۶-الف) OptionTree (فقط برای صفحهی تنظیمات؛ داده‌ها همان `option_tree` است) */
+/* ۶-الف) OptionTree (فقط برای صفحه تنظیمات؛ داده‌ها همان `option_tree` است) */
 $taranehyar_ot = TARANEHYAR_DIR . '/inc/option-tree/ot-loader.php';
 if ( is_readable( $taranehyar_ot ) && ! class_exists( 'OT_Loader' ) ) {
 	require_once $taranehyar_ot;
@@ -636,7 +636,7 @@ if ( is_readable( $taranehyar_ui ) ) {
 unset( $taranehyar_ui );
 
 /* ۶-الف-۳-۱) رادیو و دی‌جی (۳.۹.۰) — داده، تنظیمات و AJAX صف
-   و مارکاپ کارت رادیو. پیش از لایهی رنگ‌ها بار می‌شود تا ابزارهای عددی
+   و مارکاپ کارت رادیو. پیش از لایه رنگ‌ها بار می‌شود تا ابزارهای عددی
    (tara_fa_number و …) که از `tara-ui.php` می‌آیند حاضر باشند. */
 $taranehyar_radio = TARANEHYAR_DIR . '/inc/tara-radio.php';
 if ( is_readable( $taranehyar_radio ) ) {
@@ -680,7 +680,7 @@ foreach ( array( 'tara-trust.php', 'tara-dm.php', 'tara-artisthub.php' ) as $tar
 }
 unset( $taranehyar_hub_file, $taranehyar_hub_path );
 
-/* انتشار آثار: اگر همهی اجزا موجود باشند به پنل هنرمند وصل می‌شوند. */
+/* انتشار آثار: اگر همه اجزا موجود باشند به پنل هنرمند وصل می‌شوند. */
 $tara_release_files = array( 'tara-release-core.php', 'tara-release-files.php', 'tara-release-storage.php', 'tara-release-sms.php', 'tara-release-actions.php', 'tara-release-ui.php', 'tara-release-live.php' );
 $tara_release_ready = true;
 foreach ( $tara_release_files as $tara_release_file ) { if ( ! is_readable( TARANEHYAR_DIR . '/inc/' . $tara_release_file ) ) { $tara_release_ready = false; break; } }
@@ -703,7 +703,7 @@ unset( $taranehyar_brand );
 
 /* ۶-الف-۳-۳) بنر «اسلایدر ویژه» (۳.۸.۳)
    این فایل باید در سمت کاربر هم بار شود، چون تابع `tara_vip_banner_id()`
-   را `inc/vip_slider.php` روی صفحهی اصلی صدا می‌زند؛ جعبهی ویرایش و ذخیرهی
+   را `inc/vip_slider.php` روی صفحه اصلی صدا می‌زند؛ جعبه ویرایش و ذخیره
    متا خودشان فقط در پیشخوان اجرا می‌شوند. */
 $taranehyar_vip_image = TARANEHYAR_DIR . '/inc/ab-vip-image.php';
 if ( is_readable( $taranehyar_vip_image ) ) {
@@ -722,7 +722,7 @@ if ( is_readable( $taranehyar_nav ) ) {
 }
 unset( $taranehyar_nav );
 
-/* ۶-الف-۳-۳-۱-۵) نگهبان حافظه (۳.۱۷.۱۶) — پیش از هر لایهی سنگین بار می‌شود.
+/* ۶-الف-۳-۳-۱-۵) نگهبان حافظه (۳.۱۷.۱۶) — پیش از هر لایه سنگین بار می‌شود.
    ----------------------------------------------------------------------
    انگیزه: لاگ پروداکشن چند بار OOM در class-wpdb.php نشان داد. این فایل
    سقف را بالا نمی‌برد (که پنهان‌کردن است)، بلکه پیش از بخش‌های پرشمار
@@ -736,15 +736,15 @@ if ( is_readable( $taranehyar_memguard ) ) {
 }
 unset( $taranehyar_memguard );
 
-/* ۶-الف-۳-۳-۲) لایهی APEX (۳.۱۶.۰) — تاریخ صادقانه، «سایر آهنگ‌های هنرمند»ی
-   یکپارچه و بخش‌های تازهی صفحهی اصلی. فقط‌خواندنی؛ هیچ داده‌ای نمی‌نویسد. */
+/* ۶-الف-۳-۳-۲) لایه APEX (۳.۱۶.۰) — تاریخ صادقانه، «سایر آهنگ‌های هنرمند»ی
+   یکپارچه و بخش‌های تازه صفحه اصلی. فقط‌خواندنی؛ هیچ داده‌ای نمی‌نویسد. */
 $taranehyar_p0 = TARANEHYAR_DIR . '/inc/tara-p0.php';
 if ( is_readable( $taranehyar_p0 ) ) {
 	require_once $taranehyar_p0;
 }
 unset( $taranehyar_p0 );
 
-/* ۶-الف-۳-۳-۳) لایهی APEX دور P1 (۳.۱۷.۰) — فیلد تاریخ انتشار، اجزای
+/* ۶-الف-۳-۳-۳) لایه APEX دور P1 (۳.۱۷.۰) — فیلد تاریخ انتشار، اجزای
    پروفایل هنرمند، پلی‌لیست‌های منتخب و مرتبط‌های اولویت‌دار. هر سه فایل
    خودشان را با function_exists محافظت می‌کنند و بدون وابستگی به هم بارگذاری
    می‌شوند؛ اگر یکی نبود، بقیه مثل قبل کار می‌کنند. */
@@ -756,7 +756,7 @@ foreach ( array( 'tara-release-date.php', 'tara-artist-profile.php', 'tara-playl
 }
 unset( $taranehyar_p1_file, $taranehyar_p1_path );
 
-/* ۶-الف-۴) لایهی تضمینی ظاهر + جست‌وجوی زنده (۳.۷.۶)
+/* ۶-الف-۴) لایه تضمینی ظاهر + جست‌وجوی زنده (۳.۷.۶)
    CSS ضروری را درون‌خطی چاپ می‌کند و اگر فایل‌های قالب به صفحه نرسند،
    مستقیم تگ <link>/<script> می‌نویسد. --- */
 $taranehyar_critical = TARANEHYAR_DIR . '/inc/tara-critical.php';
@@ -787,14 +787,14 @@ if ( is_admin() ) {
 	unset( $taranehyar_panel );
 
 	/* v3.8.2 — کارت «لوگو سایت» در پیشخوان پنل (آپلود/آدرس/بازگردانی).
-	   قبل از افزونهی پنل لازم نیست؛ فقط باید در is_admin() باشد. */
+	   قبل از افزونه پنل لازم نیست؛ فقط باید در is_admin() باشد. */
 	$taranehyar_logo = TARANEHYAR_DIR . '/inc/ab-logo-setting.php';
 	if ( is_readable( $taranehyar_logo ) ) {
 		require_once $taranehyar_logo;
 	}
 	unset( $taranehyar_logo );
 
-	/* پوستهی تازهی صفحهی تنظیمات (۳.۷.۰) — فقط ظاهر و جست‌وجو؛ نه ذخیره‌سازی */
+	/* پوسته تازه صفحه تنظیمات (۳.۷.۰) — فقط ظاهر و جست‌وجو؛ نه ذخیره‌سازی */
 	$taranehyar_shell = TARANEHYAR_DIR . '/inc/admin-settings-shell.php';
 	if ( is_readable( $taranehyar_shell ) ) {
 		require_once $taranehyar_shell;
@@ -802,7 +802,7 @@ if ( is_admin() ) {
 	unset( $taranehyar_shell );
 }
 
-/* ۶-د) لایهی اصلی قالب (سی‌اس‌اس/ابزارک/سئو/دیدگاه‌ها…). آخر از همه می‌آید
+/* ۶-د) لایه اصلی قالب (سی‌اس‌اس/ابزارک/سئو/دیدگاه‌ها…). آخر از همه می‌آید
    چون به `ot_get_option()` و ثابت‌های بالا تکیه می‌کند. */
 $taranehyar_myfunctions = TARANEHYAR_DIR . '/myfunctions.php';
 if ( is_readable( $taranehyar_myfunctions ) ) {

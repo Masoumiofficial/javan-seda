@@ -5,16 +5,16 @@
  * چرا این فایل هست؟
  * قالب قدیمی تنظیماتش را در «نمایش ← تنظیمات قالب» پنهان می‌کرد و کاربر برای
  * هر تغییر باید دنبال منو می‌گشت. این پنل یک منوی مستقل فارسی در نوار اصلی
- * پیشخوان می‌سازد و همان صفحهی تنظیمات OptionTree را زیر آن می‌آورد.
+ * پیشخوان می‌سازد و همان صفحه تنظیمات OptionTree را زیر آن می‌آورد.
  *
  * قواعدی که شکسته نشده‌اند:
- *   • محل ذخیرهی داده‌ها همان `option_tree` است؛ هیچ مهاجرت یا کلید تازه‌ای نیست.
- *   • صفحهی OptionTree با فیلترهای رسمی خودش جابه‌جا می‌شود، نه با دست‌کاری هسته.
- *   • همهی بررسی‌ها فقط «خواندن» هستند؛ تنها نوشتن‌ها: پاک‌کردن حافظهی آمار خودمان.
+ *   • محل ذخیره داده‌ها همان `option_tree` است؛ هیچ مهاجرت یا کلید تازه‌ای نیست.
+ *   • صفحه OptionTree با فیلترهای رسمی خودش جابه‌جا می‌شود، نه با دست‌کاری هسته.
+ *   • همه بررسی‌ها فقط «خواندن» هستند؛ تنها نوشتن‌ها: پاک‌کردن حافظه آمار خودمان.
  *
  * ساختار فایل:
  *   ۱) منو و زیرمنوها
- *   ۲) جابه‌جایی صفحهی تنظیمات OptionTree
+ *   ۲) جابه‌جایی صفحه تنظیمات OptionTree
  *   ۳) دارایی‌های پیشخوان
  *   ۴) ابزارک پیشخوان وردپرس
  *   ۵) کمکی‌ها: آمار، سلامت، بخش‌ها، گزارش سیستم
@@ -38,7 +38,7 @@ function taranehyar_panel_slug() {
 }
 
 /**
- * سطح دسترسی. همان سطحی که OptionTree و صفحهی تنظیمات قالب لازم دارند.
+ * سطح دسترسی. همان سطحی که OptionTree و صفحه تنظیمات قالب لازم دارند.
  *
  * @param string $cap پیش‌فرض.
  * @return string
@@ -48,7 +48,7 @@ function taranehyar_panel_capability( $cap = 'edit_theme_options' ) {
 }
 
 /**
- * آیکون منو: یک نت/پخش‌کنندهی ساده به‌صورت SVG درون‌خطی.
+ * آیکون منو: یک نت/پخش‌کننده ساده به‌صورت SVG درون‌خطی.
  * رنگ خاکستری استاندارد پیشخوان تا با تم‌های رنگی وردپرس هماهنگ بماند.
  *
  * @return string
@@ -93,7 +93,7 @@ function taranehyar_admin_menu() {
 		$GLOBALS['taranehyar_panel_hooks'][] = $hook;
 	}
 
-	/* صفحهی تنظیمات را OptionTree خودش در اولویت ۱۰ ثبت می‌کند
+	/* صفحه تنظیمات را OptionTree خودش در اولویت ۱۰ ثبت می‌کند
 	   (به‌لطف فیلتر پایین در بخش ۲) — اینجا دوباره ساخته نمی‌شود. */
 
 	$hook = add_submenu_page( $slug, 'ابزارها و گزارش سیستم', 'ابزارها', $cap, 'taranehyar-tools', 'taranehyar_render_tools' );
@@ -101,7 +101,7 @@ function taranehyar_admin_menu() {
 		$GLOBALS['taranehyar_panel_hooks'][] = $hook;
 	}
 
-	$hook = add_submenu_page( $slug, 'دربارهی ترانه یار', 'درباره', $cap, 'taranehyar-about', 'taranehyar_render_about' );
+	$hook = add_submenu_page( $slug, 'درباره ترانه یار', 'درباره', $cap, 'taranehyar-about', 'taranehyar_render_about' );
 	if ( $hook ) {
 		$GLOBALS['taranehyar_panel_hooks'][] = $hook;
 	}
@@ -148,11 +148,11 @@ function taranehyar_panel_order_submenu() {
 add_action( 'admin_menu', 'taranehyar_panel_order_submenu', 99 );
 
 /* -------------------------------------------------------------------------
- * ۲) جابه‌جایی صفحهی تنظیمات OptionTree زیر همین منو
+ * ۲) جابه‌جایی صفحه تنظیمات OptionTree زیر همین منو
  * ---------------------------------------------------------------------- */
 
 /**
- * پدر صفحهی تنظیمات را عوض می‌کند. OptionTree خودش این را با فیلتر
+ * پدر صفحه تنظیمات را عوض می‌کند. OptionTree خودش این را با فیلتر
  * `ot_theme_options_parent_slug` اجازه داده است؛ slug صفحه دست نمی‌خورد
  * (`ot-theme-options`) تا لینک‌ها، فرم‌ها و ذخیره‌سازی سالم بمانند.
  *
@@ -183,15 +183,15 @@ add_filter(
 );
 
 /**
- * دکمهی پنجرهی رسانه در صفحهی تنظیمات.
+ * دکمه پنجره رسانه در صفحه تنظیمات.
  *
  * OptionTree متن «Insert into post» را فقط وقتی عوض می‌کرد که صفحه زیر
  * «نمایش» باشد (`$pagenow == themes.php`). حالا صفحه زیر منوی «ترانه یار» است،
  * پس خودمان و فقط در همان صفحه ترجمه‌اش می‌کنیم.
  *
- * @param string $translation ترجمهی فعلی.
+ * @param string $translation ترجمه فعلی.
  * @param string $text        متن اصلی.
- * @param string $domain      دامنهی ترجمه.
+ * @param string $domain      دامنه ترجمه.
  * @return string
  */
 function taranehyar_panel_media_button( $translation, $text, $domain ) {
@@ -215,7 +215,7 @@ add_filter( 'gettext', 'taranehyar_panel_media_button', 20, 3 );
 /**
  * استایل و اسکریپت پنل را فقط در صفحه‌های خودش سوار می‌کند.
  *
- * @param string $hook شناسهی صفحهی جاری.
+ * @param string $hook شناسه صفحه جاری.
  */
 function taranehyar_panel_assets( $hook ) {
 	$hooks = isset( $GLOBALS['taranehyar_panel_hooks'] ) ? (array) $GLOBALS['taranehyar_panel_hooks'] : array();
@@ -279,7 +279,7 @@ add_action( 'wp_dashboard_setup', 'taranehyar_panel_dashboard_widget' );
  * ---------------------------------------------------------------------- */
 
 /**
- * شناسهی منوها و صفحه‌ها برای ساخت لینک.
+ * شناسه منوها و صفحه‌ها برای ساخت لینک.
  *
  * @param string $page نامک صفحه.
  * @return string
@@ -291,7 +291,7 @@ function taranehyar_panel_url( $page = '' ) {
 }
 
 /**
- * جمع بازدید همهی نوشته‌ها (فقط خواندن).
+ * جمع بازدید همه نوشته‌ها (فقط خواندن).
  *
  * @return int
  */
@@ -343,7 +343,7 @@ function taranehyar_panel_stats( $fresh = false ) {
 }
 
 /**
- * بخش‌های صفحهی تنظیمات به‌همراه تعداد گزینه‌های هر بخش.
+ * بخش‌های صفحه تنظیمات به‌همراه تعداد گزینه‌های هر بخش.
  * شناسه‌ها باید با `inc/theme-options.php` یکی باشند.
  *
  * @return array
@@ -375,15 +375,15 @@ function taranehyar_panel_sections() {
 		),
 		array(
 			'id'    => 'homes',
-			'title' => 'صفحهی اصلی',
+			'title' => 'صفحه اصلی',
 			'icon'  => 'dashicons-admin-home',
 			'desc'  => 'اسلایدر، باکس‌های مطالب، هنرمندان و عنوان بخش‌ها.',
 		),
 		array(
 			'id'    => 'dl_pages',
-			'title' => 'صفحهی دانلود آهنگ',
+			'title' => 'صفحه دانلود آهنگ',
 			'icon'  => 'dashicons-download',
-			'desc'  => 'چیدمان صفحهی آهنگ، پخش‌کننده و متن‌های کنار آن.',
+			'desc'  => 'چیدمان صفحه آهنگ، پخش‌کننده و متن‌های کنار آن.',
 		),
 		array(
 			'id'    => 'ab_ui',
@@ -407,7 +407,7 @@ function taranehyar_panel_sections() {
 			'id'    => 'notices',
 			'title' => 'اعلان‌ها و بروزرسانی‌ها',
 			'icon'  => 'dashicons-megaphone',
-			'desc'  => 'پیام‌ها و خبرهایی که در پنل کاربری به همهی شنونده‌ها نشان داده می‌شود.',
+			'desc'  => 'پیام‌ها و خبرهایی که در پنل کاربری به همه شنونده‌ها نشان داده می‌شود.',
 		),
 		array(
 			'id'    => 'footer',
@@ -429,9 +429,9 @@ function taranehyar_panel_sections() {
 		),
 		array(
 			'id'    => 'about',
-			'title' => 'دربارهی سایت',
+			'title' => 'درباره سایت',
 			'icon'  => 'dashicons-info',
-			'desc'  => 'متن «درباره ما» برای پانوشت و صفحهی هنرمند — یک‌جا ویرایش می‌شود.',
+			'desc'  => 'متن «درباره ما» برای پانوشت و صفحه هنرمند — یک‌جا ویرایش می‌شود.',
 		),
 		array(
 			'id'    => 'dev',
@@ -483,14 +483,14 @@ function taranehyar_panel_taxonomies() {
 }
 
 /**
- * آیا فایل لایسنس/رمزگذاری‌شده‌ای از نسخهی قدیمی باقی مانده است؟
+ * آیا فایل لایسنس/رمزگذاری‌شده‌ای از نسخه قدیمی باقی مانده است؟
  *
- * نسخهی قدیمی قالب یک فایل `RTL_License_*.php` داشت که برای فعال‌سازی به
+ * نسخه قدیمی قالب یک فایل `RTL_License_*.php` داشت که برای فعال‌سازی به
  * سرور سازنده وصل می‌شد. در ۳.۷.x هیچ‌کدام از آن فایل‌ها لازم نیست و هیچ
- * فایلی هم آن‌ها را صدا نمی‌زند؛ اگر نسخهی قدیمی روی هاست مانده باشد فقط
+ * فایلی هم آن‌ها را صدا نمی‌زند؛ اگر نسخه قدیمی روی هاست مانده باشد فقط
  * فضا می‌گیرد. این تابع فقط «وجود» را گزارش می‌کند.
  *
- * @return string مسیر فایل باقی‌مانده، یا رشتهی خالی.
+ * @return string مسیر فایل باقی‌مانده، یا رشته خالی.
  */
 function taranehyar_license_leftover() {
 	$patterns = array(
@@ -508,7 +508,7 @@ function taranehyar_license_leftover() {
 }
 
 /**
- * پاک‌سازی یک‌بارهی فایل‌های لایسنس باقی‌مانده (v3.7.5)
+ * پاک‌سازی یک‌باره فایل‌های لایسنس باقی‌مانده (v3.7.5)
  *
  * کاربر صریحا خواست «آن لایسنس کلا از بین برود». این کار فقط روی همان
  * الگوی شناخته‌شده انجام می‌شود، یک‌بار در عمر نصب اجرا می‌شود و اگر
@@ -549,14 +549,14 @@ function taranehyar_panel_health() {
 
 	$checks = array(
 		array(
-			'label' => 'هستهی خوانا',
+			'label' => 'هسته خوانا',
 			'ok'    => function_exists( 'taranehyar_setup' ) && function_exists( 'taranehyar_assets' ),
 			'note'  => 'functions.php از کد رمزگذاری‌شده به کد باز تبدیل شده است.',
 		),
 		array(
 			'label' => 'فایل‌های اضافی',
 			'ok'    => ! taranehyar_license_leftover(),
-			'note'  => 'هیچ فایل لایسنس/رمزگذاری‌شده‌ای در پوشهی قالب نیست؛ قالب به هیچ سرور بیرونی وصل نمی‌شود.',
+			'note'  => 'هیچ فایل لایسنس/رمزگذاری‌شده‌ای در پوشه قالب نیست؛ قالب به هیچ سرور بیرونی وصل نمی‌شود.',
 		),
 		array(
 			'label' => 'OptionTree',
@@ -564,7 +564,7 @@ function taranehyar_panel_health() {
 			'note'  => 'موتور تنظیمات، همراه خود قالب بارگذاری می‌شود.',
 		),
 		array(
-			'label' => 'حافظهی تنظیمات',
+			'label' => 'حافظه تنظیمات',
 			'ok'    => $count > 0,
 			'note'  => $count > 0
 				? sprintf( 'کلید «%s» با %s گزینه ذخیره‌شده.', $options_key, number_format_i18n( $count ) )
@@ -581,9 +581,9 @@ function taranehyar_panel_health() {
 			'note'  => 'منوی «بالای سایت» باید به یک منو تخصیص داده شود.',
 		),
 		array(
-			'label' => 'نسخهی PHP',
+			'label' => 'نسخه PHP',
 			'ok'    => version_compare( PHP_VERSION, '7.4', '>=' ),
-			'note'  => 'نسخهی فعلی ' . PHP_VERSION . ' — کمینهی لازم ۷٫۴.',
+			'note'  => 'نسخه فعلی ' . PHP_VERSION . ' — کمینه لازم ۷٫۴.',
 		),
 	);
 
@@ -603,10 +603,10 @@ function taranehyar_system_report() {
 	$lines   = array();
 
 	$lines[] = '— ترانه یار — گزارش سیستم —';
-	$lines[] = 'نسخهی قالب: ' . TARANEHYAR_VERSION;
-	$lines[] = 'نسخهی وردپرس: ' . $wp_version;
-	$lines[] = 'نسخهی PHP: ' . PHP_VERSION;
-	$lines[] = 'نسخهی MySQL: ' . ( isset( $wpdb ) && is_object( $wpdb ) ? $wpdb->db_version() : '—' );
+	$lines[] = 'نسخه قالب: ' . TARANEHYAR_VERSION;
+	$lines[] = 'نسخه وردپرس: ' . $wp_version;
+	$lines[] = 'نسخه PHP: ' . PHP_VERSION;
+	$lines[] = 'نسخه MySQL: ' . ( isset( $wpdb ) && is_object( $wpdb ) ? $wpdb->db_version() : '—' );
 	$lines[] = 'آدرس سایت: ' . home_url( '/' );
 	$lines[] = 'زبان: ' . get_bloginfo( 'language' );
 	$lines[] = 'راست‌چین: ' . ( is_rtl() ? 'بله' : 'خیر' );
@@ -631,7 +631,7 @@ function taranehyar_system_report() {
 }
 
 /**
- * پاک‌کردن حافظهی آمار (تنها نوشتن پنل و فقط برای ترنزینت خودش).
+ * پاک‌کردن حافظه آمار (تنها نوشتن پنل و فقط برای ترنزینت خودش).
  */
 function taranehyar_panel_clear_stats() {
 	if ( empty( $_POST['taranehyar_clear_stats'] ) ) {

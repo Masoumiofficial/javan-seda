@@ -2,14 +2,14 @@
 /**
  * عناصر مشترک رابط کاربری — آهنگ، هنرمند، چیپ‌ها و پلیر «رادیو»
  * ==========================================================================
- * چرا این فایل؟ قبلا مارکاپ آهنگ چهار جای مختلف (صفحهی اصلی، صفحهی هنرمند،
+ * چرا این فایل؟ قبلا مارکاپ آهنگ چهار جای مختلف (صفحه اصلی، صفحه هنرمند،
  * جست‌وجو، ابزارک‌ها) جداگانه نوشته می‌شد و هر جای دیگری شکل دیگری داشت. حالا
  * یک منبع دارد و همه جا یکسان است.
  *
  * اصولی که رعایت می‌شود:
  *   • هیچ چیز در دیتابیس نوشته نمی‌شود؛ فقط خواندن.
  *   • هر تابع با function_exists محافظت شده تا قالب فرزند بتواند جایگزینش کند.
- *   • همهی خروجی‌ها escape می‌شوند؛ کلاس‌ها با پیشوند `ty-` تا با CSS قدیمی
+ *   • همه خروجی‌ها escape می‌شوند؛ کلاس‌ها با پیشوند `ty-` تا با CSS قدیمی
  *     قالب (ab-*) تداخل نداشته باشند.
  */
 
@@ -38,7 +38,7 @@ if ( ! function_exists( 'tara_logo_default' ) ) {
 
 if ( ! function_exists( 'tara_logo_raw' ) ) {
 	/**
-	 * مقدار خام یک گزینهی لوگو (بدون پیش‌فرض) — برای تشخیص «سفارشی یا نه».
+	 * مقدار خام یک گزینه لوگو (بدون پیش‌فرض) — برای تشخیص «سفارشی یا نه».
 	 *
 	 * @param string $key logo|logo_night.
 	 * @return string
@@ -87,8 +87,8 @@ if ( ! function_exists( 'tara_logo_img' ) ) {
 	 * مارک‌آپ لوگو: دو تصویر (روز و شب) که CSS یکی را نشان می‌دهد.
 	 *
 	 * چرا دو <img> و نه یک تصویر با تعویض src؟ چون تعویض src در جاوااسکریپت
-	 * یک درخواست تازه در لحظهی تغییر حالت می‌سازد و تا رسیدنش لوگو خالی
-	 * می‌شود؛ این‌جا هر دو تصویر با هم می‌آیند و تعویض فقط یک قاعدهی CSS است.
+	 * یک درخواست تازه در لحظه تغییر حالت می‌سازد و تا رسیدنش لوگو خالی
+	 * می‌شود؛ این‌جا هر دو تصویر با هم می‌آیند و تعویض فقط یک قاعده CSS است.
 	 * اگر لوگوی شب تنظیم نشده باشد، تصویر دوم چاپ نمی‌شود.
 	 *
 	 * @param array $args {
@@ -121,7 +121,7 @@ if ( ! function_exists( 'tara_logo_img' ) ) {
 
 		if ( '' !== tara_logo_raw( 'logo_night' ) ) {
 			/* v3.8.4 — عمدا lazy نیست: تصویر در حالت روز display:none است و
-			   مرورگرها تصویر lazy پنهان را تا لحظهی نمایش دانلود نمی‌کنند؛
+			   مرورگرها تصویر lazy پنهان را تا لحظه نمایش دانلود نمی‌کنند؛
 			   نتیجه یک لحظه جای خالی هنگام روشن‌کردن حالت شب بود. لوگو
 			   چند کیلوبایت است، پس eager درست‌تر است. */
 			$html .= '<img class="' . $base . ' ab-logo__img--night" src="' . esc_url( $night ) . '"' . $dim . $alt . $title . ' decoding="async">';
@@ -137,11 +137,11 @@ if ( ! function_exists( 'tara_logo_img' ) ) {
 
 if ( ! function_exists( 'tara_music_field' ) ) {
 	/**
-	 * یک فیلد موسیقی را می‌خواند: ACF → متای نوشته → رشتهی خالی.
+	 * یک فیلد موسیقی را می‌خواند: ACF → متای نوشته → رشته خالی.
 	 * (ACF ممکن است نصب نباشد؛ این تابع هیچ‌وقت خطای کشنده نمی‌دهد.)
 	 *
 	 * @param string   $key     نام فیلد.
-	 * @param int|null $post_id شناسهی نوشته.
+	 * @param int|null $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_music_field( $key, $post_id = null ) {
@@ -192,9 +192,9 @@ if ( ! function_exists( 'tara_media_url' ) ) {
 	 * هر چیزی که ACF/متا برای یک فایل برمی‌گرداند → آدرس واقعی فایل.
 	 *
 	 * چرا لازم است؟ فیلد «فایل» در ACF می‌تواند سه شکل برگرداند:
-	 *   ۱) رشتهی آدرس            → همان
+	 *   ۱) رشته آدرس            → همان
 	 *   ۲) آرایه (url / ID)       → باید استخراج شود
-	 *   ۳) شناسهی پیوست (عدد)     → باید با wp_get_attachment_url تبدیل شود
+	 *   ۳) شناسه پیوست (عدد)     → باید با wp_get_attachment_url تبدیل شود
 	 * اگر شکل ۲ یا ۳ همین‌طور به `audio.src` برود، مرورگر «1234» را یک مسیر
 	 * نسبی می‌فهمد، درخواست ۴۰۴ می‌شود و پلیر «کار نمی‌کند». این تابع همان
 	 * باگ را می‌بندد و هیچ داده‌ای را عوض نمی‌کند.
@@ -206,7 +206,7 @@ if ( ! function_exists( 'tara_media_url' ) ) {
 		if ( is_string( $value ) ) {
 			$value = trim( $value );
 
-			/* متای قدیمی گاهی آرایهی سریال‌شده است */
+			/* متای قدیمی گاه آرایه سریال‌شده است */
 			if ( '' !== $value ) {
 				$maybe = ( '{' === $value[0] || '[' === $value[0] ) ? json_decode( $value, true ) : ( 0 === strpos( $value, 'a:' ) && function_exists( 'maybe_unserialize' ) ? maybe_unserialize( $value ) : null );
 				if ( is_array( $maybe ) ) {
@@ -218,7 +218,7 @@ if ( ! function_exists( 'tara_media_url' ) ) {
 				return '';
 			}
 
-			/* عدد خالص = شناسهی پیوست */
+			/* عدد خالص = شناسه پیوست */
 			if ( ctype_digit( $value ) && function_exists( 'wp_get_attachment_url' ) ) {
 				$url = wp_get_attachment_url( (int) $value );
 				return $url ? ( $preserve_scheme ? $url : tara_media_fix_scheme( $url ) ) : '';
@@ -260,11 +260,11 @@ if ( ! function_exists( 'tara_safe_media_src' ) ) {
 	 * آیا این آدرس را می‌توان به `src` پلیر/تصویر داد؟ (v3.17.0)
 	 * ------------------------------------------------------------------
 	 * فقط `http:`، `https:`، `//` و مسیرهای نسبی/بی‌پروتکل پذیرفته
-	 * می‌شوند. `javascript:`، `data:`، `vbscript:` و هر پروتکل ناشناختهی
-	 * دیگری رشتهی خالی برمی‌گرداند تا هیچ‌گاه به `src` نرسد.
+	 * می‌شوند. `javascript:`، `data:`، `vbscript:` و هر پروتکل ناشناخته
+	 * دیگری رشته خالی برمی‌گرداند تا هیچ‌گاه به `src` نرسد.
 	 *
 	 * @param string $url آدرس.
-	 * @return string آدرس امن یا رشتهی خالی.
+	 * @return string آدرس امن یا رشته خالی.
 	 */
 	function tara_safe_media_src( $url ) {
 		$url = trim( (string) $url );
@@ -294,9 +294,9 @@ if ( ! function_exists( 'tara_track_src' ) ) {
 	 *
 	 * v3.17.0 — تنها پروتکل‌های پخش‌پذیر (`http/https` و مسیر نسبی) عبور
 	 * می‌کنند. پیش‌تر اگر متا مقدار `javascript:...` داشت، همان رشته به
-	 * `src` پلیر می‌رسید. خروجی برای دادهی سالم بدون تغییر است.
+	 * `src` پلیر می‌رسید. خروجی برای داده سالم بدون تغییر است.
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_track_src( $post_id = 0 ) {
@@ -318,14 +318,14 @@ if ( ! function_exists( 'tara_post_has_video' ) ) {
 	 * آیا این اثر «موزیک ویدیو» دارد؟ (v3.7.9)
 	 * ------------------------------------------------------------------
 	 * تا امروز تنها راه فهمیدنش این بود که کاربر روی کارت کلیک کند و در
-	 * صفحهی آهنگ پلیر ویدیو را ببیند. حالا کارت‌ها یک نشانهی کوچک ویدیو
+	 * صفحه آهنگ پلیر ویدیو را ببیند. حالا کارت‌ها یک نشانه کوچک ویدیو
 	 * می‌گیرند تا از فهرست هم معلوم باشد.
 	 *
 	 * فقط `get_post_meta` خوانده می‌شود (بدون `get_field`) تا روی فهرست‌های
-	 * ۲۰تایی صفحهی هنرمند هم هزینهی اضافه نداشته باشد؛ متای نوشته‌های داخل
+	 * ۲۰تایی صفحه هنرمند هم هزینه اضافه نداشته باشد؛ متای نوشته‌های داخل
 	 * حلقه از قبل در کش وردپرس هست. نتیجه هم در همان درخواست memo می‌شود.
 	 *
-	 * @param int $post_id شناسهی نوشته (۰ = نوشتهی جاری).
+	 * @param int $post_id شناسه نوشته (۰ = نوشته جاری).
 	 * @return bool
 	 */
 	function tara_post_has_video( $post_id = 0 ) {
@@ -364,10 +364,10 @@ if ( ! function_exists( 'tara_post_has_audio' ) ) {
 	/**
 	 * آیا این اثر فایل صوتی دارد؟ (v3.8.0)
 	 * ------------------------------------------------------------------
-	 * قرینهی `tara_post_has_video` برای نشانهی «آهنگ». فقط متا خوانده
+	 * قرینه `tara_post_has_video` برای نشانه «آهنگ». فقط متا خوانده
 	 * می‌شود (بدون `get_field`) تا در فهرست‌های بلند هزینه‌ای نداشته باشد.
 	 *
-	 * @param int $post_id شناسهی نوشته (۰ = نوشتهی جاری).
+	 * @param int $post_id شناسه نوشته (۰ = نوشته جاری).
 	 * @return bool
 	 */
 	function tara_post_has_audio( $post_id = 0 ) {
@@ -409,9 +409,9 @@ if ( ! function_exists( 'tara_post_has_audio' ) ) {
 
 if ( ! function_exists( 'tara_video_badge' ) ) {
 	/**
-	 * نشانهی «موزیک ویدیو» روی کارت/ردیف. خروجی رشتهی خالی برای آثار صوتی.
+	 * نشانه «موزیک ویدیو» روی کارت/ردیف. خروجی رشته خالی برای آثار صوتی.
 	 *
-	 * @param int    $post_id شناسهی نوشته.
+	 * @param int    $post_id شناسه نوشته.
 	 * @param string $variant 'card' (روی کاور) یا 'row' (کنار تیتر).
 	 * @return string
 	 */
@@ -431,21 +431,21 @@ if ( ! function_exists( 'tara_video_badge' ) ) {
 
 if ( ! function_exists( 'tara_media_badge' ) ) {
 	/**
-	 * نشانهی نوع اثر روی کاور کارت (v3.8.0)
+	 * نشانه نوع اثر روی کاور کارت (v3.8.0)
 	 * ------------------------------------------------------------------
-	 * در دور ۶۷ فقط «ویدیو» نشان داده می‌شد و بدتر از آن، در گوشهی **چپ**
+	 * در دور ۶۷ فقط «ویدیو» نشان داده می‌شد و بدتر از آن، در گوشه **چپ**
 	 * می‌نشست (`inset-inline-end` در RTL = چپ). کاربر خواست همان نشانه به
 	 * سمت راست بیاید و برای آثار صوتی هم قرینه‌اش ساخته شود.
 	 *
 	 *   • ویدیو → پیل تیره + مثلث پخش + «ویدیو»
 	 *   • آهنگ  → پیل روشن‌تر + نت موسیقی + «آهنگ»
-	 *   • هیچ‌کدام → رشتهی خالی (بدون کلاس و فاصلهی اضافه)
+	 *   • هیچ‌کدام → رشته خالی (بدون کلاس و فاصله اضافه)
 	 *
 	 * در ردیف‌های فهرست فقط «ویدیو» برچسب می‌گیرد؛ ردیف‌های صوتی خودشان
 	 * فهرست یک سایت موسیقی‌اند و آیکون «آهنگ» روی هر ۱۱۷ ردیف فقط شلوغی
 	 * می‌سازد.
 	 *
-	 * @param int    $post_id شناسهی نوشته.
+	 * @param int    $post_id شناسه نوشته.
 	 * @param string $variant 'card' یا 'row'.
 	 * @return string
 	 */
@@ -460,7 +460,7 @@ if ( ! function_exists( 'tara_media_badge' ) ) {
 			return '';
 		}
 
-		return '<span class="ab-card-audio" aria-label="نسخهی صوتی" title="نسخهی صوتی">'
+		return '<span class="ab-card-audio" aria-label="نسخه صوتی" title="نسخه صوتی">'
 			. '<i class="icofont-music-note" aria-hidden="true"></i><em>آهنگ</em></span>';
 	}
 }
@@ -471,7 +471,7 @@ if ( ! function_exists( 'tara_music_value' ) ) {
 	 * برای فیلدهای متنی، همان `tara_music_field` کافی است.
 	 *
 	 * @param string $key     نام فیلد.
-	 * @param int    $post_id شناسهی نوشته.
+	 * @param int    $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_music_value( $key, $post_id = 0, $preserve_scheme = false ) {
@@ -501,7 +501,7 @@ if ( ! function_exists( 'tara_track_title' ) ) {
 	/**
 	 * نام آهنگ — «song» و اگر نبود، عنوان نوشته.
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_track_title( $post_id = 0 ) {
@@ -516,7 +516,7 @@ if ( ! function_exists( 'tara_track_artist' ) ) {
 	/**
 	 * نام هنرمند — فیلد «artist» و اگر نبود، اولین ترم تاکسونومی هنرمند.
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_track_artist( $post_id = 0 ) {
@@ -536,10 +536,10 @@ if ( ! function_exists( 'tara_track_artist' ) ) {
 
 if ( ! function_exists( 'tara_track_cover' ) ) {
 	/**
-	 * تصویر کاور (اندازهی ۱۹۰×۱۹۰). اگر نبود، تصویر پیش‌فرض قالب.
+	 * تصویر کاور (اندازه ۱۹۰×۱۹۰). اگر نبود، تصویر پیش‌فرض قالب.
 	 *
-	 * @param int    $post_id شناسهی نوشته.
-	 * @param string $size    اندازهی تصویر.
+	 * @param int    $post_id شناسه نوشته.
+	 * @param string $size    اندازه تصویر.
 	 * @return string
 	 */
 	function tara_track_cover( $post_id = 0, $size = 'thumb2' ) {
@@ -607,9 +607,9 @@ if ( ! function_exists( 'tara_track_playlist' ) ) {
 
 if ( ! function_exists( 'tara_track_row' ) ) {
 	/**
-	 * یک ردیف آهنگ با دکمهی پخش. همان دکمه، پلیر صفحه را با ایندکس صدا می‌زند.
+	 * یک ردیف آهنگ با دکمه پخش. همان دکمه، پلیر صفحه را با ایندکس صدا می‌زند.
 	 *
-	 * @param int   $post_id شناسهی نوشته.
+	 * @param int   $post_id شناسه نوشته.
 	 * @param array $args    گزینه‌ها: index، show_cover، show_date، badge، current.
 	 * @return string
 	 */
@@ -637,7 +637,7 @@ if ( ! function_exists( 'tara_track_row' ) ) {
 		if ( $args['current'] ) {
 			$classes .= ' is-current';
 		}
-		/* v3.9.1 — اگر دکمهی «افزودن به رادیو» چاپ می‌شود، ستون ششم لازم
+		/* v3.9.1 — اگر دکمه «افزودن به رادیو» چاپ می‌شود، ستون ششم لازم
 		   است؛ وگرنه دکمه به سطر دوم می‌افتد و ردیف دوخطی می‌شود. */
 		if ( '' !== (string) $src && function_exists( 'tara_radio_add_button' ) && function_exists( 'tara_radio_on' ) && tara_radio_on() ) {
 			$classes .= ' ty-track--radio';
@@ -717,7 +717,7 @@ if ( ! function_exists( 'tara_track_row' ) ) {
 
 			<?php
 			/* v3.9.0 — «افزودن به رادیو» روی هر ردیف فهرست. اگر رادیو خاموش
-			   باشد یا فایل صوتی نباشد، تابع خودش رشتهی خالی برمی‌گرداند. */
+			   باشد یا فایل صوتی نباشد، تابع خودش رشته خالی برمی‌گرداند. */
 			if ( function_exists( 'tara_radio_add_button' ) && '' !== (string) $src ) {
 				echo tara_radio_add_button( $post_id, array( 'class' => 'ty-radio-add ty-radio-add--row' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی escape شده
 			}
@@ -745,7 +745,7 @@ if ( ! function_exists( 'tara_queue_attrs' ) ) {
 	 *
 	 * @param array  $tracks خروجی tara_track_playlist().
 	 * @param string $title  عنوان بخش (برای سربرگ پاپ‌آپ).
-	 * @return string attribute های آمادهی چاپ.
+	 * @return string attribute های آماده چاپ.
 	 */
 	function tara_queue_attrs( $tracks, $title = '' ) {
 		$tracks = array_values( array_filter( (array) $tracks ) );
@@ -767,10 +767,10 @@ if ( ! function_exists( 'tara_queue_attrs' ) ) {
 
 if ( ! function_exists( 'tara_card_play' ) ) {
 	/**
-	 * دکمهی پخش کوچک روی کارت آهنگ. صف از نزدیک‌ترین `[data-tara-queue]`
+	 * دکمه پخش کوچک روی کارت آهنگ. صف از نزدیک‌ترین `[data-tara-queue]`
 	 * خوانده می‌شود؛ بدون صف، ردیف در کارت اصلی پیدا می‌شود.
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_card_play( $post_id = 0 ) {
@@ -787,8 +787,8 @@ if ( ! function_exists( 'tara_card_play' ) ) {
 		if ( '' === $src ) {
 			return '';
 		}
-		/* v3.7.8 — دکمهی پخش خودش دادهی کافی را با خود می‌برد؛ اگر صف پیدا نشد
-		   (مثل فهرست صفحهی هنرمند)، JS یک صف تک‌قطعه‌ای می‌سازد و پخش می‌کند. */
+		/* v3.7.8 — دکمه پخش خودش داده کافی را با خود می‌برد؛ اگر صف پیدا نشد
+		   (مثل فهرست صفحه هنرمند)، JS یک صف تک‌قطعه‌ای می‌سازد و پخش می‌کند. */
 		return '<button type="button" class="ty-cardplay" data-tara-track="' . esc_attr( $post_id ) . '"'
 			. ' data-tara-src="' . esc_url( $src ) . '"'
 			. ' data-tara-title="' . esc_attr( tara_track_title( $post_id ) ) . '"'
@@ -807,7 +807,7 @@ if ( ! function_exists( 'tara_track_list' ) ) {
 	 * فهرست آهنگ‌ها با «صف پخش» مخصوص خودش.
 	 *
 	 * چرا صف روی خود <ul>؟ چون در یک صفحه چند فهرست داریم (آهنگ‌ها، آلبوم‌ها،
-	 * آرشیو) و شمارهی ردیف در هر کدام از صفر شروع می‌شود. با
+	 * آرشیو) و شماره ردیف در هر کدام از صفر شروع می‌شود. با
 	 * `data-tara-queue` هر فهرست صف خودش را دارد و پلیر چسبان همان را پخش
 	 * می‌کند — بدون هیچ کوئری یا AJAX اضافه.
 	 *
@@ -897,7 +897,7 @@ if ( ! function_exists( 'tara_term_chips' ) ) {
 	 * فهرست ترم‌های یک نوشته به‌شکل چیپ لینک‌دار.
 	 *
 	 * @param string $taxonomy نامک تاکسونومی.
-	 * @param int    $post_id  شناسهی نوشته (۰ = نوشتهی جاری).
+	 * @param int    $post_id  شناسه نوشته (۰ = نوشته جاری).
 	 * @param string $label    برچسب اختیاری قبل از چیپ‌ها.
 	 * @return string
 	 */
@@ -938,7 +938,7 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 	 * نوار چسبان پایین صفحه. یک‌بار در هر صفحه رندر می‌شود و همان صدای
 	 * پلیر اصلی را کنترل می‌کند (همگام‌سازی در js/tara-player.js).
 	 *
-	 * @param array $first قطعهی اول (برای مقدار شروع).
+	 * @param array $first قطعه اول (برای مقدار شروع).
 	 * @return string
 	 */
 	function tara_dock_markup( $first ) {
@@ -960,7 +960,7 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 			$first['link'] = home_url( '/' );
 		}
 
-		/* v3.7.5 — اگر همین حالا روی صفحهی همان آهنگ هستیم، لینک «صفحهی آهنگ»
+		/* v3.7.5 — اگر همین حالا روی صفحه همان آهنگ هستیم، لینک «صفحه آهنگ»
 		   بی‌معناست (به همان صفحه برمی‌گردد). پس نشان داده نمی‌شود. */
 		$tara_same_page = is_singular() && ! empty( $first['id'] ) && (int) get_the_ID() === (int) $first['id'];
 
@@ -976,11 +976,11 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 				<span class="ty-dock__artist" data-tara-dock-artist><?php echo esc_html( $first['artist'] ); ?></span>
 				<div class="ty-dock__rail"><span class="ty-dock__fill" data-tara-dock-fill></span></div>
 			</div>
-			<button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قطعهی قبل"><span class="ty-icon-prev" aria-hidden="true"></span></button>
+			<button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قطعه قبل"><span class="ty-icon-prev" aria-hidden="true"></span></button>
 			<button type="button" class="ty-dock__btn ty-dock__btn--main" data-tara-dock-toggle aria-label="پخش / توقف">
 				<span class="ty-icon-play" aria-hidden="true"></span><span class="ty-icon-pause" aria-hidden="true"></span>
 			</button>
-			<button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="قطعهی بعد"><span class="ty-icon-next" aria-hidden="true"></span></button>
+			<button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="قطعه بعد"><span class="ty-icon-next" aria-hidden="true"></span></button>
 			<div class="ty-dock__vol" data-tara-dock-volbox>
 				<button type="button" class="ty-dock__btn ty-dock__btn--vol" data-tara-dock-mute aria-label="بی‌صدا / با صدا">
 					<span class="ty-icon-vol" aria-hidden="true"></span>
@@ -1005,7 +1005,7 @@ if ( ! function_exists( 'tara_playlist_modal' ) ) {
 	/**
 	 * کادر (پاپ‌آپ) فهرست پخش — یک‌بار در هر صفحه.
 	 * محتوای ردیف‌ها را جاوااسکریپت از صف همان پلیر می‌سازد، پس یک کادر
-	 * برای همهی پلیرهای صفحه کافی است و صفحه با لیست‌های تکراری سنگین نمی‌شود.
+	 * برای همه پلیرهای صفحه کافی است و صفحه با لیست‌های تکراری سنگین نمی‌شود.
 	 *
 	 * @return string
 	 */
@@ -1069,11 +1069,11 @@ if ( ! function_exists( 'tara_video' ) ) {
 		/* v3.18.0 — نرمال‌سازی پوستر
 		   ------------------------------------------------------------------
 		   `get_the_post_thumbnail_url()` وقتی نوشته تصویر شاخص ندارد
-		   **false** برمی‌گرداند، نه رشتهی خالی. کد قبلی `'' !== $poster`
+		   **false** برمی‌گرداند، نه رشته خالی. کد قبلی `'' !== $poster`
 		   را می‌سنجید؛ `'' !== false` در PHP درست است ⇒ با poster false
 		   وارد شاخه می‌شد و `poster=""` + `<img src="">` چاپ می‌کرد.
 		   نتیجه: یک درخواست بی‌مصرف به همان صفحه و تصویر شکسته روی
-		   کارت. حالا هر چیز غیر رشته‌ای یا رشتهی خالی ⇒ '' می‌شود. */
+		   کارت. حالا هر چیز غیر رشته‌ای یا رشته خالی ⇒ '' می‌شود. */
 		$args['poster'] = is_string( $args['poster'] ) ? trim( $args['poster'] ) : '';
 		$args['title']  = is_scalar( $args['title'] ) ? trim( (string) $args['title'] ) : '';
 
@@ -1108,7 +1108,7 @@ if ( ! function_exists( 'tara_video' ) ) {
 				   ------------------------------------------------------------------
 				   تا پیش از این `<video>` هیچ `controls` نداشت؛ اگر جاوااسکریپت
 				   اجرا نمی‌شد (خرید فیلتر، خطای اسکریپت، حالت Reader)، ویدیو
-				   **هرگز** قابل پخش نبود چون دکمهی سفارشی هم بی‌اثر می‌ماند.
+				   **هرگز** قابل پخش نبود چون دکمه سفارشی هم بی‌اثر می‌ماند.
 				   حالا `controls` هست و اسکریپت پس از راه‌اندازی موفق پلیر
 				   سفارشی آن را برمی‌دارد — پس هم Fallback داریم هم ظاهر تمیز. */
 				?>
@@ -1140,7 +1140,7 @@ if ( ! function_exists( 'tara_video' ) ) {
 				</video>
 
 				<?php
-				/* ناحیهی وضعیت: بارگذاری، بافرینگ، خطا، اینترنت ضعیف.
+				/* ناحیه وضعیت: بارگذاری، بافرینگ، خطا، اینترنت ضعیف.
 				   `aria-live="polite"` تا صفحه‌خوان تغییر را اعلام کند ولی
 				   وسط خواندن متن صفحه حرف نزند. */
 				?>
@@ -1201,8 +1201,8 @@ if ( ! function_exists( 'tara_video' ) ) {
 					<span class="ty-icon-muted" aria-hidden="true"></span>
 				</button>
 				<?php
-				/* v3.8.3 — آیکون استاندارد تمام‌صفحه (چهار گوشهی رو‌به‌بیرون) و
-				   آیکون «خروج» (چهار گوشهی رو‌به‌داخل) که وقتی پلیر تمام‌صفحه است
+				/* v3.8.3 — آیکون استاندارد تمام‌صفحه (چهار گوشه رو‌به‌بیرون) و
+				   آیکون «خروج» (چهار گوشه رو‌به‌داخل) که وقتی پلیر تمام‌صفحه است
 				   جای آن را می‌گیرد. SVG درون‌خطی است تا رنگش از `currentColor`
 				   بیاید و به فونت آیکون وابسته نباشد. */
 				?>
@@ -1226,9 +1226,9 @@ if ( ! function_exists( 'tara_player' ) ) {
 	 *     @type string $title       عنوان کارت.
 	 *     @type string $subtitle    زیرعنوان.
 	 *     @type string $cover       تصویر بزرگ کارت.
-	 *     @type string $zoom        نسخهی اصلی تصویر (دکمهی دوربین + پاپ‌آپ).
+	 *     @type string $zoom        نسخه اصلی تصویر (دکمه دوربین + پاپ‌آپ).
 	 *     @type int    $start       ایندکس شروع.
-	 *     @type string $context     شناسهی زمینه (artist/home/single) برای داده‌ساختاریافته.
+	 *     @type string $context     شناسه زمینه (artist/home/single) برای داده‌ساختاریافته.
 	 * }
 	 * @return string
 	 */
@@ -1244,7 +1244,7 @@ if ( ! function_exists( 'tara_player' ) ) {
 				'title'    => '',
 				'subtitle' => '',
 				'cover'    => '',
-				'zoom'     => '', /* v3.7.8 — آدرس نسخهی اصلی تصویر برای پاپ‌آپ دوربین */
+				'zoom'     => '', /* v3.7.8 — آدرس نسخه اصلی تصویر برای پاپ‌آپ دوربین */
 				'start'    => 0,
 				'context'  => 'page',
 			)
@@ -1261,20 +1261,20 @@ if ( ! function_exists( 'tara_player' ) ) {
 
 		/* v3.7.5 — سه حالت «بی‌مصرف» پنهان می‌شود:
 		   • یک قطعه ⇒ «فهرست پخش» معنا ندارد
-		   • روی صفحهی همان آهنگ ⇒ «صفحهی آهنگ» به همین صفحه برمی‌گردد
-		   همچنین تعداد قطعه‌ها به dock داده می‌شود تا دکمهی فهرستش هم پنهان شود. */
+		   • روی صفحه همان آهنگ ⇒ «صفحه آهنگ» به همین صفحه برمی‌گردد
+		   همچنین تعداد قطعه‌ها به dock داده می‌شود تا دکمه فهرستش هم پنهان شود. */
 		$tara_total     = count( $tracks );
 		$tara_same_page = is_singular() && ! empty( $first['id'] ) && (int) get_the_ID() === (int) $first['id'];
 
 		ob_start();
 		?>
 		<section class="ty-player" id="<?php echo esc_attr( $uid ); ?>" data-tara-player="<?php echo esc_attr( $args['context'] ); ?>" dir="rtl">
-			<script type="application/json" class="ty-player__data"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهی خودمان است ?></script>
+			<script type="application/json" class="ty-player__data"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساخته خودمان است ?></script>
 
 			<div class="ty-player__art">
 				<?php $tara_zoom_src = isset( $args['zoom'] ) && is_scalar( $args['zoom'] ) ? (string) $args['zoom'] : ''; ?>
 				<?php if ( '' !== $tara_zoom_src ) : ?>
-					<button type="button" class="ty-player__zoom" data-tara-zoom="<?php echo esc_url( $tara_zoom_src ); ?>" aria-label="نمایش کاور در اندازهی بزرگ" title="نمایش کاور در اندازهی بزرگ">
+					<button type="button" class="ty-player__zoom" data-tara-zoom="<?php echo esc_url( $tara_zoom_src ); ?>" aria-label="نمایش کاور در اندازه بزرگ" title="نمایش کاور در اندازه بزرگ">
 						<i class="icofont-camera" aria-hidden="true"></i>
 					</button>
 				<?php endif; ?>
@@ -1301,16 +1301,16 @@ if ( ! function_exists( 'tara_player' ) ) {
 						</button>
 						<?php endif; ?>
 						<?php if ( ! $tara_same_page ) : ?>
-						<a class="ty-player__tool" href="<?php echo esc_url( $first['link'] ); ?>" data-tara-title-link aria-label="رفتن به صفحهی این آهنگ">
+						<a class="ty-player__tool" href="<?php echo esc_url( $first['link'] ); ?>" data-tara-title-link aria-label="رفتن به صفحه این آهنگ">
 							<span class="ty-icon-note" aria-hidden="true"></span>
-							<span class="ty-player__tool-label">صفحهی آهنگ</span>
+							<span class="ty-player__tool-label">صفحه آهنگ</span>
 						</a>
 						<?php endif; ?>
 					</div>
 				</div>
 
 				<div class="ty-player__transport">
-					<button type="button" class="ty-player__btn ty-player__btn--skip" data-tara-prev aria-label="قطعهی قبل">
+					<button type="button" class="ty-player__btn ty-player__btn--skip" data-tara-prev aria-label="قطعه قبل">
 						<span class="ty-icon-prev" aria-hidden="true"></span>
 					</button>
 					<button type="button" class="ty-player__btn ty-player__btn--main" data-tara-toggle aria-label="پخش / توقف">
@@ -1318,7 +1318,7 @@ if ( ! function_exists( 'tara_player' ) ) {
 						<span class="ty-icon-pause" aria-hidden="true"></span>
 						<span class="ty-player__spinner" aria-hidden="true"></span>
 					</button>
-					<button type="button" class="ty-player__btn ty-player__btn--skip" data-tara-next aria-label="قطعهی بعد">
+					<button type="button" class="ty-player__btn ty-player__btn--skip" data-tara-next aria-label="قطعه بعد">
 						<span class="ty-icon-next" aria-hidden="true"></span>
 					</button>
 
@@ -1339,7 +1339,7 @@ if ( ! function_exists( 'tara_player' ) ) {
 					</div>
 				</div>
 
-				<p class="ty-player__error" data-tara-error hidden>فایل صوتی این قطعه در دسترس نیست. قطعهی بعدی را امتحان کنید.</p>
+				<p class="ty-player__error" data-tara-error hidden>فایل صوتی این قطعه در دسترس نیست. قطعه بعدی را امتحان کنید.</p>
 			</div>
 
 			<?php if ( ! $tara_audio_done ) : ?>
@@ -1366,7 +1366,7 @@ if ( ! function_exists( 'tara_player' ) ) {
 
 if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 	/**
-	 * فهرست قطعه‌های آلبوم، روی خود صفحه — نسخهی ۳.۱۷.۲۱
+	 * فهرست قطعه‌های آلبوم، روی خود صفحه — نسخه ۳.۱۷.۲۱
 	 * ==================================================================
 	 * چرا این تابع؟
 	 * ------------------------------------------------------------------
@@ -1374,25 +1374,25 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 	 * دیده می‌شد؛ آن هم به شرطی که JS اجرا شود و کاربر خودش دکمه را بزند.
 	 * کاربر می‌خواست نگاه اول صفحه، خود آلبوم را نشان دهد: ۱۰ ردیف با
 	 * نام آهنگ و هر دو کیفیت (۱۲۸ و ۳۲۰)، قابل کلیک، بدون باز کردن
-	 * هیچ کادری. این تابع همان است و *هیچ* دادهی تازه‌ای نمی‌سازد —
-	 * همان آرایهی `$tracks` را که پلیر می‌گیرد، به نشانه‌گذاری تبدیل می‌کند.
+	 * هیچ کادری. این تابع همان است و *هیچ* داده تازه‌ای نمی‌سازد —
+	 * همان آرایه `$tracks` را که پلیر می‌گیرد، به نشانه‌گذاری تبدیل می‌کند.
 	 *
 	 * چرا ساختارش این‌گونه است؟
 	 *   • «پخش» یک <button> است، نه <a>: هیچ آدرسی برای پخش نیست؛ باید به
 	 *     موتور همان پلیر (js/tara-player.js) وصل شود. اتصال از راه
 	 *     `data-tara-track-section` + رویداد `tara:play-index` انجام
 	 *     می‌شود؛ پس این بخش به هیچ API داخلی وابسته نیست و اگر JS نبود،
-	 *     دکمهی پخش به‌سادگی کاری نمی‌کند ولی دانلودها سالم می‌مانند.
+	 *     دکمه پخش به‌سادگی کاری نمی‌کند ولی دانلودها سالم می‌مانند.
 	 *   • دانلود ۳۲۰ و ۱۲۸ دو <a download> واقعی‌اند. همان کلاس‌های
 	 *     `dl_link_128`/`dl_links_320` را دارند تا «MP3 · 128» و
-	 *     «MP3 · 320» از همان قاعدهی CSS جعبهی دانلود بیاید و ظاهرشان
+	 *     «MP3 · 320» از همان قاعده CSS جعبه دانلود بیاید و ظاهرشان
 	 *     با باکس‌های موجود یک خانواده باشد.
-	 *   • شمارهی ردیف عددی است که با JS هم‌گام می‌شود (وضعیت «در حال
+	 *   • شماره ردیف عددی است که با JS هم‌گام می‌شود (وضعیت «در حال
 	 *     پخش»)؛ بدون JS هم عدد فارسی درست را نشان می‌دهد.
-	 *   • هیچ رنگ پس‌زمینهی تازه‌ای تعریف نمی‌شود: همه‌چیز از توکن‌های
+	 *   • هیچ رنگ پس‌زمینه تازه‌ای تعریف نمی‌شود: همه‌چیز از توکن‌های
 	 *     `--ab-*` می‌آید (همان‌هایی که باکس دانلود و پلیر استفاده
 	 *     می‌کنند)، بنابراین در تم روشن/شب و با هر رنگ‌بندی قالب
-	 *     هم‌خوان است و «زمینهی متناقض» نمی‌سازد.
+	 *     هم‌خوان است و «زمینه متناقض» نمی‌سازد.
 	 *
 	 * @param array $tracks صف قطعه‌ها (id/title/artist/src/cover/link).
 	 * @param array $args   { title, album } — عنوان سکشن و نام آلبوم.
@@ -1417,7 +1417,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 		/* ------------------------------------------------------------------
 		 * v3.17.21 — پاک‌سازی پیش از رندر، نه هنگام رندر.
 		 * ------------------------------------------------------------------
-		 * در نسخهی اول، ردیف نامعتبر هنگام چاپ <li> با `continue` رد
+		 * در نسخه اول، ردیف نامعتبر هنگام چاپ <li> با `continue` رد
 		 * می‌شد ولی همان ردیف در JSON صف باقی می‌ماند. یعنی یک آدرس
 		 * `javascript:` می‌توانست از راه JSON به موتور برسد (حتی اگر
 		 * هرگز به `href` نرسیده باشد). حالا صف و ردیف‌های نمایشی از یک
@@ -1602,7 +1602,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 		}
 
 		/* ---------- جدول ----------
-		   ساختار واقعی <table> چون خواستهی صریح «بصورت جدولی» بود و
+		   ساختار واقعی <table> چون خواسته صریح «بصورت جدولی» بود و
 		   از نظر دسترس‌پذیری هم سربرگ ستون‌ها را به صفحه‌خوان می‌دهد. */
 		.ty-album.ty-album table.ty-album__table {
 			width: 100%;
@@ -1661,8 +1661,8 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 		.ty-album.ty-album .ty-album__col-dl { width: 82px; }
 
 		/* ⚠️ این قاعده‌ها عمدا `td.` دارند.
-		   قاعدهی عمومی `.ty-album__table td { padding: 0 }` سه کلاس +
-		   یک تگ است (0,3,1). قاعدهی `.ty-album__cell-name` فقط سه کلاس
+		   قاعده عمومی `.ty-album__table td { padding: 0 }` سه کلاس +
+		   یک تگ است (0,3,1). قاعده `.ty-album__cell-name` فقط سه کلاس
 		   است (0,3,0) — یعنی **کمتر**، و padding ۹px را می‌بلعید.
 		   همین اتفاق روی سایت افتاد: سلول‌ها بی‌فاصله به هم چسبیده
 		   بودند. با افزودن `td.` هر دو برابر می‌شوند (0,3,1) و ترتیب
@@ -1710,7 +1710,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 			font-weight: 700;
 		}
 
-		/* ---------- دکمهی پخش ---------- */
+		/* ---------- دکمه پخش ---------- */
 		.ty-album.ty-album .ty-album__play {
 			appearance: none;
 			display: inline-grid;
@@ -1746,7 +1746,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 			outline: none;
 		}
 
-		/* ---------- دکمهی دانلود ---------- */
+		/* ---------- دکمه دانلود ---------- */
 		.ty-album.ty-album .ty-album__dl {
 			display: inline-flex;
 			align-items: center;
@@ -1871,7 +1871,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 		<section class="ty-album" id="<?php echo esc_attr( $uid ); ?>" dir="rtl"
 			data-tara-track-section
 			data-tara-section-total="<?php echo esc_attr( (string) $total ); ?>">
-			<script type="application/json" class="ty-album__data"><?php echo $queue_json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهی خودمان ?></script>
+			<script type="application/json" class="ty-album__data"><?php echo $queue_json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساخته خودمان ?></script>
 
 			<header class="ty-album__head">
 				<div class="ty-album__heading">
@@ -1910,7 +1910,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 						$tara_320  = $tara_track['src_320'];
 						$tara_name = $tara_track['title'];
 						if ( '' === $tara_name ) {
-							$tara_name = 'قطعهی ' . tara_fa_number( $tara_index + 1 );
+							$tara_name = 'قطعه ' . tara_fa_number( $tara_index + 1 );
 						}
 						?>
 						<tr class="ty-album__row" data-tara-track-index="<?php echo esc_attr( (string) $tara_index ); ?>">
@@ -1960,7 +1960,7 @@ if ( ! function_exists( 'tara_album_tracks_section' ) ) {
 
 if ( ! function_exists( 'tara_fa_number' ) ) {
 	/**
-	 * عدد فارسی. اگر هستهی قالب تابع خودش را دارد، همان استفاده می‌شود.
+	 * عدد فارسی. اگر هسته قالب تابع خودش را دارد، همان استفاده می‌شود.
 	 *
 	 * @param int|float $number عدد.
 	 * @return string
@@ -1978,10 +1978,10 @@ if ( ! function_exists( 'tara_runtime_footer' ) ) {
 	/**
 	 * تضمین وجود نوار چسبان و پاپ‌آپ فهرست در صفحه.
 	 *
-	 * چرا لازم است؟ در صفحهی اصلی، صف‌ها از فهرست بخش‌ها می‌آیند
+	 * چرا لازم است؟ در صفحه اصلی، صف‌ها از فهرست بخش‌ها می‌آیند
 	 * (`data-tara-queue`). اگر کارت پلیر خاموش باشد یا آهنگی برای آن پیدا
 	 * نشود، هیچ‌جا `tara_player()` صدا زده نمی‌شود؛ در نتیجه پاپ‌آپ و نوار
-	 * چسبان هم ساخته نمی‌شدند و دکمهی «فهرست پخش» روی کارت‌ها بی‌اثر بود.
+	 * چسبان هم ساخته نمی‌شدند و دکمه «فهرست پخش» روی کارت‌ها بی‌اثر بود.
 	 *
 	 * این تابع در `wp_footer` و فقط وقتی صفی در صفحه هست، آن دو را (مخفی)
 	 * چاپ می‌کند. هیچ خروجی اضافه‌ای روی صفحه‌های بی‌صف ندارد.
@@ -2023,14 +2023,14 @@ if ( ! function_exists( 'tara_runtime_inline_js' ) ) {
 	/**
 	 * اسکریپت کوچک درون‌خطی (v3.7.5)
 	 * =====================================================================
-	 * چرا درون‌خطی؟ چون در سایت کاربر، دکمهی «بالا» و کلید شب/روز اصلا کار
+	 * چرا درون‌خطی؟ چون در سایت کاربر، دکمه «بالا» و کلید شب/روز اصلا کار
 	 * نمی‌کردند؛ این دو تا فقط به JS وابسته بودند. فایل بیرونی می‌تواند
-	 * ۴۰۴ شود، توسط افزونهی کش ترکیب یا حذف شود، یا پیش از jQuery شکسته
+	 * ۴۰۴ شود، توسط افزونه کش ترکیب یا حذف شود، یا پیش از jQuery شکسته
 	 * باشد. اسکریپت درون‌خطی هیچ‌کدام از این ریسک‌ها را ندارد.
 	 *
 	 * همچنین اگر `js/tara-player.js` به هر دلیلی اجرا نشده باشد (نشانه:
 	 * نبودن data-tara-ready روی <html>)، همین اسکریپت دوباره آن را با
-	 * نسخهی تازه بارگذاری می‌کند تا پخش و پاپ‌آپ فهرست کار کند.
+	 * نسخه تازه بارگذاری می‌کند تا پخش و پاپ‌آپ فهرست کار کند.
 	 */
 	function tara_runtime_inline_js() {
 		$player = esc_url( TARANEHYAR_URI . '/js/tara-player.js' );
@@ -2061,7 +2061,7 @@ if ( ! function_exists( 'tara_runtime_inline_js' ) ) {
 				if (saved === '1' || saved === '0') { paint(saved === '1'); }
 			} catch (e) {}
 
-			/* کلید شب/روز: کل محدودهی کلید کلیک‌پذیر است، نه فقط نقطهی وسط */
+			/* کلید شب/روز: کل محدوده کلید کلیک‌پذیر است، نه فقط نقطه وسط */
 			doc.addEventListener('click', function (ev) {
 				var el = ev.target;
 				while (el && el !== doc.body) {
@@ -2077,7 +2077,7 @@ if ( ! function_exists( 'tara_runtime_inline_js' ) ) {
 				}
 			}, true);
 
-			/* v3.8.0 — دکمهی «بالا» با صفحه‌کلید */
+			/* v3.8.0 — دکمه «بالا» با صفحه‌کلید */
 			doc.addEventListener('keydown', function (ev) {
 				var el = ev.target;
 				if (!el || !el.classList || !el.classList.contains('top_page')) { return; }
@@ -2129,7 +2129,7 @@ if ( ! function_exists( 'tara_runtime_inline_js' ) ) {
 				});
 			})();
 
-			/* دکمهی «بالا» */
+			/* دکمه «بالا» */
 			var topBtn = doc.querySelector('.top_page');
 			function onScroll() {
 				if (!topBtn) { return; }

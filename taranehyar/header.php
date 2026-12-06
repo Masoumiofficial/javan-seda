@@ -3,7 +3,7 @@
 <head>
 <?php
 /* v3.5.3 — عنوان دیگر دستی چاپ نمی‌شود: `add_theme_support('title-tag')` در myfunctions.php
-   فعال شد و وردپرس/افزونهی سئو عنوان را از فیلترهای استاندارد می‌سازد. ترکیب «عنوان دستی +
+   فعال شد و وردپرس/افزونه سئو عنوان را از فیلترهای استاندارد می‌سازد. ترکیب «عنوان دستی +
    title-tag» دو <title> می‌ساخت؛ این گارد فقط برای وقتی است که پشتیبانی غیرفعال شده باشد. */
 if ( function_exists( 'wp_get_document_title' ) && ! ( function_exists( 'current_theme_supports' ) && current_theme_supports( 'title-tag' ) ) ) : ?>
 <title><?php echo esc_html( wp_get_document_title() ); ?></title>
@@ -18,7 +18,7 @@ if ( function_exists( 'wp_get_document_title' ) && ! ( function_exists( 'current
 <link rel="pingback" href="<?php bloginfo( 'pingback_url' ); ?>">
 <link rel="alternate" href="<?php echo esc_url( home_url() ); ?>/feed" type="application/rss+xml" title="RSS 2.0">
 <?php /* v3.8.0 — اگر آیکون در تنظیمات خالی باشد، لینک خالی چاپ نمی‌شود
-   (مرورگر برای href="" همان صفحهی جاری را درخواست می‌کرد). */ ?>
+   (مرورگر برای href="" همان صفحه جاری را درخواست می‌کرد). */ ?>
 <?php if ( '' !== (string) ot_get_option( 'favicon' ) ) : ?>
 <link rel="shortcut icon" type="image/x-icon" href="<?php echo esc_url( ot_get_option('favicon') ); ?>">
 <?php endif; ?>
@@ -32,12 +32,12 @@ if (is_singular() && get_option('thread_comments')) wp_enqueue_script('comment-r
 <?php
 /* v3.1.3 — CSS حیاتی هدر، inline و «وابسته به عرض صفحه» (نه کاربرگزار).
    دو درس این نسخه:
-   ۱) در v3.1.2 یک جملهی فارسی بیرون از بلوک کامنت افتاده بود و داخل <head> چاپ می‌شد
+   ۱) در v3.1.2 یک جمله فارسی بیرون از بلوک کامنت افتاده بود و داخل <head> چاپ می‌شد
       (علت «سایت کلا خراب شد»). این‌جا همه‌چیز داخل کامنت است و هیچ متنی print نمی‌شود.
    ۲) نمایش/عدم‌نمایش هدر موبایل دیگر به wp_is_mobile() وابسته نیست؛ فقط با media query
-      انجام می‌شود، پس کش «نسخهی موبایل/دسکتاپ» و فیلترهای wp_is_mobile دیگر نمی‌توانند
-      هدر را در یک دستگاه خراب کنند. مارک‌آپ در همهی دستگاه‌ها یکسان است (cache-friendly).
-   ارتفاع هدر موبایل: ۷۰px | فاصلهی بالای صفحه در موبایل: ۹۰px (۷۰ + ۲۰). */
+      انجام می‌شود، پس کش «نسخه موبایل/دسکتاپ» و فیلترهای wp_is_mobile دیگر نمی‌توانند
+      هدر را در یک دستگاه خراب کنند. مارک‌آپ در همه دستگاه‌ها یکسان است (cache-friendly).
+   ارتفاع هدر موبایل: ۷۰px | فاصله بالای صفحه در موبایل: ۹۰px (۷۰ + ۲۰). */
 ?>
 <style id="ab-header-critical">
 body{padding-top:0;}
@@ -77,9 +77,9 @@ if ( $darks_std ) { ?>
 <header id="header">
 <div class="tarlanweb_center">
 <?php
-/* v3.16.0 — H1 پنهان صفحهی اصلی تا امروز فقط با `is_home()` چاپ می‌شد.
-   اگر مدیر یک «برگهی ثابت» را صفحهی اصلی کند، `is_home()` نادرست است و
-   صفحهی اصلی بدون H1 می‌ماند (خطای رایج سئو). صفحه‌بندی‌شده‌ها عمدا
+/* v3.16.0 — H1 پنهان صفحه اصلی تا امروز فقط با `is_home()` چاپ می‌شد.
+   اگر مدیر یک «برگه ثابت» را صفحه اصلی کند، `is_home()` نادرست است و
+   صفحه اصلی بدون H1 می‌ماند (خطای رایج سئو). صفحه‌بندی‌شده‌ها عمدا
    بیرون‌اند تا H1 تکراری ساخته نشود. */
 if ( ( is_home() || is_front_page() ) && ! is_paged() ) { ?> <h1 class="h1_hidden_home"><?php echo esc_html( ot_get_option('head_h1') ); ?></h1> <?php } ?>
 <?php /* v3.8.3 — لوگوی روز و شب؛ CSS فقط یکی را نشان می‌دهد (بدون درخواست تازه). */ ?>
@@ -109,7 +109,7 @@ if ( function_exists( 'tara_logo_img' ) ) {
 </form>
 
 <?php
-/* v3.10.0 — دکمهی حساب کاربری در هدر (ورود / نام + تصویر + نشان پیام).
+/* v3.10.0 — دکمه حساب کاربری در هدر (ورود / نام + تصویر + نشان پیام).
    اگر قابلیت خاموش باشد، خروجی صفر است. */
 if ( function_exists( 'tara_acc_header_button' ) ) {
 	echo '<div class="ty-acct-slot">';

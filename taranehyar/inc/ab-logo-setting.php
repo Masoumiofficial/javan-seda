@@ -1,22 +1,22 @@
 <?php
 /**
- * ab-logo-setting.php — کارت «لوگوی سایت» در پنل (نسخهی ۳.۸.۳)
+ * ab-logo-setting.php — کارت «لوگوی سایت» در پنل (نسخه ۳.۸.۳)
  * =====================================================================
  * چرا این فایل؟
  *   فیلد «لوگو» از قدیم در «تنظیمات قالب → همگانی» بود (نوع upload در
- *   OptionTree)، ولی پیدا کردنش برای کاربر سخت بود. نسخهی ۳.۸.۲ کارت
+ *   OptionTree)، ولی پیدا کردنش برای کاربر سخت بود. نسخه ۳.۸.۲ کارت
  *   ساده‌ای در پیشخوان پنل گذاشت؛ این نسخه همان کارت را **دو حالته**
  *   می‌کند: لوگوی «روز» و لوگوی «شب».
  *
  * چرا دو لوگو؟
- *   لوگوی تیره روی هدر تیرهی حالت شب گم می‌شود. حالا هر حالت لوگوی خودش را
+ *   لوگوی تیره روی هدر تیره حالت شب گم می‌شود. حالا هر حالت لوگوی خودش را
  *   دارد و اگر لوگوی شب خالی بماند، همان لوگوی روز استفاده می‌شود —
  *   یعنی هیچ سایتی با به‌روزرسانی این نسخه سفید/خالی نمی‌شود.
  *
- * ذخیره‌سازی: مستقیم در همان آرایهی `option_tree` که `ot_get_option()`
+ * ذخیره‌سازی: مستقیم در همان آرایه `option_tree` که `ot_get_option()`
  * می‌خواند (`logo` و `logo_night`). فرم OptionTree دست نمی‌خورد.
  *
- * امنیت: فقط `manage_options`، همهی ورودی‌ها با nonce، آپلود با
+ * امنیت: فقط `manage_options`، همه ورودی‌ها با nonce، آپلود با
  * `media_handle_upload` (بررسی نوع/اندازه توسط خود وردپرس).
  *
  * @package Taranehyar
@@ -46,7 +46,7 @@ if ( ! function_exists( 'tara_logo_save' ) ) {
 	/**
 	 * نوشتن آدرس لوگو در همان گزینه‌ای که قالب می‌خواند.
 	 *
-	 * @param string $url     آدرس تازه (رشتهی خالی = بازگشت به پیش‌فرض).
+	 * @param string $url     آدرس تازه (رشته خالی = بازگشت به پیش‌فرض).
 	 * @param string $variant day|night.
 	 * @return bool
 	 */
@@ -76,7 +76,7 @@ if ( ! function_exists( 'tara_logo_admin_handle' ) ) {
 		$variant = isset( $_POST['tara_logo_target'] ) ? sanitize_key( wp_unslash( (string) $_POST['tara_logo_target'] ) ) : 'day';
 		$variant = ( 'night' === $variant ) ? 'night' : 'day';
 
-		/* v3.8.4 — اگر فرم از صفحهی «تنظیمات قالب» فرستاده شده باشد، به همان
+		/* v3.8.4 — اگر فرم از صفحه «تنظیمات قالب» فرستاده شده باشد، به همان
 		   صفحه برمی‌گردیم؛ وگرنه به پیشخوان پنل. */
 		$from = isset( $_POST['tara_logo_from'] ) ? sanitize_key( wp_unslash( (string) $_POST['tara_logo_from'] ) ) : 'panel';
 		if ( 'settings' === $from ) {
@@ -102,7 +102,7 @@ if ( ! function_exists( 'tara_logo_admin_handle' ) ) {
 
 		$url = '';
 
-		/* ۲) آپلود فایل — به کتابخانهی رسانه می‌رود */
+		/* ۲) آپلود فایل — به کتابخانه رسانه می‌رود */
 		if ( ! empty( $_FILES['tara_logo_file']['name'] ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -135,7 +135,7 @@ if ( function_exists( 'add_action' ) ) {
 
 if ( ! function_exists( 'tara_logo_notice' ) ) {
 	/**
-	 * پیام نتیجهی ذخیره — فقط وقتی پارامترش در آدرس باشد.
+	 * پیام نتیجه ذخیره — فقط وقتی پارامترش در آدرس باشد.
 	 */
 	function tara_logo_notice() {
 		$state = isset( $_GET['tara-logo'] ) ? sanitize_key( wp_unslash( $_GET['tara-logo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- فقط نمایش
@@ -210,7 +210,7 @@ if ( ! function_exists( 'tara_logo_card_variant' ) ) {
 				<p class="ty-logo-card__actions">
 					<button type="submit" class="ty-btn ty-btn--primary">
 						<span class="dashicons dashicons-saved"></span>
-						ذخیرهی <?php echo $is_night ? 'لوگوی شب' : 'لوگو'; ?>
+						ذخیره <?php echo $is_night ? 'لوگوی شب' : 'لوگو'; ?>
 					</button>
 					<button type="submit" name="tara_logo_reset" value="1" class="ty-btn">
 						<span class="dashicons dashicons-image-rotate"></span>
@@ -229,7 +229,7 @@ if ( ! function_exists( 'tara_logo_card' ) ) {
 	 *
 	 * v3.8.4 — همین کارت در دو جا نمایش داده می‌شود:
 	 *   • پیشخوان پنل «ترانه یار» (page=taranehyar)
-	 *   • صفحهی «تنظیمات قالب» (page=ot-theme-options) — کاربر خواسته بود
+	 *   • صفحه «تنظیمات قالب» (page=ot-theme-options) — کاربر خواسته بود
 	 *     تنظیمات لوگو همان‌جا هم در دسترس باشد، نه فقط در پیشخوان.
 	 *
 	 * @param string $context panel|settings.
@@ -274,10 +274,10 @@ if ( ! function_exists( 'tara_logo_card' ) ) {
 			</div>
 
 			<p class="ty-logo-card__hint ty-logo-card__hint--foot">
-				اندازهی پیشنهادی هر دو لوگو: <strong>۳۰۰×۸۰ پیکسل</strong> (دو برابر نمایش
-				۱۵۰×۴۰ برای صفحه‌های رتینا) — PNG یا SVG با پس‌زمینهی شفاف. نسبت ۱۵۰:۴۰ را
+				اندازه پیشنهادی هر دو لوگو: <strong>۳۰۰×۸۰ پیکسل</strong> (دو برابر نمایش
+				۱۵۰×۴۰ برای صفحه‌های رتینا) — PNG یا SVG با پس‌زمینه شفاف. نسبت ۱۵۰:۴۰ را
 				نگه دارید تا در سربرگ و کشوی گوشی بدون کشیدگی بنشیند. فایل‌ها در
-				«کتابخانهی رسانه» ذخیره می‌شوند.
+				«کتابخانه رسانه» ذخیره می‌شوند.
 			</p>
 
 			<?php if ( 'panel' === $context ) : ?>
@@ -294,7 +294,7 @@ if ( ! function_exists( 'tara_logo_card' ) ) {
 
 if ( ! function_exists( 'tara_logo_settings_page' ) ) {
 	/**
-	 * آیا صفحهی جاری، «تنظیمات قالب» (OptionTree) است؟
+	 * آیا صفحه جاری، «تنظیمات قالب» (OptionTree) است؟
 	 *
 	 * @return bool
 	 */
@@ -309,7 +309,7 @@ if ( ! function_exists( 'tara_logo_settings_page' ) ) {
 
 if ( ! function_exists( 'tara_logo_settings_notice' ) ) {
 	/**
-	 * کارت لوگو در بالای صفحهی «تنظیمات قالب».
+	 * کارت لوگو در بالای صفحه «تنظیمات قالب».
 	 *
 	 * از `admin_notices` استفاده می‌شود: بالای فرم OptionTree می‌نشیند، به
 	 * هیچ قلاب داخلی OptionTree وابسته نیست و اگر روزی آن صفحه عوض شود،
@@ -335,10 +335,10 @@ if ( ! function_exists( 'tara_logo_admin_assets' ) ) {
 	/**
 	 * استایل کارت در هر دو صفحه (پیشخوان پنل + تنظیمات قالب).
 	 *
-	 * چرا این‌جا و نه در admin-panel.php؟ چون صفحهی تنظیمات، CSS پنل را لود
+	 * چرا این‌جا و نه در admin-panel.php؟ چون صفحه تنظیمات، CSS پنل را لود
 	 * نمی‌کند و این کارت باید در هر دو جا یک‌شکل باشد.
 	 *
-	 * @param string $hook شناسهی صفحه.
+	 * @param string $hook شناسه صفحه.
 	 */
 	function tara_logo_admin_assets( $hook ) {
 		unset( $hook );

@@ -4,7 +4,7 @@
  * ---------------------------------------------------------------------------
  * چرا این فایل هست؟
  *   قالب مادر تاکسونومی `singer` را ثبت می‌کند (رجیستر اصلی داخل functions.php
- *   رمزنگاری‌شده است)، ولی بقیهی نام‌ها در همین پروژه «artist» است: فیلد ACF
+ *   رمزنگاری‌شده است)، ولی بقیه نام‌ها در همین پروژه «artist» است: فیلد ACF
  *   `artist`، کلاس‌های `ab-artist__*`، و فایل `artist-template.php`. این دوگانی
  *   منبع باگ است. این لایه نام فعال را به `artist` می‌برد و کاری می‌کند که
  *   هیچ‌چیز در دیتابیس یا URL ها بی‌صاحب نماند.
@@ -20,8 +20,8 @@
  *      نامک + برچسب + rewrite را عوض می‌کنیم. اگر ثبت نشده باشد، خودمان ثبت
  *      می‌کنیم (حالتی که قبلا با TARA_SINGER_FIX دستی انجام می‌شد).
  *   ۳) سازگاری: نامک قدیمی (`singer`) به‌صورت یک تاکسونومی **پنهان و بدون
- *      آدرس** ثبت می‌ماند؛ پس اگر کد رمزنگاری‌شدهی مادر یا افزونه‌ای
- *      `get_the_terms( $id, 'singer' )` را بخواند، آرایهی خالی می‌گیرد نه
+ *      آدرس** ثبت می‌ماند؛ پس اگر کد رمزنگاری‌شده مادر یا افزونه‌ای
+ *      `get_the_terms( $id, 'singer' )` را بخواند، آرایه خالی می‌گیرد نه
  *      خطای fatal.
  *   ۴) آدرس قدیمی: `/singer/<slug>` روی `/artist/<slug>` ریدایرکت ۳۰۱ می‌خورد
  *      (صفحه‌بندی هم پشت همان آدرس می‌نشیند).
@@ -80,7 +80,7 @@ if ( ! function_exists( 'tara_artist_tax' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_tax_other' ) ) {
-	/** نامکی که در این لحظه کنار گذاشته شده (برای لایهی سازگاری و مهاجرت) */
+	/** نامکی که در این لحظه کنار گذاشته شده (برای لایه سازگاری و مهاجرت) */
 	function tara_artist_tax_other( $tax = '' ) {
 		$tax = ( '' === $tax ) ? tara_artist_tax() : (string) $tax;
 		return ( 'artist' === $tax ) ? 'singer' : 'artist';
@@ -112,7 +112,7 @@ if ( ! function_exists( 'tara_artist_slug' ) ) {
 if ( ! function_exists( 'tara_artist_term_link' ) ) {
 	/**
 	 * لینک ترم هنرمند — جایگزین آدرس‌های دست‌نویس /singer/<slug>
-	 * اگر ترمی نبود، رشتهی خالی می‌دهد (چیزی نمی‌سازد و ۴۰۴ نمی‌سازد).
+	 * اگر ترمی نبود، رشته خالی می‌دهد (چیزی نمی‌سازد و ۴۰۴ نمی‌سازد).
 	 */
 	function tara_artist_term_link( $term ) {
 		if ( ! $term ) {
@@ -129,7 +129,7 @@ if ( ! function_exists( 'tara_artist_term_link' ) ) {
 			return $link;
 		}
 		/* لینک نداشت (مثلا قوانین پیوند یکتا هنوز بازسازی نشده‌اند) ⇒ همان آدرس
-		   استاندارد را از نامک آرشیو می‌سازیم؛ صفحهی خالی/۴۰۴ نمی‌سازیم. */
+		   استاندارد را از نامک آرشیو می‌سازیم؛ صفحه خالی/۴۰۴ نمی‌سازیم. */
 		if ( ! empty( $term->slug ) ) {
 			return home_url( '/' . tara_artist_slug() . '/' . $term->slug . '/' );
 		}
@@ -138,7 +138,7 @@ if ( ! function_exists( 'tara_artist_term_link' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_ver' ) ) {
-	/** شمارهی قالب — برای کلید کش؛ با هر آپدیت خودبه‌خود بازمی‌گردد */
+	/** شماره قالب — برای کلید کش؛ با هر آپدیت خودبه‌خود بازمی‌گردد */
 	function tara_artist_ver() {
 		static $v = null;
 		if ( null === $v ) {
@@ -158,13 +158,13 @@ if ( ! function_exists( 'tara_artist_url_cache_key' ) ) {
 if ( ! function_exists( 'tara_artist_flush_url_cache' ) ) {
 	/**
 	 * با هر تغییر اسلاگ/برگه/تنظیم، کش آدرس فهرست پاک می‌شود.
-	 * (باگ نسخهی قبل: کش ۱۲ ساعته باعث شد بعد از singer→artists شدن اسلاگ برگه،
-	 *  لینک «بازگشت به فهرست» در صفحهی هنرمند همان آدرس کهنه را نشان بدهد.)
+	 * (باگ نسخه قبل: کش ۱۲ ساعته باعث شد بعد از singer→artists شدن اسلاگ برگه،
+	 *  لینک «بازگشت به فهرست» در صفحه هنرمند همان آدرس کهنه را نشان بدهد.)
 	 */
 	function tara_artist_flush_url_cache() {
 		if ( function_exists( 'delete_transient' ) ) {
 			delete_transient( tara_artist_url_cache_key() );
-			delete_transient( 'tara_artist_directory_url' ); // کلید کهنهی 3.4.7
+			delete_transient( 'tara_artist_directory_url' ); // کلید کهنه 3.4.7
 			delete_transient( 'tara_artists_index' );
 		}
 	}
@@ -191,10 +191,10 @@ if ( ! function_exists( 'tara_artist_default_image' ) ) {
 
 if ( ! function_exists( 'tara_artists_index_url' ) ) {
 	/**
-	 * آدرس یک‌جا‌و‌تنهای صفحهی «همهی هنرمندان». ترتیب حل‌کردن:
+	 * آدرس یک‌جا‌و‌تنهای صفحه «همه هنرمندان». ترتیب حل‌کردن:
 	 *   ۰) تنظیمات مادر: arti_url (ردیف «صفحه هنرمندان») — اگر پر باشد، حرف آخر با شماست
 	 *   ۱) برگه با اسلاگ artists → artist → singers → singer (get_page_by_path: ارزان، بدون کش)
-	 *   ۲) برگه‌ای که قالبش artist-template.php است (کوئری سنگین → کش ۱۲ ساعتهی نسخه‌دار)
+	 *   ۲) برگه‌ای که قالبش artist-template.php است (کوئری سنگین → کش ۱۲ ساعته نسخه‌دار)
 	 *   ۳) آرشیو خود تاکسونومی، و در پایان /singers/ تا هیچ لینکی مرده نشود
 	 */
 	function tara_artists_index_url() {
@@ -211,7 +211,7 @@ if ( ! function_exists( 'tara_artists_index_url' ) ) {
 			return $url;
 		}
 
-		// ۱) برگه بر پایهی اسلاگ
+		// ۱) برگه بر پایه اسلاگ
 		$slugs = array( 'artists', 'artist', 'singers', 'singer' );
 		$slugs = (array) apply_filters( 'tara_artists_index_slugs', $slugs );
 		foreach ( $slugs as $s ) {
@@ -225,7 +225,7 @@ if ( ! function_exists( 'tara_artists_index_url' ) ) {
 			}
 		}
 
-		// ۲) برگه‌ای که قالبش artist-template.php است (کلید کش با شمارهی قالب ⇒ با آپدیت معتبر نمی‌ماند)
+		// ۲) برگه‌ای که قالبش artist-template.php است (کلید کش با شماره قالب ⇒ با آپدیت معتبر نمی‌ماند)
 		$key     = tara_artist_url_cache_key();
 		$cache  = ( function_exists( 'get_transient' ) && apply_filters( 'tara_artist_url_cache', true ) ) ? get_transient( $key ) : '';
 		if ( is_string( $cache ) && '' !== $cache ) {
@@ -394,7 +394,7 @@ if ( ! function_exists( 'tara_artist_tax_args' ) ) {
 			'name'               => 'هنرمندان',
 			'singular_name'      => 'هنرمند',
 			'search_items'       => 'جست‌وجوی هنرمند',
-			'all_items'          => 'همهی هنرمندان',
+			'all_items'          => 'همه هنرمندان',
 			'edit_item'          => 'ویرایش هنرمند',
 			'update_item'        => 'بروزرسانی هنرمند',
 			'view_item'          => 'نمایش هنرمند',
@@ -433,8 +433,8 @@ if ( ! function_exists( 'tara_artist_tax_register' ) ) {
 			update_option( 'tara_artist_tax_note', 'skip-register: یک پست‌تایپ با نامک «' . $to . '» وجود دارد؛ برای جلوگیری از ۴۰۴، رجیستر لغو شد.', false );
 		}
 
-		// لایهی سازگاری: نامک کنارگذاشته‌شده ثبت می‌ماند ولی پنهان و بدون آدرس،
-		// تا خواندن‌های قدیمی (مادر/افزونه‌ها) به جای fatal، آرایهی خالی بگیرند.
+		// لایه سازگاری: نامک کنارگذاشته‌شده ثبت می‌ماند ولی پنهان و بدون آدرس،
+		// تا خواندن‌های قدیمی (مادر/افزونه‌ها) به جای fatal، آرایه خالی بگیرند.
 		if ( ! $blocked && $from !== $to && ! taxonomy_exists( $from ) ) {
 			register_taxonomy(
 				$from,
@@ -483,8 +483,8 @@ if ( ! function_exists( 'tara_artist_legacy_redirect' ) ) {
 			return;
 		}
 		$jv_404 = ( function_exists( 'is_404' ) && is_404() );
-		/* آدرس کهنهی صفحهی فهرست: /singers (اسلاگ برگه پیش از یکدست‌سازی). فقط وقتی اجرا
-		   می‌شود که درخواست ۴۰۴ شده باشد، پس هیچ صفحهی زنده‌ای را نمی‌پوشاند. */
+		/* آدرس کهنه صفحه فهرست: /singers (اسلاگ برگه پیش از یکدست‌سازی). فقط وقتی اجرا
+		   می‌شود که درخواست ۴۰۴ شده باشد، پس هیچ صفحه زنده‌ای را نمی‌پوشاند. */
 		if ( $jv_404 && ( 'singers' === $req || 'singer' === $req ) && function_exists( 'tara_artists_index_url' ) ) {
 			$jv_index = tara_artists_index_url();
 			$jv_path  = trim( (string) wp_parse_url( $jv_index, PHP_URL_PATH ), '/' );
@@ -536,7 +536,7 @@ if ( ! function_exists( 'tara_artist_diag' ) ) {
 		$out[] = 'is_tax(' . tara_artist_tax() . '): ' . ( is_tax( tara_artist_tax() ) ? 'YES' : 'no' );
 		$counts = wp_count_terms( array( 'taxonomy' => tara_artist_tax(), 'hide_empty' => false ) );
 		$out[]  = 'تعداد اصطلاح: ' . ( ( is_wp_error( $counts ) ) ? 'خطا' : (string) (int) $counts );
-		$out[]  = 'صفحهی فهرست: ' . esc_url( tara_artists_index_url() );
+		$out[]  = 'صفحه فهرست: ' . esc_url( tara_artists_index_url() );
 		$log    = get_option( 'tara_artist_tax_log', '' );
 		$note   = get_option( 'tara_artist_tax_note', '' );
 		if ( $log ) {

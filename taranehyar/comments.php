@@ -11,9 +11,9 @@
 <?php if ( is_singular( 'post' ) && function_exists( 'tara_comments_load_more' ) && tara_cm_is_post( get_queried_object() ) ) { tara_comments_load_more(); echo '<div class="clear"></div></div>'; return; } ?>
 
 <?php
-/* v3.4.6 — دو دروازهی اضافی که فهرست دیدگاه‌ها را می‌بستند باز شد:
+/* v3.4.6 — دو دروازه اضافی که فهرست دیدگاه‌ها را می‌بستند باز شد:
    1) اگر «کاربر باید ثبت‌نام/وارد شود» روشن باشد، این فایل وسط کار return می‌کرد و
-      نظرات تاییدشدهی همان نوشته هم چاپ نمی‌شد. حالا همان پیام فقط جای «فرم» را می‌گیرد.
+      نظرات تاییدشده همان نوشته هم چاپ نمی‌شد. حالا همان پیام فقط جای «فرم» را می‌گیرد.
    2) have_comments() به کوئری اصلی وابسته است؛ اگر آن کوئری خالی بوده باشد ولی
       نوشته کامنت داشته باشد، فهرست بی‌محتوا می‌شد ⇒ یک کوئری پشتیبان با همان
       wp_list_comments() و همان callback قالب اجرا می‌شود (DOM یکسان، CSS تازه لازم نیست).
@@ -31,7 +31,7 @@ if ( ! $jv_have && $jv_comments_id && (int) get_comments_number() > 0 ) {
 		$jv_per = (int) get_option( 'comments_per_page' );
 		if ( $jv_per > 0 ) {
 			/* v3.5.4 — پارامتر `page` در WP_Comment_Query وجود ندارد؛ با `offset`
-			   دقیقا همان بازهی صفحهی جاری خوانده می‌شود (هم‌راستا با مسیر اصلی). */
+			   دقیقا همان بازه صفحه جاری خوانده می‌شود (هم‌راستا با مسیر اصلی). */
 			$jv_page           = max( 1, (int) get_query_var( 'cpage' ) );
 			$jv_args['number'] = $jv_per;
 			$jv_args['offset'] = ( $jv_page - 1 ) * $jv_per;
@@ -54,7 +54,7 @@ $jv_need_login = ( get_option( 'comment_registration' ) && ! is_user_logged_in()
 
 <?php
 /* v3.5.4 — سرتیتر + ناوبری صفحه‌بندی (بالا و پایین فهرست).
-   اگر لایهی تازه روی سرور نبود، همان ناوبری سادهی قبلی چاپ می‌شود (سازگاری کامل). */
+   اگر لایه تازه روی سرور نبود، همان ناوبری ساده قبلی چاپ می‌شود (سازگاری کامل). */
 $jv_pager = function_exists( 'tara_comments_pager' );
 if ( $jv_pager ) {
 	echo tara_comments_heading(); /* html امن؛ داخل تابع escape شده است */

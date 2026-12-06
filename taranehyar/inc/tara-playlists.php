@@ -68,9 +68,9 @@ function tara_playlist_meta_box( $post ) {
 	$terms = get_terms( array( 'taxonomy' => 'tara_mood', 'hide_empty' => false ) );
 	echo '<p><label for="tara-playlist-mood">حال‌وهوا</label> <select id="tara-playlist-mood" name="tara_playlist_mood"><option value="0">بدون حال‌وهوا</option>';
 	if ( ! is_wp_error( $terms ) ) { foreach ( $terms as $term ) { echo '<option value="' . esc_attr( $term->term_id ) . '"' . selected( $mood, $term->term_id, false ) . '>' . esc_html( $term->name ) . '</option>'; } }
-	echo '</select></p><p><label for="tara-playlist-tracks">شناسهی آهنگ‌ها به ترتیب، با ویرگول جدا کنید</label></p>';
+	echo '</select></p><p><label for="tara-playlist-tracks">شناسه آهنگ‌ها به ترتیب، با ویرگول جدا کنید</label></p>';
 	echo '<textarea id="tara-playlist-tracks" name="tara_playlist_tracks" rows="4" class="widefat">' . esc_textarea( implode( ', ', (array) $ids ) ) . '</textarea>';
-	echo '<p>فقط شناسهی نوشته‌های منتشرشدهی صوتی دارای فایل پذیرفته می‌شود؛ سقف ۲۰۰ آهنگ. کاور را در «تصویر شاخص» و توضیح را در ویرایشگر وارد کنید. حال‌وهوا از بخش نوشته‌ها ← حال‌وهواها مدیریت می‌شود.</p>';
+	echo '<p>فقط شناسه نوشته‌های منتشرشده صوتی دارای فایل پذیرفته می‌شود؛ سقف ۲۰۰ آهنگ. کاور را در «تصویر شاخص» و توضیح را در ویرایشگر وارد کنید. حال‌وهوا از بخش نوشته‌ها ← حال‌وهواها مدیریت می‌شود.</p>';
 }
 function tara_playlist_meta_register() { add_meta_box( 'tara-playlist-details', 'آهنگ‌ها و حال‌وهوا', 'tara_playlist_meta_box', 'tara_playlist', 'normal', 'high' ); }
 add_action( 'add_meta_boxes', 'tara_playlist_meta_register' );
@@ -118,7 +118,7 @@ function tara_playlists_home() {
 	if ( empty( $items ) ) { return ''; }
 	ob_start();
 	?>
-	<section class="ty-playlists ty-playlists--home" dir="rtl"><header class="ty-playlists__homehead"><h2>پلی‌لیست‌های منتخب</h2><a href="<?php echo esc_url( $url ); ?>">همهی پلی‌لیست‌ها</a></header><div class="ty-playlists__grid">
+	<section class="ty-playlists ty-playlists--home" dir="rtl"><header class="ty-playlists__homehead"><h2>پلی‌لیست‌های منتخب</h2><a href="<?php echo esc_url( $url ); ?>">همه پلی‌لیست‌ها</a></header><div class="ty-playlists__grid">
 	<?php foreach ( $items as $item_id ) : ?>
 		<?php
 		if ( function_exists( 'tara_playlist_card_html' ) ) {

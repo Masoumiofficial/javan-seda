@@ -23,7 +23,7 @@ if ( '' !== $tara_ads_bt ) {
 <header>
 <h1><?php the_title(); ?></h1> 
 <div class="stars_ratings_box">
-<?php /* v3.1.0 — محافظ خطای کشنده: include و توابع اداری فقط در صورت وجود؛ ستاره‌دهی هم فقط اگر تابعش موجود باشد (قبلا همین خط می‌توانست کل بلوک محتوا را نصفه‌کاره بکشد) */
+<?php /* v3.1.0 — محافظ خطای کشنده: include و توابع اداری فقط در صورت وجود؛ ستاره‌ده هم فقط اگر تابعش موجود باشد (قبلا همین خط می‌توانست کل بلوک محتوا را نصفه‌کاره بکشد) */
 if ( ! function_exists( 'is_plugin_active' ) ) {
 	$ab_plug_api = ABSPATH . 'wp-admin/includes/plugin.php';
 	if ( is_readable( $ab_plug_api ) ) {
@@ -41,12 +41,12 @@ if ( function_exists( 'is_plugin_active' ) && is_plugin_active( 'kk-star-ratings
 <div class="clear"></div>
 
 <?php
-/* نسخهی ۳.۷.۰ — نوار شناسهی آهنگ زیر تیتر:
+/* نسخه ۳.۷.۰ — نوار شناسه آهنگ زیر تیتر:
    ژانر · حال‌وهوا · ترانه‌سرا · آهنگساز · تنظیم. همه از تاکسونومی‌های تازه
    می‌آیند و هر چیپ به آرشیو همان ترم لینک است. اگر ترمی ثبت نشده باشد،
    چیزی چاپ نمی‌شود (بدون ردیف خالی). */
 /* v3.7.3 — ترانه‌سرا / آهنگساز / تنظیم از این نوار حذف شدند: این سه فقط
-   در «شناسنامهی اثر» می‌آیند (درخواست صریح: یک‌جا، نه دو جا). ژانر و حال‌وهوا
+   در «شناسنامه اثر» می‌آیند (درخواست صریح: یک‌جا، نه دو جا). ژانر و حال‌وهوا
    در شناسنامه نیستند، پس همان‌جا می‌مانند. */
 $tara_meta_rows = array(
 	'tara_genre' => array( 'label' => 'ژانر' ),
@@ -67,7 +67,7 @@ if ( '' !== trim( wp_strip_all_tags( $tara_meta_html ) ) ) {
 <div class="single_content_box">
 
 <?php
-/* ---------- نام آهنگ / هنرمند / لینک صفحهی هنرمند (مشترک بین باکس متن ترانه و تیتر دانلود) ----------
+/* ---------- نام آهنگ / هنرمند / لینک صفحه هنرمند (مشترک بین باکس متن ترانه و تیتر دانلود) ----------
    لینک هنرمند روی تاکسونومی هنرمند ساخته می‌شود؛ نامک فعال را tara_artist_tax() می‌دهد
    مثال: «محسن یگانه» → https://site/artist/mohsen-yeganeh
    ترتیب جست‌وجو: فیلد اختیاری artist_link روی خود نوشته ← ترم هنرمند با همان نام ← با اسلاگ ←
@@ -113,7 +113,7 @@ if ( '' !== $taranehyar_artist ) {
 		if ( '' === $taranehyar_artist_url ) {
 			/* جست‌وجوی تقریبی: ی/ی، ک/ک، ه/ه و نیم‌فاصله یکسان‌سازی می‌شوند */
 			$taranehyar_normalize = function ( $value ) {
-				$value = str_replace( array( 'ی', 'ک', 'ه', "\xE2\x80\x8C" ), array( 'ی', 'ک', 'ه', ' ' ), (string) $value ); /* آخری = فاصلهی مجازی (ZWNJ) */
+				$value = str_replace( array( 'ی', 'ک', 'ه', "\xE2\x80\x8C" ), array( 'ی', 'ک', 'ه', ' ' ), (string) $value ); /* آخری = فاصله مجازی (ZWNJ) */
 				return trim( preg_replace( '/\s+/u', ' ', $value ) );
 			};
 			$taranehyar_needle = $taranehyar_normalize( $taranehyar_artist );
@@ -146,22 +146,22 @@ if ( '' !== $taranehyar_artist ) {
 
 <?php
 /* ==================================================================================
-   v3.7.8 — ترتیب تازهی صفحهی آهنگ (درخواست صریح):
+   v3.7.8 — ترتیب تازه صفحه آهنگ (درخواست صریح):
      پلیر (جای کاور بزرگ) → «ما را دنبال کنید» → توضیحات پست →
      مشخصات اثر → ویدیو → لینک دانلود → متن ترانه
    ----------------------------------------------------------------------------------
    کاور بزرگ بالای صفحه حذف شد؛ همان تصویر حالا داخل خود پلیر است و یک آیکون
-   کوچک دوربین روی آن، نسخهی اصلی و باکیفیت را در پاپ‌آپ نشان می‌دهد
+   کوچک دوربین روی آن، نسخه اصلی و باکیفیت را در پاپ‌آپ نشان می‌دهد
    (`data-tara-zoom`). هیچ بخشی از DOM حذف نشده، فقط جابه‌جا شده است.
    ================================================================================== */
 ?>
 
 <?php
 /* ==================================================================================
-   پلیر «رادیو» — نسخهی ۳.۷.۰
+   پلیر «رادیو» — نسخه ۳.۷.۰
    ----------------------------------------------------------------------------------
    جای دو بلوک قدیمی (پلیر تک‌آهنگ و پلیر آلبوم) یک کارت واحد نشسته است:
-     • آلبوم: هر قطعهی تکرارشونده یک ردیف در فهرست پخش می‌شود.
+     • آلبوم: هر قطعه تکرارشونده یک ردیف در فهرست پخش می‌شود.
      • تک‌آهنگ: همان یک قطعه با کاور بزرگ.
    مارکاپ و کنترل‌ها در inc/tara-ui.php ساخته می‌شوند و js/tara-player.js آن را
    می‌گرداند؛ هیچ وابستگی به jQuery ندارد. اگر تابع در دسترس نبود (مثلا فایل
@@ -169,7 +169,7 @@ if ( '' !== $taranehyar_artist ) {
    ================================================================================== */
 $tara_tracks     = array();
 $tara_cover_big  = has_post_thumbnail() ? get_the_post_thumbnail_url( get_the_ID(), 'thumb2x' ) : '';
-/* v3.7.8 — نسخهی اصلی تصویر برای پاپ‌آپ دوربین روی کاور پلیر */
+/* v3.7.8 — نسخه اصلی تصویر برای پاپ‌آپ دوربین روی کاور پلیر */
 $tara_cover_full = has_post_thumbnail() ? get_the_post_thumbnail_url( get_the_ID(), 'full' ) : '';
 $tara_artist_big = $taranehyar_artist;
 $tara_song_big   = $taranehyar_song;
@@ -188,13 +188,13 @@ if ( tara_have_rows( 'album' ) ) {
 		 *     array( 'url' => '...', 'ID' => 12, 'filename' => '...' )
 		 *
 		 * دو پیامد بد:
-		 *   ۱) `if ( ! $tara_album_src )` روی آرایهی ناتهی **false** است،
-		 *      پس شاخهی `albumlink128` هرگز اجرا نمی‌شد.
+		 *   ۱) `if ( ! $tara_album_src )` روی آرایه ناته **false** است،
+		 *      پس شاخه `albumlink128` هرگز اجرا نمی‌شد.
 		 *   ۲) همان آرایه در `'src'` قطعه می‌نشست و `tara_player()` —
 		 *      که انتظار رشته دارد — قطعه را نامعتبر می‌دانست.
 		 *
-		 * نتیجهی عملی: صفحهی آلبوم با «۰ قطعه» باز می‌شد و چون شرط
-		 * `$tara_total > 1` برقرار نبود، دکمهی «فهرست پخش» هم پنهان
+		 * نتیجه عملی: صفحه آلبوم با «۰ قطعه» باز می‌شد و چون شرط
+		 * `$tara_total > 1` برقرار نبود، دکمه «فهرست پخش» هم پنهان
 		 * می‌ماند. یعنی لیست آهنگ‌های آلبوم هیچ‌جا دیده نمی‌شد.
 		 *
 		 * `tara_get_field()` (بدون sub) از قبل همین نرمال‌سازی را دارد؛
@@ -216,7 +216,7 @@ if ( tara_have_rows( 'album' ) ) {
 		}
 		$tara_tracks[] = array(
 			'id'      => get_the_ID() . '-' . $tara_album_index,
-			'title'   => $tara_album_name ? $tara_album_name : ( $tara_song_big . ' — قطعهی ' . $tara_album_index ),
+			'title'   => $tara_album_name ? $tara_album_name : ( $tara_song_big . ' — قطعه ' . $tara_album_index ),
 			'artist'  => $tara_artist_big,
 			'src'     => $tara_album_src,
 			'src_320' => $tara_album_320,
@@ -241,7 +241,7 @@ if ( empty( $tara_tracks ) && function_exists( 'tara_track_src' ) ) {
 	}
 }
 
-/* v3.7.10 — برچسب بالای پلیر: مقدار فیلد «نوع اثر» گاهی نام فرمت است
+/* v3.7.10 — برچسب بالای پلیر: مقدار فیلد «نوع اثر» گاه نام فرمت است
    (mp3/mp4) و بالای پلیر مثل یک کد خام دیده می‌شد. حالا نام فرمت به
    «پخش آنلاین» تبدیل می‌شود و بقیه (آهنگ/آلبوم/موزیک ویدیو) دست‌نخورده
    می‌ماند. تیتر بخش دانلود عمدا همان مقدار خام را نگه می‌دارد چون عبارت
@@ -282,14 +282,14 @@ if ( ! empty( $tara_tracks ) && function_exists( 'tara_album_tracks_section' ) )
 
 <?php
 /* v3.7.8 — اگر این آهنگ هیچ فایل صوتی نداشته باشد، پلیر چیزی چاپ نمی‌کند؛
-   در آن حالت همان کاور (با دکمهی دوربین) می‌ماند تا صفحه بدون تصویر نشود. */
+   در آن حالت همان کاور (با دکمه دوربین) می‌ماند تا صفحه بدون تصویر نشود. */
 if ( empty( $tara_tracks ) && has_post_thumbnail() ) {
 	$tara_fallback_full = get_the_post_thumbnail_url( get_the_ID(), 'full' );
 	?>
 	<figure class="ty-cover-fallback">
 		<?php the_post_thumbnail( 'thumb2x', array( 'alt' => get_the_title(), 'title' => get_the_title() ) ); ?>
 		<?php if ( $tara_fallback_full ) : ?>
-			<button type="button" class="ty-player__zoom ty-cover-fallback__zoom" data-tara-zoom="<?php echo esc_url( $tara_fallback_full ); ?>" aria-label="نمایش کاور در اندازهی بزرگ" title="نمایش کاور در اندازهی بزرگ">
+			<button type="button" class="ty-player__zoom ty-cover-fallback__zoom" data-tara-zoom="<?php echo esc_url( $tara_fallback_full ); ?>" aria-label="نمایش کاور در اندازه بزرگ" title="نمایش کاور در اندازه بزرگ">
 				<i class="icofont-camera" aria-hidden="true"></i>
 			</button>
 		<?php endif; ?>
@@ -309,7 +309,7 @@ if ( function_exists( 'tara_acc_single_actions' ) ) {
 <?php /* «ما را دنبال کنید» — v3.7.8: بلافاصله بعد از پلیر و پیش از توضیحات.
    تابع در inc/ab-post-extras.php است و با function_exists محافظت شده؛
    نبودن فایل ⇒ صفر خروجی و صفر خطا. لینک‌ها و متن دکمه‌ها از تنظیمات قالب →
-   «شبکه‌های اجتماعی» می‌آیند و با همان گزینهی fixbtn روشن/خاموش می‌شوند. */
+   «شبکه‌های اجتماعی» می‌آیند و با همان گزینه fixbtn روشن/خاموش می‌شوند. */
 if ( function_exists( 'tara_social_box' ) ) { tara_social_box( get_the_ID() ); }
 ?>
 
@@ -322,14 +322,14 @@ if ( function_exists( 'tara_social_box' ) ) { tara_social_box( get_the_ID() ); }
    منبع متن: فیلد music_text  (ویرایشگر/WYSIWYG یا متن ساده — هر دو پشتیبانی می‌شود)
    تنظیم‌ها (سه خط زیر؛ جایگاه همچنین از تنظیمات قالب قابل تغییر است):
      $taranehyar_lyrics_position : 'here' = همین‌جا بعد از توضیحات | 'end' = بعد از لینک‌های دانلود
-     از نسخهی 3.3.2 پیش‌فرض 'end' است و از تنظیمات قالب → «صفحه دانلود آهنگ» →
+     از نسخه 3.3.2 پیش‌فرض 'end' است و از تنظیمات قالب → «صفحه دانلود آهنگ» →
      «متن ترانه زیر لینک دانلود» قابل برگرداندن است (بدون ویرایش فایل).
      $taranehyar_lyrics_schema   : true = چاپ داده ساختاریافته (MusicRecording + MusicComposition)
      $taranehyar_artist_type     : 'Person' هنرمند تک‌خوان | 'MusicGroup' گروه
    ==================================================================================== */
 /* v3.3.2 — ترتیب جدید: پلیر و لینک‌های دانلود اول، متن ترانه بعد.
    دلیل: «شنیدن/دانلود» قصد اصلی بازدیدکننده است و روی موبایل متن بلند،
-   دکمهی پخش را از دید پنهان می‌کرد. متن از DOM حذف نشده (فقط جابه‌جا) و
+   دکمه پخش را از دید پنهان می‌کرد. متن از DOM حذف نشده (فقط جابه‌جا) و
    schema هم مثل قبل روی wp_head چاپ می‌شود، پس سئو نمی‌شکند.
    خاموشی: تنظیمات قالب → «متن ترانه زیر لینک دانلود» = خاموش
    هوک: add_filter( 'taranehyar_lyrics_position', function( $p ) { return 'here'; } ); */
@@ -352,7 +352,7 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 		$taranehyar_lyrics_html = nl2br( esc_html( $taranehyar_lyrics_raw ) );
 	}
 
-	/* نسخهی متن ساده برای داده ساختاریافته (خط‌ها و بندها حفظ می‌شوند) */
+	/* نسخه متن ساده برای داده ساختاریافته (خط‌ها و بندها حفظ می‌شوند) */
 	$taranehyar_lyrics_plain = wp_strip_all_tags( str_replace( array( '</p>', '<br />', '<br>', '<br/>' ), "\n", $taranehyar_lyrics_html ) );
 	$taranehyar_lyrics_plain = trim( preg_replace( '/[ \t]+/u', ' ', $taranehyar_lyrics_plain ) );
 	$taranehyar_lyrics_plain = preg_replace( "/\n{3,}/u", "\n\n", $taranehyar_lyrics_plain );
@@ -374,7 +374,7 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 		</div>
 		<div class="music_lyrics_fold" data-tara-lyrics-fold>
 			<div class="music_lyrics_text is-folded" id="taranehyar_lyrics_text"><?php echo $taranehyar_lyrics_html; // خروجی با wp_kses_post یا esc_html پاک‌سازی شده است. ?></div>
-			<?php /* v3.11.0 — ترانه‌های بلند فقط ۱–۲ خط دیده می‌شوند و با دکمهی «بیشتر بخوانید» باز می‌شوند. */ ?>
+			<?php /* v3.11.0 — ترانه‌های بلند فقط ۱–۲ خط دیده می‌شوند و با دکمه «بیشتر بخوانید» باز می‌شوند. */ ?>
 			<button type="button" class="music_lyrics_more" id="taranehyar_lyrics_more" aria-expanded="false" aria-controls="taranehyar_lyrics_text" hidden>
 				<span class="lbl">بیشتر بخوانید</span>
 				<i class="icofont-thin-down" aria-hidden="true"></i>
@@ -383,7 +383,7 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 		<?php
 		if ( $taranehyar_lyrics_schema && ! function_exists( 'tara_music_schema' ) ) {
 		/* v3.2.2 — اگر inc/ab-credits.php نصب باشد، schema از همان فایل و در wp_head چاپ می‌شود
-		   (برای همهی نوشته‌ها، حتی وقتی متن ترانه خالی است) و این بلوک قدیمی اجرا نمی‌شود تا دو بار چاپ نشود. */
+		   (برای همه نوشته‌ها، حتی وقتی متن ترانه خالی است) و این بلوک قدیمی اجرا نمی‌شود تا دو بار چاپ نشود. */
 			$taranehyar_permalink = get_permalink();
 			/* v3.16.0 — ISO تاریخ انتشار واقعی (اگر ثبت شده باشد) برای اسکیما */
 			$taranehyar_date_data = function_exists( 'tara_track_date' ) ? tara_track_date( get_the_ID() ) : array( 'iso' => '', 'source' => 'post' );
@@ -494,7 +494,7 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 			var full = box.scrollHeight;
 			box.classList.add('is-folded');
 			var clipped = box.clientHeight;
-			/* آستانهی ۸ پیکسل: متن‌های کوتاه دکمه نمی‌گیرند. */
+			/* آستانه ۸ پیکسل: متن‌های کوتاه دکمه نمی‌گیرند. */
 			more.hidden = full - clipped < 8;
 		}
 
@@ -531,7 +531,7 @@ if ( '' !== $taranehyar_lyrics_box && 'end' !== $taranehyar_lyrics_position ) {
 <div class="clear"></div>
 
 <?php
-/* v3.7.3 — پلیر ویدیوی تازه (inc/tara-ui.php → tara_video): کاور، دکمهی بزرگ،
+/* v3.7.3 — پلیر ویدیوی تازه (inc/tara-ui.php → tara_video): کاور، دکمه بزرگ،
    نوار زمان، سرعت پخش، انتخاب کیفیت، Picture-in-Picture و تمام‌صفحه.
    اگر هیچ‌کدام از فیلدها ست نشده باشد، خروجی صفر است. */
 if ( function_exists( 'tara_video' ) ) {
@@ -566,11 +566,11 @@ if ( function_exists( 'tara_video' ) ) {
    برای خاموش کردن این تیتر، خط زیر را false کنید. */
 $taranehyar_download_title = true;
 
-/* v3.8.1 — جعبهی دانلود دیگر `tara_get_field()` خام صدا نمی‌زند.
+/* v3.8.1 — جعبه دانلود دیگر `tara_get_field()` خام صدا نمی‌زند.
    ------------------------------------------------------------------
    دو مشکل واقعی داشت:
-     ۱) اگر افزونهی ACF خاموش/حذف شود، `get_field` تابع تعریف‌نشده است و
-        صفحهی آهنگ با خطای کشنده سفید می‌شود.
+     ۱) اگر افزونه ACF خاموش/حذف شود، `get_field` تابع تعریف‌نشده است و
+        صفحه آهنگ با خطای کشنده سفید می‌شود.
      ۲) اگر فیلد «فایل» با فرمت array برگردد (`get_field` پیش‌فرض همین
         است)، `esc_url( array )` هشدار PHP می‌دهد و لینک خالی چاپ می‌شود.
    حالا از `tara_music_value()` استفاده می‌شود که ACF و متای خام را می‌خواند
@@ -627,10 +627,10 @@ if ( $taranehyar_download_title && ( $tara_dl_audio || $tara_dl_video ) ) {
 </div>
 <?php endif; ?>
 <?php
-/* v3.10.1 — «مشاهده در ربات تلگرام»: دکمهی «افزودن به رادیو» از این‌جا
-   برداشته شد (درخواست صریح: کاربر آن را نبیند) و جایش یک دکمهی مفیدتر
+/* v3.10.1 — «مشاهده در ربات تلگرام»: دکمه «افزودن به رادیو» از این‌جا
+   برداشته شد (درخواست صریح: کاربر آن را نبیند) و جایش یک دکمه مفیدتر
    نشست که همان آهنگ را در ربات آهنگ‌بان باز می‌کند
-   (`?start=song_<id>`). اگر مدیر دکمهی رادیو را از تنظیمات روشن کند،
+   (`?start=song_<id>`). اگر مدیر دکمه رادیو را از تنظیمات روشن کند،
    تابع رادیو دوباره دکمه‌اش را زیر همین دکمه چاپ می‌کند. */
 if ( function_exists( 'tara_acc_bot_song_button' ) ) {
 	echo tara_acc_bot_song_button( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
@@ -704,8 +704,8 @@ $ab_share_title = rawurlencode( get_the_title() );
 
 	
 <?php
-/* v3.16.0 — «سایر آهنگ‌های هنرمند» دیگر چهار نسخهی موازی در این فایل ندارد.
-   پیش از این دو شاخهی تنظیمات (`reltag1` روشن/خاموش) × دو ستون، هرکدام با
+/* v3.16.0 — «سایر آهنگ‌های هنرمند» دیگر چهار نسخه موازی در این فایل ندارد.
+   پیش از این دو شاخه تنظیمات (`reltag1` روشن/خاموش) × دو ستون، هرکدام با
    کوئری متفاوت (`meta LIKE` در برابر تاکسونومی) مارک‌آپ نزدیک به هم را
    تکرار می‌کردند؛ نتیجه در دو تنظیم مختلف، دو فهرست متفاوت می‌شد.
    حالا هر دو به یک تابع می‌رسند: اولویت تاکسونومی، بعد متای `artist`.
@@ -714,7 +714,7 @@ if ( function_exists( 'tara_related_by_artist_html' ) ) {
 	echo tara_related_by_artist_html( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
 }
 
-/* v3.17.0 — دو بلوک تکمیلی، هر کدام فقط با رابطهی واقعی:
+/* v3.17.0 — دو بلوک تکمیلی، هر کدام فقط با رابطه واقعی:
    ۱) «در این پلی‌لیست‌ها» (عضویت واقعی در متای پلی‌لیست)
    ۲) «پیشنهادهای بیشتر» (ژانر/حال‌وهوای مشترک، و فقط آثاری که در بلوک
       «سایر آهنگ‌های هنرمند» نیامده‌اند تا لینک تکراری ساخته نشود)
@@ -730,10 +730,10 @@ if ( function_exists( 'tara_related_tracks_html' ) ) {
 
 <?php
 /* v3.4.6 — رفع «کامنت در دیتابیس هست ولی در فرانت نمایش داده نمی‌شود».
-   ریشه: حلقهی «سایر آهنگ‌های این هنرمند» بالا با $second_query->the_post() کار می‌کند
+   ریشه: حلقه «سایر آهنگ‌های این هنرمند» بالا با $second_query->the_post() کار می‌کند
    و هیچ wp_reset_postdata() بعد از آن نبود ⇒ هنگام اجرای این خط، global $post و
    $GLOBALS['id'] روی آخرین آهنگ مربوطه ست بودند و comments_template() (که همان
-   $post را می‌خواند) کامنت‌های نوشتهی فعلی را کوئری نمی‌کرد. اول دادهی اصلی برگردانده
+   $post را می‌خواند) کامنت‌های نوشته فعلی را کوئری نمی‌کرد. اول داده اصلی برگردانده
    می‌شود؛ بعد باکس دیدگاه چاپ می‌شود.
    ضمنا «نمایش دیدگاه‌ها» (cm_off) از این پس نظرات موجود را پنهان نمی‌کند؛ فقط فرم
    ارسال را می‌بندد (با فیلتر موقت comments_open که بی‌درنگ برداشته می‌شود).
@@ -767,9 +767,9 @@ if ( function_exists( 'tara_sidebar' ) ) {
 }
 ?>
 <?php
-/* v3.16.0 — نسخهی کناری «سایر آهنگ‌های هنرمند» حذف شد: همان داده یک‌بار و
+/* v3.16.0 — نسخه کناری «سایر آهنگ‌های هنرمند» حذف شد: همان داده یک‌بار و
    از تابع مشترک ستون اصلی چاپ می‌شود. این بلوک فقط وقتی دیده می‌شد که
-   `reltag1` خاموش باشد و عملا نسخهی دوم همان فهرست بود؛ هیچ لینک یا
+   `reltag1` خاموش باشد و عملا نسخه دوم همان فهرست بود؛ هیچ لینک یا
    داده‌ای از دست نمی‌رود. اگر مدیر ستون کناری اختصاصی می‌خواهد، ویجت‌های
    `left_side2` سر جایشان هستند. */
 ?>

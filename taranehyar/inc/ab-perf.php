@@ -1,6 +1,6 @@
 <?php
 /**
- * ترانه یار — لایهی «بایت سرعت» (بهینهی بارگذاری) — نسخهی 3.1.3
+ * ترانه یار — لایه «بایت سرعت» (بهینه بارگذاری) — نسخه 3.1.3
  * =============================================================================
  * درخواست مالک: «قالب رو هم از بابت سرعت بررسی کن و بهینه کن».
  * این فایل فقط کارهای «بی‌خطر و برگشت‌پذیر» می‌کند و برخلاف نسخه‌های قبلی،
@@ -11,7 +11,7 @@
  *     icofont, comment-reply …) — jQuery و اسکریپت‌های critical دست‌نخورده‌اند.
  *     نتیجه: کاهش render-blocking. اگر جاوااسکریپتی به DOM-ready وابسته باشد،
  *     defer (نه async) رفتار «به‌ترتیب اجراشدن بعد از پارس HTML» را حفظ می‌کند.
- *  ۲) حذف بار بی‌فایدهی <head>: generator، shortlink، RSD، wlwmanifest،
+ *  ۲) حذف بار بی‌فایده <head>: generator، shortlink، RSD، wlwmanifest،
  *     feed-links اضافه، و اسکریپت emojiها (و استایل آن) — چند ریکوئست کمتر.
  *  ۳) preload برای دو فونت پرکاربرد قالب (Vazir + IcoFont) با crossorigin.
  *     فونت‌ها در این قالب .woff هستند (نه woff2) ⇒ اولین درخواستشان معمولا
@@ -159,7 +159,7 @@ if ( ! function_exists( 'tara_perf_fonts' ) ) {
 		$dir = get_stylesheet_directory_uri();
 
 		if ( TARA_PERF_PRELOAD_FONTS ) {
-			/* v3.3.8 — اگر نسخهی woff2 همان فونت روی هاست باشد، همان preload می‌شود (≈۲۰٪ کوچک‌تر
+			/* v3.3.8 — اگر نسخه woff2 همان فونت روی هاست باشد، همان preload می‌شود (≈۲۰٪ کوچک‌تر
 			   در این قالب؛ فایل‌های woff هم دست‌نخورده می‌مانند تا fallback امن باشد). */
 			$candidates = apply_filters(
 				'tara_perf_preload_fonts',
@@ -239,7 +239,7 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 			$L[] = $s;
 		};
 
-		$line( '=== گزارش «بایت سرعت» — لایهی perf v3.1.3 ===' );
+		$line( '=== گزارش «بایت سرعت» — لایه perf v3.1.3 ===' );
 		$line( 'وضعیت لایه            : ' . ( ( defined( 'TARA_PERF' ) && false === TARA_PERF ) ? '✗ خاموش (TARA_PERF=false)' : '✓ روشن' ) );
 		$line( '  defer / preload / strip / lazyIMG : ' . ( TARA_PERF_DEFER ? 'defer✓' : 'defer✗' ) . ' / ' . ( TARA_PERF_PRELOAD_FONTS ? 'preload✓' : 'preload✗' ) . ' / ' . ( TARA_PERF_STRIP_HEAD ? 'strip✓' : 'strip✗' ) . ' / ' . ( TARA_PERF_LAZY_IMG ? 'lazy✓' : 'lazy✗' ) );
 		$opcache = 'نامعلوم';
@@ -266,7 +266,7 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 		$line( '' );
 
 
-		$line( '--- اندازهی فایل‌های قالب (مهم‌ترین‌ها) ---' );
+		$line( '--- اندازه فایل‌های قالب (مهم‌ترین‌ها) ---' );
 		$files = array( 'style.css', 'css/icofont.min.css', 'js/jquery.js', 'js/owl.carousel.js', 'js/scripts.js', 'js/mediaqueries.js', 'js/html5shiv.js', 'fonts/vazir-fd.woff', 'fonts/vazir-bold-fd.woff', 'fonts/vazir-medium-fd.woff', 'fonts/vazir-light-fd.woff', 'fonts/icofont.woff' );
 		$total = 0;
 		foreach ( $files as $f ) {
@@ -282,7 +282,7 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 				$note = '  ← در سورس قابل‌ویرایش قالب هیچ ارجاعی ندارد؛ فقط از functions.php (رمزنگاری‌شده) لود می‌شود → در همان‌جا dequeue کنید';
 			}
 			if ( 'js/jquery.js' === $f ) {
-				$note = '  ← اگر این نسخهی اختصاصی لود شود، jQuery هسته دوبار دانلود می‌شود (بخش «jQuery در صف» را ببینید)';
+				$note = '  ← اگر این نسخه اختصاصی لود شود، jQuery هسته دوبار دانلود می‌شود (بخش «jQuery در صف» را ببینید)';
 			}
 			if ( false !== strpos( $f, 'fonts/' ) ) {
 				$note = '  ← فقط .woff و بدون font-display در فایل اصلی (ما swap را تزریق کردیم)؛ woff2 ≈ ۳۰٪ کمتر';
@@ -315,10 +315,10 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 				$dup[] = $probe;
 			}
 		}
-		$line( '  * = فایل داخل پوشهی قالب | jQuery در صف: ' . ( $dup ? implode( '/', $dup ) : '(ندارد)' ) . ( $dup && count( $dup ) > 1 ? '  ⚠ ممکن است دوبار لود شود' : '' ) );
+		$line( '  * = فایل داخل پوشه قالب | jQuery در صف: ' . ( $dup ? implode( '/', $dup ) : '(ندارد)' ) . ( $dup && count( $dup ) > 1 ? '  ⚠ ممکن است دوبار لود شود' : '' ) );
 		$srcset_off = has_filter( 'wp_calculate_image_srcset', 'meks_disable_srcset' );
 		$line( '  srcset (تصویر واکنش‌گرا)      : ' . ( false !== $srcset_off ? '✗ در myfunctions.php غیرفعال شده → موبایل هم همان فایل بزرگ را می‌گیرد. اگر طراحی به‌هم نریخت، حذف این ۲ خط ~۳۰٪ بایت تصویر کم می‌کند.' : '✓ فعال' ) );
-		$line( '  enqueueهای قالب              : در functions.php (رمزنگاری ionCube) هستند → فقط از طریق فیلتر قابل تغییرند؛ لایهی perf همین کار را می‌کند.' );
+		$line( '  enqueueهای قالب              : در functions.php (رمزنگاری ionCube) هستند → فقط از طریق فیلتر قابل تغییرند؛ لایه perf همین کار را می‌کند.' );
 		$line( '' );
 
 		$line( '--- پیشنهادها (به ترتیب سود/هزینه) ---' );
@@ -327,14 +327,14 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 			$sug[] = 'حذف js/mediaqueries.js و js/html5shiv.js از روی هاست (IE9 به پایین؛ امروز بی‌مصرف) — ۲۶KB.';
 		}
 		if ( is_readable( $tdir . '/css/icofont.min.css' ) && is_readable( $tdir . '/fonts/icofont.woff' ) ) {
-			$sug[] = 'css/icofont.min.css (۲۳KB) صدها قاعدهی glyph دارد و fonts/icofont.woff تنها ۱۰۴KB است؛ با ساختن نسخهی زیرمجموعه (فقط آیکن‌های استفاده‌شده در php) CSS به ~۳KB می‌رسد.';
+			$sug[] = 'css/icofont.min.css (۲۳KB) صدها قاعده glyph دارد و fonts/icofont.woff تنها ۱۰۴KB است؛ با ساختن نسخه زیرمجموعه (فقط آیکن‌های استفاده‌شده در php) CSS به ~۳KB می‌رسد.';
 		}
 		if ( is_readable( $tdir . '/fonts/vazir-medium-fd.woff' ) ) {
 			$sug[] = 'اگر weight 300/500 در CSS استفاده نمی‌شود، دو فایل vazir-light و vazir-medium را بردارید (−~۱۵۰KB فونت) یا همه را به woff2 تبدیل کنید.';
 		}
-		$sug[] = 'style.css قالب ~' . number_format_i18n( (int) ( is_readable( $tdir . '/style.css' ) ? filesize( $tdir . '/style.css' ) / 1024 : 0 ) ) . 'KB است؛ بلوک‌های ۱۸ تا ۲۲ (اخبار/سایدبار/هدر) را می‌توان در فایل جدا و merge-شدهی کوچک‌تر برد (ما همین کار را با inline حیاتی کردیم).';
-		$sug[] = 'تصاویر: سایزهای قالب thumb4 150² / thumb3 60² / thumb2 190² / thumb1 640×360 (crop) — برای لیست‌ها هیچ‌وقت تمام‌اندازه چاپ نشود؛ و خروجی WebP از افزونهی تصویر (معمولا −۴۰٪).';
-		$sug[] = 'یک افزونهی کش صفحه‌ساز (LiteSpeed Cache / WP Super Cache) با «موبایل: یکی‌سازی کش» یا «بدون کش موبایل» تنظیم کنید تا نسخهی کهنهی موبایل سرو نشود.';
+		$sug[] = 'style.css قالب ~' . number_format_i18n( (int) ( is_readable( $tdir . '/style.css' ) ? filesize( $tdir . '/style.css' ) / 1024 : 0 ) ) . 'KB است؛ بلوک‌های ۱۸ تا ۲۲ (اخبار/سایدبار/هدر) را می‌توان در فایل جدا و merge-شده کوچک‌تر برد (ما همین کار را با inline حیاتی کردیم).';
+		$sug[] = 'تصاویر: سایزهای قالب thumb4 150² / thumb3 60² / thumb2 190² / thumb1 640×360 (crop) — برای لیست‌ها هیچ‌وقت تمام‌اندازه چاپ نشود؛ و خروجی WebP از افزونه تصویر (معمولا −۴۰٪).';
+		$sug[] = 'یک افزونه کش صفحه‌ساز (LiteSpeed Cache / WP Super Cache) با «موبایل: یکی‌سازی کش» یا «بدون کش موبایل» تنظیم کنید تا نسخه کهنه موبایل سرو نشود.';
 		$sug[] = 'CDN (اگر ابرآروان/کلادفلیر دارید): Cache-Control برای /wp-content/themes/ را ۱ هفته بگذارید و بعد از هر آپلود استایل، Purge کنید.';
 		foreach ( $sug as $i => $t ) {
 			$line( '  ' . ( $i + 1 ) . ') ' . $t );

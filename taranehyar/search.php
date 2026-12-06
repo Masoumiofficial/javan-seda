@@ -7,14 +7,14 @@
 <div class="song_boxs">
 <?php if(have_posts()) : ?>
 <div class="songs_title_box">
-<h1>نتیجهی جست‌وجو: «<?php echo esc_html( get_search_query() ); ?>»</h1>
+<h1>نتیجه جست‌وجو: «<?php echo esc_html( get_search_query() ); ?>»</h1>
 <?php
-/* v3.8.0 — عدد نتیجه با ارقام فارسی و جداکنندهی هزارگان، مثل بقیهی سایت */
+/* v3.8.0 — عدد نتیجه با ارقام فارسی و جداکننده هزارگان، مثل بقیه سایت */
 global $wp_query;
 $ab_n         = (int) $wp_query->found_posts;
 $ab_n_display = function_exists( 'tara_number_fa' ) ? tara_number_fa( number_format_i18n( $ab_n ) ) : number_format_i18n( $ab_n );
 ?>
-<p class="ab-search-count"><?php echo esc_html( sprintf( 'برای «%1$s» %2$s اثر پیدا شد.', get_search_query(), $ab_n_display ) ); ?>&nbsp;<a href="<?php echo esc_url( home_url('/music/') ); ?>">همهی آهنگ‌ها</a></p>
+<p class="ab-search-count"><?php echo esc_html( sprintf( 'برای «%1$s» %2$s اثر پیدا شد.', get_search_query(), $ab_n_display ) ); ?>&nbsp;<a href="<?php echo esc_url( home_url('/music/') ); ?>">همه آهنگ‌ها</a></p>
 <div class="clear"></div>
 </div>
 <div class="song_boxs_posts">

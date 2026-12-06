@@ -15,15 +15,15 @@ if ( function_exists( 'tara_logo_img' ) ) {
 ?></a>
 </figure>
 </div>
-<?php /* v3.8.0 — دکمهی منو و جست‌وجوی موبایل از <div> به <button> تبدیل شدند:
+<?php /* v3.8.0 — دکمه منو و جست‌وجوی موبایل از <div> به <button> تبدیل شدند:
    با صفحه‌کلید هم کار می‌کنند، aria-expanded دارند و صفحه‌خوان می‌داند چه‌اند.
    پیش از این فقط با لمس کار می‌کردند و هیچ برچسبی هم نداشتند. */ ?>
 <button type="button" class="navicon" aria-label="منوی سایت" aria-expanded="false" aria-controls="ab-mobile-drawer"><i class="responsive-menu-button-inner" aria-hidden="true"></i></button>
 <button type="button" class="circle_hlink search_mobile_box" aria-label="جست‌وجو" aria-expanded="false" aria-controls="searches_mobile"><i class="icofont-search" aria-hidden="true"></i></button>
 <?php
-/* v3.11.0 — دکمهی حساب در نوار بالای موبایل، **کنار آیکون جست‌وجو** و با همان
-   ظاهر دو آیکون دیگر: دایرهی ۴۶px با گرادیان تیره و حلقهی نازک روشن.
-   پیش از این در جای دیگری بود و با آن دو هم‌شکل نبود؛ حالا سه دایرهی
+/* v3.11.0 — دکمه حساب در نوار بالای موبایل، **کنار آیکون جست‌وجو** و با همان
+   ظاهر دو آیکون دیگر: دایره ۴۶px با گرادیان تیره و حلقه نازک روشن.
+   پیش از این در جای دیگری بود و با آن دو هم‌شکل نبود؛ حالا سه دایره
    یک‌اندازه کنار هم می‌نشینند (لوگو سمت راست، آیکون‌ها سمت چپ). */
 if ( function_exists( 'tara_acc_button' ) ) {
 	$tara_acc_mobile_btn = tara_acc_button( 'mobile' );
@@ -59,7 +59,7 @@ if ( class_exists( 'CSS_Menu_Maker_Walker' ) ) {
 }
 $ab_mm_done = false;
 if ( ! function_exists( 'wp_nav_menu' ) ) {
-	$ab_mm_done = true; // بدون هستهی منو، فهرست پیش‌فرض پایین ساخته می‌شود
+	$ab_mm_done = true; // بدون هسته منو، فهرست پیش‌فرض پایین ساخته می‌شود
 }
 foreach ( array( 'mobiles_menu', 'top_menu' ) as $ab_mm_loc ) {
 	if ( $ab_mm_done ) { continue; }
@@ -72,8 +72,8 @@ foreach ( array( 'mobiles_menu', 'top_menu' ) as $ab_mm_loc ) {
 }
 if ( ! $ab_mm_done ) {
 	echo '<div id="cssmenu"><ul class="ab-mobile-menu-fallback">';
-	echo '<li><a href="' . esc_url( home_url( '/' ) ) . '"><i class="icofont-home" aria-hidden="true"></i> صفحهی اصلی</a></li>';
-	echo '<li><a href="' . esc_url( tara_artists_index_url() ) . '"><i class="icofont-microphone-alt" aria-hidden="true"></i> همهی هنرمندان</a></li>';
+	echo '<li><a href="' . esc_url( home_url( '/' ) ) . '"><i class="icofont-home" aria-hidden="true"></i> صفحه اصلی</a></li>';
+	echo '<li><a href="' . esc_url( tara_artists_index_url() ) . '"><i class="icofont-microphone-alt" aria-hidden="true"></i> همه هنرمندان</a></li>';
 	if ( function_exists( 'wp_list_pages' ) ) { wp_list_pages( array( 'title_li' => '', 'depth' => 1, 'number' => 6 ) ); }
 	echo '</ul></div>';
 }
@@ -81,13 +81,13 @@ if ( ! $ab_mm_done ) {
 <?php
 /* v3.8.1 — کلید شب/روز به شکل اموجی داخل کشوی موبایل.
    ------------------------------------------------------------------
-   کاربر گفت دکمهی دارک/نایت‌مود در گوشی «اموجی زیبا» باشد و اگر در نوار
-   بالا جا نشد، داخل خود منو بیاید. نوار بالا دو دکمهی ۴۶px و لوگو دارد؛
-   دکمهی سوم آن را شلوغ می‌کرد، پس داخل منو نشسته است.
+   کاربر گفت دکمه دارک/نایت‌مود در گوشی «اموجی زیبا» باشد و اگر در نوار
+   بالا جا نشد، داخل خود منو بیاید. نوار بالا دو دکمه ۴۶px و لوگو دارد؛
+   دکمه سوم آن را شلوغ می‌کرد، پس داخل منو نشسته است.
    کلاس عمدا همان `dark_light_mode` است: اسکریپت درون‌خطی قالب هر
    `.dark_light_mode` را پیدا می‌کند، کلاس `dark_active` و `aria-checked` را
    هم‌گام نگه می‌دارد و Enter/Space هم از قبل پوشش داده شده است.
-   همان گزینهی مدیریتی (`sun_moon`) که کلید دسکتاپ را نشان می‌دهد، اینجا هم
+   همان گزینه مدیریتی (`sun_moon`) که کلید دسکتاپ را نشان می‌دهد، اینجا هم
    تصمیم می‌گیرد؛ اگر خاموش باشد هیچ مارک‌آپی چاپ نمی‌شود. */
 $ab_night_on = function_exists( 'tara_opt_on' ) ? tara_opt_on( 'sun_moon' ) : ( 'off' != ot_get_option( 'sun_moon' ) );
 if ( $ab_night_on ) :

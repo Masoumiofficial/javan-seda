@@ -12,11 +12,11 @@
  *    می‌شود؛ پس هر شنونده با هر هنرمند یک گفت‌وگوی جدا دارد.
  *  • فرستنده با `sender_id` ذخیره می‌شود (هنرمند یا شنونده) تا هر دو طرف
  *    بتوانند حباب‌های خودشان را ببینند.
- *  • خوانده‌شدن با `seen` (۰/۱) و شمارندهی «نخوانده» برای هر دو طرف.
+ *  • خوانده‌شدن با `seen` (۰/۱) و شمارنده «نخوانده» برای هر دو طرف.
  *
  * امنیت:
  *  • فقط کاربر واردشده می‌تواند بفرستد/بخواند.
- *  • شنونده فقط رشتهی خودش را می‌بیند، هنرمند فقط رشته‌های ترم خودش را.
+ *  • شنونده فقط رشته خودش را می‌بیند، هنرمند فقط رشته‌های ترم خودش را.
  *  • هر درخواست نانس دارد و متن با `sanitize_textarea_field` پاک می‌شود.
  *
  * @package Taranehyar
@@ -128,7 +128,7 @@ if ( ! function_exists( 'tara_dm_can_message' ) ) {
 		}
 		$owner = function_exists( 'tara_artist_term_user' ) ? tara_artist_term_user( $artist_term ) : 0;
 		if ( $owner <= 0 || $owner === $user_id || ( function_exists( 'tara_artist_is_verified' ) && ! tara_artist_is_verified( $artist_term ) ) ) {
-			return false; // بی‌معنی است به خودت پیام بدهی
+			return false; // بی‌معنی است به خودت پیام بده
 		}
 		return true;
 	}
@@ -141,8 +141,8 @@ if ( ! function_exists( 'tara_dm_send' ) ) {
 	 * @param int    $artist_term ترم هنرمند.
 	 * @param int    $from_user   فرستنده.
 	 * @param string $body        متن.
-	 * @param int    $fan_id      وقتی هنرمند جواب می‌دهد، شنوندهی مقصد.
-	 * @return int|WP_Error شناسهی پیام.
+	 * @param int    $fan_id      وقتی هنرمند جواب می‌دهد، شنونده مقصد.
+	 * @return int|WP_Error شناسه پیام.
 	 */
 	function tara_dm_send( $artist_term, $from_user, $body, $fan_id = 0 ) {
 		global $wpdb;
@@ -189,10 +189,10 @@ if ( ! function_exists( 'tara_dm_send' ) ) {
 		}
 
 		if ( $fan_id === $owner ) {
-			return new WP_Error( 'tara_dm_self', 'به خودت پیام نمی‌دهی.' );
+			return new WP_Error( 'tara_dm_self', 'به خودت پیام نمی‌ده.' );
 		}
 		if ( ! function_exists( 'tara_dm_throttle' ) ) {
-			// حداقل فاصلهی ارسال، ساده و بی‌وابستگی
+			// حداقل فاصله ارسال، ساده و بی‌وابستگی
 			$last = (int) get_transient( 'tara_dm_last_' . $from_user );
 			if ( $last > 0 && ( time() - $last ) < 2 ) {
 				return new WP_Error( 'tara_dm_fast', 'کمی آرام‌تر؛ چند ثانیه صبر کنید.' );
@@ -222,7 +222,7 @@ if ( ! function_exists( 'tara_dm_send' ) ) {
 		 * بعد از ثبت هر پیام. ربات تلگرام یا اعلان ایمیلی می‌تواند به همین
 		 * قلاب وصل شود.
 		 *
-		 * @param int $id      شناسهی پیام.
+		 * @param int $id      شناسه پیام.
 		 * @param int $term    ترم هنرمند.
 		 * @param int $fan_id  شنونده.
 		 * @param int $from    فرستنده.
@@ -393,7 +393,7 @@ if ( ! function_exists( 'tara_dm_threads_for_user' ) ) {
 
 if ( ! function_exists( 'tara_dm_unread_total' ) ) {
 	/**
-	 * شمارندهی پیام‌های خوانده‌نشده.
+	 * شمارنده پیام‌های خوانده‌نشده.
 	 *
 	 * @param int $user_id کاربر.
 	 * @return int
@@ -450,7 +450,7 @@ if ( ! function_exists( 'tara_dm_user_name' ) ) {
 
 if ( ! function_exists( 'tara_dm_ajax' ) ) {
 	/**
-	 * نقطهی پایانی AJAX دایرکت.
+	 * نقطه پایانی AJAX دایرکت.
 	 *
 	 * @return void
 	 */
@@ -470,7 +470,7 @@ if ( ! function_exists( 'tara_dm_ajax' ) ) {
 		$fan_id  = isset( $_POST['fan'] ) ? (int) $_POST['fan'] : 0;
 
 		if ( ! tara_dm_on() || ! tara_dm_ready() ) {
-			wp_send_json_error( array( 'message' => 'سامانهی پیام فعال یا آماده نیست.' ) );
+			wp_send_json_error( array( 'message' => 'سامانه پیام فعال یا آماده نیست.' ) );
 		}
 
 		switch ( $do ) {
@@ -517,12 +517,12 @@ if ( function_exists( 'add_action' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * رابط کاربری: دکمهی «پیام مستقیم» + برگهی گفت‌وگو
+ * رابط کاربری: دکمه «پیام مستقیم» + برگه گفت‌وگو
  * ---------------------------------------------------------------------- */
 
 if ( ! function_exists( 'tara_dm_button' ) ) {
 	/**
-	 * دکمهی «پیام مستقیم» برای صفحهی هنرمند.
+	 * دکمه «پیام مستقیم» برای صفحه هنرمند.
 	 *
 	 * @param int   $term_id ترم هنرمند.
 	 * @param array $args    class/label.
@@ -543,7 +543,7 @@ if ( ! function_exists( 'tara_dm_button' ) ) {
 
 		$owner = (int) tara_artist_term_user( $term_id );
 		if ( ! tara_dm_on() || ( function_exists( 'tara_acc_on' ) && ! tara_acc_on() ) || $owner <= 0 || ( function_exists( 'tara_artist_is_verified' ) && ! tara_artist_is_verified( $term_id ) ) ) {
-			return '<span class="ty-dm-availability"><button type="button" class="' . esc_attr( $args['class'] ) . ' ty-dm-open" disabled aria-describedby="ty-dm-unavailable">پیام مستقیم</button><small id="ty-dm-unavailable">پیام‌رسانی پس از فعال‌سازی و اتصال حساب تاییدشدهی هنرمند در دسترس است.</small></span>';
+			return '<span class="ty-dm-availability"><button type="button" class="' . esc_attr( $args['class'] ) . ' ty-dm-open" disabled aria-describedby="ty-dm-unavailable">پیام مستقیم</button><small id="ty-dm-unavailable">پیام‌رسانی پس از فعال‌سازی و اتصال حساب تاییدشده هنرمند در دسترس است.</small></span>';
 		}
 
 		$logged = function_exists( 'is_user_logged_in' ) && is_user_logged_in();
@@ -562,7 +562,7 @@ if ( ! function_exists( 'tara_dm_button' ) ) {
 
 if ( ! function_exists( 'tara_dm_sheet' ) ) {
 	/**
-	 * پنجرهی گفت‌وگو (یک‌بار در پاصفحه، فقط برای کاربر واردشده).
+	 * پنجره گفت‌وگو (یک‌بار در پاصفحه، فقط برای کاربر واردشده).
 	 *
 	 * @return void
 	 */

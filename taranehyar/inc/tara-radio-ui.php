@@ -1,15 +1,15 @@
 <?php
 /**
- * رادیو ترانه یار — مارکاپ (نسخهی ۳.۹.۰)
+ * رادیو ترانه یار — مارکاپ (نسخه ۳.۹.۰)
  * =========================================================================
- * همهی عناصر ظاهری رادیو/دی‌جی این‌جاست تا داده (`inc/tara-radio.php`) و
+ * همه عناصر ظاهری رادیو/دی‌جی این‌جاست تا داده (`inc/tara-radio.php`) و
  * نمایش از هم جدا بمانند. سه جا از این مارکاپ استفاده می‌کنند:
  *
- *   ۱) صفحهی اصلی            → tara_radio_home_section()
+ *   ۱) صفحه اصلی            → tara_radio_home_section()
  *   ۲) آرشیو ژانر/حال‌وهوا   → tara_radio_box( array( 'context' => 'tax' ) )
- *   ۳) صفحهی «رادیو» و شورت‌کد → tara_radio_box( array( 'context' => 'page' ) )
+ *   ۳) صفحه «رادیو» و شورت‌کد → tara_radio_box( array( 'context' => 'page' ) )
  *
- * نکتهی مهم دربارهی دسترس‌پذیری: همهی دکمه‌ها `type="button"` دارند، هر
+ * نکته مهم درباره دسترس‌پذیری: همه دکمه‌ها `type="button"` دارند، هر
  * کنترل برچسب دارد و فهرست صف پیش از اجرای JS هم پر است؛ اگر جاوااسکریپت
  * نباشد، متن و فهرست آهنگ‌ها همچنان دیده می‌شوند.
  *
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'tara_radio_uid' ) ) {
-	/** شناسهی یگانه برای هر نمونه از کارت رادیو. */
+	/** شناسه یگانه برای هر نمونه از کارت رادیو. */
 	function tara_radio_uid() {
 		static $n = 0;
 		$n++;
@@ -64,7 +64,7 @@ if ( ! function_exists( 'tara_radio_clock' ) ) {
 
 if ( ! function_exists( 'tara_radio_context' ) ) {
 	/**
-	 * زمینهی جاری را از صفحه تشخیص می‌دهد.
+	 * زمینه جاری را از صفحه تشخیص می‌دهد.
 	 *
 	 * @return array{taxonomy:string,term_id:int,term_name:string}
 	 */
@@ -90,7 +90,7 @@ if ( ! function_exists( 'tara_radio_context' ) ) {
 
 if ( ! function_exists( 'tara_radio_queue_rows' ) ) {
 	/**
-	 * ردیف‌های صف — نسخهی سمت سرور (پیش از اجرای JS).
+	 * ردیف‌های صف — نسخه سمت سرور (پیش از اجرای JS).
 	 *
 	 * @param array $tracks آهنگ‌ها.
 	 * @param int   $limit  سقف.
@@ -123,11 +123,11 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 	 * کارت اصلی رادیو/دی‌جی.
 	 *
 	 * چیدمان تازه (۳.۹.۱) — «کم‌حجم در نگاه اول، کامل در صورت نیاز»:
-	 *   • همیشه دیده می‌شود: کاور، نام آهنگ/خواننده، نوار زمان، سه دکمهی
-	 *     اصلی (قبلی/پخش/بعدی) و دکمهی «تنظیمات دی‌جی».
+	 *   • همیشه دیده می‌شود: کاور، نام آهنگ/خواننده، نوار زمان، سه دکمه
+	 *     اصلی (قبلی/پخش/بعدی) و دکمه «تنظیمات دی‌جی».
 	 *   • داخل «تنظیمات دی‌جی» (details): طول میکس، شدت، منبع آهنگ‌ها،
-	 *     فهرست من و خروجی جلسه. در صفحهی رادیو پیش‌فرض باز است.
-	 *   • صفحهی اصلی: حالت `compact` — سربرگ کوتاه، بدون آمار و بدون
+	 *     فهرست من و خروجی جلسه. در صفحه رادیو پیش‌فرض باز است.
+	 *   • صفحه اصلی: حالت `compact` — سربرگ کوتاه، بدون آمار و بدون
 	 *     متن توضیح؛ صف هم کوتاه‌تر است تا اسکرول گوشی کم شود.
 	 *
 	 * @param array $args context|title|subtitle|taxonomy|term_id|mode|tracks|limit|class|sources|compact|featured.
@@ -181,10 +181,10 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 			$args['mode'] = 'artist' === $args['context'] ? 'new' : 'mixed';
 		}
 
-		/* صفحهی اصلی به‌طور پیش‌فرض فشرده است؛ صفحهی رادیو کامل. */
+		/* صفحه اصلی به‌طور پیش‌فرض فشرده است؛ صفحه رادیو کامل. */
 		$compact = ( null === $args['compact'] ) ? ( 'home' === $args['context'] ) : (bool) $args['compact'];
 
-		/* دکمهی «تنظیمات دی‌جی» فقط در صفحهی رادیو باز است. */
+		/* دکمه «تنظیمات دی‌جی» فقط در صفحه رادیو باز است. */
 		$adv_open = ( null === $args['adv_open'] ) ? ( 'page' === $args['context'] ) : (bool) $args['adv_open'];
 
 		if ( empty( $args['tracks'] ) && 'playlist' !== $args['context'] ) {
@@ -208,7 +208,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 		$cover  = ! empty( $first['cover'] ) ? (string) $first['cover'] : get_template_directory_uri() . '/images/nomusics.jpg';
 		$site   = (string) get_bloginfo( 'name' );
 
-		$title = '' !== $args['title'] ? $args['title'] : ( '' !== $ctx['term_name'] ? 'میکس زندهی «' . $ctx['term_name'] . '»' : 'رادیو ' . $site );
+		$title = '' !== $args['title'] ? $args['title'] : ( '' !== $ctx['term_name'] ? 'میکس زنده «' . $ctx['term_name'] . '»' : 'رادیو ' . $site );
 		$sub   = '' !== $args['subtitle'] ? $args['subtitle'] : 'دی‌جی خودکار ' . $site . ': آهنگ‌ها با کراس‌فید و هم‌ترازی سرعت به هم می‌چسبند؛ بینشان هم سایت معرفی می‌شود.';
 
 		$payload = array(
@@ -248,15 +248,15 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 			data-radio-featured="<?php echo ! empty( $args['featured'] ) ? '1' : '0'; ?>"
 			dir="rtl" <?php echo $compact ? 'aria-label="رادیو ' . esc_attr( $site ) . '"' : 'aria-labelledby="' . esc_attr( $uid ) . '-title"'; ?>>
 
-			<script type="application/json" class="ty-radio__data"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساختهی خودمان، HEX_TAG شده ?></script>
+			<script type="application/json" class="ty-radio__data"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON ساخته خودمان، HEX_TAG شده ?></script>
 
 			<span class="ty-radio__aura" aria-hidden="true"></span>
 			<span class="ty-radio__scan" aria-hidden="true"></span>
 
 			<?php
-			/* در حالت فشرده (صفحهی اصلی) سربرگ داخلی چاپ نمی‌شود: سربرگ
+			/* در حالت فشرده (صفحه اصلی) سربرگ داخلی چاپ نمی‌شود: سربرگ
 			   بیرونی بخش («رادیو …» + نشان «منتخب ویژه») همین کار را می‌کند
-			   و دو <h2> پشت‌سر‌هم هم برای خوانندهی صفحه و هم برای سئو بد بود. */
+			   و دو <h2> پشت‌سر‌هم هم برای خواننده صفحه و هم برای سئو بد بود. */
 			if ( ! $compact ) :
 				?>
 				<header class="ty-radio__head">
@@ -299,7 +299,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 
 				<div class="ty-radio__console">
 					<div class="ty-radio__now">
-						<span class="ty-radio__kicker" data-radio-state>آمادهی پخش</span>
+						<span class="ty-radio__kicker" data-radio-state>آماده پخش</span>
 						<a class="ty-radio__song" href="<?php echo esc_url( ! empty( $first['link'] ) ? (string) $first['link'] : home_url( '/' ) ); ?>" data-radio-link>
 							<span data-radio-title><?php echo esc_html( ! empty( $first['title'] ) ? (string) $first['title'] : 'آهنگ‌ها آماده‌اند' ); ?></span>
 						</a>
@@ -307,7 +307,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 					</div>
 
 					<?php
-					/* نوار زمان: در راست‌به‌چپ هم «خط پر شدن» و هم «دستهی» نوار
+					/* نوار زمان: در راست‌به‌چپ هم «خط پر شدن» و هم «دسته» نوار
 					   از راست به چپ حرکت می‌کنند (dir="rtl" روی خود range). */
 					?>
 					<div class="ty-radio__seek">
@@ -320,13 +320,13 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 					</div>
 
 					<div class="ty-radio__transport">
-						<button type="button" class="ty-radio__tbtn" data-radio-prev aria-label="قطعهی قبل"><i class="icofont-caret-right" aria-hidden="true"></i></button>
+						<button type="button" class="ty-radio__tbtn" data-radio-prev aria-label="قطعه قبل"><i class="icofont-caret-right" aria-hidden="true"></i></button>
 						<button type="button" class="ty-radio__tbtn ty-radio__tbtn--main" data-radio-toggle aria-label="پخش / توقف">
 							<i class="icofont-play-alt-1" aria-hidden="true"></i>
 							<i class="icofont-pause" aria-hidden="true"></i>
 							<span class="ty-radio__spin" aria-hidden="true"></span>
 						</button>
-						<button type="button" class="ty-radio__tbtn" data-radio-next aria-label="قطعهی بعد"><i class="icofont-caret-left" aria-hidden="true"></i></button>
+						<button type="button" class="ty-radio__tbtn" data-radio-next aria-label="قطعه بعد"><i class="icofont-caret-left" aria-hidden="true"></i></button>
 					</div>
 
 					<p class="ty-radio__say" data-radio-say aria-live="polite" hidden></p>
@@ -351,7 +351,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 						<div class="ty-radio__power" role="group" aria-label="شدت میکس">
 							<button type="button" data-radio-power="calm" aria-pressed="false">آرام</button>
 							<button type="button" data-radio-power="warm" aria-pressed="true">دی‌جی</button>
-							<button type="button" data-radio-power="club" aria-pressed="false">باشگاهی</button>
+							<button type="button" data-radio-power="club" aria-pressed="false">باشگاه</button>
 						</div>
 					</div>
 
@@ -368,7 +368,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 
 					<div class="ty-radio__tools">
 						<?php
-						/* v3.10.1 — «فهرست من» فقط وقتی معنی دارد که دکمهی
+						/* v3.10.1 — «فهرست من» فقط وقتی معنی دارد که دکمه
 						   «افزودن به رادیو» هم به کاربر نشان داده شود. */
 						if ( ! in_array( $args['context'], array( 'artist', 'playlist' ), true ) && ( ! function_exists( 'tara_radio_user_add_on' ) || tara_radio_user_add_on() ) ) :
 							?>
@@ -409,7 +409,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 					<button type="button" class="ty-radio__mineclear" data-radio-mine-clear>پاک‌کردن</button>
 				</header>
 				<ol class="ty-radio__minelist" data-radio-mine-list></ol>
-				<p class="ty-radio__mineempty" data-radio-mine-empty>هنوز چیزی اضافه نکرده‌اید. روی دکمهی «افزودن به رادیو» در صفحهی هر آهنگ بزنید.</p>
+				<p class="ty-radio__mineempty" data-radio-mine-empty>هنوز چیزی اضافه نکرده‌اید. روی دکمه «افزودن به رادیو» در صفحه هر آهنگ بزنید.</p>
 			</div>
 
 			<div class="ty-radio__audio" data-radio-audio hidden aria-hidden="true"></div>
@@ -424,7 +424,7 @@ if ( ! function_exists( 'tara_radio_box' ) ) {
 
 if ( ! function_exists( 'tara_radio_home_section' ) ) {
 	/**
-	 * بخش «رادیو» در صفحهی اصلی.
+	 * بخش «رادیو» در صفحه اصلی.
 	 *
 	 * از ۳.۹.۱: فقط آهنگ‌هایی که در «بخش ویژه» (اسلایدر ویژه) گذاشته شده‌اند
 	 * وارد صف خانه می‌شوند و کارت فشرده است (بدون آمار و متن بلند) تا
@@ -466,7 +466,7 @@ if ( ! function_exists( 'tara_radio_home_section' ) ) {
 				</h2>
 				<span class="ty-radio-home__live" aria-hidden="true"><span class="ty-radio__pulse"></span>زنده</span>
 				<?php if ( '' !== $page ) : ?>
-					<a class="ty-radio-home__more" href="<?php echo esc_url( $page ); ?>">صفحهی رادیو <i class="icofont-thin-left" aria-hidden="true"></i></a>
+					<a class="ty-radio-home__more" href="<?php echo esc_url( $page ); ?>">صفحه رادیو <i class="icofont-thin-left" aria-hidden="true"></i></a>
 				<?php endif; ?>
 			</div>
 			<?php

@@ -1,12 +1,12 @@
 /**
- * ترانه یار — موتور رادیو و دی‌جی زنده (نسخهی ۳.۹.۰)
+ * ترانه یار — موتور رادیو و دی‌جی زنده (نسخه ۳.۹.۰)
  * ===========================================================================
  * چه می‌کند؟
  *   • دو المان صوتی هم‌زمان (دک A/B) و کراس‌فید برابر-توان بین آن‌ها.
  *   • «هم‌ترازی سرعت»: آهنگ تازه با سرعت کمی کمتر وارد می‌شود و به ۱ می‌رسد
  *     (همان کاری که دی‌جی با پیچ می‌کند) — فقط وقتی طول میکس بالای ۲.۵ ثانیه باشد.
  *   • «باس‌سوپ» و فیلتر گذر با Web Audio — **فقط برای فایل‌های همین دامنه**.
- *     برای فایل دامنهی دیگر گراف ساخته نمی‌شود، چون بدون هدر CORS صدای
+ *     برای فایل دامنه دیگر گراف ساخته نمی‌شود، چون بدون هدر CORS صدای
  *     MediaElementSource کاملا قطع می‌شود. در آن حالت همه‌چیز با ولوم
  *     خود المان انجام می‌شود و موسیقی هرگز ساکت نمی‌شود.
  *   • معرفی صوتی ایستگاه (فایل آپلودی یا گفتار مرورگر) با کم‌کردن
@@ -180,7 +180,7 @@
 	}
 
 	/* =====================================================================
-	 * ۱) «فهرست من» — بین همهی صفحه‌ها مشترک است
+	 * ۱) «فهرست من» — بین همه صفحه‌ها مشترک است
 	 * ================================================================== */
 
 	function mineList() {
@@ -439,7 +439,7 @@
 				}
 			});
 
-			/* بافر کند/شبکهی لرزان: هیچ‌وقت پخش را قطع نمی‌کنیم، فقط نشانگر
+			/* بافر کند/شبکه لرزان: هیچ‌وقت پخش را قطع نمی‌کنیم، فقط نشانگر
 			   «آماده‌سازی» را نشان می‌دهیم؛ اگر داده برسد خودش برمی‌گردد. */
 			el.addEventListener('waiting', function () {
 				if (self.decks[i] === el && i === self.active && self.state !== 'idle') {
@@ -704,7 +704,7 @@
 				if (token !== self.playToken || self.current() !== el) { return; }
 				if (err && err.name === 'NotSupportedError') { self.onDeckError(self.active); return; }
 				self.pause();
-				self.toast('پخش شروع نشد؛ دوباره روی دکمهی پخش بزنید.');
+				self.toast('پخش شروع نشد؛ دوباره روی دکمه پخش بزنید.');
 			});
 		}
 
@@ -1204,7 +1204,7 @@
 		var inc = this.graph.nodes[1 - this.active];
 
 		try {
-			/* خروجی: باند بالا کم‌کم بسته می‌شود و باس در نیمهی راه پایین
+			/* خروجی: باند بالا کم‌کم بسته می‌شود و باس در نیمه راه پایین
 			   می‌آید — تا باس دو آهنگ روی هم نیفتد (bass swap). */
 			out.lp.frequency.cancelScheduledValues(t);
 			out.lp.frequency.setValueAtTime(Math.max(600, out.lp.frequency.value), t);
@@ -1251,7 +1251,7 @@
 		} catch (e) {}
 	}
 
-	/* ---- حلقهی زنده ---- */
+	/* ---- حلقه زنده ---- */
 
 	Radio.prototype.loop = function () {
 		var self = this;
@@ -1314,7 +1314,7 @@
 		}
 
 		/* کم‌کردن صدا در برابر وکال نرم است، نه پله‌ای: در هر فریم کمی
-		   به هدف نزدیک می‌شود (حملهی ~۱۲۰ms، رهایی ~۴۰۰ms). این همان چیزی
+		   به هدف نزدیک می‌شود (حمله ~۱۲۰ms، رهایی ~۴۰۰ms). این همان چیزی
 		   است که در رادیوهای حرفه‌ای «ducking» نامیده می‌شود. */
 		var rate = this.duckTarget < this.duck ? 0.16 : 0.07;
 		this.duck += (this.duckTarget - this.duck) * rate;
@@ -1419,7 +1419,7 @@
 			return;
 		}
 
-		var text = st.text || 'رادیو {site}؛ پخش پیوستهی آهنگ‌های فارسی.';
+		var text = st.text || 'رادیو {site}؛ پخش پیوسته آهنگ‌های فارسی.';
 		var next = this.queue[this.cursor + 1] || null;
 
 		/* یک‌بار از هر چهار معرفی، به‌جای شعار ثابت، آهنگ بعدی معرفی می‌شود
@@ -1450,7 +1450,7 @@
 			.replace(/\{genre\}/g, this.termName || '');
 	};
 
-	/* نوشتهی معرفی روی کارت — اگر مرورگر گفتار نداشته باشد، دست‌کم
+	/* نوشته معرفی روی کارت — اگر مرورگر گفتار نداشته باشد، دست‌کم
 	   «رادیو <نام سایت>» دیده می‌شود. */
 	Radio.prototype.paintSay = function (line) {
 		var node = this.refs.say;
@@ -1702,7 +1702,7 @@
 	Radio.prototype.paintState = function () {
 		var refs = this.refs;
 		var map = {
-			idle: 'آمادهی پخش',
+			idle: 'آماده پخش',
 			playing: 'در حال پخش',
 			paused: 'متوقف',
 			fading: 'در حال میکس'
@@ -1982,7 +1982,7 @@
 		this.xfade = power === 'calm' ? 3 : (power === 'club' ? 12 : 6);
 		this.savePrefs();
 		this.paintPrefs();
-		this.toast('شدت میکس: ' + (power === 'calm' ? 'آرام' : (power === 'club' ? 'باشگاهی' : 'دی‌جی')));
+		this.toast('شدت میکس: ' + (power === 'calm' ? 'آرام' : (power === 'club' ? 'باشگاه' : 'دی‌جی')));
 	};
 
 	Radio.prototype.setMode = function (mode) {
@@ -2034,7 +2034,7 @@
 	};
 
 	Radio.prototype.exportSession = function () {
-		var lines = ['رادیو ' + SITE, 'فهرست جلسهی میکس', ''];
+		var lines = ['رادیو ' + SITE, 'فهرست جلسه میکس', ''];
 		var list = this.history.length ? this.history : this.queue;
 		list.forEach(function (track, i) {
 			lines.push((i + 1) + '. ' + track.title + (track.artist ? ' — ' + track.artist : '') + (track.link ? '\n   ' + track.link : ''));
@@ -2284,7 +2284,7 @@
 		}, true);
 	}
 
-	/* دکمهی «افزودن به رادیو» در هر جای صفحه */
+	/* دکمه «افزودن به رادیو» در هر جای صفحه */
 	document.addEventListener('click', function (event) {
 		var btn = event.target && event.target.closest ? event.target.closest('[data-tara-radio-add]') : null;
 		if (!btn) {

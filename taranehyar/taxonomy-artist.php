@@ -1,18 +1,18 @@
 <?php
 /**
- * صفحهی اختصاصی هر هنرمند (taxonomy-artist.php) — نسخهی ۳
+ * صفحه اختصاصی هر هنرمند (taxonomy-artist.php) — نسخه ۳
  * نامک فعال آرشیو را tara_artist_tax() تعیین می‌کند؛ taxonomy-singer.php هم
  * به‌عنوان سازگاری باقی مانده و همین فایل را بارگذاری می‌کند.
  *
  * این فایل فقط «نمایش» است: نه تاکسونومی ثبت می‌کند، نه rewrite را دست می‌زند و نه
  * هوک سراسری اضافه می‌کند. اگر برداشته شود، قالب قبلی دقیقا مثل قبل کار می‌کند.
  *
- * چه چیزی نسبت به نسخهی قبل اضافه شد؟
+ * چه چیزی نسبت به نسخه قبل اضافه شد؟
  *   • سرتیتر پروفایل کامل‌تر: تصویر + نام + شمارش دسته‌ها + «آخرین به‌روزرسانی» + متن معرفی
- *   • لینک بازگشت به فهرست همهی هنرمندان و به همان حرف در فهرست الفبایی (/singers/?letter=…)
+ *   • لینک بازگشت به فهرست همه هنرمندان و به همان حرف در فهرست الفبایی (/singers/?letter=…)
  *   • مرتب‌سازی آهنگ‌ها با آدرس مستقل: ?sort=new (پیش‌فرض) | ?sort=old | ?sort=title
  *   • «هنرمندان مشابه» بر اساس هنرمندان مشترک در نوشته‌ها
- *   • داده‌ساختاریافتهی MusicGroup + ItemList برای گوگل
+ *   • داده‌ساختاریافته MusicGroup + ItemList برای گوگل
  *   • گزارش تشخیصی مدیر: ?ab_artist_diag=1
  *   • حفظ همان کلاس‌های CSS قبلی (artist_box_tarlanweb، artist_resume_box، song_boxs، …)
  *
@@ -20,7 +20,7 @@
  *   tara_artist_page_config    تنظیم‌های این صفحه (جدول پایین‌تر)
  *   tara_artist_type_map       نگاشت مقادیر musics_type به دسته‌ها
  *   tara_artist_type_labels    برچسب دسته‌ها
- *   tara_artist_directory_cache خاموش‌کردن کش ۱۲ساعتهی آدرس برگهی فهرست هنرمندان
+ *   tara_artist_directory_cache خاموش‌کردن کش ۱۲ساعته آدرس برگه فهرست هنرمندان
  *   tara_artist_resume_labels  برچسب کوتاه نشان‌های سرتیتر (آهنگ/آلبوم/…)
  *   tara_artist_posts_limit    سقف تعداد نوشته‌های هنرمند (پیش‌فرض -۱ = همه)
  */
@@ -74,7 +74,7 @@ if ( ! function_exists( 'tara_artist_normalize' ) ) {
 	function tara_artist_normalize( $text ) {
 		$text = (string) $text;
 		$text = str_replace(
-			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'هی', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى' ),
+			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى' ),
 			array( ' ', ' ', 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'ا', 'ا', 'ی', 'ی' ),
 			$text
 		);
@@ -111,9 +111,9 @@ if ( ! function_exists( 'tara_artist_sort_nav' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_sort_key' ) ) {
-	/** کلید مرتب‌سازی الفبایی فارسی (هر حرف → شمارهی جای آن در الفبا) */
+	/** کلید مرتب‌سازی الفبایی فارسی (هر حرف → شماره جای آن در الفبا) */
 	function tara_artist_sort_key( $text ) {
-		$alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+		$alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوه';
 		$index    = array();
 		$chars    = preg_split( '//u', $alphabet, -1, PREG_SPLIT_NO_EMPTY );
 		foreach ( (array) $chars as $i => $char ) {
@@ -141,10 +141,10 @@ if ( ! function_exists( 'tara_artist_sort_key' ) ) {
 
 if ( ! function_exists( 'tara_artist_directory_url' ) ) {
 	/**
-	 * آدرس صفحهی «همهی هنرمندان» — از 3.4.8 فقط یک رابط سازگار است.
-	 * منطق واقعی در tara_artists_index_url() (لایهی inc/ab-tax-artist.php) است:
+	 * آدرس صفحه «همه هنرمندان» — از 3.4.8 فقط یک رابط سازگار است.
+	 * منطق واقعی در tara_artists_index_url() (لایه inc/ab-tax-artist.php) است:
 	 * arti_url ← اسلاگ برگه (artists → artist → singers) ← قالب artist-template.php ← آرشیو تاکسونومی,
-	 * و کلید کشش با شمارهی قالب می‌سازد، پس بعد هر آپدیت دیگر مقدار کهنه سرو نمی‌شود.
+	 * و کلید کشش با شماره قالب می‌سازد، پس بعد هر آپدیت دیگر مقدار کهنه سرو نمی‌شود.
 	 */
 	function tara_artist_directory_url() {
 		static $url = null;
@@ -154,7 +154,7 @@ if ( ! function_exists( 'tara_artist_directory_url' ) ) {
 		if ( function_exists( 'tara_artists_index_url' ) ) {
 			$url = tara_artists_index_url();
 		} else {
-			/* لایه نصب نشده؟ همان رفتار سادهی قبلی، بدون کش */
+			/* لایه نصب نشده؟ همان رفتار ساده قبلی، بدون کش */
 			$page = get_page_by_path( 'artists', 'OBJECT', 'page' );
 			if ( ! $page ) {
 				$page = get_page_by_path( 'singers', 'OBJECT', 'page' );
@@ -218,7 +218,7 @@ if ( isset( $_GET['ab_artist_diag'] ) && current_user_can( 'manage_options' ) ) 
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );
 
-	$taranehyar_lines[] = '=== گزارش تشخیص «صفحهی هنرمند» — ترانه‌یار ===';
+	$taranehyar_lines[] = '=== گزارش تشخیص «صفحه هنرمند» — ترانه‌یار ===';
 	$taranehyar_lines[] = 'فایل قالب در حال اجرا: ' . __FILE__;
 	$taranehyar_lines[] = 'queried_object: ' . ( is_object( $taranehyar_diag_term ) ? get_class( $taranehyar_diag_term ) : gettype( $taranehyar_diag_term ) );
 	$taranehyar_lines[] = 'taxonomy_exists(' . tara_artist_tax() . '): ' . ( taxonomy_exists( tara_artist_tax() ) ? 'YES' : 'NO' );
@@ -227,7 +227,7 @@ if ( isset( $_GET['ab_artist_diag'] ) && current_user_can( 'manage_options' ) ) 
 
 	if ( ! $taranehyar_diag_term instanceof WP_Term ) {
 		$taranehyar_lines[] = 'این درخواست یک ترم تاکسونومی نیست؛ یعنی وردپرس این آدرس را «آرشیو هنرمند» نمی‌بیند.';
-		$taranehyar_lines[] = 'راهنما: ?ab_artist_diag=1 (نسخهی 3.4.7 به بعد؛ ?ab_singer_diag هم همان گزارش را می‌دهد)';
+		$taranehyar_lines[] = 'راهنما: ?ab_artist_diag=1 (نسخه 3.4.7 به بعد؛ ?ab_singer_diag هم همان گزارش را می‌دهد)';
 	} else {
 		$taranehyar_lines[] = '--- ترم ---';
 		$taranehyar_lines[] = 'name: ' . $taranehyar_diag_term->name . ' | slug: ' . $taranehyar_diag_term->slug . ' | term_id: ' . $taranehyar_diag_term->term_id;
@@ -268,7 +268,7 @@ if ( isset( $_GET['ab_artist_diag'] ) && current_user_can( 'manage_options' ) ) 
 
 	$taranehyar_lines[] = '';
 	$taranehyar_lines[] = '--- لینک‌ها ---';
-	$taranehyar_lines[] = 'فهرست همهی هنرمندان: ' . tara_artist_directory_url();
+	$taranehyar_lines[] = 'فهرست همه هنرمندان: ' . tara_artist_directory_url();
 
 	echo esc_html( implode( "\n", $taranehyar_lines ) );
 	exit;
@@ -280,15 +280,15 @@ get_template_part( 'inc/breadcrumbs' );
 $taranehyar_term = get_queried_object();
 
 if ( ! $taranehyar_term instanceof WP_Term ) {
-	// تاکسونومی/ترم به‌درستی بارگذاری نشده است؛ به‌جای صفحهی خالی، پیام روشن بده.
+	// تاکسونومی/ترم به‌درستی بارگذاری نشده است؛ به‌جای صفحه خالی، پیام روشن بده.
 	?>
 	<div class="tarlanweb_center">
 		<div class="artist_box_tarlanweb">
 			<div class="artist_box_detss">
-				<h1 class="artist_name_head">صفحهی این هنرمند در دسترس نیست</h1>
+				<h1 class="artist_name_head">صفحه این هنرمند در دسترس نیست</h1>
 				<div class="artist_txt_box">
-					<p>آدرس این صفحه با هیچ هنرمند ثبت‌شده‌ای مطابقت ندارد. اگر قبلا این صفحه کار می‌کرد، احتمالا قوانین پیوند یکتا (Permalink) نیاز به بازسازی دارد: پیشخوان ← تنظیمات ← پیوندهای یکتا ← ذخیرهی تغییرات.</p>
-					<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>">بازگشت به صفحهی اصلی</a></p>
+					<p>آدرس این صفحه با هیچ هنرمند ثبت‌شده‌ای مطابقت ندارد. اگر قبلا این صفحه کار می‌کرد، احتمالا قوانین پیوند یکتا (Permalink) نیاز به بازسازی دارد: پیشخوان ← تنظیمات ← پیوندهای یکتا ← ذخیره تغییرات.</p>
+					<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>">بازگشت به صفحه اصلی</a></p>
 					<div class="clear"></div>
 				</div>
 			</div>
@@ -312,7 +312,7 @@ $taranehyar_term_field = function ( $key ) use ( $taranehyar_term ) {
 $taranehyar_image     = $taranehyar_term_field( 'aimg2' );
 $taranehyar_image_url = '';
 if ( function_exists( 'tara_image_url_from_value' ) ) {
-	/* v3.5.2 — شناسهی پیوست، آرایهی ACF و URL هر سه پشتیبانی می‌شوند */
+	/* v3.5.2 — شناسه پیوست، آرایه ACF و URL هر سه پشتیبانی می‌شوند */
 	$taranehyar_image_url = tara_image_url_from_value( $taranehyar_image );
 } elseif ( is_array( $taranehyar_image ) && isset( $taranehyar_image['url'] ) ) {
 	$taranehyar_image_url = $taranehyar_image['url'];
@@ -419,7 +419,7 @@ $taranehyar_unknown = array();
 if ( $taranehyar_query->have_posts() ) {
 	$taranehyar_found = (int) $taranehyar_query->found_posts;
 
-	/* برای مرتب‌سازی الفبایی و نمایش نام آهنگ، متای همهی نوشته‌ها را یک‌جا می‌خوانیم */
+	/* برای مرتب‌سازی الفبایی و نمایش نام آهنگ، متای همه نوشته‌ها را یک‌جا می‌خوانیم */
 	update_postmeta_cache( wp_list_pluck( $taranehyar_query->posts, 'ID' ) );
 
 	if ( 'title' === $taranehyar_sort ) {
@@ -586,13 +586,13 @@ $taranehyar_sort_labels = array(
 );
 ?><?php
 /* ==================================================================================
-   از این‌جا فقط «نمایش» است — نسخهی ۳.۷.۰
+   از این‌جا فقط «نمایش» است — نسخه ۳.۷.۰
    ----------------------------------------------------------------------------------
-   صفحهی هنرمند مثل یک ایستگاه رادیو چیده شده:
-     ۱) سربرگ بزرگ با تصویر، نام، آمار و دکمهی «پخش همه»
-     ۲) پلیر رادیو با فهرست پخش (همهی آهنگ‌های صوتی همین هنرمند)
+   صفحه هنرمند مثل یک ایستگاه رادیو چیده شده:
+     ۱) سربرگ بزرگ با تصویر، نام، آمار و دکمه «پخش همه»
+     ۲) پلیر رادیو با فهرست پخش (همه آهنگ‌های صوتی همین هنرمند)
      ۳) آلبوم‌ها و موزیک‌ویدیوها به‌شکل ردیف
-     ۴) بیوگرافی، دربارهی سایت، هنرمندان مشابه
+     ۴) بیوگرافی، درباره سایت، هنرمندان مشابه
    هیچ داده‌ای تغییر نمی‌کند؛ فقط چیدمان و مارکاپ عوض شده است.
    ================================================================================== */
 
@@ -665,12 +665,12 @@ $taranehyar_social_icons = array(
 		</div>
 
 		<div class="ty-artist__identity">
-			<span class="ty-artist__eyebrow"><i class="icofont-radio-mic" aria-hidden="true"></i> صفحهی هنرمند</span>
+			<span class="ty-artist__eyebrow"><i class="icofont-radio-mic" aria-hidden="true"></i> صفحه هنرمند</span>
 			<h1 class="ty-artist__name"><?php echo esc_html( $taranehyar_term->name ); ?><?php echo function_exists( 'tara_artist_verified_badge' ) ? tara_artist_verified_badge( $taranehyar_term, array( 'size' => 'lg' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 
 			<?php
-			/* v3.10.0 — «دنبال‌کردن» با شمارندهی واقعی دنبال‌کننده‌ها.
-			   اگر حساب کاربری خاموش باشد، تابع رشتهی خالی می‌دهد. */
+			/* v3.10.0 — «دنبال‌کردن» با شمارنده واقعی دنبال‌کننده‌ها.
+			   اگر حساب کاربری خاموش باشد، تابع رشته خالی می‌دهد. */
 			echo '<div class="ty-artist__contact">';
 			if ( function_exists( 'tara_acc_follow_button' ) ) {
 				echo tara_acc_follow_button( (int) $taranehyar_term->term_id, array( 'class' => 'ty-acct-follow--hero' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
@@ -735,9 +735,9 @@ $taranehyar_social_icons = array(
 				</div>
 			<?php endif; ?>
 
-			<?php /* v3.7.8 — بیوگرافی و دکمهی «بیوگرافی کامل» به ستون دوم منتقل شدند
+			<?php /* v3.7.8 — بیوگرافی و دکمه «بیوگرافی کامل» به ستون دوم منتقل شدند
 			   (`.ty-artist__about` پایین‌تر)، تا ستون اطلاعات فقط نام/آمار/ژانر/شبکه‌ها
-			   باشد و سربرگ سه‌ستونهی درخواستی شکل بگیرد. */ ?>
+			   باشد و سربرگ سه‌ستونه درخواستی شکل بگیرد. */ ?>
 
 			<div class="ty-artist__actions">
 				<?php if ( ! empty( $taranehyar_radio_tracks ) && ( ! function_exists( 'tara_radio_option' ) || 'on' === (string) tara_radio_option( 'artist_player', 'on' ) ) ) : ?>
@@ -748,7 +748,7 @@ $taranehyar_social_icons = array(
 				<?php endif; ?>
 
 				<?php if ( '' !== $taranehyar_directory_url ) : ?>
-					<a class="ty-artist__ghost" href="<?php echo esc_url( $taranehyar_directory_url ); ?>">همهی هنرمندان</a>
+					<a class="ty-artist__ghost" href="<?php echo esc_url( $taranehyar_directory_url ); ?>">همه هنرمندان</a>
 				<?php endif; ?>
 
 				<?php /* v3.12.0 — دایرکت مستقیم به هنرمند تاییدشده/وصل‌شده */ ?>
@@ -778,7 +778,7 @@ $taranehyar_social_icons = array(
 			</div>
 		</div>
 
-			<?php /* ستون دوم: بیوگرافی کوتاه + دکمهی «بیوگرافی کامل» زیر آن */ ?>
+			<?php /* ستون دوم: بیوگرافی کوتاه + دکمه «بیوگرافی کامل» زیر آن */ ?>
 		<div class="ty-artist__about">
 			<?php if ( '' !== $taranehyar_bio_short ) : ?>
 				<p class="ty-artist__bio"><?php echo esc_html( $taranehyar_bio_short ); ?></p>
@@ -796,7 +796,7 @@ $taranehyar_social_icons = array(
 			<?php endif; ?>
 
 			<?php
-			/* v3.17.0 — «همکاری‌ها» فقط از رابطهی واقعی تاکسونومی.
+			/* v3.17.0 — «همکاری‌ها» فقط از رابطه واقعی تاکسونومی.
 			   اگر ترمی پیدا نشد، چیزی چاپ نمی‌شود (نه ادعای ساختگی). */
 			$taranehyar_collaborators = function_exists( 'tara_artist_collaborators' ) ? tara_artist_collaborators( $taranehyar_term, 8 ) : array();
 			if ( ! empty( $taranehyar_collaborators ) ) :
@@ -820,7 +820,7 @@ $taranehyar_social_icons = array(
 
 		<?php
 		/* ستون سوم: بنر هنرمند اگر ثبت شده باشد؛ وگرنه همان تصویر پروفایل
-		   (حالت پیش‌فرض و سازگار با نسخهی قبل). */
+		   (حالت پیش‌فرض و سازگار با نسخه قبل). */
 		?>
 		<?php $tara_portrait_badge = function_exists( 'tara_artist_verified_badge' ) ? tara_artist_verified_badge( $taranehyar_term, array( 'size' => 'lg' ) ) : ''; ?>
 		<figure class="ty-artist__portrait<?php echo ( '' !== $taranehyar_banner ) ? ' ty-artist__portrait--banner' : ''; ?>">
@@ -862,7 +862,7 @@ $taranehyar_social_icons = array(
 		<?php echo tara_radio_box( array( 'context' => 'artist', 'title' => 'رادیو ' . $taranehyar_term->name, 'subtitle' => 'دی‌جی اختصاصی با آهنگ‌های همین هنرمند', 'taxonomy' => $taranehyar_term->taxonomy, 'term_id' => (int) $taranehyar_term->term_id, 'mode' => 'new', 'sources' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی قالب ?>
 	<?php endif; ?>
 
-	<!-- ۲٫۴) آخرین انتشارها — کارت‌های همان خانه، فقط با دادهی واقعی ------ -->
+	<!-- ۲٫۴) آخرین انتشارها — کارت‌های همان خانه، فقط با داده واقعی ------ -->
 	<?php
 	/* v3.17.0 — اگر هنرمند کمتر از دو اثر داشته باشد، این بخش تکرار
 	   فهرست پایین است؛ پس چاپ نمی‌شود. */
@@ -889,7 +889,7 @@ $taranehyar_social_icons = array(
 				?>
 			</header>
 			<?php
-			/* v3.7.8 — رفع باگ «دکمهی پخش فهرست آهنگ‌ها کار نمی‌کند»:
+			/* v3.7.8 — رفع باگ «دکمه پخش فهرست آهنگ‌ها کار نمی‌کند»:
 			   ردیف‌ها ایندکس عددی نداشتند و صفی هم روی <ul> نبود، پس JS نمی‌دانست
 			   کدام قطعه را پخش کند. حالا صف همین بخش ساخته می‌شود و هر ردیف
 			   ایندکس واقعی خودش را در همان صف می‌گیرد (شناسه‌محور، پس اگر قطعه‌ای
@@ -954,7 +954,7 @@ $taranehyar_social_icons = array(
 
 		<?php if ( '' !== $taranehyar_about ) : ?>
 			<section class="ty-artist__card<?php echo $taranehyar_about_wide ? ' ty-artist__card--wide' : ''; ?>">
-				<h2><?php echo esc_html( '' !== $taranehyar_about_ttl ? $taranehyar_about_ttl : 'دربارهی سایت' ); ?></h2>
+				<h2><?php echo esc_html( '' !== $taranehyar_about_ttl ? $taranehyar_about_ttl : 'درباره سایت' ); ?></h2>
 				<div class="ty-artist__card-text"><?php echo wp_kses_post( wpautop( $taranehyar_about ) ); ?></div>
 			</section>
 		<?php endif; ?>
@@ -1000,7 +1000,7 @@ if ( $taranehyar_found > 0 ) {
 	if ( '' !== $taranehyar_image_url ) {
 		$taranehyar_artist['image'] = $taranehyar_image_url;
 	}
-	/* v3.17.0 — توضیح فقط اگر دادهی واقعی موجود باشد. قبلا متغیر
+	/* v3.17.0 — توضیح فقط اگر داده واقعی موجود باشد. قبلا متغیر
 	   `$taranehyar_description` هرگز مقدار نمی‌گرفت، پس این شرط همیشه
 	   خالی بود؛ حالا از بیوگرافی کوتاه ثبت‌شده پر می‌شود (بدون تکرار
 	   متن در HTML صفحه). */

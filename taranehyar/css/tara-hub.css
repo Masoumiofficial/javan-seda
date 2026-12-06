@@ -99,7 +99,7 @@
 
 @media(max-width:980px){.ty-acct-slot--mobile{margin-inline-start:4px}}
 
-/* نشان استاندارد با اندازهی ثابت، هم در نام و هم روی تصویر. */
+/* نشان استاندارد با اندازه ثابت، هم در نام و هم روی تصویر. */
 .ty-verified {color:#1686e8;display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle;flex:none}
 .ty-verified svg {display:block;flex:none;width:19px;height:19px;max-width:none}
 .ty-verified--sm svg {width:15px;height:15px}

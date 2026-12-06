@@ -2,23 +2,23 @@
 /**
  * ترانه یار ۳.۵.۴ — دیدگاه‌ها: صفحه‌بندی، سرتیتر و ناوبری حرفه‌ای
  * =============================================================================
- * مسئله: با زیادشدن دیدگاه‌ها، صفحهی نوشته بی‌نهایت بلند می‌شد؛ چون وردپرس به‌طور
+ * مسئله: با زیادشدن دیدگاه‌ها، صفحه نوشته بی‌نهایت بلند می‌شد؛ چون وردپرس به‌طور
  * پیش‌فرض صفحه‌بندی دیدگاه را خاموش دارد (`page_comments = 0`) و قالب هم فقط دو
- * لینک سادهی «قبلی/بعدی» داشت که هیچ‌وقت دیده نمی‌شد.
+ * لینک ساده «قبلی/بعدی» داشت که هیچ‌وقت دیده نمی‌شد.
  *
  * راه‌حل (بدون دست‌زدن به هسته و بدون هیچ تغییری در دیتابیس):
  *   ۱) صفحه‌بندی استاندارد خود وردپرس روی نمای فرانت روشن می‌شود
- *      (`page_comments` + `comments_per_page`)، پس همان مکانیزم آزمودهی هسته
+ *      (`page_comments` + `comments_per_page`)، پس همان مکانیزم آزموده هسته
  *      (cpage، comment-page-N، پیوندهای یکتا، شمارش) کار می‌کند.
  *   ۲) تعداد دیدگاه در هر صفحه از «تنظیمات قالب → کنترل رابط» می‌آید (پیش‌فرض ۲۰).
- *   ۳) ناوبری تازه: شمارهی صفحه‌ها با `aria-current`، «قدیمی‌تر/جدیدتر»، `rel`،
- *      شمارهی فارسی و یک خط خلاصه («نمایش دیدگاه‌های ۲۱ تا ۴۰ از ۱۲۳ — صفحهی ۲ از ۷»).
+ *   ۳) ناوبری تازه: شماره صفحه‌ها با `aria-current`، «قدیمی‌تر/جدیدتر»، `rel`،
+ *      شماره فارسی و یک خط خلاصه («نمایش دیدگاه‌های ۲۱ تا ۴۰ از ۱۲۳ — صفحه ۲ از ۷»).
  *   ۴) همه‌چیز با JS خاموش هم کار می‌کند؛ هیچ محتوایی حذف/بازنویسی نمی‌شود.
  *
  * چرا فیلتر `pre_option_*` و نه تغییر دیتابیس؟
- *   چون نوشتن در تنظیمات وردپرس بدون اجنازهی مدیر انجام نمی‌شود. این لایه فقط
+ *   چون نوشتن در تنظیمات وردپرس بدون اجنازه مدیر انجام نمی‌شود. این لایه فقط
  *   «مقدار خوانده‌شده» را در فرانت جایگزین می‌کند و در پیشخوان/آجاکس/REST کاری
- *   نمی‌کند، پس صفحهی «تنظیمات → گفتگو» همیشه مقدار واقعی دیتابیس را نشان می‌دهد.
+ *   نمی‌کند، پس صفحه «تنظیمات → گفتگو» همیشه مقدار واقعی دیتابیس را نشان می‌دهد.
  *
  * خاموش‌کردن کامل (بدون تغییر کد):
  *   add_filter( 'tara_comment_paging', '__return_false' );
@@ -65,7 +65,7 @@ if ( ! function_exists( 'tara_comments_per_page' ) ) {
 		static $busy = false;
 
 		/* گارد بازگشت: خواندن تنظیمات قالب خودش get_option صدا می‌زند و همین فیلتر
-		   را دوباره فعال می‌کند ⇒ در بازگشت باید مقدار امن بدهیم، نه حلقهی بی‌پایان.
+		   را دوباره فعال می‌کند ⇒ در بازگشت باید مقدار امن بدهیم، نه حلقه بی‌پایان.
 		   (عمدا کش مقدار نداریم تا فیلترها همیشه اثر کنند؛ خود ot_get_option کش است.) */
 		if ( $busy ) {
 			return 20;
@@ -109,7 +109,7 @@ if ( ! function_exists( 'tara_comment_paging_context' ) ) {
 }
 
 if ( ! function_exists( 'tara_comments_force_paging' ) ) {
-	/** فیلتر pre_option_page_comments: فقط در فرانت و فقط اگر گزینهی قالب روشن باشد. */
+	/** فیلتر pre_option_page_comments: فقط در فرانت و فقط اگر گزینه قالب روشن باشد. */
 	function tara_comments_force_paging( $pre ) {
 		if ( ! tara_comment_paging_context() || ! tara_comment_paging_on() ) {
 			return $pre;
@@ -134,7 +134,7 @@ if ( ! function_exists( 'tara_comments_stats' ) ) {
 	/**
 	 * آمار صفحه‌بندی دیدگاه‌های یک نوشته.
 	 *
-	 * @param int $post_id شناسهی نوشته (۰ = نوشتهی جاری).
+	 * @param int $post_id شناسه نوشته (۰ = نوشته جاری).
 	 * @return array total, per_page, pages, current, from, to
 	 */
 	function tara_comments_stats( $post_id = 0 ) {
@@ -176,7 +176,7 @@ if ( ! function_exists( 'tara_comments_stats' ) ) {
 }
 
 if ( ! function_exists( 'tara_comment_number' ) ) {
-	/** عدد فارسی با جداکنندهی هزارگان (مستقل از بقیهی لایه‌ها). */
+	/** عدد فارسی با جداکننده هزارگان (مستقل از بقیه لایه‌ها). */
 	function tara_comment_number( $number ) {
 		$number = max( 0, (int) $number );
 		if ( function_exists( 'tara_number_fa' ) ) {
@@ -196,7 +196,7 @@ if ( ! function_exists( 'tara_comment_number' ) ) {
 
 if ( ! function_exists( 'tara_comments_summary' ) ) {
 	/**
-	 * خط خلاصهی بالای ناوبری.
+	 * خط خلاصه بالای ناوبری.
 	 *
 	 * @param array $stats خروجی tara_comments_stats().
 	 * @return string متن ساده (بدون HTML).
@@ -209,7 +209,7 @@ if ( ! function_exists( 'tara_comments_summary' ) ) {
 			return tara_comment_number( $stats['total'] ) . ' دیدگاه';
 		}
 		return sprintf(
-			'نمایش دیدگاه‌های %s تا %s از %s — صفحهی %s از %s',
+			'نمایش دیدگاه‌های %s تا %s از %s — صفحه %s از %s',
 			tara_comment_number( $stats['from'] ),
 			tara_comment_number( $stats['to'] ),
 			tara_comment_number( $stats['total'] ),
@@ -220,7 +220,7 @@ if ( ! function_exists( 'tara_comments_summary' ) ) {
 }
 
 if ( ! function_exists( 'tara_comment_page_num' ) ) {
-	/** شمارهی صفحه با رقم فارسی، بدون جداکنندهی هزارگان (۱ … ۱۲). */
+	/** شماره صفحه با رقم فارسی، بدون جداکننده هزارگان (۱ … ۱۲). */
 	function tara_comment_page_num( $number ) {
 		$text = (string) max( 0, (int) $number );
 		if ( function_exists( 'tara_digits' ) ) {
@@ -255,12 +255,12 @@ if ( ! function_exists( 'tara_comment_pager_link' ) ) {
 		$link = preg_replace_callback(
 			'#<a class="page-numbers" href="([^"]*)">(\d+)</a>#',
 			function ( $m ) {
-				return '<a class="page-numbers" href="' . $m[1] . '" aria-label="صفحهی ' . tara_comment_page_num( $m[2] ) . '">' . tara_comment_page_num( $m[2] ) . '</a>';
+				return '<a class="page-numbers" href="' . $m[1] . '" aria-label="صفحه ' . tara_comment_page_num( $m[2] ) . '">' . tara_comment_page_num( $m[2] ) . '</a>';
 			},
 			$link
 		);
 
-		/* رقم فارسی برای متن آیتم‌هایی که الگوی بالا نگرفتند (مثلا span صفحهی جاری) */
+		/* رقم فارسی برای متن آیتم‌هایی که الگوی بالا نگرفتند (مثلا span صفحه جاری) */
 		$link = preg_replace_callback(
 			'#>([0-9]+)</(span|a)>#',
 			function ( $m ) {
@@ -278,7 +278,7 @@ if ( ! function_exists( 'tara_comments_pager' ) ) {
 	 * ناوبری صفحه‌بندی دیدگاه‌ها (بالا و پایین فهرست).
 	 *
 	 * @param array $args position (top|bottom) — فقط برای کلاس/داده‌ی ظاهری.
-	 * @return string HTML امن (همهی اجزا escape شده‌اند).
+	 * @return string HTML امن (همه اجزا escape شده‌اند).
 	 */
 	function tara_comments_pager( $args = array() ) {
 		$args = function_exists( 'wp_parse_args' )
@@ -329,7 +329,7 @@ if ( ! function_exists( 'tara_comments_heading' ) ) {
 	/**
 	 * سرتیتر فهرست دیدگاه‌ها («دیدگاه‌ها (۱۲۳)»).
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return string
 	 */
 	function tara_comments_heading( $post_id = 0 ) {

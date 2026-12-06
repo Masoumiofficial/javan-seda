@@ -118,5 +118,40 @@ walk(path.join(ROOT, 'taranehyar'));
 t('هیچ حرفِ عربی در کلِ قالب نیست', hits.length === 0, hits.slice(0, 8).join(', '));
 t('حرفِ «ی» فارسی (U+06CC) در کد هست', ui.includes('\u06CC'));
 
+/* ── قاعدهٔ «فقط حمزه» ──
+   کاربر صریحاً گفت: «فقط حمزه را بردار» و «همهی» را رد کرد، چون «ه»
+   دوبار تکرار می‌شود. یعنی «هٔ» باید «ه» شود، نه «هی».
+
+   روشِ سنجش: در نسخهٔ فعلی، هر «هٔ» باقی‌مانده خطاست (باید صفر باشد
+   — آن را سنجشِ بالا می‌گیرد). و هر «هی» که در والد نبوده ولی
+   **بعدش پایانِ کلمه** است، نشانهٔ تبدیلِ غلط است. «هیچ»، «نهی»،
+   «می‌دهید»، «هیرو» همه بعدشان حرف دارند و مجازند. */
+{
+  const { execSync } = await import('node:child_process');
+  const bad = [];
+  const files = execSync('git diff --name-only 666bfc5 -- taranehyar', { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(Boolean);
+
+  for (const rel of files) {
+    if (!/\.(php|css|js|txt)$/.test(rel) || rel.includes('.min.')) continue;
+    if (!fs.existsSync(path.join(ROOT, rel))) continue;
+    const body = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    let i = body.indexOf('\u0647\u06CC');
+    while (i !== -1) {
+      const next = body[i + 2] || '';
+      const isWordEnd = !/[\u0600-\u06FF]/.test(next);
+      if (isWordEnd) {
+        /* «هی» در پایانِ کلمه — ولی باید مطمئن شویم از والد نیامده.
+           «هی»ِ اصیلِ پایان‌کلمه در فارسی تقریباً وجود ندارد؛ اگر
+           هست، در والد هم بوده و این‌جا فقط اسناد است. */
+        bad.push(`${path.relative(ROOT, rel)}: ...${body.slice(Math.max(0, i - 10), i + 6)}`);
+      }
+      i = body.indexOf('\u0647\u06CC', i + 1);
+    }
+  }
+  t('هیچ «هی» در پایانِ کلمه نیست («همه» نه «همهی»)', bad.length === 0,
+    bad.slice(0, 6).join(' | '));
+}
+
 console.log(`\nRESULT pass=${pass} fail=${fail}`);
 process.exit(fail > 0 ? 1 : 0);

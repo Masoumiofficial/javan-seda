@@ -1,11 +1,11 @@
 @charset "UTF-8";
 /* ============================================================================
-   v3.4.3 — پوستهی صفحهی «تنظیمات قالب» (Option Tree)
+   v3.4.3 — پوسته صفحه «تنظیمات قالب» (Option Tree)
    ----------------------------------------------------------------------------
-   این فایل فقط روی سه صفحهی ادمین Option Tree لود می‌شود (enqueue:
+   این فایل فقط روی سه صفحه ادمین Option Tree لود می‌شود (enqueue:
    inc/ab-admin-ui.php ← قلاب ot_admin_styles_after ⇒ بعد از ot-admin.css، پس
    هیچ !important لازم نیست). هیچ خروجی سمت سایتی ندارد.
-   باز/بسته: «تنظیمات قالب ← کنترل رابط ← پوستهی مدر تنظیمات»
+   باز/بسته: «تنظیمات قالب ← کنترل رابط ← پوسته مدر تنظیمات»
              یا  define( 'TARA_ADMIN_UI', false );  در wp-config.php
    رنگ‌ها همان پالت قالب: آبی #185ADB، جوهری #111، سفید — بدون گرادینت.
    ========================================================================== */
@@ -194,7 +194,7 @@ body:not(.admin-bar) .wrap.settings-wrap .ui-tabs-nav {
   background: #fcfdff;
 }
 
-/* ------------------------------------------- بلوک راهنما و جداکنندهی بخش‌ها */
+/* ------------------------------------------- بلوک راهنما و جداکننده بخش‌ها */
 .inside > .format-settings.ab-guide-wrap {
   padding: 13px 16px;
   background: var(--abadm-blue-soft);
@@ -309,7 +309,7 @@ body:not(.admin-bar) .wrap.settings-wrap .ui-tabs-nav {
   letter-spacing: 0;
 }
 
-/* چک‌باکس‌ها (ستون‌های فوتر) — ردیفی، با فاصلهی ایمن (margin خود OT !important است) */
+/* چک‌باکس‌ها (ستون‌های فوتر) — ردیفی، با فاصله ایمن (margin خود OT !important است) */
 .format-settings .format-setting.type-checkbox p,
 .format-settings .format-setting.type-page-checkbox p {
   display: inline-block;

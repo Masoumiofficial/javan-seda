@@ -1,17 +1,17 @@
 <?php
 /**
- * ab-glass.php — بارگذار «لایهی شیشه‌ای» (نسخهی 3.3.0)
+ * ab-glass.php — بارگذار «لایه شیشه‌ای» (نسخه 3.3.0)
  * -----------------------------------------------------------------------------------------
  *  این فایل تنها کار خوداش این است که css/ab-glass.css را (که فقط پوسته و عمق بصری دارد)
- *  در صفحهی عمومی بارگذاری کند. هیچ کوئری، هیچ فیلتر روی the_content/template_include،
+ *  در صفحه عمومی بارگذاری کند. هیچ کوئری، هیچ فیلتر روی the_content/template_include،
  *  هیچ اسکریپت تازه و هیچ تغییر داده‌ای ندارد.
  *
- *  خاموشی کامل لایهی شیشه‌ای (همه‌چیز به ساختار و رنگ 3.2.4 برمی‌گردد):
+ *  خاموشی کامل لایه شیشه‌ای (همه‌چیز به ساختار و رنگ 3.2.4 برمی‌گردد):
  *      define( 'TARA_GLASS_UI', false );        // در wp-config.php
  *  خاموشی فقط blur (سطوح نیمه‌شفاف مات بدون تارکردگی — برای دستگاه‌های ضعیف‌تر):
  *      define( 'TARA_GLASS_BLUR', false );
  *
- *  اگر فایل css/ab-glass.css روی هاست نباشد، این فایل سکوت می‌کند (نه خطا، نه صفحهی سفید).
+ *  اگر فایل css/ab-glass.css روی هاست نباشد، این فایل سکوت می‌کند (نه خطا، نه صفحه سفید).
  *  همه‌چیز با PHP 5.6 سازگار است (بدون ??، بدون static closure، بدون fn()).
  */
 
@@ -28,7 +28,7 @@ if ( ! defined( 'TARA_GLASS_BLUR' ) ) {
 
 if ( ! function_exists( 'tara_glass_enabled' ) ) {
 	function tara_glass_enabled() {
-		/* v3.4.1 — «لایهی شیشهی‌ای» در تنظیمات قالب (کنترل رابط ← ab_glass_ui).
+		/* v3.4.1 — «لایه شیشه‌ای» در تنظیمات قالب (کنترل رابط ← ab_glass_ui).
 		   define() در wp-config.php همچنان برنده است؛ اگر inc/ab-controls.php نصب
 		   نباشد هم رفتار قبلی دست‌نخورده می‌ماند. */
 		if ( function_exists( 'tara_ui_on' ) && ! tara_ui_on( 'ab_glass_ui', true, 'TARA_GLASS_UI' ) ) {
@@ -38,7 +38,7 @@ if ( ! function_exists( 'tara_glass_enabled' ) ) {
 			return false;
 		}
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
-			return false; /* پیشخوان مدیریت به لایهی ظاهری قالب کار ندارد */
+			return false; /* پیشخوان مدیریت به لایه ظاهری قالب کار ندارد */
 		}
 		return true;
 	}
@@ -64,10 +64,10 @@ if ( ! function_exists( 'tara_glass_enqueue' ) ) {
 			$ver = ( function_exists( 'wp_get_theme' ) ) ? wp_get_theme()->get( 'Version' ) : false;
 		}
 		/**
-		 * اولویت ۲۰ ⇒ بعد از استایل خود قالب در cascade می‌نشیند؛ پس لایهی شیشه
+		 * اولویت ۲۰ ⇒ بعد از استایل خود قالب در cascade می‌نشیند؛ پس لایه شیشه
 		 * بدون !important بر قواعد قبلی می‌برد و حذفش هم بی‌خطر است.
 		 */
-		/* v3.8.3 — نسخهی فشرده اگر تازه باشد */
+		/* v3.8.3 — نسخه فشرده اگر تازه باشد */
 		$rel = function_exists( 'tara_css_rel' ) ? tara_css_rel( '/css/ab-glass.css' ) : '/css/ab-glass.css';
 		wp_enqueue_style( 'tara-glass', trailingslashit( get_template_directory_uri() ) . ltrim( $rel, '/' ), array(), $ver );
 		if ( ( defined( 'TARA_GLASS_BLUR' ) && false === TARA_GLASS_BLUR ) && function_exists( 'wp_add_inline_style' ) ) {

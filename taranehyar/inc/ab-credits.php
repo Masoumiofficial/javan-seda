@@ -1,10 +1,10 @@
 <?php
 /**
- * v3.2.1 — «شناسنامهی آهنگ» (مانند ahaang.com)
+ * v3.2.1 — «شناسنامه آهنگ» (مانند ahaang.com)
  * ---------------------------------------------------------------------------
  * ردیف‌های: خواننده · آهنگساز · ترانه‌سرا · تنظیم · میکس و مستر · تولید
  *
- * • مقدارها از فیلدهای ACF خوانده می‌شوند؛ اگر افزونهی ACF نباشد، فایل
+ * • مقدارها از فیلدهای ACF خوانده می‌شوند؛ اگر افزونه ACF نباشد، فایل
  *   inc/acf-compat.php همان کلیدها را از post_meta می‌خواند، پس هر دو حالت کار می‌کند.
  * • برای هر ردیف یک «مربوط‌شدن نام» به تاکسونومی هنرمند (tara_artist_tax(): artist یا singer) انجام می‌شود: اگر نام با
  *   یک ترم خواننده یکی باشد، لینک آرشیو همان خواننده ساخته می‌شود؛ اگر نباشد
@@ -17,7 +17,7 @@
  *
  * خاموش‌کردن (هرکدام یک خط، همه برگشت‌پذیر):
  *   define( 'TARA_CREDITS', false );        → کل لایه (باکس + metabox)
- *   تنظیمات قالب → «صفحه دانلود آهنگ» → «شناسنامهی آهنگ» → خاموش
+ *   تنظیمات قالب → «صفحه دانلود آهنگ» → «شناسنامه آهنگ» → خاموش
  *   حذف همین فایل                                 → بازگشت کامل، بدون خطا
  *
  * این فایل هیچ فیلتری روی the_content یا template_include اضافه نمی‌کند و
@@ -35,7 +35,7 @@ if ( ! defined( 'TARA_CREDITS_METABOX' ) ) {
 	define( 'TARA_CREDITS_METABOX', true );
 }
 if ( ! defined( 'TARA_CREDITS_TAX' ) ) {
-	/* v3.4.7 — نامک فعال از لایهی «هنرمند» خوانده می‌شود (artist یا singer)؛ اگر لایه نبود مثل قبل. */
+	/* v3.4.7 — نامک فعال از لایه «هنرمند» خوانده می‌شود (artist یا singer)؛ اگر لایه نبود مثل قبل. */
 	define( 'TARA_CREDITS_TAX', function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'singer' ); /* فقط خوانده می‌شود؛ ثبت/تغییر نمی‌کند */
 }
 
@@ -101,7 +101,7 @@ if ( ! function_exists( 'tara_credits_title' ) ) {
 	function tara_credits_title() {
 		$title = trim( (string) tara_credits_option( 'credits_title', '' ) );
 		if ( '' === $title ) {
-			$title = 'شناسنامهی آهنگ';
+			$title = 'شناسنامه آهنگ';
 		}
 		return $title;
 	}
@@ -207,7 +207,7 @@ if ( ! function_exists( 'tara_credit_url' ) ) {
 
 if ( ! function_exists( 'tara_credit_names' ) ) {
 	/**
-	 * یک رشته مثل «آصف آریا / معین حبیبی» → آرایهی نام‌ها.
+	 * یک رشته مثل «آصف آریا / معین حبیبی» → آرایه نام‌ها.
 	 * « و » فقط وقتی جداکننده حساب می‌شود که هر دو طرف نام هر دو ترم خواننده باشد،
 	 * تا اسم‌هایی که خودشان «و» دارند خراب نشوند.
 	 */
@@ -262,7 +262,7 @@ if ( ! function_exists( 'tara_credit_singer' ) ) {
 		return $value;
 	}
 }
-/* 3.4.8 — نام تازه با همان رفتار؛ خوانندهی آهنگ «خواننده» برچسب می‌گیرد، نه «هنرمند»،
+/* 3.4.8 — نام تازه با همان رفتار؛ خواننده آهنگ «خواننده» برچسب می‌گیرد، نه «هنرمند»،
    چون نقش فرد در این آهنگ است (برای تغییرش: فیلتر tara_credit_singer_label) */
 if ( ! function_exists( 'tara_credit_artist' ) ) {
 	function tara_credit_artist( $post_id = 0 ) {
@@ -271,7 +271,7 @@ if ( ! function_exists( 'tara_credit_artist' ) ) {
 }
 
 /* ==========================================================================
-   ۵) باکس «شناسنامهی آهنگ»
+   ۵) باکس «شناسنامه آهنگ»
    ========================================================================== */
 if ( ! function_exists( 'tara_credits_box' ) ) {
 	/**
@@ -327,7 +327,7 @@ if ( ! function_exists( 'tara_credits_box' ) ) {
 			if ( ! $cells ) {
 				continue;
 			}
-			/* یک «چیپ»: آیکن + برچسب + مقدار — همه در یک خط (نسخهی 3.2.3: چیدمان افقی) */
+			/* یک «چیپ»: آیکن + برچسب + مقدار — همه در یک خط (نسخه 3.2.3: چیدمان افقی) */
 			$html .= '<span class="ab-credit">'
 				. '<i class="' . esc_attr( $row['icon'] ) . '" aria-hidden="true"></i>'
 				. '<b class="ab-credit__k">' . esc_html( $row['label'] ) . '</b>'
@@ -352,13 +352,13 @@ if ( ! function_exists( 'tara_credits_box' ) ) {
 }
 
 /* ==========================================================================
-   ۷) دادهی ساختاریافته (JSON-LD) — MusicRecording + MusicComposition + WebPage
+   ۷) داده ساختاریافته (JSON-LD) — MusicRecording + MusicComposition + WebPage
    --------------------------------------------------------------------------
    چرا این‌جا؟ چون «شناسنامه» همان منبع حقیقت نام‌هاست. در 3.2.1 دیتای schema
    داخل بلوک «متن ترانه»ی single.php نشسته بود و سه اشکال داشت:
-     ۱) اگر music_text خالی بود، هیچ دادهی ساختاریافته‌ای چاپ نمی‌شد (بیشتر نوشته‌ها!)
-     ۲) «lyricist» با نام خواننده پر می‌شد (دادهی غلط برای گوگل)
-     ۳) اگر آرشیو خواننده نبود، url خواننده به خود صفحهی آهنگ اشاره می‌کرد
+     ۱) اگر music_text خالی بود، هیچ داده ساختاریافته‌ای چاپ نمی‌شد (بیشتر نوشته‌ها!)
+     ۲) «lyricist» با نام خواننده پر می‌شد (داده غلط برای گوگل)
+     ۳) اگر آرشیو خواننده نبود، url خواننده به خود صفحه آهنگ اشاره می‌کرد
    این نسخه هر سه را درست می‌کند و duration / image / producer / keywords را هم می‌دهد.
    خاموشی:  define( 'TARA_MUSIC_SCHEMA', false );
    ========================================================================== */
@@ -367,7 +367,7 @@ if ( ! defined( 'TARA_MUSIC_SCHEMA' ) ) {
 }
 
 if ( ! function_exists( 'tara_credit_person_list' ) ) {
-	/** «آصف آریا / معین حبیبی» → آرایهی Person؛ url فقط وقتی آرشیو همان نام وجود دارد */
+	/** «آصف آریا / معین حبیبی» → آرایه Person؛ url فقط وقتی آرشیو همان نام وجود دارد */
 	function tara_credit_person_list( $value, $type = 'Person' ) {
 		$names = tara_credit_names( $value );
 		if ( ! $names ) {
@@ -441,7 +441,7 @@ if ( ! function_exists( 'tara_credit_iso_duration' ) ) {
 			}
 		}
 		if ( $sec < 1 || $sec > 36000 ) {
-			return ''; /* نامعتبر/غیرمنطقی ⇒ هیچ durationی در schema نمی‌آید، نه دادهی غلط */
+			return ''; /* نامعتبر/غیرمنطقی ⇒ هیچ durationی در schema نمی‌آید، نه داده غلط */
 		}
 		$h = (int) floor( $sec / 3600 );
 		$i = (int) floor( ( $sec % 3600 ) / 60 );
@@ -467,7 +467,7 @@ if ( ! function_exists( 'tara_music_schema' ) ) {
 	/**
 	 * @param int  $post_id
 	 * @param bool $echo
-	 * @return string تگ <script> یا رشتهی خالی
+	 * @return string تگ <script> یا رشته خالی
 	 */
 	function tara_music_schema( $post_id = 0, $echo = true ) {
 		static $built = array();
@@ -628,7 +628,7 @@ if ( ! function_exists( 'tara_music_schema' ) ) {
 		if ( '' !== $title ) {
 			array_unshift( $keys, $title );
 		}
-		/* اگر افزونهی سئو فعال باشد، گرهی WebSite را او می‌سازد؛ دوتا نسازیم */
+		/* اگر افزونه سئو فعال باشد، گره WebSite را او می‌سازد؛ دوتا نسازیم */
 		$standalone = ! ( function_exists( 'tara_seo_has_plugin' ) && '' !== tara_seo_has_plugin() );
 
 		$web = array(
@@ -716,7 +716,7 @@ if ( ! function_exists( 'tara_credits_types' ) ) {
 if ( ! function_exists( 'tara_credits_metabox_html' ) ) {
 	function tara_credits_metabox_html( $post ) {
 		wp_nonce_field( 'tara_credits_save', 'tara_credits_nonce' );
-		echo '<p class="ab-cred-note" style="margin:0 0 10px;color:#646970">اگر افزونهی ACF فیلدی با همین کلیدها دارد، همان را پر کنید و این کادر را با <code>define( \'TARA_CREDITS_METABOX\', false )</code> بردارید. برای چند نفر با « / » جدا کنید.</p>';
+		echo '<p class="ab-cred-note" style="margin:0 0 10px;color:#646970">اگر افزونه ACF فیلدی با همین کلیدها دارد، همان را پر کنید و این کادر را با <code>define( \'TARA_CREDITS_METABOX\', false )</code> بردارید. برای چند نفر با « / » جدا کنید.</p>';
 		echo '<table class="form-table" style="clear:both"><tbody>';
 		foreach ( tara_credits_fields() as $key => $cfg ) {
 			$value = tara_credit_value( $key, $post->ID );
@@ -737,7 +737,7 @@ if ( ! function_exists( 'tara_credits_metabox' ) ) {
 			return;
 		}
 		foreach ( $types as $type ) {
-			add_meta_box( 'ab_credits_box', 'شناسنامهی آهنگ (تهیه‌کنندگان)', 'tara_credits_metabox_html', $type, 'normal', 'low' );
+			add_meta_box( 'ab_credits_box', 'شناسنامه آهنگ (تهیه‌کنندگان)', 'tara_credits_metabox_html', $type, 'normal', 'low' );
 		}
 	}
 }
@@ -782,20 +782,20 @@ if ( function_exists( 'tara_music_schema_head' ) ) {
 }
 
 /* ==========================================================================
-   ۸) «صفحهی شخص» — اتصال نقش‌های گوناگون یک نفر (v3.7.3)
+   ۸) «صفحه شخص» — اتصال نقش‌های گوناگون یک نفر (v3.7.3)
    --------------------------------------------------------------------------
    مسئله: کسی که هم ترانه‌سراست و هم تنظیم‌کننده، دو آرشیو جدا می‌گیرد
    (/songwriter/نام/ و /arranger/نام/). گوگل این دو را «دو موجودیت» می‌بیند.
 
    چرا ادغام/ریدایرکت نمی‌کنیم؟ چون محتوای دو صفحه یکی نیست: در یکی آهنگ‌هایی
    است که در آن نقش بوده و در دیگری آهنگ‌های نقش دیگر. ریدایرکت ۳۰۱ یعنی
-   حذف یک دستهی واقعی از فهرست آهنگ‌ها و شکستن لینک‌های ورودی.
+   حذف یک دسته واقعی از فهرست آهنگ‌ها و شکستن لینک‌های ورودی.
 
    راه‌حل (همان کاری که سایت‌های مرجع موسیقی می‌کنند):
      ۱) هر آرشیو نقش، محتوای یکتای خودش را دارد و self-canonical می‌ماند.
-     ۲) در بالای هر آرشیو، «کارت شخص» می‌آید: همهی نقش‌ها + لینک صفحهی هنرمند
+     ۲) در بالای هر آرشیو، «کارت شخص» می‌آید: همه نقش‌ها + لینک صفحه هنرمند
         با rel="me" ⇒ گوگل می‌فهمد این URLها یک موجودیت‌اند.
-     ۳) داده‌ساختاریافتهی Person با sameAs همهی همان URLها ⇒ ادغام موجودیت
+     ۳) داده‌ساختاریافته Person با sameAs همه همان URLها ⇒ ادغام موجودیت
         بدون از دست دادن صفحه.
      ۴) صفحات مرتب‌شده (?sort_…) هنوز noindex هستند (محتوای تکراری واقعی).
    ========================================================================== */
@@ -815,7 +815,7 @@ if ( ! function_exists( 'tara_person_role_taxes' ) ) {
 
 if ( ! function_exists( 'tara_person_roles' ) ) {
 	/**
-	 * همهی نقش‌های همین نام (بر پایهی نامک) + صفحهی هنرمند.
+	 * همه نقش‌های همین نام (بر پایه نامک) + صفحه هنرمند.
 	 *
 	 * @param WP_Term $term ترم جاری.
 	 * @return array فهرست [ 'label', 'tax', 'url', 'count', 'current' ]
@@ -854,7 +854,7 @@ if ( ! function_exists( 'tara_person_roles' ) ) {
 					$url = get_term_link( $artist );
 					if ( ! is_wp_error( $url ) ) {
 						$out[] = array(
-							'label'   => 'صفحهی هنرمند',
+							'label'   => 'صفحه هنرمند',
 							'tax'     => $artist_tax,
 							'url'     => $url,
 							'count'   => (int) $artist->count,
@@ -899,7 +899,7 @@ if ( ! function_exists( 'tara_person_card' ) ) {
 		}
 		$html .= '</ul></div></section>';
 
-		/* داده‌ساختاریافته: یک Person با sameAs همهی نقش‌ها */
+		/* داده‌ساختاریافته: یک Person با sameAs همه نقش‌ها */
 		$same = array();
 		foreach ( $roles as $role ) {
 			$same[] = $role['url'];
@@ -924,7 +924,7 @@ if ( ! function_exists( 'tara_person_card' ) ) {
 }
 
 if ( ! function_exists( 'tara_person_title_parts' ) ) {
-	/** عنوان صفحهی نقش: «حامد برادران — ترانه‌سرا» (تفکیک سه آرشیو در نتایج گوگل) */
+	/** عنوان صفحه نقش: «حامد برادران — ترانه‌سرا» (تفکیک سه آرشیو در نتایج گوگل) */
 	function tara_person_title_parts( $parts ) {
 		if ( ! is_tax( array_keys( tara_person_role_taxes() ) ) ) {
 			return $parts;

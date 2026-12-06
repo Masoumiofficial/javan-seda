@@ -1,21 +1,21 @@
 <?php
 /**
- * inc/tara-critical.php — «لایهی تضمینی» ظاهر و جست‌وجوی زنده (v3.7.6)
+ * inc/tara-critical.php — «لایه تضمینی» ظاهر و جست‌وجوی زنده (v3.7.6)
  * ==========================================================================
  * چرا این فایل؟ در سایت کاربر، فایل‌های `css/tara-ui.css` و `js/tara-player.js`
  * به صفحه نمی‌رسیدند (کش/ترکیب/فیلتر دارایی‌ها) و در نتیجه: کادر جست‌وجو بد
  * دیده می‌شد، شناسنامه همان کادر سفید قبلی بود، چیپ‌های ژانر/حال‌وهوا استایل
- * نداشتند، مود شب ظاهر صفحه را عوض نمی‌کرد و پلیر کار نمی‌کرد. در همهی این‌ها
+ * نداشتند، مود شب ظاهر صفحه را عوض نمی‌کرد و پلیر کار نمی‌کرد. در همه این‌ها
  * فقط کد **درون‌خطی** اثر می‌گذاشت.
  *
  * این فایل سه کار می‌کند:
  *   ۱) یک بلوک CSS کوچک و ضروری را در `wp_head` چاپ می‌کند (همیشه اثر دارد).
  *   ۲) اگر فایل‌های CSS/JS قالب چاپ نشده باشند، خودش تگ <link>/<script> را
  *      مستقیم می‌نویسد (بدون تکرار اگر قبلا چاپ شده باشند).
- *   ۳) جست‌وجوی زندهی AJAX را (بدون نیاز به افزونه) راه می‌اندازد؛ اگر افزونهی
+ *   ۳) جست‌وجوی زنده AJAX را (بدون نیاز به افزونه) راه می‌اندازد؛ اگر افزونه
  *      SearchWP فعال باشد، دست به کارش نمی‌شود.
  *
- * همهی این‌ها فقط در بخش عمومی سایت اجرا می‌شوند.
+ * همه این‌ها فقط در بخش عمومی سایت اجرا می‌شوند.
  *
  * @package Taranehyar
  */
@@ -53,8 +53,8 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 
 		/* ---------- کادر جست‌وجوی سربرگ + نتایج زنده ---------- */
 		/* v3.7.7 — کادر جست‌وجو: ساده‌تر و «خاص‌تر»، و هم‌رنگ با مود روشن/تاریک.
-		   قبلا کادر سفید ثابت با دکمهی بنفش تمام‌قد بود؛ در مود شب سفید
-		   می‌ماند و با سربرگ تیره تضاد داشت. حالا یک کپسول نرم است با دکمهی
+		   قبلا کادر سفید ثابت با دکمه بنفش تمام‌قد بود؛ در مود شب سفید
+		   می‌ماند و با سربرگ تیره تضاد داشت. حالا یک کپسول نرم است با دکمه
 		   دایره‌ای کوچک و حالت‌های رنگ جدا برای روز و شب. */
 		#searches { position: relative !important; display: flex !important; align-items: center;
 			gap: 2px; width: 224px; height: 36px; margin: 3px 12px 0 0; padding: 0 3px 0 0;
@@ -76,7 +76,7 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			background: linear-gradient(135deg, #4c1d95, #6d28d9) !important; color: #fff !important;
 			font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px -6px rgba(76, 29, 149, .9); }
 		#searches button:hover { background: #4c1d95 !important; }
-		/* مود شب: شیشهی نیمه‌شفاف روی سربرگ تیره */
+		/* مود شب: شیشه نیمه‌شفاف روی سربرگ تیره */
 		body.night #searches, html[data-tara-night="1"] #searches {
 			border-color: rgba(255, 255, 255, .14) !important;
 			background: rgba(255, 255, 255, .07) !important;
@@ -124,7 +124,7 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		#tara-search-results .tara-sr__a { display: block; font-size: 11px; color: #7a7790; }
 		#tara-search-results .tara-sr__row > span:last-child { min-width: 0; }
 		#tara-search-results .tara-sr__empty { padding: 12px; font-size: 12px; color: #56536b; }
-		/* v3.16.0 — برچسب نوع اثر و دکمهی تلاش دوباره در حالت خطا */
+		/* v3.16.0 — برچسب نوع اثر و دکمه تلاش دوباره در حالت خطا */
 		#tara-search-results .tara-sr__type { display: inline-block; margin-top: 3px; padding: 1px 8px;
 			border-radius: 999px; background: #eef3ff; color: #195adb; font-size: 10.5px; font-weight: 700; }
 		body.night #tara-search-results .tara-sr__type,
@@ -145,7 +145,7 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		html[data-tara-night="1"] #tara-search-results .tara-sr__empty { color: #b9b6cd; }
 
 		/* v3.8.3 — اسکلت لودینگ: تا رسیدن پاسخ، ردیف‌های خاکستری متحرک
-		   با همان ارتفاع نتیجهی واقعی، تا کادر نپرد و کاربر بداند چیزی در راه است.
+		   با همان ارتفاع نتیجه واقعی، تا کادر نپرد و کاربر بداند چیزی در راه است.
 		   با prefers-reduced-motion انیمیشن خاموش می‌شود. */
 		#tara-search-results .tara-sr__row.is-skeleton { pointer-events: none; }
 		#tara-search-results .tara-sr__sk-lines { display: grid; gap: 7px; flex: 1 1 auto; }
@@ -163,7 +163,7 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			#tara-search-results .tara-sr__sk { animation: none !important; }
 		}
 
-		/* ---------- شناسنامهی آهنگ: بدون کادر سفید ---------- */
+		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
 		.ab-credits.ab-credits { border: 0 !important; border-radius: 0 !important;
 			background: transparent !important; box-shadow: none !important; padding: 0 !important; }
 		.ab-credits.ab-credits .ab-credit { background: transparent !important; }
@@ -188,7 +188,7 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 			gap: 5px; height: auto; line-height: 1.9; margin: 0 0 0 16px; font-size: 12px; }
 		header .tarlanweb_post_ft i { font-size: 14px; color: #6d28d9; }
 
-		/* ---------- دکمهی «بالا» ---------- */
+		/* ---------- دکمه «بالا» ---------- */
 		.top_page { display: flex !important; align-items: center; justify-content: center;
 			opacity: 0; visibility: hidden; transform: translateY(6px);
 			transition: opacity .2s ease, transform .2s ease, visibility .2s; }
@@ -211,7 +211,7 @@ if ( ! function_exists( 'tara_assets_guard_css' ) ) {
 			return;
 		}
 
-		/* v3.7.8 — همان فهرست وابسته‌به‌صفحهی `tara_asset_styles()` تا نگهبان با
+		/* v3.7.8 — همان فهرست وابسته‌به‌صفحه `tara_asset_styles()` تا نگهبان با
 		   enqueue هم‌گام بماند؛ وگرنه CSSهایی که عمدا بار نمی‌شوند، همین‌جا
 		   دوباره چاپ می‌شدند و بهینه‌سازی بی‌اثر می‌ماند. */
 		$css = function_exists( 'tara_asset_styles' )
@@ -255,7 +255,7 @@ if ( ! function_exists( 'tara_assets_guard_js' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۳) جست‌وجوی زندهی AJAX (بدون افزونه)
+ * ۳) جست‌وجوی زنده AJAX (بدون افزونه)
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_ajax_search' ) ) {
 	/**
@@ -266,7 +266,7 @@ if ( ! function_exists( 'tara_ajax_search' ) ) {
 		   پیش از این آرگومان سوم `false` بود: nonce نامعتبر فقط «هشدار» می‌داد و
 		   درخواست ادامه می‌یافت. حالا درخواست بدون nonce معتبر با خطای 403 و
 		   پیام JSON رد می‌شود. این endpoint فقط‌خواندنی است، ولی پرهزینه است
-		   (کوئری جست‌وجو) و باید مثل بقیهی endpointها محافظت شود. */
+		   (کوئری جست‌وجو) و باید مثل بقیه endpointها محافظت شود. */
 		if ( ! check_ajax_referer( 'tara_search', 'nonce', false ) ) {
 			wp_send_json_error( array( 'message' => 'نشست شما منقضی شده است؛ صفحه را دوباره بارگذاری کنید.' ), 403 );
 		}
@@ -274,7 +274,7 @@ if ( ! function_exists( 'tara_ajax_search' ) ) {
 		$term = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
 		$term = trim( $term );
 
-		/* سقف طول: کوئری‌های بسیار بلند فقط هزینهی سرور دارند */
+		/* سقف طول: کوئری‌های بسیار بلند فقط هزینه سرور دارند */
 		if ( function_exists( 'mb_substr' ) ) {
 			$term = mb_substr( $term, 0, 80, 'UTF-8' );
 		} else {
@@ -348,7 +348,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 	/**
 	 * اسکریپت درون‌خطی جست‌وجوی زنده.
 	 *
-	 * اگر افزونهی SearchWP Live Ajax Search فعال باشد (window.SearchWP)، این
+	 * اگر افزونه SearchWP Live Ajax Search فعال باشد (window.SearchWP)، این
 	 * اسکریپت هیچ کاری نمی‌کند تا دو دراپ‌داون هم‌زمان باز نشود.
 	 */
 	function tara_search_inline_js() {
@@ -435,7 +435,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 				positionFrame = window.requestAnimationFrame(function () {
 					positionFrame = 0;
 					if (!box.classList.contains('is-open') || !box.getClientRects().length) { return; }
-					/* ابتدا هم‌تراز با لبهی چپ فرم؛ سپس در هر دو سمت داخل صفحه. */
+					/* ابتدا هم‌تراز با لبه چپ فرم؛ سپس در هر دو سمت داخل صفحه. */
 					box.style.left = '0px';
 					var rect = box.getBoundingClientRect();
 					var width = document.documentElement.clientWidth;
@@ -466,7 +466,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 				}
 			}
 
-			/* v3.8.3 — «محمولهی» تازه: تا پاسخ برسد، سه ردیف اسکلت با
+			/* v3.8.3 — «محموله» تازه: تا پاسخ برسد، سه ردیف اسکلت با
 			   ارتفاع ثابت نشان داده می‌شود تا کادر ناگهان نپرد. */
 			function skeleton() {
 				box.innerHTML = '<div class="tara-sr__head">در حال جست‌وجو…</div>'
@@ -514,7 +514,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 				if (retry) {
 					retry.addEventListener('click', function (ev) {
 						/* دکمه با رندر اسکلت از DOM جدا می‌شود؛ بدون
-						   توقف انتشار، شنوندهی کلیک document آن را «بیرون از
+						   توقف انتشار، شنونده کلیک document آن را «بیرون از
 						   کادر» می‌بیند و پنجره را می‌بندد. */
 						ev.stopPropagation();
 						delete cache[q];
@@ -545,7 +545,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 						+ '</span></a>';
 				}
 				if (data && data.more) {
-					html += '<a class="tara-sr__row tara-sr__row--more" role="option" aria-selected="false" href="' + esc(data.more) + '"><span class="tara-sr__t">همهی نتایج</span></a>';
+					html += '<a class="tara-sr__row tara-sr__row--more" role="option" aria-selected="false" href="' + esc(data.more) + '"><span class="tara-sr__t">همه نتایج</span></a>';
 				}
 				box.innerHTML = html;
 				box.classList.add('is-open');
@@ -575,7 +575,7 @@ if ( ! function_exists( 'tara_search_inline_js' ) ) {
 					try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
 					if (xhr.status !== 200 || !payload) {
 						/* v3.16.0 — پیش از این خطا بی‌صدا پنجره را می‌بست و کاربر فکر
-						   می‌کرد جست‌وجو «چیزی پیدا نکرد». حالا پیام + دکمهی تلاش. */
+						   می‌کرد جست‌وجو «چیزی پیدا نکرد». حالا پیام + دکمه تلاش. */
 						renderError(q);
 						return;
 					}

@@ -1,12 +1,12 @@
 <?php
 /**
- * ترانه یار — لایهی «دیده‌شدن» (SEO بدون افزونه) — نسخهی 3.1.4
+ * ترانه یار — لایه «دیده‌شدن» (SEO بدون افزونه) — نسخه 3.1.4
  * =============================================================================
  * از آنالیز (docs/AUDIT_2026-10.md) — سه سوراخ بزرگ:
  *   ۱) هیچ meta description در کل قالب چاپ نمی‌شود؛
  *   ۲) هیچ og:/twitter: نیست ⇒ اشتراک در تلگرام/اینستا بدون تصویر و توضیح می‌افتد
  *      (درحالی‌که منبع اصلی ترافیک سایت‌های موزیک، تلگرام است)؛
- *   ۳) sitemap در robots.txt به ۴۰۴ می‌رود و `/page/N/` کپی صفحهی اول است ⇒ محتوای
+ *   ۳) sitemap در robots.txt به ۴۰۴ می‌رود و `/page/N/` کپی صفحه اول است ⇒ محتوای
  *      تکراری this‌ایندکس‌شونده.
  * این لایه ۱ و ۲ را کامل و ۳ را «با noindex» بی‌خطر می‌کند (رفع ساختاری ۳ در home.php انجام شده).
  *
@@ -16,15 +16,15 @@
  *   • og:audio / og:audio:secure_url وقتی فیلد music128 پر است (پیش‌نمایش قابل‌پخش در شبکه‌ها)
  *   • article:published_time / og:updated_time (تازگی = سیگنال رتبه برای آهنگ‌های تازه)
  *   • JSON-LD BreadcrumbList (فایل inc/breadcrumbs.php فقط HTML می‌ساخت؛ ساختار داده نداشت)
- *   • «صفحهی N» به title صفحات صفحه‌بندی‌شده اضافه می‌شود (عنوان یکتا = رفع تکرار)
- *   • wp_robots: noindex+follow برای ۱) صفحهی اول صفحه‌بندی‌شده ۲) آرشیو تگ با کم از ۲ نوشته
+ *   • «صفحه N» به title صفحات صفحه‌بندی‌شده اضافه می‌شود (عنوان یکتا = رفع تکرار)
+ *   • wp_robots: noindex+follow برای ۱) صفحه اول صفحه‌بندی‌شده ۲) آرشیو تگ با کم از ۲ نوشته
  *     ۳) آرشیو نویسنده ۴) جست‌وجو. هیچ‌جا follow بسته نمی‌شود، پس اعتبار لینک نمی‌سوزد.
  *
  * چه نمی‌کند؟ (عمدا)
- *   • هیچ افزونه‌ای را جایگزین «نقشهی سایت» نمی‌کند؛ sitemap را وردپرس/افزونه می‌سازد
+ *   • هیچ افزونه‌ای را جایگزین «نقشه سایت» نمی‌کند؛ sitemap را وردپرس/افزونه می‌سازد
  *     (راهنمای اصلاح در AUDIT). فقط اگر canonical نبود، آن را اضافه می‌کند.
  *   • هیچ فیلتری روی the_content / template_include ندارد (قواعد پروژه).
- *   • title موجود را بازنویسی نمی‌کند (الان عنوان‌ها قابل قبول‌اند)؛ فقط بخش «صفحهی N».
+ *   • title موجود را بازنویسی نمی‌کند (الان عنوان‌ها قابل قبول‌اند)؛ فقط بخش «صفحه N».
  *
  * خاموش‌کردن:  define( 'TARA_SEO', false );
  * ریز:         TARA_SEO_DESC (طول توضیح) · TARA_SEO_OG · TARA_SEO_ROBOTS
@@ -56,9 +56,9 @@ if ( ! defined( 'TARA_SEO_IMAGE' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۲-الف) آیا افزونهی سئو فعال است؟ (AIO / Yoast / Rank Math / SEOPress)
+ * ۲-الف) آیا افزونه سئو فعال است؟ (AIO / Yoast / Rank Math / SEOPress)
  *      اگر بله، لایه از چاپ meta/OG/canonical/BreadcrumbList دست می‌کشد تا
- *      تکراری نشود؛ فقط داده ساختاریافتهی موسیقی (که افزونه‌ها نمی‌سازند) می‌ماند.
+ *      تکراری نشود؛ فقط داده ساختاریافته موسیقی (که افزونه‌ها نمی‌سازند) می‌ماند.
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_seo_has_plugin' ) ) {
 	function tara_seo_has_plugin() {
@@ -169,7 +169,7 @@ if ( ! function_exists( 'tara_seo_description' ) ) {
 			list( $artist, $song ) = tara_seo_song_labels( $post_id );
 			$txt = preg_replace( '/\s+/u', ' ', wp_strip_all_tags( str_replace( '&nbsp;', ' ', $txt ) ) );
 			$txt = trim( $txt );
-			/* اگر متن کوتاه/بی‌فایده بود، جملهی استاندارد خود قالب را بساز */
+			/* اگر متن کوتاه/بی‌فایده بود، جمله استاندارد خود قالب را بساز */
 			if ( mb_strlen( $txt, 'UTF-8' ) < 40 && '' !== $song ) {
 				$txt = 'دانلود آهنگ ' . $song . ( '' !== $artist ? ' از ' . $artist : '' ) . ' با کیفیت ۱۲۸ و ۳۲۰ + متن ترانه و پخش آنلاین';
 			}
@@ -185,7 +185,7 @@ if ( ! function_exists( 'tara_seo_description' ) ) {
 		} elseif ( is_tax( 'tara_genre' ) || is_tax( 'tara_mood' ) ) {
 			/* v3.9.0 — ژانر و حال‌وهوا تا امروز هیچ meta description نداشتند
 			   (فقط دسته/برچسب و هنرمند پوشش داده شده بود). این‌جا یک توضیح
-			   یکتا از دادهی واقعی همان ترم ساخته می‌شود. */
+			   یکتا از داده واقعی همان ترم ساخته می‌شود. */
 			$term = get_queried_object();
 			$d    = $term ? (string) $term->description : '';
 			$d    = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $d ) ) );
@@ -199,7 +199,7 @@ if ( ! function_exists( 'tara_seo_description' ) ) {
 		} elseif ( is_tax( tara_artist_tax() ) ) {
 			$term = get_queried_object();
 			$n    = ( isset( $GLOBALS['wp_query']->found_posts ) ) ? (int) $GLOBALS['wp_query']->found_posts : 0;
-			$txt  = 'صفحهی اختصاصی ' . ( $term ? $term->name : 'هنرمند' ) . ' — دانلود ' . $n . ' آهنگ و موزیک‌ویدیو، متن ترانه و شبکه‌های اجتماعی';
+			$txt  = 'صفحه اختصاصی ' . ( $term ? $term->name : 'هنرمند' ) . ' — دانلود ' . $n . ' آهنگ و موزیک‌ویدیو، متن ترانه و شبکه‌های اجتماعی';
 		} elseif ( is_search() ) {
 			$txt = 'نتایج جست‌وجو برای «' . get_search_query() . '» در ' . get_bloginfo( 'name' );
 		} elseif ( is_home() || is_front_page() ) {
@@ -235,7 +235,7 @@ if ( ! function_exists( 'tara_seo_head' ) ) {
 		if ( ! tara_seo_active() ) {
 			return;
 		}
-		/* اگر افزونهی سئو فعال است، توضیح/OG را او می‌سازد؛ دو بار چاپ نکنیم */
+		/* اگر افزونه سئو فعال است، توضیح/OG را او می‌سازد؛ دو بار چاپ نکنیم */
 		if ( '' !== tara_seo_has_plugin() && ! ( defined( 'TARA_SEO_OVERRIDE_PLUGIN' ) && TARA_SEO_OVERRIDE_PLUGIN ) ) {
 			return;
 		}
@@ -332,7 +332,7 @@ if ( ! function_exists( 'tara_seo_head' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۴) canonical — اگر هستهی وردپرس/افزونه‌ای آن را حذف کرده بود، جبران شود
+ * ۴) canonical — اگر هسته وردپرس/افزونه‌ای آن را حذف کرده بود، جبران شود
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_seo_canonical_backstop' ) ) {
 	function tara_seo_canonical_backstop() {
@@ -340,7 +340,7 @@ if ( ! function_exists( 'tara_seo_canonical_backstop' ) ) {
 			return;
 		}
 		/* وردپرس با rel_canonical آن را چاپ می‌کند؛ این فقط یک تور نجات است:
-		   اگر افزونهی سئوی شما canonical را برداشته، لینک جفت‌وشوردها بسته می‌شود. */
+		   اگر افزونه سئوی شما canonical را برداشته، لینک جفت‌وشوردها بسته می‌شود. */
 		if ( has_action( 'wp_head', 'rel_canonical' ) ) {
 			return;
 		}
@@ -368,7 +368,7 @@ if ( TARA_SEO_CRUMBS && ! function_exists( 'tara_seo_breadcrumbs' ) ) {
 		if ( ! tara_seo_active() || ! ( is_singular() || is_category() || is_tag() || is_tax() ) ) {
 			return;
 		}
-		/* افزونهی سئو خودش BreadcrumbList می‌سازد ⇒ تکراری نشود */
+		/* افزونه سئو خودش BreadcrumbList می‌سازد ⇒ تکراری نشود */
 		if ( '' !== tara_seo_has_plugin() && ! ( defined( 'TARA_SEO_OVERRIDE_PLUGIN' ) && TARA_SEO_OVERRIDE_PLUGIN ) ) {
 			return;
 		}
@@ -430,7 +430,7 @@ if ( TARA_SEO_CRUMBS && ! function_exists( 'tara_seo_breadcrumbs' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_seo_title_parts' ) ) {
 	function tara_seo_title_parts( $parts ) {
-		/* v3.8.0 — عنوان صفحهی ۴۰۴ از هستهی وردپرس به زبان نصب می‌آید و روی
+		/* v3.8.0 — عنوان صفحه ۴۰۴ از هسته وردپرس به زبان نصب می‌آید و روی
 		   این سایت «Page Not Found» انگلیسی چاپ می‌شد (زبان وردپرس انگلیسی
 		   است ولی محتوا فارسی). عنوان فارسی هم برای کاربر روشن‌تر است و هم
 		   در نتایج جست‌وجو بیگانه به‌نظر نمی‌رسد. */
@@ -438,12 +438,12 @@ if ( ! function_exists( 'tara_seo_title_parts' ) ) {
 			$parts['title'] = 'صفحه پیدا نشد';
 		}
 
-		/* هستهی وردپرس خودش برای خیلی از نماها کلید 'page' را پر می‌کند (در فارسی: «صفحه ۲»);
+		/* هسته وردپرس خودش برای خیلی از نماها کلید 'page' را پر می‌کند (در فارسی: «صفحه ۲»);
 		   اگر پر بود دست نمی‌زنیم تا دوباره نشود. کلیدهای ناشناخته در title چاپ نمی‌شوند،
-		   پس از همان کلید 'page' استفاده می‌کنیم ⇒ عنوان یکتا برای /page/N/ و بقیهی صفحه‌های شماره‌دار. */
+		   پس از همان کلید 'page' استفاده می‌کنیم ⇒ عنوان یکتا برای /page/N/ و بقیه صفحه‌های شماره‌دار. */
 		if ( is_paged() && empty( $parts['page'] ) ) {
 			$n             = (int) max( get_query_var( 'paged' ), get_query_var( 'page' ) );
-			$parts['page'] = 'صفحهی ' . $n;
+			$parts['page'] = 'صفحه ' . $n;
 		}
 		return $parts;
 	}
@@ -455,9 +455,9 @@ if ( ! function_exists( 'tara_seo_title_parts' ) ) {
  * ---------------------------------------------------------------------- */
 if ( TARA_SEO_ROBOTS && ! function_exists( 'tara_seo_robots' ) ) {
 	function tara_seo_robots( $robots ) {
-		/* ۱) کپی‌های صفحهی اول: /page/2/ ، /page/3/ … (تا زمانی که ساختار بایت را عوض کنید)
+		/* ۱) کپی‌های صفحه اول: /page/2/ ، /page/3/ … (تا زمانی که ساختار بایت را عوض کنید)
 		   با دور ۱۱ home.php این صفحه‌ها به لوپ استاندارد می‌روند؛ noindex هم می‌ماند
-		   چون عنوان/توضیحشان با صفحهی ۱ مشترک است. */
+		   چون عنوان/توضیحشان با صفحه ۱ مشترک است. */
 		if ( ( is_home() || is_front_page() ) && is_paged() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
@@ -471,7 +471,7 @@ if ( TARA_SEO_ROBOTS && ! function_exists( 'tara_seo_robots' ) ) {
 				$robots['follow']  = true;
 			}
 		}
-		/* ۳) آرشیو نویسنده: سایت صفحهی پروفایل نویسنده ندارد */
+		/* ۳) آرشیو نویسنده: سایت صفحه پروفایل نویسنده ندارد */
 		if ( is_author() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
@@ -483,7 +483,7 @@ if ( TARA_SEO_ROBOTS && ! function_exists( 'tara_seo_robots' ) ) {
 		}
 		/* ۵) نتایج جست‌وجوی داخلی (v3.16.0)
 		   صفحات `?s=` بی‌شمارند و برای هر عبارت یک URL تازه می‌سازند؛ محتوایشان
-		   تکراری/نازک است و می‌توانند هزاران صفحهی کم‌ارزش را ایندکس کنند.
+		   تکراری/نازک است و می‌توانند هزاران صفحه کم‌ارزش را ایندکس کنند.
 		   فقط همین نوع صفحه noindex می‌شود (follow باز) و با فیلتر زیر می‌توان
 		   خاموشش کرد. robots.txt و sitemap دست‌نخورده‌اند.
 		   بازگشت: add_filter( 'tara_seo_noindex_search', '__return_false' ); */
@@ -505,10 +505,10 @@ if ( ! function_exists( 'tara_seo_report' ) ) {
 		$line = function ( $s = '' ) use ( &$L ) {
 			$L[] = $s;
 		};
-		$line( '=== لایهی «دیده‌شدن» v3.1.4 ===' );
+		$line( '=== لایه «دیده‌شدن» v3.1.4 ===' );
 		$line( 'لایه                    : ' . ( ( defined( 'TARA_SEO' ) && false === TARA_SEO ) ? '✗ خاموش' : '✓ روشن' ) . ' | og=' . ( TARA_SEO_OG ? 'on' : 'off' ) . ' robots=' . ( TARA_SEO_ROBOTS ? 'on' : 'off' ) . ' crumbs=' . ( TARA_SEO_CRUMBS ? 'on' : 'off' ) );
 		$line( 'توضیح ساختنی این صفحه  : «' . mb_substr( tara_seo_description(), 0, 90, 'UTF-8' ) . '»' );
-		$line( 'افزونهی سئو شناسایی‌شده   : ' . ( ( '' !== tara_seo_has_plugin() ) ? tara_seo_has_plugin() . '  ← لایه از چاپ meta/OG/BreadcrumbList عقب کشید' : 'هیچ  ← لایه خودش meta/OG را می‌سازد' ) );
+		$line( 'افزونه سئو شناسایی‌شده   : ' . ( ( '' !== tara_seo_has_plugin() ) ? tara_seo_has_plugin() . '  ← لایه از چاپ meta/OG/BreadcrumbList عقب کشید' : 'هیچ  ← لایه خودش meta/OG را می‌سازد' ) );
 		$line( 'core sitemap             : ' );
 		foreach ( array( '/wp-sitemap.xml', '/sitemap_index.xml', '/sitemap.xml' ) as $sm ) {
 			$code = '—';
@@ -543,7 +543,7 @@ if ( ! function_exists( 'tara_seo_report' ) ) {
 				$line( '  (هیچ خط Sitemap: در robots.txt نیست)' );
 			}
 		}
-		/* دامنه: http/www در خروجی صفحهی اصلی؟ */
+		/* دامنه: http/www در خروجی صفحه اصلی؟ */
 		$hp = home_url( '/' );
 		if ( function_exists( 'wp_remote_get' ) ) {
 			$r = wp_remote_get( $hp, array( 'timeout' => 6, 'sslverify' => false, 'user-agent' => 'Mozilla/5.0 (ahangban-probe)' ) );
@@ -554,7 +554,7 @@ if ( ! function_exists( 'tara_seo_report' ) ) {
 				$line( 'لینک/تصویر ناامن در خانه  : http://www = ' . $n1 . ' | http بدون www = ' . $n2 . ( ( $n1 + $n2 ) ? '  ✼ با wp search-replace به ' . home_url( '/' ) . ' تبدیل کنید (راهنما: AUDIT_2026-10.md بند ۲)' : ' ✓' ) );
 				$line( '  og: در HTML خانه          : ' . ( false !== strpos( $b, 'property="og:' ) ? '✓ هست' : '✗ نیست' ) . ' | description: ' . ( false !== strpos( $b, 'name="description"' ) ? '✓ هست' : '✗ نیست' ) . ' | canonical: ' . ( false !== strpos( $b, 'rel=\'canonical\'' ) || false !== strpos( $b, 'rel="canonical"' ) ? '✓' : '✗' ) );
 				$tl = preg_match_all( '#https?://(web\.telegram\.org|instagram\.com)/["\']#i', $b );
-				$line( '  لینک‌های تلگرام/اینستای عمومی : ' . ( $tl ? $tl . ' مورد ✗ (باید آدرس کانال شما باشد، نه صفحهی خود تلگرام)' : '✓ موردی نیست' ) );
+				$line( '  لینک‌های تلگرام/اینستای عمومی : ' . ( $tl ? $tl . ' مورد ✗ (باید آدرس کانال شما باشد، نه صفحه خود تلگرام)' : '✓ موردی نیست' ) );
 			} else {
 				$line( '  ریکوئست به ' . $hp . ' ناموفق بود (روی بعضی هاست‌ها درخواست بیرونی بسته است)' );
 			}

@@ -6,7 +6,7 @@
  * `taxonomy-tara_composer.php` و `taxonomy-tara_arranger.php` همه همین فایل را
  * بار می‌کنند؛ پس ظاهرشان یکی است و نگه‌داری‌شان یک‌جاست.
  *
- * v3.9.0 — «ژانر» و «حال‌وهوا» صفحهی کامل‌تری گرفتند:
+ * v3.9.0 — «ژانر» و «حال‌وهوا» صفحه کامل‌تری گرفتند:
  *   ۱) سربرگ تصویری + آمار واقعی + چیپ‌های ترم‌های مرتبط (inc/tara-tax-hero.php)
  *   ۲) رادیو/دی‌جی همان دسته (inc/tara-radio.php + inc/tara-radio-ui.php)
  *   ۳) فهرست کامل آهنگ‌ها + صفحه‌بندی
@@ -26,14 +26,14 @@ $tara_name  = ( $tara_term instanceof WP_Term ) ? $tara_term->name : 'آرشیو
 
 /* v3.17.14 — توضیحات کوتاه دسته‌بندی همان‌جا بماند.
    ----------------------------------------------------------------------
-   صفحهی دسته تا ۳.۱۷.۱۳ قالب مستقل category.php را داشت و «توضیح
+   صفحه دسته تا ۳.۱۷.۱۳ قالب مستقل category.php را داشت و «توضیح
    کوتاه» را از متای `ab_desc_short` می‌خواند. حالا که همان چیدمان
    ژانر را اجرا می‌کند، اگر فقط get_the_archive_description() را
    بخوانیم، آن توضیح ویرایش‌شده در پیشخوان دیده نمی‌شود.
 
    ترتیب انتخاب (همان ترتیب category.php قدیمی):
      ۱) متای ab_desc_short  ← ویرایشگر «توضیح کوتاه»
-     ۲) توضیح دستهی وردپرس (get_the_archive_description)
+     ۲) توضیح دسته وردپرس (get_the_archive_description)
    اگر هر دو خالی باشند، سربرگ کادر خالی چاپ نمی‌کند. */
 $tara_desc = '';
 if ( 'category' === $tara_tax && function_exists( 'tara_category_desc_short_text' ) ) {
@@ -110,7 +110,7 @@ $tara_label = ( function_exists( 'tara_music_taxonomy_label' ) && '' !== $tara_t
 			echo tara_radio_box( // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب
 				array(
 					'context'    => 'tax',
-					'title'      => 'میکس زندهی «' . $tara_name . '»',
+					'title'      => 'میکس زنده «' . $tara_name . '»',
 					'subtitle'   => 'دی‌جی خودکار ترانه یار از میان آهنگ‌های همین بخش انتخاب می‌کند و با کراس‌فید پخش می‌کند.',
 					'limit'      => 20,
 					'sources'    => true,

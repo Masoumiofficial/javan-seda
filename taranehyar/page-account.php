@@ -27,7 +27,7 @@ $tara_acc_share = isset( $_GET['share'] ) ? sanitize_text_field( wp_unslash( (st
 		?>
 		<div class="ty-acct-guest">
 			<h1 class="ty-acct-guest__title">حساب کاربری در دسترس نیست</h1>
-			<p class="ty-acct-guest__sub">فایل‌های قالب ناقص به‌نظر می‌رسند؛ لطفا بستهی کامل را دوباره نصب کنید.</p>
+			<p class="ty-acct-guest__sub">فایل‌های قالب ناقص به‌نظر می‌رسند؛ لطفا بسته کامل را دوباره نصب کنید.</p>
 		</div>
 		<?php
 	}

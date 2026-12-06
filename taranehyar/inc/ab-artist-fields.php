@@ -1,13 +1,13 @@
 <?php
 /**
- * ترانه یار ۳.۵.۲ — لایهی دادهی هنرمند (تک‌منبع حقیقت)
+ * ترانه یار ۳.۵.۲ — لایه داده هنرمند (تک‌منبع حقیقت)
  * ==========================================================================
  * چرا این فایل؟
- *   در نسخهی مبنا (۳.۴.۸) قالب‌ها مقدارها را مستقیم با tara_get_field() می‌خواندند.
+ *   در نسخه مبنا (۳.۴.۸) قالب‌ها مقدارها را مستقیم با tara_get_field() می‌خواندند.
  *   نتیجه: تا وقتی Advanced Custom Fields فعال است همه‌چیز کار می‌کند، ولی
  *     • اگر ACF غیرفعال/حذف شود ⇒ تصویر و شبکه‌های اجتماعی هنرمند «خالی» می‌شوند
  *       (در tag.php و taxonomy-artist.php هیچ fallback ی وجود نداشت)،
- *     • و اگر گروه فیلد در دیتابیس نباشد، مدیر هیچ راهی برای ثبت این مقدارها ندارد.
+ *     • و اگر گروه فیلد در دیتابیس نباشد، مدیر هیچ راه برای ثبت این مقدارها ندارد.
  *
  *   این فایل همان کلیدهای موجود را می‌خواند، ولی همیشه:
  *     ۱) اول tara_get_field() (اگر ACF هست)،
@@ -15,7 +15,7 @@
  *        داده‌هایی که ACF ذخیره کرده ولی دیگر گروه فیلدش نیست).
  *   هیچ کلید تازه‌ای جایگزین کلید قدیمی نمی‌شود؛ فقط خواندن یکدست و مقاوم شد.
  *
- * کلیدهای رسمی (همان کلیدهای نسخهی مبنا):
+ * کلیدهای رسمی (همان کلیدهای نسخه مبنا):
  *   aimg2 · aimg2_id · artist_en · afacebook · atelegram · ainstagram · atwitter · ayoutube
  *   ab_bio_short · ab_bio_post
  *
@@ -41,7 +41,7 @@ if ( ! function_exists( 'tara_artist_field_keys' ) ) {
 			'tara_artist_field_keys',
 			array(
 				'aimg2'       => array( 'label' => 'تصویر پروفایل', 'type' => 'url' ),
-				'aimg2_id'    => array( 'label' => 'شناسهی تصویر پروفایل', 'type' => 'id' ),
+				'aimg2_id'    => array( 'label' => 'شناسه تصویر پروفایل', 'type' => 'id' ),
 				'artist_en'   => array( 'label' => 'نام لاتین', 'type' => 'text' ),
 				'afacebook'   => array( 'label' => 'فیسبوک', 'type' => 'url' ),
 				'atelegram'   => array( 'label' => 'تلگرام', 'type' => 'url' ),
@@ -49,19 +49,19 @@ if ( ! function_exists( 'tara_artist_field_keys' ) ) {
 				'atwitter'    => array( 'label' => 'توییتر / X', 'type' => 'url' ),
 				'ayoutube'    => array( 'label' => 'یوتیوب', 'type' => 'url' ),
 				'ab_bio_short' => array( 'label' => 'بیوگرافی کوتاه', 'type' => 'textarea' ),
-				/* v3.7.8 — بنر اختیاری سربرگ صفحهی هنرمند (ستون سوم).
+				/* v3.7.8 — بنر اختیاری سربرگ صفحه هنرمند (ستون سوم).
 				   استاندارد: ۱۲۰۰×۴۰۰ (نسبت ۱۶:۵)، حداکثر ۳۰۰KB، فرمت JPG/WebP.
 				   خالی بماند ⇒ همان تصویر پروفایل مثل قبل نشان داده می‌شود. */
-				'ab_artist_banner'    => array( 'label' => 'بنر صفحهی هنرمند', 'type' => 'url' ),
-				'ab_artist_banner_id' => array( 'label' => 'شناسهی بنر صفحهی هنرمند', 'type' => 'id' ),
-				'ab_bio_post' => array( 'label' => 'نوشتهی بیوگرافی کامل', 'type' => 'id' ),
+				'ab_artist_banner'    => array( 'label' => 'بنر صفحه هنرمند', 'type' => 'url' ),
+				'ab_artist_banner_id' => array( 'label' => 'شناسه بنر صفحه هنرمند', 'type' => 'id' ),
+				'ab_bio_post' => array( 'label' => 'نوشته بیوگرافی کامل', 'type' => 'id' ),
 			)
 		);
 	}
 }
 
 if ( ! function_exists( 'tara_artist_social_keys' ) ) {
-	/** شبکه‌های اجتماعی با آیکون IcoFont قالب (همان آیکون‌های نسخهی مبنا) */
+	/** شبکه‌های اجتماعی با آیکون IcoFont قالب (همان آیکون‌های نسخه مبنا) */
 	function tara_artist_social_keys() {
 		return apply_filters(
 			'tara_artist_social_keys',
@@ -123,10 +123,10 @@ if ( ! function_exists( 'tara_artist_field' ) ) {
 		       TypeError: get_field(): Argument #2 ($post_id) must be of
 		       type int|string, WP_Term given
 
-		   و چون این تابع در سربرگ هر صفحهی ترم (هنرمند/ژانر/حال‌وهوا)
+		   و چون این تابع در سربرگ هر صفحه ترم (هنرمند/ژانر/حال‌وهوا)
 		   صدا زده می‌شود، با فعال‌کردن ACF Pro آن صفحه‌ها سفید می‌شدند.
 
-		   شکل درست برای ترم: رشتهی «{taxonomy}_{term_id}» — همان چیزی
+		   شکل درست برای ترم: رشته «{taxonomy}_{term_id}» — همان چیزی
 		   که خود ACF در مستنداتش می‌گوید (`term_123` برای term_id، و
 		   برای تاکسونومی سفارشی `{taxonomy}_{term_id}`). */
 		if ( true ) {
@@ -183,7 +183,7 @@ if ( ! function_exists( 'tara_artist_field' ) ) {
 		switch ( $type ) {
 			case 'url':
 				$clean = esc_url_raw( trim( $value ) );
-				/* اگر ACF فیلد را «تصویر» تعریف کرده باشد، مقدار = شناسهی پیوست است.
+				/* اگر ACF فیلد را «تصویر» تعریف کرده باشد، مقدار = شناسه پیوست است.
 				   اینجا نگه می‌داریم تا tara_image_url_from_value آن را به URL بدل کند. */
 				if ( '' === $clean && ctype_digit( trim( $value ) ) ) {
 					$clean = trim( $value );
@@ -211,7 +211,7 @@ if ( ! function_exists( 'tara_artist_field' ) ) {
 if ( ! function_exists( 'tara_image_url_from_value' ) ) {
 	/**
 	 * مقدارهای رایج فیلد تصویر را به URL تبدیل می‌کند:
-	 * شناسهی پیوست، آرایهی ACF (url/ID/sizes)، رشتهی عددی، URL کامل یا مسیر نسبی.
+	 * شناسه پیوست، آرایه ACF (url/ID/sizes)، رشته عددی، URL کامل یا مسیر نسبی.
 	 */
 	function tara_image_url_from_value( $value, $size = 'medium' ) {
 		if ( is_array( $value ) ) {
@@ -255,7 +255,7 @@ if ( ! function_exists( 'tara_image_url_from_value' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_default_image_url' ) ) {
-	/** تصویر پیش‌فرض هنرمند — همان منطق نسخهی مبنا (def-artist.webp، بعد def-singer.webp). */
+	/** تصویر پیش‌فرض هنرمند — همان منطق نسخه مبنا (def-artist.webp، بعد def-singer.webp). */
 	function tara_artist_default_image_url() {
 		if ( function_exists( 'tara_artist_default_image' ) ) {
 			return tara_artist_default_image();
@@ -333,14 +333,14 @@ if ( ! function_exists( 'tara_artist_socials' ) ) {
 
 if ( ! function_exists( 'tara_artist_banner_url' ) ) {
 	/**
-	 * آدرس بنر سربرگ صفحهی هنرمند (نسخهی اصلی تصویر) یا رشتهی خالی.
+	 * آدرس بنر سربرگ صفحه هنرمند (نسخه اصلی تصویر) یا رشته خالی.
 	 *
 	 * v3.7.8 — اگر مدیر بنر نگذاشته باشد، خروجی خالی است و قالب به همان
 	 * حالت پیش‌فرض (تصویر پروفایل در ستون سوم) برمی‌گردد؛ پس ارتقا هیچ
 	 * صفحه‌ای را «خالی» نمی‌کند.
 	 *
 	 * @param mixed  $term ترم/شناسه/slug.
-	 * @param string $size اندازهی تصویر وردپرس.
+	 * @param string $size اندازه تصویر وردپرس.
 	 * @return string
 	 */
 	function tara_artist_banner_url( $term, $size = 'full' ) {
@@ -359,7 +359,7 @@ if ( ! function_exists( 'tara_artist_banner_url' ) ) {
 
 if ( ! function_exists( 'tara_artist_bio_short' ) ) {
 	/**
-	 * بیوگرافی کوتاه. اگر خالی بود، به توضیح ترم (همان جایی که نسخهی مبنا
+	 * بیوگرافی کوتاه. اگر خالی بود، به توضیح ترم (همان جایی که نسخه مبنا
 	 * بیوگرافی را نشان می‌داد) برنمی‌گردیم؟ برمی‌گردیم — ولی فقط برای نمایش
 	 * «معرفی»، نه برای ذخیره. این کار داده‌های قدیمی را از دست نمی‌دهد.
 	 */
@@ -377,7 +377,7 @@ if ( ! function_exists( 'tara_artist_bio_short' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_bio_post_id' ) ) {
-	/** شناسهی نوشتهی «بیوگرافی کامل» — فقط عدد معتبر. */
+	/** شناسه نوشته «بیوگرافی کامل» — فقط عدد معتبر. */
 	function tara_artist_bio_post_id( $term ) {
 		return absint( tara_artist_field( $term, 'ab_bio_post' ) );
 	}
@@ -387,9 +387,9 @@ if ( ! function_exists( 'tara_artist_bio_link' ) ) {
 	/**
 	 * لینک «بیوگرافی کامل» فقط در این حالت‌ها برمی‌گردد:
 	 *   • نوشته منتشر شده باشد،
-	 *   • یا منتشر نشده باشد ولی کاربر فعلی اجازهی خواندنش را داشته باشد
-	 *     (پیش‌نویس/خصوصی برای مدیر و نویسنده — همان قاعدهی خود وردپرس).
-	 * در غیر این صورت رشتهی خالی ⇒ دکمه‌ای چاپ نمی‌شود، پس لینک شکسته نداریم.
+	 *   • یا منتشر نشده باشد ولی کاربر فعلی اجازه خواندنش را داشته باشد
+	 *     (پیش‌نویس/خصوصی برای مدیر و نویسنده — همان قاعده خود وردپرس).
+	 * در غیر این صورت رشته خالی ⇒ دکمه‌ای چاپ نمی‌شود، پس لینک شکسته نداریم.
 	 */
 	function tara_artist_bio_link( $term ) {
 		$id = tara_artist_bio_post_id( $term );
@@ -416,22 +416,22 @@ if ( ! function_exists( 'tara_artist_bio_link' ) ) {
 /* ==================================================================================
    ۵) مجموع بازدید آثار هنرمند
    ----------------------------------------------------------------------------------
-   منبع بازدید: همان متای «views» که افزونهی شمارش بازدید روی سرور می‌نویسد.
+   منبع بازدید: همان متای «views» که افزونه شمارش بازدید روی سرور می‌نویسد.
    این لایه هیچ‌وقت «views» را نمی‌نویسد/زیاد نمی‌کند؛ فقط جمع می‌زند.
-   رابطهی اثر و هنرمند: تاکسونومی هنرمند (tara_artist_tax()).
+   رابطه اثر و هنرمند: تاکسونومی هنرمند (tara_artist_tax()).
    اگر هنرمند هیچ اثری در تاکسونومی نداشت (نوشته‌های قدیمی فقط با متای «artist»)،
    جمع از روی نام هنرمند در همان متا محاسبه می‌شود تا آمار صفر نادرست ندهیم.
    ================================================================================== */
 
 if ( ! function_exists( 'tara_views_source_key' ) ) {
-	/** کلید متای بازدید (همان کلید افزونهی سرور؛ قابل تغییر با فیلتر). */
+	/** کلید متای بازدید (همان کلید افزونه سرور؛ قابل تغییر با فیلتر). */
 	function tara_views_source_key() {
 		return (string) apply_filters( 'tara_views_source_key', 'views' );
 	}
 }
 
 if ( ! function_exists( 'tara_artist_views_epoch' ) ) {
-	/** شمارندهی نسخهی کش؛ با هر تغییر اثر/ترم یک واحد بالا می‌رود ⇒ همهی کش‌ها بی‌اعتبار. */
+	/** شمارنده نسخه کش؛ با هر تغییر اثر/ترم یک واحد بالا می‌رود ⇒ همه کش‌ها بی‌اعتبار. */
 	function tara_artist_views_epoch() {
 		return (int) get_option( 'tara_views_epoch', 1 );
 	}
@@ -446,7 +446,7 @@ if ( ! function_exists( 'tara_artist_views_flush' ) ) {
 
 if ( ! function_exists( 'tara_artist_total_views' ) ) {
 	/**
-	 * مجموع بازدید آثار منتشرشدهی هنرمند.
+	 * مجموع بازدید آثار منتشرشده هنرمند.
 	 *
 	 * @param int|WP_Term $term     هنرمند.
 	 * @param bool        $use_cache پیش‌فرض true (کش ۱۵ دقیقه‌ای).
@@ -478,7 +478,7 @@ if ( ! function_exists( 'tara_artist_total_views' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_views_compute' ) ) {
-	/** محاسبهی واقعی (بدون کش) — دو مسیر: تاکسونومی، بعد نام متای قدیمی. */
+	/** محاسبه واقعی (بدون کش) — دو مسیر: تاکسونومی، بعد نام متای قدیمی. */
 	function tara_artist_views_compute( $term ) {
 		global $wpdb;
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
@@ -581,7 +581,7 @@ if ( ! function_exists( 'tara_substr_utf8' ) ) {
 }
 
 if ( ! function_exists( 'tara_digits' ) ) {
-	/** رقم‌های لاتین → فارسی. (نسخهی مستقل تا وابسته به فایل قالب نباشیم.) */
+	/** رقم‌های لاتین → فارسی. (نسخه مستقل تا وابسته به فایل قالب نباشیم.) */
 	function tara_digits( $text ) {
 		return str_replace(
 			array( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ),
@@ -592,7 +592,7 @@ if ( ! function_exists( 'tara_digits' ) ) {
 }
 
 if ( ! function_exists( 'tara_number_fa' ) ) {
-	/** عدد با جداکنندهی هزارگان وردپرس + رقم فارسی. */
+	/** عدد با جداکننده هزارگان وردپرس + رقم فارسی. */
 	function tara_number_fa( $number ) {
 		$number = max( 0, (int) $number );
 		$text   = function_exists( 'number_format_i18n' ) ? number_format_i18n( $number ) : number_format( $number );
@@ -602,8 +602,8 @@ if ( ! function_exists( 'tara_number_fa' ) ) {
 
 if ( ! function_exists( 'tara_artist_views_html' ) ) {
 	/**
-	 * نشان «مجموع بازدید آثار» برای صفحهی هنرمند.
-	 * اگر هنوز آماری نیست، چیزی چاپ نمی‌شود (رابط برای دادهی ناموجود فضا نمی‌گیرد).
+	 * نشان «مجموع بازدید آثار» برای صفحه هنرمند.
+	 * اگر هنوز آماری نیست، چیزی چاپ نمی‌شود (رابط برای داده ناموجود فضا نمی‌گیرد).
 	 */
 	function tara_artist_views_html( $term ) {
 		$term = tara_term( $term );
@@ -665,7 +665,7 @@ if ( ! function_exists( 'tara_352_assets' ) ) {
 
 		/* v3.17.15 — اسکریپت «نمایش بیشتر / کمتر» فقط برای دسته بار می‌شد.
 		   ------------------------------------------------------------------
-		   از ۳.۱۷.۱۵ همان دکمه در صفحهی ژانر و حال‌وهوا هم چاپ می‌شود
+		   از ۳.۱۷.۱۵ همان دکمه در صفحه ژانر و حال‌وهوا هم چاپ می‌شود
 		   (tara_tax_about → tara_category_desc_full)، ولی این اسکریپت
 		   آنجا بار نمی‌شد ⇒ دکمه ظاهر می‌شد و کاری نمی‌کرد.
 

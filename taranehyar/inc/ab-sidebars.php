@@ -1,14 +1,14 @@
 <?php
 /**
- * ترانه یار (آهنگ‌بان) — لایهی ایمنی «سایدبار / ابزارک» — نسخهی 3.1.0 (بازمهندسی‌شده)
- * امضای نسخه برای تشخیص خودکار کاوشگر: TARA_SIDE_LAYER = 3.1.0 (کمینه؛ بدون هوک رندر) — بستهی 3.1.2
+ * ترانه یار (آهنگ‌بان) — لایه ایمنی «سایدبار / ابزارک» — نسخه 3.1.0 (بازمهندسی‌شده)
+ * امضای نسخه برای تشخیص خودکار کاوشگر: TARA_SIDE_LAYER = 3.1.0 (کمینه؛ بدون هوک رندر) — بسته 3.1.2
  * ==================================================================================
- * چرا این بازنویسی؟  نسخهی ۳.۰.۵ روی هاست شما باعث خرابی صفحه شد و شما کلا
+ * چرا این بازنویسی؟  نسخه ۳.۰.۵ روی هاست شما باعث خرابی صفحه شد و شما کلا
  * محتوای فایل را حذف کردید. آن نسخه سه کار «پرخطر» می‌کرد که در خط رندر صفحه
  * دخالت می‌کردند و همین، همان «باکس خالی در موبایل» را می‌ساخت:
  *
  *   ✗ add_filter( 'the_content', ... )        → بازنویسی/دوباره‌سازی متن نوشته
- *   ✗ add_filter( 'template_include', ... )×۲ → مسیر قالب را در همهی درخواست‌ها می‌گرفت
+ *   ✗ add_filter( 'template_include', ... )×۲ → مسیر قالب را در همه درخواست‌ها می‌گرفت
  *   ✗ require_once 'inc/widgets.php'          → بارگذاری دستی فایل ابزارک‌ها در widgets_init
  *
  * این نسخه «هیچ‌کدام» از آن‌ها را نمی‌کند. فهرست کامل کارها:
@@ -16,11 +16,11 @@
  *      (فقط در widgets_init، فقط در صورت نبود، با نام‌های دست‌نخورده).
  *   ۲) تابع رندر امن tara_sidebar() که single.php / page.php صدا می‌زنند؛
  *      اگراگر داخلش خطایی رخ دهد، صفحه نمی‌میرد (try/catch) و فقط یک کامنت HTML می‌ماند.
- *   ۳) گزارش تشخیصی فقط‌خواندنی به‌صورت «آرایهی خطوط»؛ خروجی را هیچ‌گاه با
+ *   ۳) گزارش تشخیصی فقط‌خواندنی به‌صورت «آرایه خطوط»؛ خروجی را هیچ‌گاه با
  *      template_include چاپ نمی‌کند — فقط فایل ab-mobile-probe.php آن را صدا می‌زند.
  *   ۴) (اختیاری و خاموش‌به‌مروز) بازگردانی ابزارک‌های افتاده در «ابزارک‌های غیرفعال»
  *      با TARA_SIDEBAR_RECOVERY = true. تا وقتی این define نشود، هیچ فیلتری
- *      روی دادهی ابزارک‌ها اعمال نمی‌شود.
+ *      روی داده ابزارک‌ها اعمال نمی‌شود.
  *
  * هرگز انجام نمی‌دهد:  the_content · the_title · template_redirect · pre_get_posts ·
  *   template_include · wp_head/wp_footer · نوشتن در دیتابیس · include کردن فایل‌های قالب.
@@ -42,7 +42,7 @@ if ( defined( 'TARA_SIDE' ) && false === TARA_SIDE ) {
 }
 
 if ( ! defined( 'TARA_SIDEBAR_RECOVERY' ) ) {
-	define( 'TARA_SIDEBAR_RECOVERY', false ); // خاموش‌به‌مروز (تصمیم آگاهانهی v3.1.0)
+	define( 'TARA_SIDEBAR_RECOVERY', false ); // خاموش‌به‌مروز (تصمیم آگاهانه v3.1.0)
 }
 if ( ! defined( 'TARA_SIDEBAR_MARKERS' ) ) {
 	define( 'TARA_SIDEBAR_MARKERS', true );     // کامنت تشخیصی وقتی ناحیه خالی است
@@ -86,19 +86,19 @@ if ( ! function_exists( 'tara_sidebar_defs' ) ) {
 				'id'          => 'left_side',
 				'class'       => 'leftside',
 				'name'        => 'سایدبار نوشته‌ها — بالا (single.php)',
-				'description' => 'بالای ستون چپ صفحهی نوشته/آهنگ. شناسه: left_side',
+				'description' => 'بالای ستون چپ صفحه نوشته/آهنگ. شناسه: left_side',
 			) ),
 			'left_side2' => array_merge( $shared, array(
 				'id'          => 'left_side2',
 				'class'       => 'leftside2',
 				'name'        => 'سایدبار نوشته‌ها — پایین (single.php)',
-				'description' => 'پایین ستون چپ صفحهی نوشته/آهنگ. شناسه: left_side2',
+				'description' => 'پایین ستون چپ صفحه نوشته/آهنگ. شناسه: left_side2',
 			) ),
 			'left_side1' => array_merge( $shared, array(
 				'id'          => 'left_side1',
 				'class'       => 'leftside1',
 				'name'        => 'سایدبار برگه‌ها (page.php)',
-				'description' => 'ستون چپ «برگه‌ها» — روی صفحهی نوشته نمایش داده نمی‌شود. شناسه: left_side1',
+				'description' => 'ستون چپ «برگه‌ها» — روی صفحه نوشته نمایش داده نمی‌شود. شناسه: left_side1',
 			) ),
 		);
 	}
@@ -192,7 +192,7 @@ if ( TARA_SIDEBAR_RECOVERY && ! function_exists( 'tara_recover_sidebars' ) ) {
  * ۲) رندر امن یک ناحیه (جایگزین dynamic_sidebar در قالب)
  *    - اگر ناحیه ثبت نشده باشد، اول ثبتش می‌کند
  *    - اگر dynamic_sidebar خطا بدهد، صفحه نمی‌میرد
- *    - وضعیت حلقهی جهانی را برمی‌گرداند (ابزارک‌های این قالب $wp_query را عوض می‌کنند)
+ *    - وضعیت حلقه جهانی را برمی‌گرداند (ابزارک‌های این قالب $wp_query را عوض می‌کنند)
  * ------------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_sidebar' ) ) {
 	function tara_sidebar( $index ) {
@@ -307,18 +307,18 @@ if ( ! function_exists( 'tara_diag_lines' ) ) {
 		$expected  = tara_expected_hashes();
 		$mismatch  = 0;
 
-		$line( '=== گزارش تشخیص «ابزارک / سایدبار / هدر» — لایهی ایمنی v3.1.4 ===' );
-		$line( 'WordPress: ' . get_bloginfo( 'version' ) . ' | PHP: ' . PHP_VERSION . ' | نسخهی قالب: ' . ( $theme->get( 'Version' ) ? $theme->get( 'Version' ) : '?' ) );
+		$line( '=== گزارش تشخیص «ابزارک / سایدبار / هدر» — لایه ایمنی v3.1.4 ===' );
+		$line( 'WordPress: ' . get_bloginfo( 'version' ) . ' | PHP: ' . PHP_VERSION . ' | نسخه قالب: ' . ( $theme->get( 'Version' ) ? $theme->get( 'Version' ) : '?' ) );
 		$line( 'stylesheet/template: ' . $theme->get_stylesheet() . ' / ' . $theme->get_template() . ( $theme->get_stylesheet() !== $theme->get_template() ? '   <<< چایلد‌تیم فعال است' : '' ) );
 		$line( 'قالب این درخواست: ' . ( $template ? $template : '(نامعلوم — از کاوشگر مستقل فراخوانی شد)' ) );
 		$line( 'is_singular(post): ' . ( is_singular( 'post' ) ? 'yes' : 'no' ) . ' | is_page(): ' . ( is_page() ? 'yes' : 'no' ) . ' | is_admin(): ' . ( is_admin() ? 'yes' : 'no' ) . ' | wp_is_mobile(): ' . ( wp_is_mobile() ? 'true' : 'false' ) );
 		$line( '' );
 
-		$line( '--- ۱) وضعیت خود لایهی ایمنی (باید «کمینه» باشد) ---' );
+		$line( '--- ۱) وضعیت خود لایه ایمنی (باید «کمینه» باشد) ---' );
 		global $wp_filter;
 		$danger = array(
-			'the_content'     => 'add_filter(the_content)  ← نسخهی ۳.۰.۵ داشت، این نسخه ندارد',
-			'template_include'=> 'add_filter(template_include) ← نسخهی ۳.۰.۵ داشت، این نسخه ندارد',
+			'the_content'     => 'add_filter(the_content)  ← نسخه ۳.۰.۵ داشت، این نسخه ندارد',
+			'template_include'=> 'add_filter(template_include) ← نسخه ۳.۰.۵ داشت، این نسخه ندارد',
 			'sidebars_widgets'=> 'add_filter(sidebars_widgets) ← فقط با TARA_SIDEBAR_RECOVERY=true',
 		);
 		foreach ( $danger as $hook => $desc ) {
@@ -345,7 +345,7 @@ if ( ! function_exists( 'tara_diag_lines' ) ) {
 		$line( '  TARA_SIDE                     : ' . ( defined( 'TARA_SIDE' ) ? var_export( TARA_SIDE, true ) : 'تعریف‌نشده (پیش‌فرض = روشن)' ) );
 		$line( '  TARA_SIDEBAR_RECOVERY         : ' . ( defined( 'TARA_SIDEBAR_RECOVERY' ) ? var_export( (bool) TARA_SIDEBAR_RECOVERY, true ) : 'پیش‌فرض = false' ) );
 		$line( '  فایل ab-sidebars.php روی هاست      : ' . ( is_readable( $tdir . '/inc/ab-sidebars.php' ) ? 'حاضر (' . size_format( (int) filesize( $tdir . '/inc/ab-sidebars.php' ) ) . '، آخرین تغییر ' . date_i18n( 'Y-m-d H:i', (int) filemtime( $tdir . '/inc/ab-sidebars.php' ) ) . ')' : 'نیست (قالب بدون آن هم کار می‌کند؛ فقط ناحیه‌ها در صورت نبود ثبت نمی‌شوند)' ) );
-		$line( '  نسخهی لایهی ایمنی (امضای داخل فایل) : ' . ( is_readable( $tdir . '/inc/ab-sidebars.php' ) && false !== strpos( (string) file_get_contents( $tdir . '/inc/ab-sidebars.php' ), '3.1.0' ) ? '3.1.0 (کمینه) ✓' : '⚠ نسخهی قدیمی/ناشناس — همان نسخه‌ای که صفحه را می‌شکاند' ) );
+		$line( '  نسخه لایه ایمنی (امضای داخل فایل) : ' . ( is_readable( $tdir . '/inc/ab-sidebars.php' ) && false !== strpos( (string) file_get_contents( $tdir . '/inc/ab-sidebars.php' ), '3.1.0' ) ? '3.1.0 (کمینه) ✓' : '⚠ نسخه قدیمی/ناشناس — همان نسخه‌ای که صفحه را می‌شکاند' ) );
 		$line( '' );
 
 		$line( '--- ۲) بارگذاری فایل‌های مسئول ---' );
@@ -373,7 +373,7 @@ if ( ! function_exists( 'tara_diag_lines' ) ) {
 		}
 		$line( '' );
 
-		$line( '--- ۴) هم‌خوانی فایل‌های روی سرور با بستهی مخزن ---' );
+		$line( '--- ۴) هم‌خوانی فایل‌های روی سرور با بسته مخزن ---' );
 		foreach ( $expected as $rel => $hash ) {
 			$now = tara_file_hash( $tdir . '/' . $rel );
 			if ( 'MISSING' === $now ) {
@@ -423,11 +423,11 @@ if ( ! function_exists( 'tara_diag_lines' ) ) {
 
 		$line( '--- ۷) نتیجه‌گیری ---' );
 		if ( ! function_exists( 'leftsides' ) ) {
-			$line( '  ۱) myfunctions.php بارگذاری نمی‌شود ⇒ ناحیه‌های ابزارک ثبت نیستند (لایهی ایمنی جبران می‌کند اگر خودش هم بارگذاری شود).' );
+			$line( '  ۱) myfunctions.php بارگذاری نمی‌شود ⇒ ناحیه‌های ابزارک ثبت نیستند (لایه ایمنی جبران می‌کند اگر خودش هم بارگذاری شود).' );
 		} elseif ( ! function_exists( 'tara_sidebar' ) ) {
-			$line( '  ۲) لایهی ایمنی نصب نیست (یا TARA_SIDE=false). single.php به dynamic_sidebar اصلی برمی‌گردد؛ این حالت سالم است.' );
+			$line( '  ۲) لایه ایمنی نصب نیست (یا TARA_SIDE=false). single.php به dynamic_sidebar اصلی برمی‌گردد؛ این حالت سالم است.' );
 		} elseif ( 0 === $mismatch ) {
-			$line( '  ۳) فایل‌ها هم‌سان‌اند و لایهی ایمنی «کمینه» است؛ اگر ابزارک نمایش داده نمی‌شود، ناحیه در پیشخوان خالی است (بخش ۳).' );
+			$line( '  ۳) فایل‌ها هم‌سان‌اند و لایه ایمنی «کمینه» است؛ اگر ابزارک نمایش داده نمی‌شود، ناحیه در پیشخوان خالی است (بخش ۳).' );
 		} else {
 			$line( '  ۴) ' . $mismatch . ' فایل روی هاست با بسته فرق دارد؛ فایل‌های drop-in را دقیق اعمال کن و بعد کش را پاک کن.' );
 		}

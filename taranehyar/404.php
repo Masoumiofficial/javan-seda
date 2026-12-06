@@ -1,11 +1,11 @@
 <?php
 /**
- * 404.php — صفحهی «پیدا نشد» (نسخهی 3.3.0)
+ * 404.php — صفحه «پیدا نشد» (نسخه 3.3.0)
  * ---------------------------------------------------------------
  *  • پاسخ HTTP همچنان 404 واقعی است (این فایل فقط قالب است؛ status_header چیزی
  *    دست نمی‌زند ⇒ Soft 404 ساخته نمی‌شود).
- *  • چیدمان: نشان بزرگ ۴۰۴ + متن + جست‌وجوی واقعی + بازگشت به صفحهی اصلی +
- *    میان‌برهای مفید + شش آینهی تازه از داده‌های واقعی وردپرس.
+ *  • چیدمان: نشان بزرگ ۴۰۴ + متن + جست‌وجوی واقعی + بازگشت به صفحه اصلی +
+ *    میان‌برهای مفید + شش آینه تازه از داده‌های واقعی وردپرس.
  *  • ظاهر شیشه‌ای از css/ab-glass.css می‌آید و تراز/فاصله‌ها از بلوک ۲۶ style.css؛
  *    اگر آن فایل‌ها حذف شوند، همین نشانه‌گذاری ساده و قابل‌استفاده می‌ماند.
  *  • هیچ محتوای ساختگی/دموی درج نشده؛ همه از home_url() و WP_Query واقعی.
@@ -33,9 +33,9 @@ get_header('');
 </form>
 
 <div class="ab-404-actions">
-<a class="ab-404-home" href="<?php echo esc_url( home_url( '/' ) ); ?>"><i class="icofont-home" aria-hidden="true"></i>بازگشت به صفحهی اصلی</a>
+<a class="ab-404-home" href="<?php echo esc_url( home_url( '/' ) ); ?>"><i class="icofont-home" aria-hidden="true"></i>بازگشت به صفحه اصلی</a>
 <?php $ab_ref = ( function_exists( 'wp_get_referer' ) ) ? wp_get_referer() : '' ?>
-<a class="ab-404-back" href="<?php echo esc_url( $ab_ref ? $ab_ref : home_url( '/' ) ); ?>"><i class="icofont-long-arrow-right" aria-hidden="true"></i>صفحهی قبلی</a>
+<a class="ab-404-back" href="<?php echo esc_url( $ab_ref ? $ab_ref : home_url( '/' ) ); ?>"><i class="icofont-long-arrow-right" aria-hidden="true"></i>صفحه قبلی</a>
 </div>
 </div>
 </section>
@@ -44,7 +44,7 @@ get_header('');
 <li><a href="<?php echo esc_url( home_url( '/music/' ) ); ?>"><i class="icofont-music-note" aria-hidden="true"></i> تازه‌ترین آهنگ‌ها</a></li>
 <li><a href="<?php echo esc_url( home_url( '/music-video/' ) ); ?>"><i class="icofont-video" aria-hidden="true"></i> موزیک‌ویدیوها</a></li>
 <li><a href="<?php echo esc_url( home_url( '/album/' ) ); ?>"><i class="icofont-music-disk" aria-hidden="true"></i> آلبوم‌ها</a></li>
-<li><a href="<?php echo esc_url( tara_artists_index_url() ); ?>"><i class="icofont-microphone-alt" aria-hidden="true"></i> همهی هنرمندان</a></li>
+<li><a href="<?php echo esc_url( tara_artists_index_url() ); ?>"><i class="icofont-microphone-alt" aria-hidden="true"></i> همه هنرمندان</a></li>
 </ul>
 
 <?php

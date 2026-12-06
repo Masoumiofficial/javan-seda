@@ -21,7 +21,7 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<p class="ty-playlists__empty">این پلی‌لیست پیدا نشد یا منتشر نشده است.</p>
 		<a href="<?php echo esc_url( $page_url ); ?>">بازگشت به پلی‌لیست‌ها</a>
 	<?php elseif ( $list ) : ?>
-		<a class="ty-playlists__back" href="<?php echo esc_url( $page_url ); ?>">← همهی پلی‌لیست‌ها</a>
+		<a class="ty-playlists__back" href="<?php echo esc_url( $page_url ); ?>">← همه پلی‌لیست‌ها</a>
 		<?php
 		/* v3.17.0 — پوشش: تصویر شاخص، وگرنه کاور اولین آهنگ قابل‌پخش.
 		   برای پلی‌لیست بدون آهنگ، اصلا به این شاخه نمی‌رسیم (پایین‌تر
@@ -90,7 +90,7 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 			<?php
 			/* v3.17.0 — کارت از جزء مشترک: پوشش (شاخص یا اولین آهنگ)،
 			   توضیح واقعی و شمارش آهنگ. پلی‌لیست بی‌آهنگ کارت نمی‌گیرد
-			   تا صفحهی نازک ساخته نشود. */
+			   تا صفحه نازک ساخته نشود. */
 			foreach ( $query->posts as $item ) {
 				if ( function_exists( 'tara_playlist_card_html' ) ) {
 					echo tara_playlist_card_html( $item->ID, $page_url ); // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
@@ -117,9 +117,9 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<?php endif; ?>
 		<?php if ( $query->max_num_pages > 1 ) : ?>
 			<nav class="ty-playlists__pagination" aria-label="صفحات پلی‌لیست">
-				<?php if ( $number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number - 1 ), $page_url ) ); ?>">صفحهی قبل</a><?php endif; ?>
+				<?php if ( $number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number - 1 ), $page_url ) ); ?>">صفحه قبل</a><?php endif; ?>
 				<span><?php echo esc_html( $number ); ?> / <?php echo esc_html( $query->max_num_pages ); ?></span>
-				<?php if ( $number < $query->max_num_pages ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number + 1 ), $page_url ) ); ?>">صفحهی بعد</a><?php endif; ?>
+				<?php if ( $number < $query->max_num_pages ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number + 1 ), $page_url ) ); ?>">صفحه بعد</a><?php endif; ?>
 			</nav>
 		<?php endif; ?>
 	<?php endif; ?>

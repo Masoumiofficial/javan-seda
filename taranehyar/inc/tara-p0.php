@@ -1,6 +1,6 @@
 <?php
 /**
- * inc/tara-p0.php — لایهی ارتقای رقابتی APEX Ω (نسخهی ۳.۱۶.۰)
+ * inc/tara-p0.php — لایه ارتقای رقابتی APEX Ω (نسخه ۳.۱۶.۰)
  * ==========================================================================
  * این فایل فقط **خواندنی** است و هیچ داده‌ای نمی‌نویسد. سه گروه ابزار:
  *
@@ -10,15 +10,15 @@
  *      هرگز تاریخی ساخته یا حدس زده نمی‌شود.
  *
  *   ۲) «سایر آهنگ‌های هنرمند» (`tara_related_by_artist()`): یک پیاده‌سازی واحد
- *      به‌جای چهار نسخهی موازی در `single.php`. اولویت با تاکسونومی هنرمند است؛
+ *      به‌جای چهار نسخه موازی در `single.php`. اولویت با تاکسونومی هنرمند است؛
  *      اگر ترمی نبود، همان رفتار قبلی (متای `artist`) به‌عنوان fallback می‌آید.
  *
- *   ۳) بخش‌های تازهی صفحهی اصلی (`tara_home_video_section()`،
+ *   ۳) بخش‌های تازه صفحه اصلی (`tara_home_video_section()`،
  *      `tara_home_album_section()`، `tara_home_mood_section()`،
- *      `tara_home_news_section()`): هر بخش فقط با دادهی واقعی چاپ می‌شود؛
- *      نبود داده = رشتهی خالی (بدون کادر خالی و بدون آمار ساختگی).
+ *      `tara_home_news_section()`): هر بخش فقط با داده واقعی چاپ می‌شود؛
+ *      نبود داده = رشته خالی (بدون کادر خالی و بدون آمار ساختگی).
  *
- * همهی توابع با `function_exists` محافظت شده‌اند تا اگر نسخهی قدیمی‌تری از
+ * همه توابع با `function_exists` محافظت شده‌اند تا اگر نسخه قدیمی‌تری از
  * قالب روی هاست مانده باشد، دوباره‌تعریف‌شدن خطا ندهد.
  *
  * @package Taranehyar
@@ -51,10 +51,10 @@ if ( ! function_exists( 'tara_release_meta_keys' ) ) {
 
 if ( ! function_exists( 'tara_release_meta_date' ) ) {
 	/**
-	 * تاریخ انتشار ثبت‌شدهی اثر (اگر وجود داشته باشد) — بدون حدس.
+	 * تاریخ انتشار ثبت‌شده اثر (اگر وجود داشته باشد) — بدون حدس.
 	 *
-	 * @param int $post_id شناسهی نوشته (۰ = نوشتهی جاری).
-	 * @return string تاریخ `Y-m-d` یا رشتهی خالی.
+	 * @param int $post_id شناسه نوشته (۰ = نوشته جاری).
+	 * @return string تاریخ `Y-m-d` یا رشته خالی.
 	 */
 	function tara_release_meta_date( $post_id = 0 ) {
 		$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
@@ -94,7 +94,7 @@ if ( ! function_exists( 'tara_track_date' ) ) {
 	/**
 	 * تاریخ نمایشی اثر + منبعش (برای برچسب صادقانه).
 	 *
-	 * @param int $post_id شناسهی نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 * @return array{date:string,iso:string,source:string}
 	 *               source: `release` (تاریخ انتشار واقعی) یا `post` (تاریخ نوشته).
 	 */
@@ -130,7 +130,7 @@ if ( ! function_exists( 'tara_track_date_html' ) ) {
 	/**
 	 * مارک‌آپ یک `<time>` با برچسب صادقانه.
 	 *
-	 * @param int   $post_id شناسهی نوشته.
+	 * @param int   $post_id شناسه نوشته.
 	 * @param array $args    کلاس، پیشوند، نمایش برچسب.
 	 * @return string
 	 */
@@ -181,13 +181,13 @@ if ( ! function_exists( 'tara_normalize_name' ) ) {
 
 if ( ! function_exists( 'tara_related_by_artist' ) ) {
 	/**
-	 * نوشته‌های مرتبط یک اثر بر پایهی هنرمند.
+	 * نوشته‌های مرتبط یک اثر بر پایه هنرمند.
 	 *
 	 * ترتیب تصمیم:
 	 *   ۱) تاکسونومی هنرمند (`artist`/`singer`) — دقیق و ایندکس‌شده.
 	 *   ۲) اگر ترمی نبود: متای `artist` با تطابق تساوی‌های دقیق (نه LIKE بی‌مرز).
 	 *
-	 * @param int   $post_id شناسهی نوشتهی جاری.
+	 * @param int   $post_id شناسه نوشته جاری.
 	 * @param int   $limit   تعداد (۰ = مقدار تنظیمات `pppf`).
 	 * @param array $exclude شناسه‌های استثنا (معمولا خود نوشته).
 	 * @return int[] شناسه‌های نوشته‌های منتشرشده.
@@ -243,7 +243,7 @@ if ( ! function_exists( 'tara_related_by_artist' ) ) {
 			$artist = function_exists( 'tara_music_field' )
 				? trim( (string) tara_music_field( 'artist', $post_id ) )
 				: trim( (string) get_post_meta( $post_id, 'artist', true ) );
-			/* اگر املای متا با ترم هنرمند یکی نباشد (ی/ک/ZWNJ)، نسخهی ترم
+			/* اگر املای متا با ترم هنرمند یکی نباشد (ی/ک/ZWNJ)، نسخه ترم
 			   را هم امتحان می‌کنیم؛ هیچ نوشتنی در داده رخ نمی‌دهد. */
 			$meta_artist = $artist;
 			if ( is_array( $terms ) && $terms && function_exists( 'tara_normalize_name' )
@@ -282,7 +282,7 @@ if ( ! function_exists( 'tara_related_by_artist_html' ) ) {
 	/**
 	 * مارک‌آپ «سایر آهنگ‌های هنرمند» — همان کلاس‌های قبلی تا ظاهر عوض نشود.
 	 *
-	 * @param int   $post_id شناسهی نوشته.
+	 * @param int   $post_id شناسه نوشته.
 	 * @param array $args    order (اصلی/کناری) و limit.
 	 * @return string
 	 */
@@ -319,13 +319,13 @@ if ( ! function_exists( 'tara_related_by_artist_html' ) ) {
 		?>
 		<div class="related_posts rel_sing_bbt" data-tara-related="artist">
 			<?php
-			/* v3.19.0 — «دکمهی صفحهی اختصاصی» از تیتر جدا شد و به سمت چپ رفت.
+			/* v3.19.0 — «دکمه صفحه اختصاصی» از تیتر جدا شد و به سمت چپ رفت.
 			   ------------------------------------------------------------------
-			   گزارش کاربر: «اون دکمه صفحهی اختصاصی چسبیده به متن سایر
+			   گزارش کاربر: «اون دکمه صفحه اختصاصی چسبیده به متن سایر
 			   آهنگ‌های هنرمند — باید تو دسکتاپ بیاد سمت چپ، نه اینکه
 			   بچسبه به متن».
 
-			   علت واقعی: CSS از نسخهی ۳.۷.۸ یک ردیف flex برای
+			   علت واقعی: CSS از نسخه ۳.۷.۸ یک ردیف flex برای
 			   «تیتر + دکمه» نوشته بود که هر دو را داخل ظرفی به نام
 			   `.title_tarlanweb_box` می‌خواست:
 
@@ -344,7 +344,7 @@ if ( ! function_exists( 'tara_related_by_artist_html' ) ) {
 			<div class="title_tarlanweb_box">
 				<h3 class="tarlanweb_side_titles">سایر آهنگ‌های <?php echo esc_html( $title_name ); ?></h3>
 				<?php if ( '' !== $url ) : ?>
-					<div class="left_artists_pp"><a class="artist_songs_page" href="<?php echo esc_url( $url ); ?>"><i class="icofont-radio-mic" aria-hidden="true"></i> صفحهی اختصاصی <?php echo esc_html( $title_name ); ?> </a></div>
+					<div class="left_artists_pp"><a class="artist_songs_page" href="<?php echo esc_url( $url ); ?>"><i class="icofont-radio-mic" aria-hidden="true"></i> صفحه اختصاصی <?php echo esc_html( $title_name ); ?> </a></div>
 				<?php endif; ?>
 				<div class="liner clear"></div>
 			</div>
@@ -380,7 +380,7 @@ if ( ! function_exists( 'tara_related_by_artist_html' ) ) {
 }
 
 /* ==========================================================================
- * ۳) بخش‌های تازهی صفحهی اصلی — همه با دادهی واقعی
+ * ۳) بخش‌های تازه صفحه اصلی — همه با داده واقعی
  * ======================================================================= */
 
 if ( ! function_exists( 'tara_home_section_on' ) ) {
@@ -417,7 +417,7 @@ if ( ! function_exists( 'tara_home_query' ) ) {
 		   هر بخش خانه یک WP_Query می‌زد، و دو تایشان meta_query با
 		   EXISTS داشتند. روی سایت ۶۰۰۰ آهنگی این‌ها به JOIN روی
 		   postmeta تبدیل می‌شوند و ۳۲ms+ برای هر کوئری می‌گیرند
-		   (اندازه‌گیری شد). با کش ۱۰ دقیقه‌ای، بازدیدکنندهی بعدی
+		   (اندازه‌گیری شد). با کش ۱۰ دقیقه‌ای، بازدیدکننده بعدی
 		   هیچ‌کدام را نمی‌زند. کلید از آرگومان‌ها ساخته می‌شود تا
 		   هر بخش کش خودش را داشته باشد. */
 		$ttl = (int) apply_filters( 'tara_home_query_ttl', defined( 'TARA_HOME_CACHE_TTL' ) ? (int) TARA_HOME_CACHE_TTL : 600 );
@@ -435,7 +435,7 @@ if ( ! function_exists( 'tara_home_query' ) ) {
 
 		/* v3.17.11 — نگهبان زمانی.
 		   ------------------------------------------------------------------
-		   اگر یک بخش روی این سرور از بودجهی زمانی بگذرد، به‌جای کشیدن
+		   اگر یک بخش روی این سرور از بودجه زمانی بگذرد، به‌جای کشیدن
 		   کل صفحه آن بخش را خالی برمی‌گردانیم و برای ۱۰ دقیقه خاموش
 		   نگه می‌داریم. صفحه باز می‌شود؛ بخش یکی از پنج بخش کم می‌آید
 		   ولی «لودینگ ابدی» تمام می‌شود.
@@ -464,7 +464,7 @@ if ( ! function_exists( 'tara_home_query' ) ) {
 			return array();
 		}
 
-		/* نتیجهی خالی را هم کش می‌کنیم — وگرنه هر بازدید دوباره کوئری می‌زند */
+		/* نتیجه خالی را هم کش می‌کنیم — وگرنه هر بازدید دوباره کوئری می‌زند */
 		set_transient( $ck, $ids, $ttl );
 		return $ids;
 	}
@@ -477,8 +477,8 @@ if ( ! function_exists( 'tara_home_cards_section' ) ) {
 	 * @param string $title    تیتر.
 	 * @param int[]  $ids      شناسه‌ها.
 	 * @param string $more_url لینک «مشاهده بیشتر» (اختیاری).
-	 * @param string $anchor   شناسهی لنگر (اختیاری).
-	 * @param string $title_id شناسهی یکتای تیتر برای aria-labelledby.
+	 * @param string $anchor   شناسه لنگر (اختیاری).
+	 * @param string $title_id شناسه یکتای تیتر برای aria-labelledby.
 	 * @return string
 	 */
 	function tara_home_cards_section( $title, $ids, $more_url = '', $anchor = '', $title_id = '' ) {
@@ -546,7 +546,7 @@ if ( ! function_exists( 'tara_latest_releases_ids' ) ) {
 		   این تابع به‌ازای هر کلید تاریخ (۳ کلید) یک get_posts با
 		   meta_key + orderby=meta_value می‌زد. آن ترکیب مجبور است
 		   کل postmeta را JOIN و مرتب کند؛ روی ۶۰۰۰ آهنگ این
-		   گران‌ترین چیز صفحهی خانه بود. با کش، یک بازدید از هر N
+		   گران‌ترین چیز صفحه خانه بود. با کش، یک بازدید از هر N
 		   بازدید هزینه را می‌پردازد، نه همه. */
 		$ttl = (int) apply_filters( 'tara_latest_releases_ttl', defined( 'TARA_HOME_CACHE_TTL' ) ? (int) TARA_HOME_CACHE_TTL : 600 );
 		$use_cache = ( $ttl > 0 ) && ! ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() );
@@ -584,7 +584,7 @@ if ( ! function_exists( 'tara_latest_releases_ids' ) ) {
 
 		$min = (int) apply_filters( 'tara_latest_releases_min', 4 );
 		if ( count( $ids ) < max( 1, $min ) ) {
-			/* نتیجهی «کافی نیست» را هم کش می‌کنیم — وگرنه هر بازدید
+			/* نتیجه «کافی نیست» را هم کش می‌کنیم — وگرنه هر بازدید
 			   دوباره همان کوئری‌های سنگین را می‌زند. TTL کوتاه‌تر،
 			   تا به‌محض ثبت اولین تاریخ، بخش ظاهر شود. */
 			if ( $use_cache ) {
@@ -632,12 +632,12 @@ if ( ! function_exists( 'tara_home_video_section' ) ) {
 		   تکراری را جمع کند؛ با این کار ایندکس (meta_key, post_id) هم
 		   بی‌فایده می‌شود. روی سایت ۶٬۰۶۹ آهنگه این کوئری بخش `apex`
 		   را به ۷۹ ثانیه رسانده بود (اندازه‌گیری‌شده روی پروداکشن، ۳.۱۷.۸).
-		   روی staging با ۳۵٬۹۳۴ ردیف متا هم ۲۷۸ms بود در حالی که همهی
+		   روی staging با ۳۵٬۹۳۴ ردیف متا هم ۲۷۸ms بود در حالی که همه
 		   کوئری‌های دیگر همان صفحه زیر ۴۰ms بودند — ۱۰ برابر گران‌تر.
 
 		   راه تازه: جست‌وجو فقط روی «کلید» انجام می‌شود، نه JOIN. هر
 		   `get_posts` تک‌کلیدی است و MySQL می‌تواند از ایندکس meta_key
-		   استفاده کند. اتحاد نتایج در PHP انجام می‌شود (۳ آرایهی حداکثر
+		   استفاده کند. اتحاد نتایج در PHP انجام می‌شود (۳ آرایه حداکثر
 		   ۸تایی، هزینه‌اش ناچیز است).
 
 		   نتیجه از نظر محتوا یکی است: تازه‌ترین آثاری که فایل ویدیو دارند. */
@@ -682,7 +682,7 @@ if ( ! function_exists( 'tara_home_video_section' ) ) {
 }
 
 if ( ! function_exists( 'tara_home_album_section' ) ) {
-	/** «آلبوم‌های تازه» — بر پایهی فیلد `musics_type` (فقط دادهی ثبت‌شده). */
+	/** «آلبوم‌های تازه» — بر پایه فیلد `musics_type` (فقط داده ثبت‌شده). */
 	function tara_home_album_section() {
 		if ( ! tara_home_section_on( 'home_sec_album' ) ) {
 			return '';
@@ -739,7 +739,7 @@ if ( ! function_exists( 'tara_home_mood_section' ) ) {
 		   در سایت‌هایی که رابطه‌ها را با import/اسکریپت می‌سازند یا
 		   شمارنده بعد از مهاجرت بازشماری نشده، عقب می‌ماند («۳ اثر»
 		   برای ترمی که ۳٬۶۵۰ آهنگ داشت). اینجا شمارش از خود جدول
-		   رابطه‌ها خوانده می‌شود — یک کوئری برای همهی ترم‌ها، نه یکی
+		   رابطه‌ها خوانده می‌شود — یک کوئری برای همه ترم‌ها، نه یکی
 		   برای هر ترم، و نتیجه ۱۰ دقیقه کش می‌شود. */
 		$tara_use_real = function_exists( 'tara_opt_on' ) ? tara_opt_on( 'mood_real_counts', true ) : true;
 		$real_counts   = $tara_use_real ? get_transient( 'tara_mood_real_counts' ) : array();
@@ -777,7 +777,7 @@ if ( ! function_exists( 'tara_home_mood_section' ) ) {
 							? (int) $real_counts[ (int) $term->term_id ]
 							: (int) $term->count;
 						if ( $tara_mc_n < (int) $term->count ) {
-							$tara_mc_n = (int) $term->count; // هرگز کمتر از شمارندهی وردپرس نشان نده
+							$tara_mc_n = (int) $term->count; // هرگز کمتر از شمارنده وردپرس نشان نده
 						}
 						?>
 						<span class="tara-mood-chips__count"><?php echo esc_html( function_exists( 'tara_number_fa' ) ? tara_number_fa( number_format_i18n( $tara_mc_n ) ) : number_format_i18n( $tara_mc_n ) ); ?> اثر</span>
@@ -791,7 +791,7 @@ if ( ! function_exists( 'tara_home_mood_section' ) ) {
 }
 
 if ( ! function_exists( 'tara_home_news_section' ) ) {
-	/** «تازه‌ترین اخبار» — فقط نوشته‌های دستهی اخبار (همان منبع نوار بالای صفحه). */
+	/** «تازه‌ترین اخبار» — فقط نوشته‌های دسته اخبار (همان منبع نوار بالای صفحه). */
 	function tara_home_news_section() {
 		if ( ! tara_home_section_on( 'home_sec_news' ) ) {
 			return '';
@@ -813,7 +813,7 @@ if ( ! function_exists( 'tara_home_news_section' ) ) {
 			<header class="songs_title_box">
 				<h2 id="tara-sec-news">تازه‌ترین اخبار</h2>
 				<span class="liner" aria-hidden="true"></span>
-				<a href="<?php echo esc_url( get_category_link( $cat ) ); ?>">همهی اخبار</a>
+				<a href="<?php echo esc_url( get_category_link( $cat ) ); ?>">همه اخبار</a>
 			</header>
 			<ul class="tara-news-list">
 				<?php foreach ( $items['items'] as $item ) : ?>
@@ -847,7 +847,7 @@ if ( ! function_exists( 'tara_home_apex_sections' ) ) {
 	 * می‌توانند به سقف بخورند و **کل صفحه** سفید شود.
 	 *
 	 * حالا پیش از شروع می‌سنجیم چقدر جا مانده. اگر کمتر از ۱۶MB باشد،
-	 * بخش‌ها یکی‌یکی (نه همه با هم) و با بودجهی کوچک‌تر اجرا می‌شوند؛
+	 * بخش‌ها یکی‌یکی (نه همه با هم) و با بودجه کوچک‌تر اجرا می‌شوند؛
 	 * اگر حتی آن هم نباشد، هیچ‌کدام و صفحه سالم باز می‌شود.
 	 *
 	 * می‌توان با فیلتر خاموش کرد:
@@ -881,7 +881,7 @@ if ( ! function_exists( 'tara_home_apex_sections' ) ) {
 }
 
 /* ==========================================================================
-   v3.17.5 — پاک‌کنندهی کش بخش‌های خانه
+   v3.17.5 — پاک‌کننده کش بخش‌های خانه
    --------------------------------------------------------------------------
    کش‌های tara_hq_* و tara_lrel_* فقط ۱۰ دقیقه عمر دارند، ولی وقتی
    نویسنده آهنگ تازه منتشر می‌کند نباید تا ۱۰ دقیقه در خانه دیده نشود.
@@ -894,7 +894,7 @@ if ( ! function_exists( 'tara_home_caches_flush' ) ) {
 	 * v3.17.14 — سه ایراد کارایی و درستی رفع شد:
 	 * ------------------------------------------------------------------
 	 * ۱) `save_post` با هر ذخیره‌ای صدا زده می‌شود — از جمله **revision**،
-	 *    **auto-draft** و **اتوسیو**. یعنی هر بار که ویرایشگر یک نسخهی
+	 *    **auto-draft** و **اتوسیو**. یعنی هر بار که ویرایشگر یک نسخه
 	 *    خودکار می‌ساخت، چهار DELETE روی کل `wp_options` می‌خورد.
 	 *    روی سایت‌های با ۵٬۰۰۰+ ردیف options (که ووکامرس/افزونه‌ها
 	 *    به‌راحتی می‌سازند) این یک جدول‌اسکن کامل در مسیر ذخیره است.
@@ -904,15 +904,15 @@ if ( ! function_exists( 'tara_home_caches_flush' ) ) {
 	 *    `_transient_*` رها می‌کند. حذفشان فقط کار اضافه بود.
 	 *
 	 * ۳) شرط `edited_term` بی‌قید بود و با ویرایش هر ترمی (حتی ترم
-	 *    «دستهی پیش‌فرض» یا ترم‌های غیرمرتبط) کش خانه را دور می‌ریخت.
+	 *    «دسته پیش‌فرض» یا ترم‌های غیرمرتبط) کش خانه را دور می‌ریخت.
 	 *    حالا فقط تاکسونومی‌هایی که واقعا در خانه دیده می‌شوند.
 	 *
 	 * نکته: حذف مستقیم از جدول هنوز به `DELETE` نیاز دارد، ولی حالا
 	 * به‌جای ۴ شرط LIKE، دو شرط دارد و در مسیر درست اجرا می‌شود.
-	 * گزینهی بهتر (پاک‌کردن با `delete_transient`) در وردپرس به تعداد
+	 * گزینه بهتر (پاک‌کردن با `delete_transient`) در وردپرس به تعداد
 	 * ردیف‌ها کوئری می‌زند؛ اینجا عکس آن درست است: یک DELETE.
 	 *
-	 * @param int          $post_id شناسهی نوشته (یا ترم، بسته به هوک).
+	 * @param int          $post_id شناسه نوشته (یا ترم، بسته به هوک).
 	 * @param WP_Post|null $post    شیء نوشته در save_post.
 	 * @return void
 	 */
@@ -924,7 +924,7 @@ if ( ! function_exists( 'tara_home_caches_flush' ) ) {
 		if ( function_exists( 'wp_is_post_autosave' ) && wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
-		/* در save_post، $post داده می‌شود؛ در بقیهی هوک‌ها نه. */
+		/* در save_post، $post داده می‌شود؛ در بقیه هوک‌ها نه. */
 		if ( $post instanceof WP_Post && 'publish' !== $post->post_status && 'future' !== $post->post_status ) {
 			return;
 		}
@@ -940,8 +940,8 @@ if ( ! function_exists( 'tara_home_caches_flush' ) ) {
 			)
 		);
 
-		/* حافظهی شیء هم باید پاک شود، وگرنه همان مقدار کهنه در همان
-		   درخواست برگردانده می‌شود (تجربهی ۳.۱۷.۱۲). */
+		/* حافظه شیء هم باید پاک شود، وگرنه همان مقدار کهنه در همان
+		   درخواست برگردانده می‌شود (تجربه ۳.۱۷.۱۲). */
 		if ( function_exists( 'wp_cache_delete' ) ) {
 			wp_cache_delete( 'alloptions', 'options' );
 		}
@@ -953,7 +953,7 @@ if ( ! function_exists( 'tara_home_caches_flush_term' ) ) {
 	 * پاک‌کردن کش فقط برای تاکسونومی‌های مرتبط با خانه.
 	 *
 	 * @param int    $term_id  شناسه.
-	 * @param int    $tt_id    شناسهی تاکسونومی.
+	 * @param int    $tt_id    شناسه تاکسونومی.
 	 * @param string $taxonomy نامک.
 	 * @return void
 	 */

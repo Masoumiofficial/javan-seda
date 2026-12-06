@@ -2,7 +2,7 @@
 /**
  * Template Name: هنرمندان
  *
- * صفحهی «همهی هنرمندان» — آدرس خود این برگه از tara_artists_index_url() هم خوانده می‌شود.
+ * صفحه «همه هنرمندان» — آدرس خود این برگه از tara_artists_index_url() هم خوانده می‌شود.
  *
  * این فایل فقط «نمایش» است: نه تاکسونومی ثبت می‌کند، نه rewrite را تغییر می‌دهد،
  * نه در جایی از سایت دخالت می‌کند. اگر این فایل را بردارید، قالب قبلی دقیقا مثل
@@ -10,12 +10,12 @@
  *
  * قابلیت‌ها:
  *   • ترتیب واقعی حروف الفبای فارسی (ی/ی و ک/ک و آ/ا و حرکات یکسان‌سازی می‌شوند)
- *   • نوار حروف الفبا + بخش‌بندی گروهی (هر حرف یک بخش با لنگر #letter-…)
- *   • جست‌وجوی زندهی نام هنرمند (بدون درخواست به سرور، با نرمال‌سازی فارسی)
+ *   • نوار حروف الفبا + بخش‌بندی گروه (هر حرف یک بخش با لنگر #letter-…)
+ *   • جست‌وجوی زنده نام هنرمند (بدون درخواست به سرور، با نرمال‌سازی فارسی)
  *   • ترتیب بر اساس «بیشترین آهنگ» در کنار ترتیب الفبایی (?sort=songs)
  *   • فیلتر حرف با آدرس مخصوص خودش (?letter=ب) برای اشتراک‌گذاری و ایندکس شدن
  *   • تعداد آهنگ هر هنرمند روی کارت + خط آمار کل + ساختار داده ItemList برای گوگل
- *   • تصویر تنبل‌بار (lazy) با srcset، دکمهی «اول صفحه»، پیام حالت خالی و حالت شب
+ *   • تصویر تنبل‌بار (lazy) با srcset، دکمه «اول صفحه»، پیام حالت خالی و حالت شب
  *
  * تنظیم‌ها و همه‌چیز از طریق فیلتر «tara_artists_config» قابل تغییر است.
  *
@@ -36,7 +36,7 @@ $ab_cfg = array(
 	'per_page'    => 60,       // فقط در حالت صفحه‌بندی
 	'show_counts' => true,     // تعداد آهنگ روی هر کارت
 	'show_az'     => true,     // نوار حروف الفبا
-	'show_search' => true,     // جعبهی جست‌وجوی زنده
+	'show_search' => true,     // جعبه جست‌وجوی زنده
 	'show_sort'   => true,     // لینک‌های ترتیب (الفبا / بیشترین آهنگ)
 	'show_latin'  => true,     // نام لاتین/انگلیسی هنرمند زیر نام فارسی
 	'show_top'    => true,     // ردیف «پرکارترین هنرمندان»
@@ -60,11 +60,11 @@ if ( ! function_exists( 'tara_artists_chars' ) ) {
 }
 
 if ( ! function_exists( 'tara_artists_normalize' ) ) {
-	/** ی/ک عربی، ه/هی، آ/ا/ا، حرکات، کشیده و نیم‌فاصله را یکسان می‌کند */
+	/** شکل‌های عربی حروف، حرکات، کشیده و نیم‌فاصله را یکسان می‌کند */
 	function tara_artists_normalize( $text ) {
 		$text = (string) $text;
 		$text = str_replace(
-			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'هی', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى', 'ک' ),
+			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى', 'ک' ),
 			array( ' ', ' ', 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'ا', 'ا', 'ی', 'ی', 'ک' ),
 			$text
 		);
@@ -75,7 +75,7 @@ if ( ! function_exists( 'tara_artists_normalize' ) ) {
 }
 
 if ( ! function_exists( 'tara_artists_sort_key' ) ) {
-	/** کلید مرتب‌سازی: هر حرف فارسی → شمارهی جای آن در الفبا */
+	/** کلید مرتب‌سازی: هر حرف فارسی → شماره جای آن در الفبا */
 	function tara_artists_sort_key( $text, $index ) {
 		$key = '';
 		foreach ( tara_artists_chars( tara_artists_normalize( $text ) ) as $char ) {
@@ -98,7 +98,7 @@ if ( ! function_exists( 'tara_artists_sort_key' ) ) {
 if ( ! function_exists( 'tara_artists_image' ) ) {
 	/** تصویر هنرمند از فیلد ACF «aimg2» (شناسه/آرایه/آدرس) + تصویر پیش‌فرض قالب */
 	function tara_artists_image( $term, $size = 'medium' ) {
-		/* v3.5.2 — همان ترتیب بقیهی قالب: ACF → term meta. تصویر ثبت‌شده در
+		/* v3.5.2 — همان ترتیب بقیه قالب: ACF → term meta. تصویر ثبت‌شده در
 		   پیشخوان هنرمند (بدون ACF) هم همین‌جا نمایش داده می‌شود. */
 		$image = '';
 		if ( function_exists( 'tara_artist_field' ) ) {
@@ -190,7 +190,7 @@ if ( ! function_exists( 'tara_artists_latin_name' ) ) {
 /* ==================================================================================
    ۲) الفبای فارسی و ورودی‌های آدرس (?letter= و ?sort= و ?q=)
    ================================================================================== */
-$ab_alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+$ab_alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوه';
 $ab_index    = array();
 $ab_pos      = 0;
 foreach ( tara_artists_chars( $ab_alphabet ) as $ab_char ) {
@@ -212,7 +212,7 @@ if ( ! in_array( $ab_sort, array( 'name', 'songs' ), true ) ) {
 $ab_search      = isset( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
 $ab_search_norm = tara_artists_normalize( $ab_search );
 
-/* صفحه‌های ?sort= و ?q= ارزش ایندکس‌شدن ندارند (محتوای تکراری/نتیجهی جست‌وجو) */
+/* صفحه‌های ?sort= و ?q= ارزش ایندکس‌شدن ندارند (محتوای تکراری/نتیجه جست‌وجو) */
 if ( ( '' !== $ab_sort && 'name' !== $ab_sort ) || '' !== $ab_search ) {
 	add_filter(
 		'wp_robots',
@@ -237,9 +237,9 @@ if ( isset( $_GET['ab_artists_diag'] ) && current_user_can( 'manage_options' ) )
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );
 
-	$ab_diag_lines[] = '=== گزارش «صفحهی همهی هنرمندان» ===';
+	$ab_diag_lines[] = '=== گزارش «صفحه همه هنرمندان» ===';
 	$ab_diag_lines[] = 'فایل قالب در حال اجرا: ' . __FILE__;
-	$ab_diag_lines[] = 'قالب ثبت‌شدهی این برگه (page template): ' . (string) get_page_template_slug( get_queried_object_id() );
+	$ab_diag_lines[] = 'قالب ثبت‌شده این برگه (page template): ' . (string) get_page_template_slug( get_queried_object_id() );
 	$ab_diag_lines[] = 'queried_object: ' . ( is_object( get_queried_object() ) ? get_class( get_queried_object() ) . ( get_queried_object() instanceof WP_Post ? ' → ' . get_queried_object()->post_name : '' ) : gettype( get_queried_object() ) );
 	$ab_diag_lines[] = 'permalink_structure: ' . (string) get_option( 'permalink_structure' );
 	$ab_diag_lines[] = 'taxonomy_exists(' . $ab_taxonomy . '): ' . ( taxonomy_exists( $ab_taxonomy ) ? 'YES' : 'NO' );
@@ -317,7 +317,7 @@ if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 }
 
 if ( ! $ab_error && $ab_terms ) {
-	/* همهی متای ترم‌ها یک‌جا خوانده شود (جلوگیری از صدها کوئری برای تصویرها) */
+	/* همه متای ترم‌ها یک‌جا خوانده شود (جلوگیری از صدها کوئری برای تصویرها) */
 	update_termmeta_cache( wp_list_pluck( $ab_terms, 'term_id' ) );
 
 	foreach ( $ab_terms as $ab_term ) {
@@ -466,22 +466,22 @@ if ( $ab_use_pagination ) {
  * چون تو اون صفحه ۱۰ تا آهنگ عاشقانه هست».
  *
  * علت واقعی: این محاسبه **پس از** `array_slice` انجام می‌شد. یعنی
- * فقط ردیف‌های همان صفحهی جاری شمرده می‌شد:
+ * فقط ردیف‌های همان صفحه جاری شمرده می‌شد:
  *
- *     «۱۰ هنرمند · ۴۷ آهنگ»     ← برای صفحهی ۲ از ۷۰
+ *     «۱۰ هنرمند · ۴۷ آهنگ»     ← برای صفحه ۲ از ۷۰
  *
  * عدد درست باید از پیش از برش بیاید:
  *     ${ab_total}          = تعداد کل هنرمندان (پیش از برش)
- *     ${ab_total_songs}    = مجموع count همهی ترم‌ها (پیش از برش)
+ *     ${ab_total_songs}    = مجموع count همه ترم‌ها (پیش از برش)
  *
  * استثنا: وقتی کاربر حرف یا عبارت جست‌وجو انتخاب کرده، «کل» یعنی
- * همان نتیجهی فیلترشده — نه کل سایت. آن حالت هم درست است، چون
+ * همان نتیجه فیلترشده — نه کل سایت. آن حالت هم درست است، چون
  * `$ab_items` در آن لحظه فیلتر شده ولی هنوز برش نخورده است.
  * ===================================================================== */
 $ab_id_filtered = ( '' !== $ab_letter || '' !== $ab_search_norm );
 
 $ab_stat_artists = $ab_id_filtered
-	? max( 0, (int) $ab_view_total )   /* نتیجهی فیلتر، پیش از برش */
+	? max( 0, (int) $ab_view_total )   /* نتیجه فیلتر، پیش از برش */
 	: max( 0, (int) $ab_total );
 
 $ab_stat_songs = max( 0, (int) $ab_songs_before_slice );
@@ -499,7 +499,7 @@ if ( '' === $ab_page_title ) {
 }
 
 /* v3.4.8 — تیتر این صفحه را می‌توان از تنظیمات قالب عوض کرد، بدون دست‌زدن به عنوان برگه:
-   «تنظیمات پوسته ← رابط کاربری ← تیتر صفحهی هنرمندان» */
+   «تنظیمات پوسته ← رابط کاربری ← تیتر صفحه هنرمندان» */
 $ab_title_opt = function_exists( 'ot_get_option' ) ? trim( (string) ot_get_option( 'ab_artists_title', '' ) ) : '';
 if ( '' !== $ab_title_opt ) {
 	$ab_page_title = $ab_title_opt;
@@ -571,10 +571,10 @@ get_template_part( 'inc/breadcrumbs' );
 							<?php endif; ?>
 						<?php elseif ( '' !== $ab_search ) : ?>
 							<p>نتیجه‌ای برای «<?php echo esc_html( $ab_search ); ?>» پیدا نشد.</p>
-							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهی هنرمندان</a></p>
+							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه هنرمندان</a></p>
 						<?php elseif ( '' !== $ab_letter ) : ?>
 							<p>برای حرف «<?php echo esc_html( $ab_letter ); ?>» هنرمندی ثبت نشده است.</p>
-							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهی هنرمندان</a></p>
+							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه هنرمندان</a></p>
 						<?php else : ?>
 							<p>هنوز هیچ هنرمندی ثبت نشده است.</p>
 						<?php endif; ?>
@@ -591,7 +591,7 @@ get_template_part( 'inc/breadcrumbs' );
 						<p class="ab-artists__intro">
 							هنرمندانی که نامشان با حرف «<?php echo esc_html( $ab_letter ); ?>» شروع می‌شود
 							(<?php echo esc_html( number_format_i18n( $ab_stat_artists ) ); ?> هنرمند).
-							<a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهی حروف الفبا</a>
+							<a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه حروف الفبا</a>
 						</p>
 					<?php elseif ( 'songs' !== $ab_sort ) : ?>
 						<p class="ab-artists__intro">
@@ -636,7 +636,7 @@ get_template_part( 'inc/breadcrumbs' );
 									<?php echo esc_html( $ab_top_item['name'] ); ?><span class="ab-artists__pill-count"><?php echo esc_html( number_format_i18n( $ab_top_item['count'] ) ); ?></span>
 								</a>
 							<?php endforeach; ?>
-							<a class="ab-artists__pill ab-artists__pill--more" href="<?php echo esc_url( $ab_url_songs ); ?>">همهی پرتعدادها</a>
+							<a class="ab-artists__pill ab-artists__pill--more" href="<?php echo esc_url( $ab_url_songs ); ?>">همه پرتعدادها</a>
 						</nav>
 					<?php endif; ?>
 
@@ -720,7 +720,7 @@ get_template_part( 'inc/breadcrumbs' );
 						<p class="ab-artists__loadmore">
 							<a class="ab-artists__loadmore-btn" href="<?php echo esc_url( add_query_arg( 'paged', $ab_paged + 1, $ab_base_url ) ); ?>">
 								مشاهده بیشتر …
-								<span class="ab-artists__loadmore-hint">(صفحهی <?php echo esc_html( number_format_i18n( $ab_paged + 1 ) ); ?> از <?php echo esc_html( number_format_i18n( $ab_total_pages ) ); ?>)</span>
+								<span class="ab-artists__loadmore-hint">(صفحه <?php echo esc_html( number_format_i18n( $ab_paged + 1 ) ); ?> از <?php echo esc_html( number_format_i18n( $ab_total_pages ) ); ?>)</span>
 							</a>
 						</p>
 					<?php endif; ?>
@@ -808,7 +808,7 @@ if ( ! $ab_error && $ab_items ) {
 			.replace(/[\u200c\u200d]/g, ' ')
 			.replace(/[یى]/g, 'ی')
 			.replace(/ک/g, 'ک')
-			.replace(/[ههی]/g, 'ه')
+			.replace(/[هه]/g, 'ه')
 			.replace(/[ااآا]/g, 'ا')
 			.replace(/ئ/g, 'ی')
 			.replace(/[\u064B-\u0652\u0640\u0670]/g, '')

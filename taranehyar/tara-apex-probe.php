@@ -2,14 +2,14 @@
 /**
  * ترانه‌یار — کاوشگر ریز دو بخش کند (v3.17.9)
  *
- * دادهی واقعی از سایت ahangban.ir:
+ * داده واقعی از سایت ahangban.ir:
  *
  *   apex         79,516.5ms   32 کوئری   ⚠⚠⚠
  *   vip_slider   23,511.1ms   55 کوئری   ⚠⚠⚠
  *   hty             520.0ms  248 کوئری   ⚠⚠
  *   mostviews       186.6ms  126 کوئری   ⚠
  *
- * نکتهی مهم: mostviews با ۱۲۶ کوئری در ۱۸۶ms تمام شد، ولی apex با
+ * نکته مهم: mostviews با ۱۲۶ کوئری در ۱۸۶ms تمام شد، ولی apex با
  * ۳۲ کوئری ۷۹ ثانیه گرفت. یعنی کندی از **تعداد کوئری** نیست؛ از
  * چیزی است که در PHP رخ می‌دهد.
  *
@@ -35,7 +35,7 @@
  * روی سایت زنده اجرا کند. برای tara-plugin-blame.php این یعنی
  * غیرفعال/فعال‌کردن افزونه‌های سایت از راه یک درخواست GET.
  *
- * سه لایهی محافظ حالا لازم است — تا وقتی یک لایه شکست، بقیه بندند:
+ * سه لایه محافظ حالا لازم است — تا وقتی یک لایه شکست، بقیه بندند:
  *
  *   ۱) کلید دیگر هاردکد نیست. از ثابت `TARA_PROBE_KEY` در
  *      wp-config.php خوانده می‌شود، یا از فایل
@@ -45,13 +45,13 @@
  *   ۳) اگر کلیدی تنظیم نشده باشد، ابزار **کاملا غیرفعال** است.
  *
  * راه استفاده:
- *   در wp-config.php این خط را اضافه کنید (رشتهی تصادفی بلند):
- *     define( 'TARA_PROBE_KEY', 'یک-رشتهی-تصادفی-۶۴-کاراکتری' );
+ *   در wp-config.php این خط را اضافه کنید (رشته تصادفی بلند):
+ *     define( 'TARA_PROBE_KEY', 'یک-رشته-تصادفی-۶۴-کاراکتری' );
  *   سپس:  ?key=همان-رشته
  *   بعد از تشخیص، فایل را حذف کنید.
  *
  * اگر وردپرس بار نشود (مثلا برای اندازه‌گیری خطای پیش از بارگذاری)،
- * فقط بررسی کلید انجام می‌شود و لایهی ۲ در دسترس نیست — پس کلید
+ * فقط بررسی کلید انجام می‌شود و لایه ۲ در دسترس نیست — پس کلید
  * باید واقعا تصادفی باشد، نه یک واژه.
  * ===================================================================== */
 function tara_probe_key() {
@@ -92,7 +92,7 @@ if ( ! isset( $_GET['key'] ) || ! hash_equals( $SECRET, (string) $_GET['key'] ) 
 	tara_probe_deny();
 }
 
-/* لایهی دوم: فقط مدیر وارد‌شده. اگر وردپرس در دسترس است، این شرط
+/* لایه دوم: فقط مدیر وارد‌شده. اگر وردپرس در دسترس است، این شرط
    الزامی است. اگر وردپرس بار نشده (ابزار پیش از بارگذاری)، این
    بررسی ممکن نیست و به کلید تصادفی تکیه می‌کنیم. */
 if ( ! defined( 'TARA_PROBE_SKIP_CAP' ) ) {
@@ -141,7 +141,7 @@ register_shutdown_function( function () {
 	echo "\n==================================================\n";
 	echo 'آخرین مرحله: ' . $LAST . "\n";
 	echo 'زمان کل: ' . round( ( microtime( true ) - $T0 ) * 1000, 1 ) . "ms\n";
-	echo 'حافظهی اوج: ' . round( memory_get_peak_usage( true ) / 1048576, 1 ) . "MB\n";
+	echo 'حافظه اوج: ' . round( memory_get_peak_usage( true ) / 1048576, 1 ) . "MB\n";
 	if ( $e ) {
 		echo 'خطای PHP: ' . $e['message'] . "\n";
 		echo '  در ' . basename( (string) $e['file'] ) . ':' . $e['line'] . "\n";
@@ -368,7 +368,7 @@ if ( 'vip' === $TARGET ) {
 		$t = microtime( true );
 		$fq = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 5, 'ignore_sticky_posts' => true ) );
 		say( '     کوئری fallback: ' . $fq->post_count . ' نتیجه در ' . el( $t ) . 'ms' );
-		/* هزینهی هر اسلاید: همان چیزی که حلقه انجام می‌دهد */
+		/* هزینه هر اسلاید: همان چیزی که حلقه انجام می‌دهد */
 		if ( $fq->have_posts() ) {
 			$t   = microtime( true );
 			$got = 0;
@@ -386,7 +386,7 @@ if ( 'vip' === $TARGET ) {
 				}
 				++$got;
 			}
-			say( '     هزینهی متا/تصویر ' . $got . ' اسلاید: ' . el( $t ) . 'ms' );
+			say( '     هزینه متا/تصویر ' . $got . ' اسلاید: ' . el( $t ) . 'ms' );
 		}
 	}
 	say( '' );
@@ -398,7 +398,7 @@ if ( 'vip' === $TARGET ) {
 		$a = function_exists( 'ot_get_option' ) ? ot_get_option( 'hty', array() ) : array();
 		return is_array( $a ) ? 'آرایه با ' . count( $a ) . ' عضو' : gettype( $a );
 	} );
-	probe( 'پروندهی قالب: inc/vip_slider', function () {
+	probe( 'پرونده قالب: inc/vip_slider', function () {
 		get_template_part( 'inc/vip_slider' );
 		return '';
 	} );
@@ -423,7 +423,7 @@ if ( 'db' === $TARGET ) {
 		$wpdb->options    => 'تنظیمات',
 		$wpdb->term_relationships => 'ارتباط دسته',
 	);
-	say( '--- اندازهی جدول‌ها ---' );
+	say( '--- اندازه جدول‌ها ---' );
 	foreach ( $tables as $tbl => $lbl ) {
 		$t   = microtime( true );
 		$n   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `$tbl`" ); // phpcs:ignore
@@ -549,7 +549,7 @@ if ( 'db' === $TARGET ) {
 	}
 
 	say( '' );
-	say( '--- پیشنهاد: آیا SHOW INDEX با دادهی خودتان مطابق است؟ اگر meta_key تنها نبود، همین کافی است. ---' );
+	say( '--- پیشنهاد: آیا SHOW INDEX با داده خودتان مطابق است؟ اگر meta_key تنها نبود، همین کافی است. ---' );
 }
 
 /* ==================================================================
@@ -569,7 +569,7 @@ if ( 'hty' === $TARGET ) {
 			$cat = isset( $artise['hty-cat'] ) ? $artise['hty-cat'] : '';
 			$num = isset( $artise['hty-t'] ) ? $artise['hty-t'] : '';
 			probe(
-				'دستهی ' . $i . ' (cat=' . $cat . ' num=' . $num . ')',
+				'دسته ' . $i . ' (cat=' . $cat . ' num=' . $num . ')',
 				function () use ( $cat, $num ) {
 					$q = new WP_Query( array(
 						'post_type'           => 'post',

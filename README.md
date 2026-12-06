@@ -1,17 +1,17 @@
 # ترانه‌یار — قالب وردپرس
 
-## آخرین نسخه: ۳.۱۹.۰
+## آخرین نسخه: ۴.۰.۰ «APEX Ω∞»
 
-**[⬇ دانلود taranehyar-3.19.0.zip](https://github.com/Masoumiofficial/javan-seda/raw/v3.19.0/artifacts/taranehyar-3.19.0.zip)**
+**[⬇ دانلود taranehyar-4.0.0.zip](https://github.com/Masoumiofficial/javan-seda/raw/v4.0.0/artifacts/taranehyar-4.0.0.zip)**
 
 | | |
 |---|---|
-| حجم | ۲٬۵۸۰٬۵۰۷ بایت (۲.۴۶ مگابایت) |
-| فایل | ۲۵۵ فایل |
-| sha256 | `14acdac0edfb6185cf95520a7ebd19bce7716f78d9cd54207b4b00d0f06aab5b` |
+| حجم | ۲٬۶۰۱٬۱۱۵ بایت (۲.۴۸ مگابایت) |
+| فایل | ۲۵۶ فایل |
+| sha256 | `7b4ef169c1a81f9ed40171857b691c750f4e98ce10c3c537dd396444529c8020` |
 
 > اگر لینکِ بالا در مرورگر باز شد ولی دانلود نشد، از صفحهٔ
-> [Release](https://github.com/Masoumiofficial/javan-seda/releases/tag/v3.19.0)
+> [Release](https://github.com/Masoumiofficial/javan-seda/releases/tag/v4.0.0)
 > دکمهٔ `Code → Download ZIP` را نزنید (آن سورس است، نه قالبِ آماده).
 > لینکِ بالا فایلِ آمادهٔ نصب است.
 
@@ -23,6 +23,37 @@
 4. کشِ سرور و WP Rocket را پاک کنید.
 
 ---
+
+## این نسخه چه کرد
+
+**تمرکز: سرعتِ بارگذاری**، سپس امنیت، سپس دسترس‌پذیری.
+
+| | قبل | بعد |
+|---|---:|---:|
+| CSS (min، ۹ فایل) | ۶۱۴٬۳۰۴ B | **۳۹۷٬۵۴۱ B** (−۳۵٪) |
+| فونت | ۶۱۱٬۰۹۴ B | **۳۹۷٬۰۱۹ B** (−۳۵٪) |
+| CSSِ شب (همیشه‌بار) | ۵٬۳۲۴ B | **۰** (شرطی) |
+| LCP (آزمایشگاهی) | — | **۱۲۰ms** |
+| CLS | ۰٫۱۲۱ (روشِ نامعتبر) | **۰** |
+
+**۱۲ باگِ واقعی رفع شد** — بحرانی‌ترین: فونتِ `vazir` با ۴۰۴ بار
+نمی‌شد، یعنی همهٔ متن‌ها فونتِ پیش‌فرضِ مرورگر می‌گرفتند.
+
+**هیچ ریدیزاینی انجام نشد** — هیچ شاهدِ سنجش‌پذیری برایش نبود.
+هویتِ بصری، لوگو و چیدمان دست‌نخورده‌اند.
+
+گزارشِ کامل: [`docs/FINAL-QA-4.0.0.md`](docs/FINAL-QA-4.0.0.md)
+
+**تصمیم: APPROVED FOR STAGING** — نه Production. WordPressِ واقعی،
+WP Rocket، CDN، iOS/Safari، صفحه‌خوان و INP تست نشده‌اند.
+
+---
+
+## نسخهٔ قبل: ۳.۱۹.۰
+
+**[⬇ دانلود taranehyar-3.19.0.zip](https://github.com/Masoumiofficial/javan-seda/raw/v3.19.0/artifacts/taranehyar-3.19.0.zip)**
+· sha256 `14acdac0edfb6185cf95520a7ebd19bce7716f78d9cd54207b4b00d0f06aab5b`
+
 
 ## این نسخه چه کرد
 

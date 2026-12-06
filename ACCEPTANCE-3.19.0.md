@@ -1,6 +1,6 @@
 # پذیرشِ ۳.۱۹.۰ — شش باگِ گزارش‌شدهٔ شما
 
-**تاریخ:** ۱۵ اکتبر ۲۰۲۶ · **برنچ:** `arena/bcd046bd-javan-seda` · **کامیت:** `d5be11d` · **PR:** [#5](https://github.com/Masoumiofficial/javan-seda/pull/5)
+**تاریخ:** ۱۵ اکتبر ۲۰۲۶ · **برنچ:** `arena/bcd046bd-javan-seda` · **کامیت:** `65caf9e` · **PR:** [#5](https://github.com/Masoumiofficial/javan-seda/pull/5)
 
 > **هیچ چیزی روی سایتِ زنده اجرا نشد.** این نسخه فقط در مخزن است. تا
 > وقتی خودتان صریحاً نگویید، نه deploy می‌شود نه جایگزینِ چیزی می‌شود.
@@ -79,7 +79,7 @@
 | نویسه | تعداد | نتیجه |
 |---|---:|---|
 | کسره (U+0650) | ۴٬۷۶۰ | حذف |
-| همزهٔ ترکیبی (U+0654) | ۲٬۷۰۲ | «هٔ» → «هی» |
+| همزهٔ ترکیبی (U+0654) | ۲٬۷۰۲ | «هٔ» → «ه» |
 | تنوین فتح (U+064B) | ۳۳۸ | حذف |
 | فتحه، ضمه، تشدید، سکون | ۳۸ | حذف |
 
@@ -101,10 +101,10 @@ run-31721               ۴۳/۰       run-3180-video        ۴۰/۰
 run-3181-probe-guard     ۶/۰       check-video-player    ۵۶/۰
 album-theme-battle      ۴۴/۰       album-contrast        ۲۹/۰
 album-js                ۱۳/۰       album-responsive      ۵۰/۰
-probe-guard             ۲۲/۰       3190-fixes            ۲۴/۰  ← تازه
+probe-guard             ۲۲/۰       3190-fixes            ۲۵/۰  ← تازه
 مرورگرِ واقعی (Chromium 158)     ۶۶/۰
 ──────────────────────────────────────────────────────
-۱۳/۱۳ سوئیت · ۴۴۷ سنجش · صفر شکست
+۱۳/۱۳ سوئیت · ۴۴۸ سنجش · صفر شکست
 ```
 
 هیچ آزمونی حذف یا غیرفعال نشد. آزمونِ `check-video-player` یک بار قرمز
@@ -129,8 +129,8 @@ probe-guard             ۲۲/۰       3190-fixes            ۲۴/۰  ← تاز�
 
 ```
 artifacts/taranehyar-3.19.0.zip
-۲٬۵۸۱٬۶۹۴ بایت · ۲۵۵ فایل
-sha256  e1d10fb1570e1392faad56d971918c070aa79261d600829efaca49b5774728e0
+۲٬۵۸۰٬۵۰۷ بایت · ۲۵۵ فایل
+sha256  14acdac0edfb6185cf95520a7ebd19bce7716f78d9cd54207b4b00d0f06aab5b
 ```
 
 لینک: https://github.com/Masoumiofficial/javan-seda/raw/v3.19.0/artifacts/taranehyar-3.19.0.zip

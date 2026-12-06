@@ -489,14 +489,66 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 		var label = more.querySelector('.lbl');
 		var open = false;
 
+		/* v4.0.1 — اندازه‌گیریِ مقاوم.
+		   باگِ گزارش‌شده: در بارگذاریِ اول دکمه «بیشتر بخوانید» گاهی
+		   نمی‌آمد و با یک رفرش درست می‌شد. ریشه: `measure()` یک‌بار و
+		   فقط بعد از `document.fonts.ready` صدا زده می‌شد. اگر فونت و
+		   CSSِ ترانه بعد از آن می‌رسیدند (یا `fonts.ready` زودتر از
+		   layout resolve می‌شد)، `scrollHeight` هنوز ارتفاعِ واقعی را
+		   نداشت، محاسبه منفی/کوچک می‌شد و `more.hidden = true` می‌ماند.
+		   دفعهٔ بعد که صفحه از کش می‌آمد، اندازه‌گیری درست بود.
+
+		   رفع: به‌جای یک اندازه‌گیریِ یک‌باره، هر تغییری در اندازهٔ
+		   جعبه یا فونت دوباره اندازه می‌گیرد. ResizeObserver روی خودِ
+		   جعبه نصب می‌شود، پس هر بار که متن یا فونت باعث تغییرِ ارتفاع
+		   شود، دکمه خودش ظاهر می‌شود — بدونِ رفرش. */
+		var measuredOnce = false;
 		function measure() {
-			box.classList.remove('is-folded');
+			/* اگر کاربر دکمه را باز کرده، حالتِ باز را خراب نکن */
+			if (open) { return; }
+			/* نکتهٔ کلیدی: روی عنصرِ overflow:hidden، `scrollHeight` ارتفاعِ
+			   **کلِ محتوا** را می‌دهد، حتی وقتی دیده نمی‌شود. پس لازم نیست
+			   کلاس is-folded را برداریم و برگردانیم.
+			   چرا مهم است؟ نسخهٔ قبلی این کار را می‌کرد؛ با ResizeObserver
+			   همان تغییرِ ابعاد باعث لوپِ بی‌پایان می‌شد (اندازه‌گیری →
+			   تغییرِ ارتفاع → اندازه‌گیری → …). حالا measure هیچ تغییری
+			   در layout جعبه نمی‌دهد، پس ResizeObserver امن است. */
 			var full = box.scrollHeight;
-			box.classList.add('is-folded');
 			var clipped = box.clientHeight;
-			/* آستانه ۸ پیکسل: متن‌های کوتاه دکمه نمی‌گیرند. */
-			more.hidden = full - clipped < 8;
+			/* اگر ارتفاعِ کامل صفر است یعنی layout هنوز نیست — دست نزن. */
+			if (full > 0) {
+				more.hidden = (full - clipped) < 8;
+				measuredOnce = true;
+			}
 		}
+
+		/* ۱) هر تغییرِ ابعادِ جعبه — فونت، پهنای صفحه، چرخش گوشی */
+		if ('ResizeObserver' in window) {
+			new ResizeObserver(function () { measure(); }).observe(box);
+		} else {
+			window.addEventListener('resize', measure);
+		}
+
+		/* ۲) بعد از لودِ کامل (تصاویر/فونتِ دیررس) */
+		window.addEventListener('load', measure);
+
+		/* ۳) فونت‌ها — هم ready و هم در صورتِ شکست */
+		if (document.fonts) {
+			if (document.fonts.ready) {
+				document.fonts.ready.then(measure).catch(function () {});
+			}
+			if (document.fonts.addEventListener) {
+				document.fonts.addEventListener('loadingdone', measure);
+			}
+		}
+
+		/* ۴) شبکهٔ امن: تا ۳ ثانیه، اگر هنوز اندازه‌گیری نشده، دوباره */
+		var tries = 0;
+		var retry = setInterval(function () {
+			tries++;
+			if (measuredOnce || tries > 12) { clearInterval(retry); return; }
+			measure();
+		}, 250);
 
 		function toggle(state) {
 			open = state;
@@ -513,11 +565,9 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 			toggle(!open);
 		});
 
+		/* اولین اندازه‌گیری همین حالا — بقیهٔ مسیرها (بالا) تضمینِ رسیدنِ
+		   اندازه‌گیریِ درست در بارگذاریِ اول هستند. */
 		measure();
-		window.addEventListener('resize', measure);
-		if (document.fonts && document.fonts.ready) {
-			document.fonts.ready.then(measure).catch(function () {});
-		}
 	})();
 	</script>
 	<?php

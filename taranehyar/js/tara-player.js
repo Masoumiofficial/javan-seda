@@ -1928,14 +1928,22 @@
 			try {
 				window.localStorage.setItem(nightKey, on ? '1' : '0');
 			} catch (error) {}
-			/* v4.0.0 — کوکی هم می‌گذاریم تا PHP بتواند ۴٬۵۹۵ بایت قواعدِ
-			   مود شب را فقط برای همین کاربر چاپ کند، نه برای همه.
-			   localStorage سمتِ کلاینت است و PHP نمی‌بیندش. */
+			/* v4.0.1 — کوکی فقط برای هم‌گام‌سازی با درخواستِ بعدی؛ رندر به آن
+			   وابسته نیست. در ۴.۰.۰ رندر وابسته بود و برای هم‌گام‌کردنش
+			   `document.location.reload()` گذاشته بودند: اگر کوکی ذخیره
+			   نمی‌شد (حالتِ خصوصی/مسدودی)، **هر بارگذاری یک رفرشِ اضافه**
+			   می‌شد. حالا CSS همیشه هست و attribute تعیین‌کننده است. */
 			try {
 				document.cookie = 'tara_night=' + (on ? '1' : '0') +
 					'; path=/; max-age=31536000; SameSite=Lax';
 			} catch (error) {}
-			document.documentElement.setAttribute('data-tara-night', on ? '1' : '0');
+			/* attribute روی <html> — منبعِ حقیقتِ رندر. `body.night` هم برای
+			   سازگاری با CSSِ قدیمی نگه داشته می‌شود. */
+			if (on) {
+				document.documentElement.setAttribute('data-tara-night', '1');
+			} else {
+				document.documentElement.removeAttribute('data-tara-night');
+			}
 		};
 
 		try {

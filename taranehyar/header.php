@@ -44,6 +44,26 @@ body{padding-top:0;}
 /* هدر موبایل به‌صورت پیش‌فرض پنهان است و فقط در عرض موبایل/تبلت ظاهر می‌شود */
 #mobiles_header{display:none;}
 #header{margin-bottom:28px !important;}
+
+/* ── هدرِ تمام‌عرض در دسکتاپ — v4.0.1 (درخواستِ مالک) ──
+   دلیل: هدر داخلِ .tarlanweb_center بود که در دسکتاپ عرضِ ثابتِ
+   ۱۳۰۰px (و در ۱۱۰۰px عرض ۱۰۰۰px) دارد. نتیجه: هدر از لبه‌ها
+   فاصله می‌گرفت و «تمام‌عرض» نبود.
+   حالا در دسکتاپ، ظرفِ هدر عرضِ ۱۰۰٪ با حداکثر ۱۶۸۰px می‌گیرد و
+   فقط ۲۰px از هر گوشه فاصله دارد. محتوای صفحات دست‌نخورده است.
+   چرا max-width:1680px و نه ۱۰۰٪ مطلق؟ در نمایشگرهای فوق‌عریض
+   (۲۵۶۰px+) منو از لوگو فاصلهٔ زیادی می‌گیرد و ناخوانا می‌شود.
+   ۱۶۸۰px همان چیزی است که سایت‌های بزرگ استفاده می‌کنند. */
+@media (min-width: 801px){
+	#header > .tarlanweb_center{
+		width: 100% !important;
+		max-width: 1680px !important;
+		margin-right: auto !important;
+		margin-left: auto !important;
+		padding-right: 20px;
+		padding-left: 20px;
+	}
+}
 @media (max-width: 800px){
 body{padding-top:90px !important;}
 #mobiles_header{display:block !important;visibility:visible !important;height:70px !important;overflow:visible !important;}

@@ -36,6 +36,7 @@ const SUITES = [
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
   { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
   { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
+  { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },
 ];
 
 const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };

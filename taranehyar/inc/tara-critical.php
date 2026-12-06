@@ -27,32 +27,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* -------------------------------------------------------------------------
  * ۱) CSS ضروری — درون‌خطی
  * ---------------------------------------------------------------------- */
-if ( ! function_exists( 'tara_night_mode_on' ) ) {
-	/**
-	 * آیا کاربر مود شب را روشن کرده است؟
-	 *
-	 * v4.0.0 — پیش از این ۴٬۵۹۵ بایت قواعدِ مود شب در **هر** صفحه چاپ
-	 * می‌شد، حتی برای کاربرانی که مود شب ندارند. کوکی را
-	 * `js/tara-player.js` می‌گذارد (کنار localStorage که از قبل بود).
-	 * توجه: همان مقدار از localStorage هم خوانده می‌شود، چون کاربرانی
-	 * که از نسخهٔ قبل localStorage دارند هنوز کوکی ندارند.
-	 */
-	function tara_night_mode_on() {
-		$v = isset( $_COOKIE['tara_night'] ) ? $_COOKIE['tara_night'] : '';
-		$on = ( '1' === $v || 'on' === $v );
-		return (bool) apply_filters( 'tara_night_mode_on', $on );
-	}
-}
 
 /*
- * ضدِ فلشِ مود شب — v4.0.0
+ * بوتِ مود شب — v4.0.1 (بازنویسی)
  * ----------------------------------------------------------------------
- * CSSِ مود شب حالا فقط با کوکی چاپ می‌شود. مشکل: کاربری که مود شب
- * دارد، صفحه اول با تمِ روشن می‌آید و بعد تیره می‌شود (یک پرشِ رنگی).
+ * ⚠ در ۴.۰.۰ این‌جا یک `document.location.reload()` بود. اگر کوکی
+ * ذخیره نمی‌شد (مرورگرِ خصوصی، مسدودبودنِ کوکی، کشِ CDN)، **هر
+ * بارگذاری یک رفرشِ اضافه** می‌شد. کاربر گزارش داد «باید یک‌بار
+ * رفرش کنی تا کامل بیاید» و «سایت کند شده» — هر دو یک ریشه داشتند.
  *
- * این اسکریپتِ ۳۰۰ بایتی در `wp_head` و **قبل از** هر رنگی اجرا
- * می‌شود و اگر mtime در localStorage بود ولی کوکی نبود، کوکی را ست
- * می‌کند و صفحه را دوباره می‌گیرد — یک بار، فقط برای مهاجرت.
+ * معماریِ تازه — چرا این‌طور:
+ *   CSSِ مود شب حالا **همیشه** در صفحه هست (نه شرطی با کوکی). فقط
+ *   فعال‌سازی‌اش با attribute روی <html> است که این اسکریپت می‌گذارد.
+ *   یعنی:
+ *     • هیچ رفرشی لازم نیست
+ *     • هیچ فلشی نیست (attribute قبل از رندرِ بدنه ست می‌شود)
+ *     • کوکی هیچ نقشی در رندر ندارد، پس مسدودبودنش بی‌اثر است
+ *
+ *   هزینه: ~۴٬۵۹۵ بایت CSS که پس از gzip ~۷۰۰ بایت است. در عوض یک
+ *   رفرشِ کاملِ صفحه (~۲۰۰KB) حذف می‌شود.
+ *
+ * نکته: تابعِ `tara_night_mode_on()` در همین نسخه حذف شد — بعد از
+ * همیشه‌چاپ‌شدنِ CSS، هیچ‌جا استفاده‌ای نداشت.
  */
 if ( ! function_exists( 'tara_night_boot' ) ) {
 	function tara_night_boot() {
@@ -62,22 +58,28 @@ if ( ! function_exists( 'tara_night_boot' ) ) {
 		?>
 		<script id="tara-night-boot">
 		(function () {
+			var d = document.documentElement;
+			var on = false;
 			try {
-				var d = document.documentElement;
-				var cookieOn = /(?:^|;\s*)tara_night=1(?:;|$)/.test(document.cookie);
-				/* همان کلیدی که js/tara-player.js می‌نویسد */
 				var ls = window.localStorage.getItem('tara-night');
-				if (cookieOn) {
-					d.setAttribute('data-tara-night', '1');
-				} else if (ls === '1' || ls === '0') {
-					/* مهاجرت: localStorage هست ولی کوکی نیست */
-					document.cookie = 'tara_night=' + ls + '; path=/; max-age=31536000; SameSite=Lax';
-					if (ls === '1') {
-						d.setAttribute('data-tara-night', '1');
-						document.location.reload();
-					}
+				if (ls === '1') {
+					on = true;
+				} else if (ls !== '0') {
+					/* بدونِ مقدار در localStorage: کوکی را هم ببین
+					   (کاربرِ نسخهٔ قبل یا دستگاهِ دیگر) */
+					on = /(?:^|;\s*)tara_night=1(?:;|$)/.test(document.cookie);
 				}
-			} catch (e) {}
+			} catch (e) {
+				/* localStorage در حالتِ خصوصی می‌تواند throw کند */
+				try { on = /(?:^|;\s*)tara_night=1(?:;|$)/.test(document.cookie); } catch (e2) {}
+			}
+			if (on) {
+				/* همان لحظه، قبل از رندرِ <body> — بدونِ هیچ رفرشی */
+				d.setAttribute('data-tara-night', '1');
+			} else {
+				/* اگر از قبل ست شده بود (مثلاً کشِ صفحه)، پاکش کن */
+				d.removeAttribute('data-tara-night');
+			}
 		})();
 		</script>
 		<?php
@@ -88,7 +90,6 @@ if ( ! function_exists( 'tara_night_boot' ) ) {
 if ( ! function_exists( 'tara_critical_css' ) ) {
 	function tara_critical_css() {
 		$ui = defined( 'TARANEHYAR_URI' ) ? TARANEHYAR_URI : get_template_directory_uri();
-		$night = tara_night_mode_on();
 		?>
 		<style id="tara-critical-css">
 		/* ---------- کادر جست‌وجوی سربرگ + نتایج زنده ---------- */
@@ -188,9 +189,16 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		.top_page.is-shown { opacity: 1; visibility: visible; transform: none; }
 		/* ---------- پلیر: پیام خطای خوانا ---------- */
 		.ty-player__error { color: #b91c1c; font-size: 12px; }
-		<?php if ( $night ) : ?>
-
-		/* ---------- مود شب (مستقل از متغیرهای پوسته) ---------- */
+		/* ---------- مود شب (مستقل از متغیرهای پوسته) ----------
+		   v4.0.1 — همیشه چاپ می‌شود، نه فقط با کوکی.
+		   دلیل: نسخهٔ ۴.۰.۰ این بلوک را شرطی کرده بود و برای هم‌گام‌کردنِ
+		   رندر با انتخابِ کاربر، در wp_head یک location.reload() گذاشته
+		   بود. اگر کوکی ذخیره نمی‌شد، هر بارگذاری یک رفرشِ اضافه می‌شد.
+		   کاربر: «باید یک‌بار رفرش کنی تا کامل بیاید» + «سایت کند شده».
+		   حالا CSS همیشه هست و فقط attribute روی <html> تعیین می‌کند
+		   کدام قاعده فعال باشد. هیچ رفرشی لازم نیست.
+		   هزینه: ~۴٬۵۹۵ B خام · ~۷۰۰ B با gzip — در برابر یک رفرشِ
+		   ~۲۰۰KB. معامله سود دارد. */
 		body.night, html[data-tara-night="1"] body { background: #101014 !important; color: #ecebf3 !important; }
 		body.night #header, html[data-tara-night="1"] #header { background: #17171d !important; }
 		body.night #footer, html[data-tara-night="1"] #footer { background: #0b0b0e !important; }
@@ -257,7 +265,6 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		body.night .ty-chip { border-color: #3a3550; background: rgba(255, 255, 255, .07); color: #d9d3ff !important; }
 		/* ---------- دکمه «بالا» ---------- */
 		/* ---------- پلیر: پیام خطای خوانا ---------- */
-		<?php endif; ?>
 		</style>
 		<?php
 	}

@@ -37,6 +37,7 @@ const SUITES = [
   { name: 'player-modes',         kind: 'node', file: 'tools/check-player-modes.mjs' },
   { name: 'fullscreen',           kind: 'node', file: 'tools/check-fullscreen.mjs' },
   { name: 'mini-player',          kind: 'node', file: 'tools/check-mini.mjs' },
+  { name: 'media-session',        kind: 'node', file: 'tools/check-media-session.mjs' },
   { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
   { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
   { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },

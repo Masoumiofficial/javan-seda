@@ -135,6 +135,7 @@ const SUITES = [
   { name: 'player-modes-v410', file: 'player-modes-v410.mjs', label: 'Shuffle · Repeat · صف (۴.۱.۰)' },
   { name: 'fullscreen-v410', file: 'fullscreen-v410.mjs', label: 'پنلِ تمام‌صفحه (۴.۱.۰)' },
   { name: 'mini-player-v410', file: 'mini-player-v410.mjs', label: 'Mini Playerِ شناور (۴.۱.۰)' },
+  { name: 'media-session-v410', file: 'media-session-v410.mjs', label: 'Media Session (۴.۱.۰)' },
   { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
   { name: 'contrast-audit', file: 'contrast-audit.mjs', label: 'کنتراستِ WCAG AA (روز/شب)' },
   { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },

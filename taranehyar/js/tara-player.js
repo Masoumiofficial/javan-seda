@@ -128,12 +128,20 @@
 				started = true;
 				emit('playing');
 				syncMediaSession();
+				setPlaybackState('playing');
 			});
 			audio.addEventListener('pause', function () {
 				emit('paused');
+				setPlaybackState('paused');
 			});
 			audio.addEventListener('timeupdate', function () {
 				emit('time', { position: audio.currentTime || 0, duration: audio.duration || 0 });
+				/* v4.1.0 — نوارِ صفحهٔ قفل دنبالِ صدا.
+				   چرا این‌جا؟ چون تنها جایی است که موقعیت تغییر می‌کند
+				   و ما از آن باخبریم. اگر نبود، نوارِ سیستم همیشه صفر
+				   می‌ماند. paintPositionState خودش هر ۲۵۰ms یک‌بار
+				   بیشتر نمی‌فرستد. */
+				paintPositionState();
 			});
 			audio.addEventListener('durationchange', function () {
 				emit('time', { position: audio.currentTime || 0, duration: audio.duration || 0 });
@@ -409,6 +417,16 @@
 
 			emit('load', { track: item, index: index, owner: owner, queue: queue, initialDock: !!initialDock });
 
+			/* v4.1.0 — metadata را همین حالا بفرست، نه در اولین
+			 * `playing`. چرا؟ اگر کاربر آهنگ را انتخاب کند و صفحه را
+			 * قفل کند، تا اولین صدا صفحهٔ قفل «نامعلوم» نشان
+			 * می‌داد. آزمونِ مرورگر همین را گرفت (metadata count=0
+			 * بلافاصله بعد از load).
+			 *
+			 * syncMediaSession خودش زودهنگام‌بودن را تحمل می‌کند:
+			 * اگر MediaMetadata نبود، برمی‌گردد. */
+			syncMediaSession();
+
 			if (autoplay) {
 				play();
 			}
@@ -531,7 +549,130 @@
 			queue = [];
 			index = 0;
 			owner = null;
+			setPlaybackState('none');
 			emit('stop');
+		}
+
+		/* ── Media Session ─────────────────────────────────────────────
+		 * چرا این جدی است و نه یک «افزودنیِ قشنگ»؟
+		 *   این تنها راهی است که کاربر می‌تواند وقتی صفحه را ترک
+		 *   کرده — قفلِ گوشی، هندزفری، صفحه‌قفل — آهنگ را عوض کند
+		 *   یا متوقف کند. بدونِ آن، پخش ادامه دارد ولی کنترلش از
+		 *   دست رفته. برای پلیرِ موسیقی، این یک قابلیتِ اصلی است.
+		 *
+		 * چهار شکاف که پیش از این بود:
+		 *   ۱) setPositionState نبود → نوارِ پیشرفت روی صفحهٔ قفل
+		 *      همیشه صفر می‌ماند. کاربر فکر می‌کند پلیر خراب است.
+		 *   ۲) artwork فقط یک اندازه و نوعِ ثابتِ image/jpeg بود؛
+		 *      کاورهای SVG/WebP در بعضی سیستم‌ها دیده نمی‌شدند.
+		 *   ۳) seekbackward/seekforward/seekto نبودند → دکمهٔ
+		 *      «۱۵ ثانیه عقب» روی هدفون بی‌اثر بود.
+		 *   ۴) stop نبود → بستنِ پخش از کنترلِ سیستم کار نمی‌کرد.
+		 *
+		 * چرا `Album` نامِ سایت نیست؟
+		 *   ایندکسِ آهنگ است. `document.title` در صفحهٔ آهنگ نامِ
+		 *   آهنگ است و تکرارِ آن در «آلبوم» بی‌معنا به نظر می‌رسد.
+		 *   اگر آهنگ آلبوم داشته باشد همان؛ وگرنه نامِ سایت.
+		 */
+		var mediaHandlersBound = false;
+
+		function bindMediaHandlers() {
+			if (mediaHandlersBound || !navigator.mediaSession || !navigator.mediaSession.setActionHandler) {
+				return;
+			}
+			mediaHandlersBound = true;
+			var ms = navigator.mediaSession;
+			var set = function (name, fn) {
+				try {
+					ms.setActionHandler(name, fn);
+				} catch (error) {
+					/* اکشنِ پشتیبانی‌نشده — بی‌خطر */
+				}
+			};
+
+			set('play', play);
+			set('pause', pause);
+			set('stop', stop);
+			set('previoustrack', function () { prev(true); });
+			set('nexttrack', function () { next(true); });
+
+			/* پرش: ۱۰ ثانیه — همان مقدارِ پیش‌فرضِ بیشترِ سیستم‌ها.
+			   `seekoffset` را اگر دادند رعایت می‌کنیم. */
+			set('seekbackward', function (d) {
+				var off = (d && d.seekOffset) || 10;
+				seekBy(-off);
+			});
+			set('seekforward', function (d) {
+				var off = (d && d.seekOffset) || 10;
+				seekBy(off);
+			});
+			/* seekto: سیستم می‌گوید دقیقاً چه زمانی. */
+			set('seekto', function (d) {
+				if (!d || !audio || !isFinite(audio.duration) || audio.duration <= 0) {
+					return;
+				}
+				var t = d.seekTime;
+				if (typeof t !== 'number') {
+					return;
+				}
+				audio.currentTime = clamp(t, 0, audio.duration);
+				paintPositionState();
+			});
+		}
+
+		/* playbackState نه‌فقط برای نمایش: بعضی سیستم‌ها با آن
+		   تعیین می‌کنند کدام دکمه (پخش یا توقف) را نشان دهند.
+		   اگر تنظیم نشود، دکمهٔ پخش روی صفحهٔ قفل با وضعیت
+		   ناهمخوان می‌ماند. */
+		function setPlaybackState(value) {
+			if (!navigator.mediaSession) {
+				return;
+			}
+			try {
+				navigator.mediaSession.playbackState = value;
+			} catch (error) {
+				/* بی‌خطر */
+			}
+		}
+
+		function seekBy(delta) {
+			if (!audio || !isFinite(audio.duration) || audio.duration <= 0) {
+				return;
+			}
+			audio.currentTime = clamp(audio.currentTime + delta, 0, audio.duration);
+			paintPositionState();
+		}
+
+		/* نوارِ پیشرفت روی صفحهٔ قفل / مرکزِ کنترل.
+		   فراخوانیِ مکرر با مقدارِ یکسان بی‌خطر است، ولی برخی
+		   مرورگرها هر فراخوانی را به UI می‌فرستند. پس فقط وقتی
+		   تغییرِ معنا‌دار بود صدا می‌زنیم. */
+		var lastPosState = -1;
+
+		function paintPositionState() {
+			if (!navigator.mediaSession || typeof navigator.mediaSession.setPositionState !== 'function') {
+				return;
+			}
+			if (!audio || !isFinite(audio.duration) || audio.duration <= 0) {
+				/* بدونِ مدتِ معتبر، setPositionState خطا می‌دهد. */
+				return;
+			}
+			var d = audio.duration;
+			var pos = clamp(audio.currentTime || 0, 0, d);
+			/* هر ۲۵۰ms یک‌بار کافی است — نه در هر timeupdate. */
+			if (Math.abs(pos - lastPosState) < 0.25 && lastPosState >= 0) {
+				return;
+			}
+			lastPosState = pos;
+			try {
+				navigator.mediaSession.setPositionState({
+					duration: d,
+					playbackRate: audio.playbackRate || 1,
+					position: pos
+				});
+			} catch (error) {
+				/* مدت/موقعیتِ نامعتبر — بی‌خطر */
+			}
 		}
 
 		function syncMediaSession() {
@@ -543,18 +684,36 @@
 				return;
 			}
 			try {
+				/* artwork: چند اندازه + نوعِ واقعی.
+				 * چرا type را حدس نمی‌زنیم؟ سیستم‌عامل‌ها به آن تکیه
+				 * می‌کنند و `image/jpeg` برای یک PNG معمولاً
+				 * بی‌صدا رد می‌شود.
+				 * چرا sizes تکراری با همان src؟ چون سیستم‌ها
+				 * بهترین اندازه را انتخاب می‌کنند و اگر فقط یکی
+				 * باشد ممکن است آن را برای صفحهٔ بزرگ کافی نداند. */
+				var artwork = [];
+				if (item.cover) {
+					var type = /\.svg(\?|$)/i.test(item.cover) ? 'image/svg+xml'
+						: /\.webp(\?|$)/i.test(item.cover) ? 'image/webp'
+						: /\.png(\?|$)/i.test(item.cover) ? 'image/png'
+						: 'image/jpeg';
+					artwork = [
+						{ src: item.cover, sizes: '96x96', type: type },
+						{ src: item.cover, sizes: '256x256', type: type },
+						{ src: item.cover, sizes: '512x512', type: type }
+					];
+				}
+
 				navigator.mediaSession.metadata = new window.MediaMetadata({
 					title: item.title || '',
 					artist: item.artist || '',
-					album: document.title,
-					artwork: item.cover ? [{ src: item.cover, sizes: '256x256', type: 'image/jpeg' }] : []
+					album: item.album || '',
+					artwork: artwork
 				});
-				if (navigator.mediaSession.setActionHandler) {
-					navigator.mediaSession.setActionHandler('play', play);
-					navigator.mediaSession.setActionHandler('pause', pause);
-					navigator.mediaSession.setActionHandler('previoustrack', prev);
-					navigator.mediaSession.setActionHandler('nexttrack', next);
-				}
+
+				bindMediaHandlers();
+				lastPosState = -1;
+				paintPositionState();
 			} catch (error) {
 				/* مرورگرهای قدیمی */
 			}

@@ -3534,6 +3534,8 @@
 		var unsub = null;
 		var seekDragging = false;
 		var selectedTab = null;
+		/* آخرین درخواستِ موج — برای جلوگیری از لغوِ خودبه‌خود. */
+		var waveRequest = null;
 
 		function q(sel) {
 			return panel ? panel.querySelector(sel) : null;
@@ -3638,6 +3640,12 @@
 					'aria-valuetext',
 					fmt(cur) + ' از ' + fmt(dur, true)
 				);
+			}
+			/* موج هم دنبالِ صدا — ولی فقط اگر رسم شده باشد، وگرنه
+			   هر timeupdate یک حلقهٔ بی‌نتیجه می‌زند. */
+			var wh = waveHost();
+			if (wh && wh.getAttribute('data-tara-wave-ready') === '1' && window.TaraWaveform) {
+				window.TaraWaveform.setProgress(wh, pct);
 			}
 			if (now) {
 				now.textContent = fmt(cur);
@@ -3804,6 +3812,83 @@
 			}
 		}
 
+		/* ── موجِ صدا ──────────────────────────────────────────────────
+		 * فقط وقتی پنل باز است محاسبه می‌شود. چرا؟
+		 *   خواندنِ کاملِ فایل صوتی برای هر بازدیدِ صفحه، پهنای
+		 *   باند را هدر می‌دهد. کاربری که پنل را باز نمی‌کند نباید
+		 *   هزینه‌اش را بدهد.
+		 *
+		 * اگر TaraWaveform نبود (فایلِ جدا بار نشد)، بی‌صدا رد
+		 * می‌شویم و نوارِ خطی می‌ماند. */
+		function paintWave() {
+			var host = q('[data-tara-fs-wave]');
+			if (!host) {
+				return;
+			}
+			var st = Engine.state();
+			if (!st.current || !st.current.src) {
+				host.classList.remove('is-ready', 'is-loading');
+				host.classList.add('is-unavailable');
+				if (host.parentNode) {
+					host.parentNode.classList.remove('has-wave');
+				}
+				return;
+			}
+			if (!window.TaraWaveform) {
+				host.classList.add('is-unavailable');
+				return;
+			}
+			/* ⚠ درسِ آزمون: paintWave از دو جا صدا زده می‌شد — یک‌بار
+			 * در open() و یک‌بار با رویدادِ load. فراخوانیِ دوم
+			 * کارِ اول را لغو می‌کرد (AbortController)، پس .thenِ
+			 * اول با null برمی‌گشت و has-wave ست نمی‌شد. موج رسم
+			 * می‌شد (فراخوانی دوم موفق) ولی نوارِ range روی همان
+			 * خطِ قدیمی می‌ماند.
+			 *
+			 * راهِ درست: برای یک src، یک درخواست. اگر همان src
+			 * در حالِ پردازش است، دوباره شروع نکن — `load` خودش
+			 * کش می‌کند و همان Promise را می‌دهد. */
+			if (waveRequest && waveRequest.src === st.current.src) {
+				waveRequest.promise.then(function (peaks) {
+					if (peaks && host.parentNode) {
+						host.parentNode.classList.add('has-wave');
+					}
+				});
+				return;
+			}
+
+			var wrapper = host.parentNode;
+			var req = { src: st.current.src, promise: null };
+			waveRequest = req;
+			req.promise = window.TaraWaveform.load(host, st.current.src, wavePercent());
+			req.promise.then(function (peaks) {
+				/* ⚠ `peaks` می‌تواند null باشد (لغو یا شکست) — ولی
+				 * `load` خودش در شکست `.is-unavailable` می‌گذارد.
+				 * با این حال، اگر عکسِ حالت باشد، has-wave را باید
+				 * برداشت تا نوارِ خطی برگردد. */
+				if (!wrapper) {
+					return;
+				}
+				if (peaks) {
+					wrapper.classList.add('has-wave');
+				} else {
+					wrapper.classList.remove('has-wave');
+				}
+			});
+		}
+
+		function waveHost() {
+			return q('[data-tara-fs-wave]');
+		}
+
+		/* درصدِ پیشرفت روی موج — از همان نسبتی که نوارِ seek دارد. */
+		function wavePercent() {
+			var st = Engine.state();
+			var d = st.duration || 0;
+			var c = st.currentTime || 0;
+			return d > 0 ? Math.min(100, Math.max(0, (c / d) * 100)) : 0;
+		}
+
 		/* ── باز و بسته ──────────────────────────────────────────────── */
 		function focusables() {
 			return qa('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
@@ -3859,6 +3944,7 @@
 			lastFocus = document.activeElement;
 			panel.hidden = false;
 			panel.classList.add('is-opening');
+			paintWave();
 			lockScroll(true);
 			setInert(true);
 			paintState();
@@ -4114,7 +4200,12 @@
 					paintTime(Engine.state());
 					return;
 				}
-				if (type === 'mode' || type === 'load' || type === 'play' || type === 'pause' || type === 'stop' || type === 'volume' || type === 'mute') {
+				if (type === 'load') {
+					paintState();
+					paintWave();
+					return;
+				}
+				if (type === 'mode' || type === 'play' || type === 'pause' || type === 'stop' || type === 'volume' || type === 'mute') {
 					paintState();
 				}
 			});
@@ -4122,7 +4213,16 @@
 
 		return {
 			init: function () {
-				panel = document.getElementById('tara-fullscreen');
+				/* ⚠ چرا هم id و هم data-attribute؟
+				 * اول فقط getElementById بود. آزمونِ waveform مارک‌آپ را
+				 * دستی ساخته بود و id را جا انداخته بود — نتیجه:
+				 * پنل هرگز باز نشد، بدونِ هیچ خطایی. این یک ضعفِ
+				 * واقعی بود، نه فقط ضعفِ آزمون: اگر قالب یا افزونه‌ای
+				 * id را عوض کند (که کاملاً ممکن است)، کلِ پنل
+				 * بی‌صدا از کار می‌افتد.
+				 * حالا data-attribute هم پذیرفته می‌شود — همان
+				 * چیزی که بقیهٔ کد از آن استفاده می‌کند. */
+				panel = document.getElementById('tara-fullscreen') || document.querySelector('[data-tara-fs]');
 				if (!panel) {
 					return;
 				}

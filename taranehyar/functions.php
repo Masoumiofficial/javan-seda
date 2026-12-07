@@ -316,6 +316,22 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 
 		if ( $tara_needs_player && file_exists( TARANEHYAR_DIR . '/js/tara-player.js' ) ) {
 			wp_enqueue_script( 'taranehyar-player', TARANEHYAR_URI . '/js/tara-player.js', array(), taranehyar_asset_ver( '/js/tara-player.js' ), true );
+
+			/* v4.1.0 — Waveform. مستقل از پلیر است و فقط وقتی پنلِ
+			   تمام‌صفحه باز شود فایل صوتی را می‌خواند. اگر مرورگر
+			   Web Audio نداشت، خودش برمی‌گردد به نوارِ خطی — پس
+			   بارگذاریِ بی‌قید بی‌خطر است. */
+			$tara_wave = TARANEHYAR_DIR . '/js/tara-waveform.js';
+			if ( file_exists( $tara_wave ) ) {
+				wp_enqueue_script(
+					'taranehyar-waveform',
+					TARANEHYAR_URI . '/js/tara-waveform.js',
+					array( 'taranehyar-player' ),
+					taranehyar_asset_ver( '/js/tara-waveform.js' ),
+					true
+				);
+			}
+			unset( $tara_wave );
 		}
 		unset( $tara_needs_player );
 	}

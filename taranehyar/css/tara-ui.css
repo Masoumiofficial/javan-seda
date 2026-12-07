@@ -5458,3 +5458,128 @@ html.ty-fs-locked body {
 		transition: none;
 	}
 }
+
+
+/* ====================================================================
+   Waveformِ پنلِ تمام‌صفحه — v4.1.0
+   ====================================================================
+   چیدمان:
+     موج و نوارِ range روی هم می‌نشینند. range نامرئی است ولی
+     همچنان LTR با کشیدن، فوکوس، و صفحه‌کلید. چرا؟
+       اگر range را می‌حذف کردیم و یک div کلیک‌پذیر گذاشتیم، باید
+       ARIA، کشیدنِ لمسی، و پشتیبانیِ صفحه‌کلید را از نو می‌ساختیم —
+       و یقیناً چیزی کمتر دسترس‌پذیر می‌شد. موج فقط تزئینِ اطلاعاتی
+       است؛ کاربر از آن می‌فهمد کجای آهنگ است.
+
+   رنگ:
+     ستون‌های پخش‌شده با accent، بقیه با ۲۲٪ سفید. چرا غیررنگی
+     نیست؟ چون «چه‌قدر گذشته» تنها اطلاعاتی است که موج حمل
+     می‌کند و رنگ تنها راهِ نمایشش است — ولی همان اطلاعات از
+     نوارِ range و زمانِ متنی هم می‌آید. یعنی رنگ تنها حامل نیست.
+   ==================================================================== */
+
+.ty-fs__wave {
+	position: relative;
+	width: 100%;
+	height: 44px;
+	/* چرا margin منفی؟ چون range بالای آن است و می‌خواهیم موج
+	   دقیقاً پشتِ همان خط بنشیند، نه بالاییش. */
+	margin-block: 2px -6px;
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2px;
+	pointer-events: none;
+}
+
+.ty-fs__wave.is-ready {
+	display: flex;
+}
+
+.ty-fs__wave.is-loading {
+	display: flex;
+	/* تا آمدنِ موج، یک خطِ نازک — نه پرشِ چیدمان. */
+	height: 44px;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(255, 255, 255, 0.06) 50%,
+		transparent 100%
+	);
+	background-size: 200% 100%;
+	animation: ty-wave-shimmer 1.4s linear infinite;
+}
+
+.ty-fs__wave.is-unavailable {
+	display: none;
+}
+
+@keyframes ty-wave-shimmer {
+	from { background-position: 200% 0; }
+	to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs__wave.is-loading {
+		animation: none;
+		background: rgba(255, 255, 255, 0.05);
+	}
+}
+
+.ty-fs__wave .ty-wave__bar {
+	flex: 1 1 0;
+	min-width: 1px;
+	/* چرا min-height؟ ستون‌های سکوت نباید ناپدید شوند. */
+	min-height: 2px;
+	border-radius: 1px;
+	background: rgba(255, 255, 255, 0.22);
+	transition: background-color 120ms linear;
+}
+
+.ty-fs__wave .ty-wave__bar.is-played {
+	background: #fff;
+}
+
+/* وقتی موج آماده است، نوارِ range فقط تعاملی می‌ماند — خطِ خودش
+   پنهان می‌شود چون موج همان کار را بهتر می‌کند. دستگیره
+   می‌ماند تا کاربر بفهمد قابلِ کشیدن است. */
+.has-wave .ty-fs__seek::-webkit-slider-runnable-track {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek::-moz-range-track {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek::-moz-range-progress {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek {
+	position: relative;
+	z-index: 1;
+}
+
+/* موبایل: موج کوتاه‌تر. چرا؟ ارتفاعِ پنل در ۸۴۴px با کاورِ
+   ۳۲۰px و همهٔ کنترل‌ها تنگ است. ۳۶px کافی است تا شکل دیده شود. */
+@media (max-width: 520px) {
+	.ty-fs__wave {
+		height: 36px;
+	}
+
+	.ty-fs__wave.is-loading {
+		height: 36px;
+	}
+
+	.ty-fs__wave .ty-wave__bar {
+		gap: 1px;
+	}
+}
+
+/* روی پردهٔ کم‌ارتفاع، موج را پنهان کن — جا نیست و اطلاعاتش
+   از نوار و زمان می‌آید. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__wave {
+		height: 28px;
+	}
+}

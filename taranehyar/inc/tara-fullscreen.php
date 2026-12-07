@@ -93,6 +93,18 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 					<a class="ty-fs__link" href="#" data-tara-fs-link hidden>صفحهٔ آهنگ</a>
 				</div>
 
+				<!-- موجِ صدا -------------------------------------------------
+				     v4.1.0 — پشتِ همان input[type=range] می‌نشیند.
+				     چرا پشتِ range و نه جایگزینش؟
+				       range خودش LTR با کشیدن، صفحه‌کلید، و دسترس‌پذیریِ
+				       کامل است. اگر آن را با div عوض می‌کردیم، باید همهٔ
+				       آن را از نو می‌نوشتیم و در نهایت چیزی کمتر
+				       دسترس‌پذیر می‌ساختیم. موج فقط *نمایش* است؛
+				       تعامل مالِ range می‌ماند.
+				     اگر Web Audio نبود، این عنصر پنهان می‌ماند و
+				     همان نوارِ خطی کار می‌کند. -->
+				<div class="ty-fs__wave" data-tara-fs-wave aria-hidden="true"></div>
+
 				<!-- نوارِ پیشرفت --------------------------------------------- -->
 				<div class="ty-fs__progress">
 					<label class="ty-fs__sr" for="tara-fs-seek">موقعیتِ پخش</label>

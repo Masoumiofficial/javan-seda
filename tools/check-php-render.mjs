@@ -198,10 +198,37 @@ echo "FIRST=" . strlen($first) . " SECOND=" . strlen($second) . "\\n";
 t('چاپِ اول مارک‌آپ داد', /FIRST=[1-9]\d{3,}/.test(twiceOut), twiceOut.trim());
 t('چاپِ دوم خالی است', /SECOND=0/.test(twiceOut), twiceOut.trim());
 
+console.log('\n── سناریو ۵: دو پلیر در یک صفحه ──────────────────────────');
+
+/* وردپرس می‌تواند دو شورت‌کدِ پلیر در یک صفحه بگذارد. پنل
+   شناسهٔ ثابتِ `tara-fullscreen` دارد؛ اگر دو بار چاپ شود،
+   `getElementById` اولی را می‌گیرد و دومی یتیم می‌ماند.
+   محافظِ `static $done` باید جلویش را بگیرد. */
+const dupeOut = await run(`
+function ot_get_option($k, $d = '')
+{
+    return $d;
+}
+include '/preload/fs.php';
+ob_start();
+tara_fullscreen_print();
+tara_fullscreen_print();
+tara_fullscreen_print();
+$all = ob_get_clean();
+echo "IDS=" . substr_count($all, 'id="tara-fullscreen"') . "\n";
+echo "CLOSE=" . substr_count($all, 'data-tara-fs-close') . "\n";
+`);
+t('سه فراخوانی، یک پنل', /IDS=1/.test(dupeOut), dupeOut.trim());
+
+/* دکمهٔ بستن نشانهٔ خوبی است: در هر پنل دقیقاً یکی.
+   `data-tara-fs` در مارک‌آپ چندخطی می‌آید، پس `<div>` قابلِ شمارش نیست. */
+t('یک دکمهٔ بستن (نه سه)', /CLOSE=1/.test(dupeOut), dupeOut.trim());
+
 console.log('\n── خطاهای PHP ─────────────────────────────────────────────');
-t('هیچ Fatal error', !/Fatal error/i.test(defaultOut + offOut + filterOut + twiceOut));
-t('هیچ Warning', !/Warning:|Notice:|Deprecated:/i.test(defaultOut + offOut + filterOut + twiceOut),
-  (defaultOut + offOut).match(/(Warning|Notice|Deprecated):[^\n]*/)?.[0] || '');
+const allOut = defaultOut + offOut + filterOut + twiceOut + dupeOut;
+t('هیچ Fatal error', !/Fatal error/i.test(allOut));
+t('هیچ Warning', !/Warning:|Notice:|Deprecated:/i.test(allOut),
+  allOut.match(/(Warning|Notice|Deprecated):[^\n]*/)?.[0] || '');
 
 console.log('\n' + '═'.repeat(66));
 console.log(`RESULT pass=${pass} fail=${fail}`);

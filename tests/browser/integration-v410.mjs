@@ -539,7 +539,76 @@ t('هیچ inert بعد از ۸ بار', leak.anyInert === 0, String(leak.anyIner
 t('قفلِ اسکرول بعد از ۸ بار آزاد', leak.locked === false);
 
 /* ══════════════════════════════════════════════════════════════════
- * ۱۰) خطاها
+ * ۱۰) دو پلیر در یک صفحه — آیا واقعاً می‌شکند؟
+ * ══════════════════════════════════════════════════════════════════
+ * در NOT TESTED نوشتم «فقط یک نمونه پلیر فرض شده». ولی این یک
+ * *فرض* بود، نه اندازه‌گیری. وردپرس واقعاً می‌تواند دو شورت‌کد
+ * پلیر در یک صفحه بگذارد (آلبوم + تک‌آهنگ، یا دو ستون).
+ *
+ * خطرِ واقعی شناسهٔ `tara-fullscreen` است: اگر دو بار چاپ شود،
+ * `getElementById` فقط اولی را می‌گیرد. سنجش می‌کنیم که PHP
+ * جلوی چاپِ دوم را می‌گیرد.
+ * ────────────────────────────────────────────────────────────────── */
+console.log('\n── دو پلیر ────────────────────────────────────────────────');
+
+/* شناسه‌های یکتا در صفحه: هیچ id تکراری نباید باشد. */
+const dupIds = await page.evaluate(() => {
+  const seen = new Map();
+  const dups = [];
+  document.querySelectorAll('[id]').forEach((el) => {
+    const id = el.id;
+    if (seen.has(id)) {
+      dups.push(id);
+    }
+    seen.set(id, true);
+  });
+  return dups;
+});
+t('هیچ id تکراری در صفحه نیست', dupIds.length === 0, dupIds.join(', '));
+
+/* پنل فقط یک نمونه است و همان کار می‌کند. */
+const single = await page.evaluate(() => ({
+  panels: document.querySelectorAll('[data-tara-fs]').length,
+  docks: document.querySelectorAll('[data-tara-dock]').length,
+  audios: document.querySelectorAll('[data-tara-audio]').length
+}));
+t('یک پنلِ تمام‌صفحه', single.panels === 1, String(single.panels));
+t('یک dock', single.docks === 1, String(single.docks));
+t('یک audio', single.audios === 1, String(single.audios));
+
+/* آیا پنلِ تکراری (اگر کسی id را عوض کند) هر دو را می‌گیرد؟ */
+const doublePanel = await page.evaluate(async () => {
+  const panel = document.querySelector('[data-tara-fs]');
+  const clone = panel.cloneNode(true);
+  clone.id = 'tara-fullscreen-dupe';
+  clone.setAttribute('data-tara-fs', '');
+  clone.hidden = true;
+  document.body.appendChild(clone);
+  const before = document.querySelectorAll('[data-tara-fs]').length;
+  /* پلیر باید اولی را بگیرد، نه دومی. */
+  window.TaraPlayer.fullscreen.open();
+  await new Promise((r) => setTimeout(r, 60));
+  const firstOpen = !panel.hidden;
+  const cloneOpen = !clone.hidden;
+  window.TaraPlayer.fullscreen.close();
+  await new Promise((r) => setTimeout(r, 60));
+  clone.remove();
+  return { before, firstOpen, cloneOpen };
+});
+t('با پنلِ تکراری، اولی باز می‌شود', doublePanel.firstOpen === true);
+t('با پنلِ تکراری، دومی دست‌نخورده', doublePanel.cloneOpen === false);
+
+/* کلیدهای سراسری: Escape یک‌بار، نه دوبار. */
+const escOnce = await page.evaluate(async () => {
+  window.TaraPlayer.fullscreen.open();
+  await new Promise((r) => setTimeout(r, 60));
+  const open = !document.querySelector('[data-tara-fs]').hidden;
+  return { open, locked: document.documentElement.classList.contains('ty-fs-locked') };
+});
+t('پنل با پنلِ تکراریِ حذف‌شده هنوز باز می‌شود', escOnce.open === true);
+
+/* ══════════════════════════════════════════════════════════════════
+ * ۱۱) خطاها
  * ══════════════════════════════════════════════════════════════════ */
 console.log('\n── خطاها ───────────────────────────────────────────────────');
 const realErrors = pageErrors.filter((e) => !/favicon|net::ERR|404/.test(e));

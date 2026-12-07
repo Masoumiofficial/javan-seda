@@ -608,7 +608,56 @@ const escOnce = await page.evaluate(async () => {
 t('پنل با پنلِ تکراریِ حذف‌شده هنوز باز می‌شود', escOnce.open === true);
 
 /* ══════════════════════════════════════════════════════════════════
- * ۱۱) خطاها
+ * ۱۱) قالب در فاصلهٔ باز بودنِ پنل aria-hidden را عوض می‌کند
+ * ══════════════════════════════════════════════════════════════════
+ * سناریوی واقعی: منوی موبایل. کاربر پنل را باز می‌کند، بعد منو
+ * باز می‌شود (aria-hidden از true به false). ما نباید هنگامِ بستن
+ * مقدارِ کهنه را رویش بنویسیم — وگرنه منویی که کاربر باز کرده
+ * دوباره برای صفحه‌خوان «بسته» می‌شود.
+ * ────────────────────────────────────────────────────────────────── */
+console.log('\n── قالب هنگامِ باز بودن تغییر می‌دهد ──────────────────────');
+
+const stale = await page.evaluate(async () => {
+  const menu = document.getElementById('mobile-menu');
+  window.TaraPlayer.fullscreen.open();
+  await new Promise((r) => setTimeout(r, 60));
+  const during = menu.getAttribute('aria-hidden');
+  /* قالب منو را باز می‌کند — درست همان‌طور که یک منوی موبایل
+     واقعی: `hidden` برداشته می‌شود و `aria-hidden` false. */
+  menu.removeAttribute('hidden');
+  menu.setAttribute('aria-hidden', 'false');
+  window.TaraPlayer.fullscreen.close();
+  await new Promise((r) => setTimeout(r, 60));
+  return {
+    during,
+    after: menu.getAttribute('aria-hidden'),
+    inertLeft: menu.hasAttribute('inert'),
+    markerLeft: menu.hasAttribute('data-tara-inerted') || menu.hasAttribute('data-tara-aria')
+  };
+});
+t('هنگامِ باز بودن، aria-hidden="true" است', stale.during === 'true', String(stale.during));
+t('تغییرِ قالب حفظ می‌شود', stale.after === 'false', String(stale.after));
+t('inert برداشته شده', stale.inertLeft === false);
+t('نشانه‌ها پاک شده‌اند', stale.markerLeft === false);
+
+/* و وقتی قالب دست نزده، مقدارِ اصلی باید برگردد. */
+const untouched = await page.evaluate(async () => {
+  const icon = document.getElementById('deco');
+  const before = icon.getAttribute('aria-hidden');
+  window.TaraPlayer.fullscreen.open();
+  await new Promise((r) => setTimeout(r, 60));
+  const during = icon.getAttribute('aria-hidden');
+  window.TaraPlayer.fullscreen.close();
+  await new Promise((r) => setTimeout(r, 60));
+  return { before, during, after: icon.getAttribute('aria-hidden') };
+});
+t('آیکونِ تزئینی قبل و بعد یکی است',
+  untouched.before === untouched.after,
+  `${untouched.before} → ${untouched.during} → ${untouched.after}`);
+t('آیکون در فاصلهٔ باز بودن hidden است', untouched.during === 'true');
+
+/* ══════════════════════════════════════════════════════════════════
+ * ۱۲) خطاها
  * ══════════════════════════════════════════════════════════════════ */
 console.log('\n── خطاها ───────────────────────────────────────────────────');
 const realErrors = pageErrors.filter((e) => !/favicon|net::ERR|404/.test(e));

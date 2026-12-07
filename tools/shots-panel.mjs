@@ -116,10 +116,24 @@ html,body{background:#0e1116;color:#e8ecf1;margin:0}
 
   ${panelHtml}
 
-  <div class="ty-modal" data-tara-modal hidden>
-    <div class="ty-modal__panel">
-      <div class="ty-modal__head"><h2 class="ty-modal__title">صف</h2><button type="button" class="ty-modal__close" data-tara-modal-close aria-label="بستن"><span class="ty-icon-close"></span></button></div>
-      <div class="ty-modal__body"><div class="ty-modal__list" data-tara-modal-list></div></div>
+  <!-- ⚠ این مارک‌آپ از inc/tara-ui.php کپی شده — نه ساختهٔ من.
+       نسخهٔ اول یک ty-modal__body ساختگی داشت که در CSS وجود
+       ندارد، پس پنلِ صف بی‌استایل و شفاف رندر می‌شد و من فکر
+       کردم کدِ قالب باگِ کنتراست دارد. باگ در ابزار بود. -->
+  <div class="ty-modal" id="tara-playlist-modal" data-tara-modal hidden>
+    <div class="ty-modal__backdrop" data-tara-modal-close></div>
+    <div class="ty-modal__panel" role="dialog" aria-modal="true" aria-labelledby="tara-modal-title">
+      <header class="ty-modal__head">
+        <div class="ty-modal__heading">
+          <span class="ty-modal__eyebrow">در حال پخش از</span>
+          <h2 class="ty-modal__title" id="tara-modal-title" data-tara-modal-title>فهرست پخش</h2>
+          <span class="ty-modal__count" data-tara-modal-count></span>
+        </div>
+        <button type="button" class="ty-modal__close" data-tara-modal-close aria-label="بستن">
+          <span class="ty-icon-close"></span>
+        </button>
+      </header>
+      <ol class="ty-modal__list" data-tara-modal-list></ol>
     </div>
   </div>
 </div>

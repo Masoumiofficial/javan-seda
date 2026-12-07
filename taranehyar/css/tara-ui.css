@@ -358,7 +358,10 @@
 .ty-icon-muted,
 .ty-icon-shuffle,
 .ty-icon-repeat,
-.ty-icon-repeat1 {
+.ty-icon-repeat1,
+.ty-icon-heart,
+.ty-icon-star,
+.ty-icon-share {
 	display: inline-block;
 	position: relative;
 	width: 18px;
@@ -561,6 +564,79 @@
 	height: 7px;
 	border-top: 2px solid currentColor;
 	border-inline-end: 2px solid currentColor;
+}
+
+
+/* آیکون‌های پنلِ تمام‌صفحه ۴.۱.۰ -------------------------------------- */
+/* چرا CSS خالص و نه فونت‌آیکون یا SVG درون‌خطی؟
+   • فونت‌آیکون: یک درخواستِ شبکهٔ اضافه و پرشِ چیدمان هنگام بارگذاری.
+   • SVG درون‌خطی: درست است، ولی مارک‌آپِ PHP را شلوغ می‌کند و همان
+     آیکون را باید در JS هم تکرار کنیم.
+   • CSS: صفر درخواست، صفر تکرار، و با currentColor رنگ می‌گیرد.
+   تنها هزینه‌اش این است که افزودنِ آیکونِ تازه کدِ CSS لازم دارد؛
+   با ۱۹ آیکون فعلی، این هزینه پرداخت‌شده است. */
+
+/* قلب — دو نیم‌دایرهٔ چرخیده + مربع. */
+.ty-icon-heart::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 3px;
+	top: 4px;
+	width: 12px;
+	height: 8px;
+	background: currentColor;
+	border-radius: 0 0 3px 3px;
+}
+
+.ty-icon-heart::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 2px;
+	top: 1px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 6px 0 0 currentColor;
+}
+
+/* ستاره — پنج‌وجهی با clip-path؛ ساده‌ترین راهِ درست بدونِ SVG. */
+.ty-icon-star::before {
+	content: "";
+	position: absolute;
+	inset: 1px;
+	background: currentColor;
+	clip-path: polygon(
+		50% 0%, 61% 35%, 98% 35%, 68% 57%,
+		79% 91%, 50% 70%, 21% 91%, 32% 57%,
+		2% 35%, 39% 35%
+	);
+}
+
+/* اشتراک — سه نقطه + دو خط. */
+.ty-icon-share::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 2px;
+	top: 1px;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 10px 5px 0 currentColor, 0 10px 0 currentColor;
+}
+
+.ty-icon-share::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 5px;
+	top: 4px;
+	width: 6px;
+	height: 2px;
+	background: currentColor;
+	transform: rotate(28deg);
+	transform-origin: left center;
+	box-shadow: 0 6px 0 currentColor;
 }
 
 
@@ -885,9 +961,12 @@
 	/* v3.7.7 — یک ستون برای هر فرزند (نوار اکولایزر، کاور، متن، قبلی،
 	   پخش، بعدی، صدا، فهرست، بستن). قبلا هشت ستون بود و با اضافه‌شدن
 	   کنترل صدا، اسلایدر به بیرون شبکه می‌افتاد. */
-	/* v4.1.0 — دو ستون برای Shuffle و Repeat اضافه شد. */
-	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto auto auto;
-	grid-template-areas: "bars art meta shuf rep prev toggle next vol list close";
+	/* v4.1.0 — دو ستون برای Shuffle و Repeat، و یکی برای Expand. */
+	/* اگر تعدادِ ستون‌ها از ناحیه‌ها کم شود، ناحیهٔ آخر (close) به
+	   ستونِ ضمنی می‌رود و دکمهٔ بستن از نوار بیرون می‌زند. دقیقاً
+	   همین اتفاق با افزودنِ expand افتاد؛ آزمونِ چیدمان گرفت. */
+	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto auto auto auto;
+	grid-template-areas: "bars art meta shuf rep prev toggle next vol expand list close";
 	align-items: center;
 	gap: 10px;
 	padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
@@ -1153,8 +1232,19 @@ body.has-tara-dock { padding-bottom: 76px; }
 .ty-dock__art { display: block; line-height: 0; }
 
 .ty-dock__btn--list,
+.ty-dock__btn--expand,
 .ty-dock__btn--mode,
 .ty-dock__btn--close { width: 34px; height: 34px; color: var(--ty-muted); }
+
+/* v4.1.0 — دکمهٔ تمام‌صفحه.
+   آیکونِ expand از قبل وجود داشت (برای ویدئو) و همین‌جا استفاده
+   می‌شود. در صفحه‌های باریک پنهان می‌شود چون پنل هنوز فضای کافی
+   ندارد و نوار شلوغ می‌شود. */
+.ty-dock__btn--expand { grid-area: expand; }
+
+@media (max-width: 640px) {
+	.ty-dock__btn--expand { display: none; }
+}
 
 /* v4.1.0 — دکمهٔ حالتِ روشن.
    فقط رنگ عوض نمی‌شود: یک نقطهٔ کوچک هم زیرِ آیکون می‌آید تا در
@@ -4468,4 +4558,696 @@ html.tara-nav-busy {
 /* محتوایی که با ناوبری آمده، نباید «پرش» کند: تصاویر با نسبت ثابت. */
 #tara-main img {
 	height: auto;
+}
+
+
+/* ====================================================================
+   پنلِ تمام‌صفحهٔ پلیر — v4.1.0
+   ====================================================================
+   چیدمان: یک ستونِ میانی که همه‌چیز را در خود دارد، با max-width.
+   چرا ستون و نه گریدِ دوستونه در دسکتاپ؟
+     آلبوم‌ها عموماً کاورِ مربعی دارند. در عرضِ بزرگ، کنارِ هم گذاشتنِ
+     کاور و متن آلبوم خوب به نظر می‌رسد، ولی مشکل دارد: روی لپ‌تاپِ
+     ۱۳ اینچ، پنلِ دوستونه فشرده می‌شود و متن به زیرِ کاور می‌پرد.
+     یک ستونِ ۵۶۰px در همه‌جا ثابت است — کاربر هرگز چیدمانِ ناگهانی
+     نمی‌بیند. کاور هم مربع می‌ماند.
+
+   ارتفاع: dvh و نه vh.
+     در سافاریِ iOS، `100vh` شاملِ نوارِ آدرس است و محتوا زیرش می‌رود.
+     `100dvh` ارتفاعِ واقعیِ دیدنی را می‌دهد. `100vh` فقط fallback.
+   ==================================================================== */
+
+.ty-fs {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #0b0b0d;
+	color: #f4f4f5;
+	overflow: hidden;
+	/* رنگِ کاور با --tint می‌آید؛ اگر نبود، همین سیاهِ خنثی. */
+	background-image:
+		radial-gradient(120% 90% at 50% 0%, var(--tint, #1a1a20) 0%, transparent 65%);
+	opacity: 1;
+}
+
+.ty-fs[hidden] {
+	display: none;
+}
+
+/* ورود/خروج: فقط opacity و transform — نه height (باعثِ reflow). */
+@keyframes ty-fs-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+@keyframes ty-fs-stage-in {
+	from { opacity: 0; transform: translateY(12px) scale(0.98); }
+	to   { opacity: 1; transform: none; }
+}
+
+.ty-fs.is-opening {
+	animation: ty-fs-in 180ms ease-out both;
+}
+
+.ty-fs.is-opening .ty-fs__stage {
+	animation: ty-fs-stage-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs.is-opening,
+	.ty-fs.is-opening .ty-fs__stage {
+		animation: none;
+	}
+}
+
+/* ── دکمهٔ بستن ─────────────────────────────────────────────────── */
+.ty-fs__close {
+	position: absolute;
+	top: max(12px, env(safe-area-inset-top));
+	inset-inline-start: max(12px, env(safe-area-inset-left));
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: inherit;
+	cursor: pointer;
+	/* پس‌زمینهٔ نیمه‌شفاف روی کاورِ روشن هم دیده می‌شود. */
+	transition: background-color 140ms ease;
+}
+
+.ty-fs__close:hover {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.ty-fs__close:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__close .ty-modal__close,
+.ty-fs__close .ty-icon-close {
+	color: inherit;
+}
+
+/* ── صحنه ───────────────────────────────────────────────────────── */
+.ty-fs__stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	width: min(100%, 560px);
+	max-height: 100dvh;
+	padding:
+		max(56px, calc(env(safe-area-inset-top) + 44px))
+		20px
+		max(20px, env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+/* ── کاور ───────────────────────────────────────────────────────── */
+.ty-fs__art-wrap {
+	position: relative;
+	flex: 0 0 auto;
+	width: min(64vw, 320px);
+	aspect-ratio: 1 / 1;
+}
+
+.ty-fs__art {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.04);
+	box-shadow:
+		0 24px 60px -18px rgba(0, 0, 0, 0.8),
+		0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* هالهٔ پشتِ کاور — همان هنر، تار و بزرگ‌تر.
+   چرا یک <img> دوم؟ چون blur روی خودِ کاور لبه‌هایش را نرم می‌کند.
+   این نسخه aria-hidden است و در دسترس‌پذیری نقشی ندارد. */
+.ty-fs__art-glow {
+	position: absolute;
+	inset: 6% -8% -14%;
+	z-index: 0;
+	border-radius: 24px;
+	background: var(--tint, #222);
+	filter: blur(42px) saturate(1.4);
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+@supports not (filter: blur(2px)) {
+	.ty-fs__art-glow { display: none; }
+}
+
+/* ── متادیتا ────────────────────────────────────────────────────── */
+.ty-fs__meta {
+	width: 100%;
+	text-align: center;
+}
+
+.ty-fs__title {
+	margin: 0;
+	font-size: clamp(18px, 4.4vw, 26px);
+	font-weight: 700;
+	line-height: 1.35;
+	/* دو خط بیشینه؛ بیشتر از آن با … بریده می‌شود تا چیدمان نپرد. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-wrap: balance;
+}
+
+.ty-fs__artist {
+	margin: 6px 0 0;
+	font-size: 14px;
+	opacity: 0.72;
+	line-height: 1.5;
+}
+
+.ty-fs__link {
+	display: inline-block;
+	margin-top: 6px;
+	font-size: 12px;
+	opacity: 0.7;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.ty-fs__link[hidden] {
+	display: none;
+}
+
+/* ── پیشرفت ─────────────────────────────────────────────────────── */
+.ty-fs__progress {
+	width: 100%;
+	/* dbl: شکافِ ریز بینِ نوار و زمان‌ها. */
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ty-fs__seek {
+	width: 100%;
+	margin: 0;
+	height: 22px;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+
+/* نوارِ پیشرفت با background-image خطی ساخته می‌شود.
+   چرا نه ::before؟ چون input[type=range] شبه‌عنصر نمی‌پذیرد
+   (به‌طورِ قابل‌اتکا در همهٔ مرورگرها).
+   --p ارزشِ ۰..۱۰۰ است که JS می‌نویسد. */
+.ty-fs__seek::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 999px;
+	background-image: linear-gradient(
+		to left,
+		#fff 0%,
+		#fff var(--p, 0%),
+		rgba(255, 255, 255, 0.22) var(--p, 0%),
+		rgba(255, 255, 255, 0.22) 100%
+	);
+}
+
+.ty-fs__seek::-moz-range-track {
+	height: 4px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.ty-fs__seek::-moz-range-progress {
+	height: 4px;
+	border-radius: 999px;
+	background: #fff;
+}
+
+.ty-fs__seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	margin-top: -5px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+	/* دستگیره در لمس بزرگ‌تر می‌شود — هدفِ لمسی ۴۴px با padding والد. */
+	transition: transform 120ms ease;
+}
+
+.ty-fs__seek:active::-webkit-slider-thumb {
+	transform: scale(1.15);
+}
+
+.ty-fs__seek::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__seek:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 4px;
+	border-radius: 999px;
+}
+
+.ty-fs__times {
+	display: flex;
+	justify-content: space-between;
+	font-variant-numeric: tabular-nums;
+	font-size: 12px;
+	opacity: 0.75;
+	direction: ltr;
+}
+
+/* ── کنترل‌ها ───────────────────────────────────────────────────── */
+.ty-fs__controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(10px, 4vw, 22px);
+	width: 100%;
+}
+
+.ty-fs__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	/* هدفِ لمسیِ ۴۴px در هر اندازه. */
+	width: 44px;
+	height: 44px;
+	transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.ty-fs__btn:hover {
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.ty-fs__btn:active {
+	transform: scale(0.94);
+}
+
+.ty-fs__btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__btn--main {
+	width: 64px;
+	height: 64px;
+	background: #fff;
+	color: #111;
+	box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+}
+
+.ty-fs__btn--main:hover {
+	background: #fff;
+	transform: scale(1.04);
+}
+
+.ty-fs__btn--main .ty-icon-play,
+.ty-fs__btn--main .ty-icon-pause {
+	width: 24px;
+	height: 24px;
+}
+
+/* وضعیتِ پخش/توقف: در حالتِ پخش، مثلث و در توقف، دو میله. */
+.ty-fs__btn--main .ty-icon-pause { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-icon-play { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-icon-pause { display: inline-block; }
+
+/* حالت‌های shuffle/repeat:
+   نشانگرِ غیررنگی — یک نقطه زیرِ آیکون. طبقِ WCAG 1.4.1، «رنگ تنها
+   حاملِ معنا نباشد». کسی که کوررنگی دارد هم باید بفهمد روشن است. */
+.ty-fs__btn--mode {
+	position: relative;
+}
+
+.ty-fs__btn--mode::after {
+	content: "";
+	position: absolute;
+	bottom: 6px;
+	left: 50%;
+	width: 4px;
+	height: 4px;
+	margin-left: -2px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0;
+	transition: opacity 140ms ease;
+}
+
+.ty-fs__btn--mode.is-on::after {
+	opacity: 1;
+}
+
+.ty-fs__btn--mode.is-on {
+	color: #7ee0a8;
+}
+
+/* repeat-one: آیکونِ repeat1 به‌جای repeat، و نقطه پررنگ‌تر. */
+.ty-fs__btn--mode .ty-icon-repeat1 { display: none; }
+.ty-fs__btn--mode.is-one .ty-icon-repeat { display: none; }
+.ty-fs__btn--mode.is-one .ty-icon-repeat1 { display: inline-block; }
+
+/* ── ابزارها ────────────────────────────────────────────────────── */
+.ty-fs__tools {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	gap: clamp(4px, 2.5vw, 14px);
+	width: 100%;
+	padding-block: 2px;
+}
+
+.ty-fs__tool {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	min-width: 52px;
+	padding: 8px 6px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: background-color 140ms ease;
+}
+
+.ty-fs__tool:hover {
+	background: rgba(255, 255, 255, 0.07);
+}
+
+.ty-fs__tool:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__tool .ty-icon-heart,
+.ty-fs__tool .ty-icon-star,
+.ty-fs__tool .ty-icon-share,
+.ty-fs__tool .ty-icon-list,
+.ty-fs__tool .ty-icon-note {
+	width: 20px;
+	height: 20px;
+	opacity: 0.8;
+}
+
+.ty-fs__tool-label {
+	font-size: 11px;
+	line-height: 1;
+	opacity: 0.7;
+}
+
+/* وضعیتِ روشن (ذخیره‌شده / علاقه‌مندی): قلب و ستاره پر می‌شوند.
+   آیکون از پیش پر است؛ پس فقط رنگ و نقطه را عوض می‌کنیم. */
+.ty-fs__tool[aria-pressed="true"] {
+	color: #ff7a90;
+}
+
+.ty-fs__tool[aria-pressed="true"] .ty-fs__tool-label {
+	opacity: 1;
+}
+
+.ty-fs__tool[aria-pressed="true"] .ty-icon-heart,
+.ty-fs__tool[aria-pressed="true"] .ty-icon-star {
+	opacity: 1;
+}
+
+/* ── پنلِ شعر ───────────────────────────────────────────────────── */
+.ty-fs__lyrics {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	/* از پایین می‌آید؛ صحنه را کامل می‌پوشاند تا متن فضا داشته باشد. */
+	background: rgba(10, 10, 12, 0.96);
+	backdrop-filter: blur(10px);
+	animation: ty-fs-in 160ms ease-out both;
+}
+
+.ty-fs__lyrics[hidden] {
+	display: none;
+}
+
+.ty-fs__lyrics-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px 8px;
+}
+
+.ty-fs__lyrics-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+.ty-fs__lyrics-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: inherit;
+	cursor: pointer;
+}
+
+.ty-fs__lyrics-body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 8px 24px 40px;
+	font-size: 17px;
+	line-height: 2;
+	text-align: center;
+	scrollbar-width: thin;
+}
+
+/* ── صدا ────────────────────────────────────────────────────────── */
+.ty-fs__volume {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	/* در موبایل عرضِ کامل، در دسکتاپ ثابت — تا نوارِ صدا کوتاه نباشد. */
+	width: min(100%, 300px);
+	padding-block: 2px;
+}
+
+.ty-fs__vol-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.ty-fs__vol-btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__vol-btn .ty-icon-muted { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-vol { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-muted { display: inline-block; }
+
+.ty-fs__vol {
+	flex: 1 1 auto;
+	margin: 0;
+	height: 22px;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+
+.ty-fs__vol::-webkit-slider-runnable-track {
+	height: 3px;
+	border-radius: 999px;
+	background-image: linear-gradient(
+		to left,
+		#fff 0%,
+		#fff var(--p, 100%),
+		rgba(255, 255, 255, 0.22) var(--p, 100%),
+		rgba(255, 255, 255, 0.22) 100%
+	);
+}
+
+.ty-fs__vol::-moz-range-track {
+	height: 3px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.ty-fs__vol::-moz-range-progress {
+	height: 3px;
+	border-radius: 999px;
+	background: #fff;
+}
+
+.ty-fs__vol::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	margin-top: -4.5px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__vol::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__vol:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 4px;
+	border-radius: 999px;
+}
+
+/* ── کمکی ───────────────────────────────────────────────────────── */
+.ty-fs__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ── قفلِ اسکرولِ صفحه وقتی پنل باز است ─────────────────────────── */
+html.ty-fs-locked,
+html.ty-fs-locked body {
+	overflow: hidden;
+	/* جبرانِ نوارِ اسکرول حذف‌شده تا محتوا نپرد. JS مقدارش را می‌دهد. */
+	padding-inline-end: var(--ty-fs-scrollbar, 0px);
+}
+
+/* ── تلفنِ افقی: چیدمانِ کنارِ هم ────────────────────────────────── */
+/* وقتی ارتفاع کم است (گوشیِ چرخیده)، ستونِ عمودی جا نمی‌شود.
+   کاور به چپ می‌رود و بقیه به راست. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__stage {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 14px 20px;
+		width: min(100%, 860px);
+		max-height: 100dvh;
+		padding: 12px 16px;
+	}
+
+	.ty-fs__art-wrap {
+		width: min(38vh, 200px);
+		flex: 0 0 auto;
+	}
+
+	.ty-fs__meta,
+	.ty-fs__progress,
+	.ty-fs__controls,
+	.ty-fs__tools,
+	.ty-fs__volume {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.ty-fs__meta,
+	.ty-fs__progress,
+	.ty-fs__controls,
+	.ty-fs__tools,
+	.ty-fs__volume {
+		width: auto;
+	}
+
+	.ty-fs__tools {
+		order: 5;
+	}
+}
+
+/* ── صفحه‌های خیلی کوچک ─────────────────────────────────────────── */
+@media (max-width: 360px) {
+	.ty-fs__art-wrap {
+		width: min(58vw, 240px);
+	}
+
+	.ty-fs__btn {
+		width: 40px;
+		height: 40px;
+	}
+
+	.ty-fs__btn--main {
+		width: 56px;
+		height: 56px;
+	}
+
+	.ty-fs__tool {
+		min-width: 46px;
+	}
+
+	.ty-fs__tool-label {
+		font-size: 10px;
+	}
+}
+
+/* ── نمایش اجباری برای آزمون و پرینت ─────────────────────────────── */
+@media print {
+	.ty-fs { display: none !important; }
 }

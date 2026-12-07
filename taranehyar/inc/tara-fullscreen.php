@@ -1,0 +1,235 @@
+<?php
+/**
+ * پنلِ تمام‌صفحهٔ پلیر — v4.1.0، فاز ۱
+ * ==========================================================================
+ * صورتِ مسئله:
+ *   روی موبایل، dock فقط یک نوارِ باریک است. کاربر نمی‌تواند کاور را
+ *   ببیند، زمانِ گذشته/باقی‌مانده را دقیق بخواند، یا شعر را همراهِ
+ *   پخش دنبال کند. Fullscreen دقیقاً همین است.
+ *
+ * تصمیم‌های معماری:
+ *
+ *   ۱) یک پنلِ مشترک، نه یکی برای هر کارت.
+ *      اگر هر کارت پنلِ خودش را می‌ساخت، با ۲۰ آهنگ در صفحه ۲۰ پنل
+ *      (و ۲۰ کاورِ بزرگ) در DOM بود. یک پنل، محتوایش از Engine پر
+ *      می‌شود.
+ *
+ *   ۲) مارک‌آپ از PHP می‌آید، نه JS.
+ *      بدونِ JS هم یک کادرِ معنادار وجود دارد (اگرچه دکمه‌ها کار
+ *      نمی‌کنند). با JS، همان کادر جان می‌گیرد.
+ *
+ *   ۳) هیچ `<audio>` در این فایل نیست.
+ *      تنها مالکِ صدا Engine است. اگر این‌جا یک عنصرِ صوتی دوم باشد،
+ *      دو صدا هم‌زمان پخش می‌شوند — باگِ کلاسیکِ پلیرها.
+ *
+ *   ۴) هیچ داده‌ای در مارک‌آپ نیست.
+ *      عنوان/کاور/هنرمند از `Engine.state()` می‌آید. اگر این‌جا
+ *      می‌نوشتیم، برای هر آهنگ باید پنل بازسازی می‌شد.
+ * ==========================================================================
+ *
+ * @package Taranehyar
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'tara_fullscreen_enabled' ) ) {
+	/**
+	 * آیا پنلِ تمام‌صفحه فعال است؟
+	 *
+	 * @return bool
+	 */
+	function tara_fullscreen_enabled() {
+		if ( function_exists( 'tara_feature' ) ) {
+			return (bool) tara_feature( 'fullscreen_player', true );
+		}
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
+	/**
+	 * مارک‌آپِ پنلِ تمام‌صفحه.
+	 *
+	 * @return string
+	 */
+	function tara_fullscreen_markup() {
+		if ( ! tara_fullscreen_enabled() ) {
+			return '';
+		}
+
+		ob_start();
+		?>
+		<div
+			class="ty-fs"
+			id="tara-fullscreen"
+			data-tara-fs
+			hidden
+			dir="rtl"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="tara-fs-title"
+			aria-describedby="tara-fs-desc"
+		>
+			<!-- بستن ------------------------------------------------------ -->
+			<button type="button" class="ty-fs__close" data-tara-fs-close aria-label="بستنِ پخشِ تمام‌صفحه">
+				<span class="ty-icon-close" aria-hidden="true"></span>
+			</button>
+
+			<p class="ty-fs__sr" id="tara-fs-desc">پخشِ تمام‌صفحه. با دکمهٔ Escape ببندید.</p>
+
+			<!-- کاور ------------------------------------------------------ -->
+			<div class="ty-fs__stage">
+				<div class="ty-fs__art-wrap">
+					<img class="ty-fs__art" src="" alt="" width="640" height="640" data-tara-fs-art decoding="async">
+					<span class="ty-fs__art-glow" aria-hidden="true"></span>
+				</div>
+
+				<div class="ty-fs__meta">
+					<h2 class="ty-fs__title" id="tara-fs-title" data-tara-fs-title>—</h2>
+					<p class="ty-fs__artist" data-tara-fs-artist></p>
+					<a class="ty-fs__link" href="#" data-tara-fs-link hidden>صفحهٔ آهنگ</a>
+				</div>
+
+				<!-- نوارِ پیشرفت --------------------------------------------- -->
+				<div class="ty-fs__progress">
+					<label class="ty-fs__sr" for="tara-fs-seek">موقعیتِ پخش</label>
+					<input
+						type="range"
+						class="ty-fs__seek"
+						id="tara-fs-seek"
+						data-tara-fs-seek
+						min="0"
+						max="1000"
+						value="0"
+						step="1"
+						dir="ltr"
+						aria-valuetext="۰:۰۰ از ۰:۰۰"
+					>
+					<div class="ty-fs__times">
+						<span class="ty-fs__time ty-fs__time--now" data-tara-fs-now>۰:۰۰</span>
+						<span class="ty-fs__time ty-fs__time--left" data-tara-fs-left>−۰:۰۰</span>
+					</div>
+				</div>
+
+				<!-- کنترل‌ها ------------------------------------------------- -->
+				<div class="ty-fs__controls" role="group" aria-label="کنترلِ پخش">
+					<button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-shuffle aria-label="پخش تصادفی" aria-pressed="false">
+						<span class="ty-icon-shuffle" aria-hidden="true"></span>
+					</button>
+
+					<button type="button" class="ty-fs__btn ty-fs__btn--prev" data-tara-fs-prev aria-label="قطعهٔ قبل">
+						<span class="ty-icon-prev" aria-hidden="true"></span>
+					</button>
+
+					<button type="button" class="ty-fs__btn ty-fs__btn--main" data-tara-fs-toggle aria-label="پخش / توقف">
+						<span class="ty-icon-play" aria-hidden="true"></span>
+						<span class="ty-icon-pause" aria-hidden="true"></span>
+					</button>
+
+					<button type="button" class="ty-fs__btn ty-fs__btn--next" data-tara-fs-next aria-label="قطعهٔ بعد">
+						<span class="ty-icon-next" aria-hidden="true"></span>
+					</button>
+
+					<button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-repeat aria-label="تکرار" aria-pressed="false">
+						<span class="ty-icon-repeat" aria-hidden="true"></span>
+						<span class="ty-icon-repeat1" aria-hidden="true"></span>
+					</button>
+				</div>
+
+				<!-- ابزارها --------------------------------------------------- -->
+				<div class="ty-fs__tools" role="group" aria-label="ابزارها">
+					<button type="button" class="ty-fs__tool" data-tara-fs-like aria-pressed="false">
+						<span class="ty-icon-heart" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">ذخیره</span>
+					</button>
+
+					<button type="button" class="ty-fs__tool" data-tara-fs-fav aria-pressed="false">
+						<span class="ty-icon-star" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">علاقه‌مندی</span>
+					</button>
+
+					<button type="button" class="ty-fs__tool" data-tara-fs-queue>
+						<span class="ty-icon-list" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">صف</span>
+					</button>
+
+					<button type="button" class="ty-fs__tool" data-tara-fs-share>
+						<span class="ty-icon-share" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">اشتراک</span>
+					</button>
+
+					<button type="button" class="ty-fs__tool" data-tara-fs-lyrics>
+						<span class="ty-icon-note" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">شعر</span>
+					</button>
+				</div>
+
+				<!-- پنلِ شعر (خالی؛ با JS پر می‌شود) -------------------------- -->
+				<div class="ty-fs__lyrics" data-tara-fs-lyrics-panel hidden>
+					<div class="ty-fs__lyrics-head">
+						<h3 class="ty-fs__lyrics-title">متن آهنگ</h3>
+						<button type="button" class="ty-fs__lyrics-close" data-tara-fs-lyrics-close aria-label="بستنِ متن">
+							<span class="ty-icon-close" aria-hidden="true"></span>
+						</button>
+					</div>
+					<div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
+				</div>
+
+				<!-- صدا ------------------------------------------------------- -->
+				<div class="ty-fs__volume">
+					<button type="button" class="ty-fs__vol-btn" data-tara-fs-mute aria-label="بی‌صدا / با صدا">
+						<span class="ty-icon-vol" aria-hidden="true"></span>
+						<span class="ty-icon-muted" aria-hidden="true"></span>
+					</button>
+					<label class="ty-fs__sr" for="tara-fs-vol">بلندی صدا</label>
+					<input
+						type="range"
+						class="ty-fs__vol"
+						id="tara-fs-vol"
+						data-tara-fs-vol
+						min="0"
+						max="100"
+						value="100"
+						step="1"
+						dir="ltr"
+					>
+				</div>
+			</div>
+
+			<!-- اعلانِ زنده -------------------------------------------------- -->
+			<p class="ty-fs__sr" role="status" aria-live="polite" data-tara-fs-status></p>
+		</div>
+		<?php
+		return trim( (string) ob_get_clean() );
+	}
+}
+
+if ( ! function_exists( 'tara_fullscreen_print' ) ) {
+	/**
+	 * چاپِ پنل در پاصفحه.
+	 *
+	 * @return void
+	 */
+	function tara_fullscreen_print() {
+		/* فقط یک‌بار — حتی اگر چند بخش صفحه تابع را صدا بزنند. */
+		static $done = false;
+		if ( $done ) {
+			return;
+		}
+		$done = true;
+
+		$html = tara_fullscreen_markup();
+		if ( '' === $html ) {
+			return;
+		}
+
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- escape در تابع
+	}
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'wp_footer', 'tara_fullscreen_print', 26 );
+}

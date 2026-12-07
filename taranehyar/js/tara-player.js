@@ -616,12 +616,37 @@
 			setShuffle: setShuffle,
 			setRepeat: setRepeat,
 			queueOp: queueApply,
+			/* v4.1.0 — انتشارِ رویداد برای ماژول‌های بیرونی (پنلِ
+			   تمام‌صفحه). چرا نه دسترسی مستقیم؟ چون `listeners` و
+			   `emit` خصوصیِ این IIFEاند و ماژولِ FS بیرونِ آن است.
+			   فقط نوع و داده — نه دسترسی به شنونده‌ها. */
+			emit: emit,
+			/* v4.1.0 — state گسترش یافت.
+			 * چرا این فیلدها و نه صرفاً `track`؟
+			 *   پنلِ تمام‌صفحه به هر کدام جدا نیاز دارد و اگر از
+			 *   `track` و `audio` بیرون می‌کشید، هر مصرف‌کننده باید
+			 *   می‌دانست که `track()` ممکن است null باشد، `audio`
+			 *   ممکن است وجود نداشته باشد، و زمان دقیقاً از کدام
+			 *   فیلد می‌آید. این‌جا یک‌بار حل می‌شود.
+			 *   `audio` عمداً هم می‌ماند: برای کدهای قدیمی‌تر و
+			 *   دسترسیِ پیشرفته. */
 			state: function () {
+				var tr = track() || null;
 				return {
 					queue: queue,
 					index: index,
 					owner: owner,
-					track: track(),
+					track: tr,
+					/* فیلدهای تخت — مصرف‌کننده لازم نیست null-check کند */
+					current: index >= 0 && queue.length ? queue[index] : null,
+					title: tr ? (tr.title || '') : '',
+					artist: tr ? (tr.artist || '') : '',
+					cover: tr ? (tr.cover || '') : '',
+					url: tr ? (tr.url || '') : '',
+					duration: audio && isFinite(audio.duration) ? audio.duration : 0,
+					currentTime: audio && isFinite(audio.currentTime) ? audio.currentTime : 0,
+					volume: audio ? audio.volume : 1,
+					muted: audio ? !!audio.muted : false,
 					playing: !!(audio && !audio.paused && started),
 					shuffle: shuffle,
 					repeat: repeat,
@@ -2999,8 +3024,669 @@
 	/* شنونده رویداد ناوبری — اگر tara-nav.js نبود، هیچ اتفاقی نمی‌افتد */
 	document.addEventListener('tara:navigated', rebindAfterNav);
 
+
 	/* هم‌چنین اگر کدی بیرونی DOM را عوض کرد */
 	window.TaraPlayerReload = rebindAfterNav;
+
+	/* ==================================================================
+	 * v4.1.0 — پنلِ تمام‌صفحه
+	 * ==================================================================
+	 * چرا یک ماژولِ جدا داخلِ همین فایل و نه tara-fullscreen.js؟
+	 *   چون به Engine، subscribe، و state() نیاز دارد و آن‌ها داخلِ
+	 *   همین IIFE هستند. اگر فایلِ جدا می‌شد، یا باید Engine را
+	 *   جهانی می‌کردیم (که نشتِ داخلی است) یا پنل بی‌محتوا می‌ماند.
+	 *   یک IIFE، یک محدوده، بدونِ جهانیِ تازه.
+	 *
+	 * چرا focus trap دستی؟
+	 *   <dialog> این را مجانی می‌داد ولی در Safariِ iOS تا ۱۵.۴
+	 *   ناقص بود و ما هنوز آن‌ها را پشتیبانی می‌کنیم. علاوه بر این،
+	 *   <dialog> یک لایهٔ جدیدِ stacking می‌سازد که با z-indexهای
+	 *   موجودِ قالب درگیر می‌شود. پس یک div با role=dialog و
+	 *   مدیریتِ دستیِ فوکوس.
+	 * ================================================================== */
+	var FS = (function () {
+		var panel = null;
+		var lastFocus = null;
+		var isOpen = false;
+		var bound = false;
+		var unsub = null;
+		var seekDragging = false;
+		var selectedTab = null;
+
+		function q(sel) {
+			return panel ? panel.querySelector(sel) : null;
+		}
+
+		function qa(sel) {
+			return panel ? Array.prototype.slice.call(panel.querySelectorAll(sel)) : [];
+		}
+
+		/* ── قالب‌بندی زمان ───────────────────────────────────────────
+		 * ارقامِ فارسی، بدونِ صفرِ ابتداییِ ساعت وقتی لازم نیست.
+		 * چرا نه toLocaleTimeString؟ چون خروجی‌اش بین مرورگرها
+		 * («۰:۰۰» در برابر «۰:۰۰:۰۰») فرق می‌کند و آزمون را شکننده
+		 * می‌کند. */
+		var FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+		function fa(n) {
+			return String(n).replace(/[0-9]/g, function (d) {
+				return FA_DIGITS[+d];
+			});
+		}
+
+		function fmt(sec, forceMinutes) {
+			if (!isFinite(sec) || sec < 0) {
+				sec = 0;
+			}
+			var total = Math.floor(sec);
+			var m = Math.floor(total / 60);
+			var ss = total % 60;
+			var out = (forceMinutes || m >= 10 ? '' : '') + fa(m) + ':' + (ss < 10 ? '۰' : '') + fa(ss);
+			if (m >= 60) {
+				var h = Math.floor(m / 60);
+				out = fa(h) + ':' + (m % 60 < 10 ? '۰' : '') + fa(m % 60) + ':' + (ss < 10 ? '۰' : '') + fa(ss);
+			}
+			return out;
+		}
+
+		/* ── کاور ─────────────────────────────────────────────────────
+		 * تصویرِ پنل از state می‌آید. اگر کارت کاور نداشت، از آیکونِ
+		 * نواختنیِ CSS استفاده می‌کنیم، نه یک تصویرِ شکسته. */
+		function paintArt(st) {
+			var img = q('[data-tara-fs-art]');
+			if (!img) {
+				return;
+			}
+			var src = st && st.cover ? st.cover : '';
+			if (src) {
+				if (img.getAttribute('src') !== src) {
+					img.setAttribute('src', src);
+				}
+				img.alt = st.title ? ('کاورِ ' + st.title) : '';
+				img.hidden = false;
+			} else {
+				img.removeAttribute('src');
+				img.alt = '';
+				img.hidden = true;
+			}
+			tintFromCover(panel, img);
+		}
+
+		function paintMeta(st) {
+			var title = q('[data-tara-fs-title]');
+			var artist = q('[data-tara-fs-artist]');
+			var link = q('[data-tara-fs-link]');
+			if (title) {
+				title.textContent = (st && st.title) || '—';
+				if (st && st.artist) {
+					document.title = st.title + ' — ' + st.artist;
+				}
+			}
+			if (artist) {
+				artist.textContent = (st && st.artist) || '';
+				artist.hidden = !(st && st.artist);
+			}
+			if (link) {
+				if (st && st.url) {
+					link.setAttribute('href', st.url);
+					link.hidden = false;
+				} else {
+					link.hidden = true;
+				}
+			}
+		}
+
+		/* ── پیشرفت ────────────────────────────────────────────────── */
+		function paintTime(st) {
+			var seek = q('[data-tara-fs-seek]');
+			var now = q('[data-tara-fs-now]');
+			var left = q('[data-tara-fs-left]');
+			var dur = (st && st.duration) || 0;
+			var cur = (st && st.currentTime) || 0;
+			var pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+
+			if (seek && !seekDragging) {
+				seek.value = String(Math.round(pct * 10));
+				/* جهتِ نوار: LTR است، پس مقدار از چپ پر می‌شود؛ ولی
+				   متنِ فارسی راست‌چین می‌ماند. `--p` در گرادیان
+				   به‌صورتِ درصدِ «از راست» تفسیر نمی‌شود — به‌صورتِ
+				   طولِ رنگ است. با dir=ltr هر دو هم‌خوان‌اند. */
+				seek.style.setProperty('--p', pct.toFixed(2) + '%');
+				seek.setAttribute(
+					'aria-valuetext',
+					fmt(cur) + ' از ' + fmt(dur, true)
+				);
+			}
+			if (now) {
+				now.textContent = fmt(cur);
+			}
+			if (left) {
+				/* زمانِ باقی‌مانده با علامتِ منفی — قراردادِ پلیرهای حرفه‌ای.
+				   چرا منفی و نه «باقی: ۱:۲۰»؟ چون طولِ متن در هر ثانیه
+				   عوض نمی‌شود و عدد ثابت می‌ماند؛ چشم نمی‌لرزد. */
+				left.textContent = '−' + fmt(Math.max(0, dur - cur));
+			}
+		}
+
+		/* ── وضعیت‌ها ──────────────────────────────────────────────────
+		 * یک تابعِ واحد که همهٔ کلاس‌های پنل را از state می‌سازد.
+		 * چرا؟ اگر هر رویداد جدا کلاسِ خودش را عوض کند، دیر یا زود
+		 * یک رویداد جا می‌افتد و پنل با واقعیت ناهمخوان می‌شود. */
+		function paintState() {
+			var st = Engine.state();
+			if (!panel) {
+				return;
+			}
+			panel.classList.toggle('is-playing', !!st.playing);
+			panel.classList.toggle('is-muted', !!st.muted);
+
+			var main = q('[data-tara-fs-toggle]');
+			if (main) {
+				main.setAttribute('aria-label', st.playing ? 'توقف' : 'پخش');
+			}
+
+			var sh = q('[data-tara-fs-shuffle]');
+			if (sh) {
+				sh.setAttribute('aria-pressed', st.shuffle ? 'true' : 'false');
+				sh.classList.toggle('is-on', !!st.shuffle);
+				sh.setAttribute('aria-label', st.shuffle ? 'پخش تصادفی روشن' : 'پخش تصادفی خاموش');
+			}
+
+			var rp = q('[data-tara-fs-repeat]');
+			if (rp) {
+				rp.classList.toggle('is-on', st.repeat !== 'off');
+				rp.classList.toggle('is-one', st.repeat === 'one');
+				rp.setAttribute('aria-pressed', st.repeat !== 'off' ? 'true' : 'false');
+				rp.setAttribute(
+					'aria-label',
+					st.repeat === 'one' ? 'تکرار: همین قطعه' : (st.repeat === 'all' ? 'تکرار: همه' : 'تکرار: خاموش')
+				);
+			}
+
+			var vol = q('[data-tara-fs-vol]');
+			if (vol) {
+				var v = Math.round((st.volume || 0) * 100);
+				vol.value = String(v);
+				vol.style.setProperty('--p', v + '%');
+				vol.setAttribute('aria-valuetext', fa(v) + ' درصد');
+			}
+
+			paintMeta(st);
+			paintArt(st);
+			paintTime(st);
+			paintTools(st);
+		}
+
+		/* ── ابزارها: ذخیره/علاقه‌مندی از دکمه‌های موجودِ کارت می‌آیند ──
+		 * چرا از دکمه‌های کارت و نه APIِ تازه؟
+		 *   ذخیره و علاقه‌مندی منطقِ خودشان را دارند (fetch، nonce،
+		 *   وضعیتِ ورود) و در js/tara-*.js پیاده شده‌اند. اگر این‌جا
+		 *   دوباره می‌نوشتیم، دو مسیرِ متفاوت با دو باگِ متفاوت
+		 *   می‌شد. در عوض، دکمهٔ متناظر در کارت را پیدا و کلیک می‌کنیم —
+		 *   یک منبعِ حقیقت، یک رفتار. */
+		function findCardButton(attr, st) {
+			/* ⚠ درسِ آزمون: اول `st.card` را می‌جست. state() چنین فیلدی
+			 * ندارد — نامش `owner` است (همان عنصرِ کارت). نتیجه: دکمهٔ
+			 * ذخیره هیچ‌وقت پیدا نمی‌شد و کلیک کاری نمی‌کرد.
+			 * آزمونِ مرورگر همین را گرفت: «ذخیره کلیکِ کارت را می‌زند» ۰ داد. */
+			var card = null;
+			if (st && st.owner && st.owner.querySelector) {
+				card = st.owner;
+			}
+			if (card && !card.matches('[data-tara-player]')) {
+				card = null;
+			}
+			if (!card) {
+				/* کارتِ در حالِ پخش: Engine نشانه‌ای روی عنصر نمی‌گذارد،
+				   پس از اولین کارتِ صفحه استفاده می‌کنیم — همان که
+				   `data-tara-play`هم به آن وصل است. */
+				card = document.querySelector('[data-tara-player]');
+			}
+			if (!card) {
+				return null;
+			}
+			return card.querySelector(attr);
+		}
+
+		function paintTools(st) {
+			var like = q('[data-tara-fs-like]');
+			if (like) {
+				var src = findCardButton('[data-tara-save], [data-tara-like]', st);
+				var on = src ? (src.getAttribute('aria-pressed') === 'true' || src.classList.contains('is-on')) : false;
+				like.setAttribute('aria-pressed', on ? 'true' : 'false');
+				like.hidden = !src;
+			}
+			var fav = q('[data-tara-fs-fav]');
+			if (fav) {
+				var src2 = findCardButton('[data-tara-fav]', st);
+				var on2 = src2 ? (src2.getAttribute('aria-pressed') === 'true' || src2.classList.contains('is-on')) : false;
+				fav.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+				fav.hidden = !src2;
+			}
+			var share = q('[data-tara-fs-share]');
+			if (share) {
+				share.hidden = !findCardButton('[data-tara-share]', st);
+			}
+			var queue = q('[data-tara-fs-queue]');
+			if (queue) {
+				queue.hidden = !document.querySelector('[data-tara-dock-list], .ty-modal__row');
+			}
+		}
+
+		/* ── متنِ آهنگ ─────────────────────────────────────────────────
+		 * در فاز ۲ با LRC پر می‌شود. الان اگر کارت متنِ ساده داشته
+		 * باشد، همان را نشان می‌دهد؛ وگرنه دکمه پنهان است.
+		 * چرا الان؟ چون اگر دکمه باشد و کاری نکند، کاربر فکر می‌کند
+		 * پلیر خراب است. دکمهٔ بی‌عمل بدتر از دکمهٔ نبودن است. */
+		function findLyrics() {
+			var card = document.querySelector('[data-tara-playing="1"]');
+			card = card && card.closest ? card.closest('[data-tara-card]') : null;
+			if (!card) {
+				return null;
+			}
+			return card.querySelector('[data-tara-lyrics], .ty-player__lyrics');
+		}
+
+		function openLyrics() {
+			var box = q('[data-tara-fs-lyrics-panel]');
+			var body = q('[data-tara-fs-lyrics-body]');
+			if (!box || !body) {
+				return;
+			}
+			var src = findLyrics();
+			body.innerHTML = '';
+			if (src) {
+				/* innerHTML از منبعِ خودِ صفحه (نه ورودیِ کاربر). */
+				body.innerHTML = src.innerHTML;
+			} else {
+				var p = document.createElement('p');
+				p.textContent = 'متنِ این آهنگ ثبت نشده است.';
+				p.style.opacity = '0.6';
+				body.appendChild(p);
+			}
+			box.hidden = false;
+			var close = q('[data-tara-fs-lyrics-close]');
+			if (close) {
+				close.focus();
+			}
+		}
+
+		function closeLyrics() {
+			var box = q('[data-tara-fs-lyrics-panel]');
+			if (box) {
+				box.hidden = true;
+			}
+			var btn = q('[data-tara-fs-lyrics]');
+			if (btn) {
+				btn.focus();
+			}
+		}
+
+		/* ── باز و بسته ──────────────────────────────────────────────── */
+		function focusables() {
+			return qa('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+				.filter(function (el) {
+					return !el.disabled && !el.hidden && el.offsetParent !== null;
+				});
+		}
+
+		/* inert: وقتی پنل باز است، بقیهٔ صفحه نباید فوکوس‌پذیر باشد.
+		   چرا هم inert و هم focusin-trap؟ inert در مرورگرهای قدیمی
+		   نیست و خودِ پنل هم نباید inert شود. trap پوششِ کامل است؛
+		   inert لایهٔ کمکی برای صفحه‌خوان‌هاست. */
+		function setInert(on) {
+			var nodes = document.body ? document.body.children : [];
+			for (var i = 0; i < nodes.length; i++) {
+				var el = nodes[i];
+				if (el === panel) {
+					continue;
+				}
+				/* فقط عناصری که واقعاً محتوا دارند — script/style را
+				   دست نزن. */
+				if (!el.tagName) {
+					continue;
+				}
+				if (on) {
+					el.setAttribute('inert', '');
+					el.setAttribute('aria-hidden', 'true');
+				} else {
+					el.removeAttribute('inert');
+					el.removeAttribute('aria-hidden');
+				}
+			}
+		}
+
+		function lockScroll(on) {
+			var root = document.documentElement;
+			if (on) {
+				/* عرضِ نوارِ اسکرول را نگه می‌داریم تا محتوا نپرد. */
+				var sbw = window.innerWidth - root.clientWidth;
+				root.style.setProperty('--ty-fs-scrollbar', sbw + 'px');
+				root.classList.add('ty-fs-locked');
+			} else {
+				root.classList.remove('ty-fs-locked');
+				root.style.removeProperty('--ty-fs-scrollbar');
+			}
+		}
+
+		function open() {
+			if (isOpen || !panel) {
+				return;
+			}
+			isOpen = true;
+			lastFocus = document.activeElement;
+			panel.hidden = false;
+			panel.classList.add('is-opening');
+			lockScroll(true);
+			setInert(true);
+			paintState();
+
+			/* فوکوس به دکمهٔ بستن، نه به پخش.
+			   چرا؟ اگر کاربر با صفحه‌خوان وارد شود، اول باید راهِ
+			   خروج را بشنود؛ فوکوس روی «پخش» او را گیر می‌اندازد. */
+			var close = q('[data-tara-fs-close]');
+			window.setTimeout(function () {
+				if (close && isOpen) {
+					close.focus();
+				}
+			}, 60);
+
+			panel.dispatchEvent(new CustomEvent('tara:fs-open', { bubbles: true }));
+			if (window.TaraPlayer && typeof window.TaraPlayer.subscribe === 'function') {
+				/* subscribe خودِ Engine را دوباره به‌کار نمی‌بریم؛ از
+				   رشتهٔ بیرونی emit استفاده می‌کنیم. */
+			}
+			Engine.emit('fullscreen', { open: true });
+		}
+
+		function close() {
+			if (!isOpen || !panel) {
+				return;
+			}
+			isOpen = false;
+			panel.classList.remove('is-opening');
+			panel.hidden = true;
+			/* ⚠ ترتیب مهم است: اول inert را بردار، بعد فوکوس را برگردان.
+			 * اگر برعکس باشد، عنصرِ مقصد هنوز inert است و focus() بی‌اثر
+			 * می‌ماند — آزمون همین را گرفت. */
+			setInert(false);
+			lockScroll(false);
+			/* متنِ شعر را هم ببند تا دفعهٔ بعد باز نماند. */
+			var lb = q('[data-tara-fs-lyrics-panel]');
+			if (lb) {
+				lb.hidden = true;
+			}
+			if (lastFocus && lastFocus.focus) {
+				try {
+					lastFocus.focus();
+				} catch (e) {
+					/* عنصر از DOM رفته — بی‌خطر. */
+				}
+			}
+			lastFocus = null;
+			panel.dispatchEvent(new CustomEvent('tara:fs-close', { bubbles: true }));
+			Engine.emit('fullscreen', { open: false });
+		}
+
+		function toggle() {
+			if (isOpen) {
+				close();
+			} else {
+				open();
+			}
+		}
+
+		/* ── bind ────────────────────────────────────────────────────── */
+		function bind() {
+			if (bound || !panel) {
+				return;
+			}
+			bound = true;
+
+			/* کلیک‌های داخلِ پنل — تفویض، تا دکمه‌های تازه هم کار کنند. */
+			panel.addEventListener('click', function (e) {
+				var t = e.target;
+				if (!t || !t.closest) {
+					return;
+				}
+				if (t.closest('[data-tara-fs-close]')) {
+					close();
+					return;
+				}
+				if (t.closest('[data-tara-fs-toggle]')) {
+					Engine.toggle();
+					return;
+				}
+				if (t.closest('[data-tara-fs-prev]')) {
+					Engine.prev(true);
+					return;
+				}
+				if (t.closest('[data-tara-fs-next]')) {
+					Engine.next(true);
+					return;
+				}
+				if (t.closest('[data-tara-fs-shuffle]')) {
+					Engine.setShuffle(!Engine.state().shuffle);
+					return;
+				}
+				if (t.closest('[data-tara-fs-repeat]')) {
+					var order = { off: 'all', all: 'one', one: 'off' };
+					var cur = Engine.state().repeat || 'off';
+					Engine.setRepeat(order[cur] || 'off');
+					return;
+				}
+				if (t.closest('[data-tara-fs-mute]')) {
+					Engine.mute();
+					return;
+				}
+				if (t.closest('[data-tara-fs-lyrics-close]')) {
+					closeLyrics();
+					return;
+				}
+				if (t.closest('[data-tara-fs-lyrics]')) {
+					/* دکمهٔ «شعر» — نه پنل. پنل data-tara-fs-lyrics-panel دارد. */
+					openLyrics();
+					return;
+				}
+				if (t.closest('[data-tara-fs-queue]')) {
+					/* پنل را ببند و صف را باز کن — کاربر می‌خواهد صف را ببیند،
+					   نه اینکه رویِ پنلِ تمام‌صفحه بماند. */
+					close();
+					var list = document.querySelector('[data-tara-dock-list]');
+					if (list) {
+						window.setTimeout(function () { list.click(); }, 80);
+					}
+					return;
+				}
+
+				/* ابزارهای پروکسی: دکمهٔ متناظرِ کارت را کلیک کن. */
+				var proxyMap = [
+					['[data-tara-fs-like]', '[data-tara-save], [data-tara-like]'],
+					['[data-tara-fs-fav]', '[data-tara-fav]'],
+					['[data-tara-fs-share]', '[data-tara-share]']
+				];
+				for (var i = 0; i < proxyMap.length; i++) {
+					if (t.closest(proxyMap[i][0])) {
+						var btn = findCardButton(proxyMap[i][1], Engine.state());
+						if (btn && btn.click) {
+							btn.click();
+							/* وضعیتِ دکمه ممکن است async عوض شود؛ کمی بعد بخوان. */
+							window.setTimeout(paintState, 220);
+						}
+						return;
+					}
+				}
+			});
+
+			/* کشیدنِ نوارِ پیشرفت.
+			 * touchstart/touchend لازم نیست — input[type=range] خودش
+			 * رویدادِ input را در لمس می‌دهد. فقط باید موقعِ کشیدن،
+			 * paintTime مقدار را برنگرداند وگرنه دستگیره می‌پرد. */
+			var seek = q('[data-tara-fs-seek]');
+			if (seek) {
+				var startSeek = function () { seekDragging = true; };
+				var endSeek = function () { seekDragging = false; };
+				seek.addEventListener('pointerdown', startSeek);
+				seek.addEventListener('pointerup', endSeek);
+				seek.addEventListener('pointercancel', endSeek);
+				seek.addEventListener('blur', endSeek);
+				seek.addEventListener('input', function () {
+					seekDragging = true;
+					var pct = Number(seek.value) / 10;
+					seek.style.setProperty('--p', pct.toFixed(2) + '%');
+					Engine.seekPercent(pct);
+				});
+				seek.addEventListener('change', function () {
+					seekDragging = false;
+				});
+			}
+
+			var vol = q('[data-tara-fs-vol]');
+			if (vol) {
+				vol.addEventListener('input', function () {
+					var v = Math.max(0, Math.min(100, Number(vol.value)));
+					vol.style.setProperty('--p', v + '%');
+					Engine.volume(v / 100);
+				});
+			}
+
+			/* صفحه‌کلید: Escape می‌بندد، Tab در پنل می‌چرخد.
+			 * چرا فقط وقتی باز است؟ چون شنوندهٔ سراسری روی کلِ سند
+			 * است؛ اگر شرط نباشد، Escape در هر جای صفحه پنل را
+			 * جست‌وجو می‌کند. */
+			/* ── دامِ فوکوس برای فوکوسِ برنامه‌نویسی‌شده ────────────────
+			 * ⚠ درسِ آزمون: اول فقط Tab را مهار کردم. آزمون دکمه‌های
+			 * بیرون را با `.focus()` صدا زد و همه فوکوس گرفتند —
+			 * یعنی دامِ من ناقص بود. یک کاربرِ صفحه‌خوان یا اسکریپتِ
+			 * بیرونی (یا ترکیبِ aria-live) می‌تواند همین کار را بکند.
+			 *
+			 * راهِ درست: `focusin` را بگیر؛ اگر فوکوس بیرونِ پنل رفت،
+			 * به داخلش برگردان. این پوششِ هر دو حالت است.
+			 * `inert` هم اگر پشتیبانی شود، بهترین راه است — ولی
+			 * برای سازگاری با iOSِ قدیمی، هر دو را داریم. */
+			document.addEventListener('focusin', function (e) {
+				if (!isOpen) {
+					return;
+				}
+				if (panel.contains(e.target)) {
+					return;
+				}
+				var f = focusables();
+				if (f.length) {
+					f[0].focus();
+				}
+			}, true);
+
+			document.addEventListener('keydown', function (e) {
+				if (!isOpen) {
+					return;
+				}
+				if (e.key === 'Escape' || e.key === 'Esc') {
+					/* اگر متن باز است، اول متن را ببند — دو لایهٔ Escape. */
+					var lb = q('[data-tara-fs-lyrics-panel]');
+					if (lb && !lb.hidden) {
+						e.preventDefault();
+						closeLyrics();
+						return;
+					}
+					e.preventDefault();
+					close();
+					return;
+				}
+				if (e.key === 'Tab') {
+					var f = focusables();
+					if (!f.length) {
+						return;
+					}
+					var first = f[0];
+					var last = f[f.length - 1];
+					if (e.shiftKey && document.activeElement === first) {
+						e.preventDefault();
+						last.focus();
+					} else if (!e.shiftKey && document.activeElement === last) {
+						e.preventDefault();
+						first.focus();
+					}
+				}
+			});
+
+			/* سواپ جهت: اگر کاربر با Media Session وارد شد و کارت
+			   دیگری شروع شد، پنل باید خودش را به‌روز کند — که با
+			   subscribe انجام می‌شود، نه با این. */
+
+			unsub = Engine.subscribe(function (type) {
+				if (!isOpen) {
+					return;
+				}
+				if (type === 'time') {
+					paintTime(Engine.state());
+					return;
+				}
+				if (type === 'mode' || type === 'load' || type === 'play' || type === 'pause' || type === 'stop' || type === 'volume' || type === 'mute') {
+					paintState();
+				}
+			});
+		}
+
+		return {
+			init: function () {
+				panel = document.getElementById('tara-fullscreen');
+				if (!panel) {
+					return;
+				}
+				bind();
+			},
+			open: open,
+			close: close,
+			toggle: toggle,
+			isOpen: function () {
+				return isOpen;
+			}
+		};
+	})();
+
+	/* ── بوتِ پنلِ تمام‌صفحه ────────────────────────────────────────
+	 * ⚠ درسِ باگ: اول این بلوک را *قبل از* تعریفِ FS گذاشته بودم.
+	 * `var FS` hoist می‌شود ولی مقدارش تا رسیدن به خطِ `= (function`
+	 * undefined است. نتیجه: `Cannot read properties of undefined
+	 * (reading 'init')` و کلِ این فایل می‌مرد — یعنی TaraPlayer هم
+	 * ساخته نمی‌شد و هیچ آزمونی اجرا نمی‌شد. آزمون همین را گرفت.
+	 *
+	 * این‌جا، بعد از بسته‌شدنِ IIFE، FS حتماً مقدار دارد. */
+	FS.init();
+
+	/* دکمهٔ expand در dock — تفویض روی سند تا با رندرِ دوبارهٔ dock هم کار کند */
+	document.addEventListener('click', function (e) {
+		var t = e.target;
+		if (!t || !t.closest) {
+			return;
+		}
+		if (t.closest('[data-tara-dock-expand]') || t.closest('[data-tara-expand]')) {
+			e.preventDefault();
+			FS.open();
+		}
+	});
+
+	/* کلیدِ F — فقط وقتی کاربر در فیلدِ متنی نیست و پخش در جریان است */
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'f' && e.key !== 'F') {
+			return;
+		}
+		if (e.ctrlKey || e.metaKey || e.altKey) {
+			return;
+		}
+		var el = document.activeElement;
+		var tag = el && el.tagName ? el.tagName.toLowerCase() : '';
+		if (tag === 'input' || tag === 'textarea' || tag === 'select' || (el && el.isContentEditable)) {
+			return;
+		}
+		/* F در صفحهٔ بدونِ پلیر نباید یک پنلِ خالی باز کند. */
+		if (!Engine.state().current) {
+			return;
+		}
+		e.preventDefault();
+		FS.toggle();
+	});
 
 	/* v4.1.0 — API عمومیِ Engine.
 	 *
@@ -3015,6 +3701,12 @@
 	 */
 	window.TaraPlayer = {
 		__v: '4.1.0',
+		fullscreen: {
+			open: function () { FS.init(); FS.open(); },
+			close: function () { FS.close(); },
+			toggle: function () { FS.init(); FS.toggle(); },
+			isOpen: function () { return FS.isOpen(); }
+		},
 		load: Engine.load,
 		play: Engine.play,
 		pause: Engine.pause,

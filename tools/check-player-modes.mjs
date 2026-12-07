@@ -52,7 +52,12 @@ const src = fs.readFileSync(SRC, 'utf8');
   t('prev پارامترِ manual دارد', /function prev\s*\(manual\)/.test(src));
 
   /* state باید shuffle/repeat را برگرداند */
-  const stateBlock = src.slice(src.indexOf('state: function ()'), src.indexOf('state: function ()') + 600);
+  /* ⚠ ۶۰۰ کاراکتر کافی نبود: با اضافه‌شدنِ فیلدهای پنلِ تمام‌صفحه
+   * (v4.1.0)، بلوکِ state بلندتر شد و `repeat` بیرونِ پنجره افتاد.
+   * آزمون سبز بود ولی کور — پنجره را تا انتهای بلوک می‌بریم. */
+  const _stStart = src.indexOf('state: function ()');
+  const _stEnd = src.indexOf('};', src.indexOf('audio: audio', _stStart));
+  const stateBlock = src.slice(_stStart, _stEnd > _stStart ? _stEnd : _stStart + 1600);
   t('state() مقدار shuffle را برمی‌گرداند', /shuffle\s*:/.test(stateBlock));
   t('state() مقدار repeat را برمی‌گرداند', /repeat\s*:/.test(stateBlock));
 

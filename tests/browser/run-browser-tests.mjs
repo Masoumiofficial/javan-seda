@@ -133,6 +133,7 @@ const SUITES = [
   { name: 'flicker', file: 'flicker.mjs', label: 'پرشِ چیدمان (CLS)' },
   { name: 'playlist-add-v410', file: 'playlist-add-v410.mjs', label: 'افزودن به پلی‌لیست (۴.۱.۰)' },
   { name: 'player-modes-v410', file: 'player-modes-v410.mjs', label: 'Shuffle · Repeat · صف (۴.۱.۰)' },
+  { name: 'fullscreen-v410', file: 'fullscreen-v410.mjs', label: 'پنلِ تمام‌صفحه (۴.۱.۰)' },
   { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
   { name: 'contrast-audit', file: 'contrast-audit.mjs', label: 'کنتراستِ WCAG AA (روز/شب)' },
   { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },

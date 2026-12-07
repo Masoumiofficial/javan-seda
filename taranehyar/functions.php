@@ -691,6 +691,15 @@ if ( $tara_release_ready ) {
 unset( $tara_release_files, $tara_release_file, $tara_release_ready );
 
 
+/* ۶-الف-۳-۱-۵) پنلِ تمام‌صفحهٔ پلیر (۴.۱.۰) — مارک‌آپ خالی؛
+   محتوا را js/tara-player.js از Engine پر می‌کند. بعد از tara-ui.php
+   بار می‌شود تا tara_feature در دسترس باشد. */
+$taranehyar_fs = TARANEHYAR_DIR . '/inc/tara-fullscreen.php';
+if ( is_readable( $taranehyar_fs ) ) {
+	require_once $taranehyar_fs;
+}
+unset( $taranehyar_fs );
+
 /* ۶-الف-۳-۲) رنگ‌ها و هویت (۳.۷.۷) — متغیرهای CSS از تنظیمات قالب */
 $taranehyar_playlists = TARANEHYAR_DIR . '/inc/tara-playlists.php';
 if ( is_readable( $taranehyar_playlists ) ) { require_once $taranehyar_playlists; }

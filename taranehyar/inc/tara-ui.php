@@ -995,6 +995,10 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 				</button>
 				<input type="range" class="ty-dock__volrange" data-tara-dock-vol min="0" max="100" value="100" step="1" aria-label="بلندی صدا" dir="ltr">
 			</div>
+			<button type="button" class="ty-dock__btn ty-dock__btn--expand" data-tara-dock-expand aria-label="پخش تمام‌صفحه" aria-keyshortcuts="F">
+				<span class="ty-icon-expand" aria-hidden="true"></span>
+			</button>
+
 			<button type="button" class="ty-dock__btn ty-dock__btn--list" data-tara-dock-list aria-label="فهرست پخش" aria-haspopup="dialog"<?php echo ( (int) ( isset( $first['total'] ) ? $first['total'] : 0 ) < 2 ) ? ' hidden' : ''; ?>>
 				<span class="ty-icon-list" aria-hidden="true"></span>
 			</button>

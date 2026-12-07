@@ -4042,25 +4042,82 @@
 		   چرا هم inert و هم focusin-trap؟ inert در مرورگرهای قدیمی
 		   نیست و خودِ پنل هم نباید inert شود. trap پوششِ کامل است؛
 		   inert لایهٔ کمکی برای صفحه‌خوان‌هاست. */
+		/* عناصری که خودمان inert کردیم — تا فقط همان‌ها را برگردانیم. */
+		var inerted = [];
+
 		function setInert(on) {
+			var i, el;
+
+			if (!on) {
+				/* ⚠ فقط چیزی را برگردان که خودمان دست زدیم.
+				 * نسخهٔ اول `removeAttribute('aria-hidden')` را روی
+				 * *همهٔ* فرزندانِ body می‌زد — و هر aria-hidden="true"
+				 * را که قالب خودش گذاشته بود (آیکونِ تزئینی، پنلِ
+				 * مخفی، منوی بسته) نابود می‌کرد. یک رگرسیونِ
+				 * دسترس‌پذیری که هیچ آزمونِ تک‌ماژولی نمی‌دید.
+				 *
+				 * حالا فقط عناصری که خودمان inert کردیم برمی‌گردند،
+				 * و فقط اگر هنوز همان مقدارِ ما را دارند. */
+				for (i = 0; i < inerted.length; i++) {
+					el = inerted[i];
+					if (!el || !el.removeAttribute) {
+						continue;
+					}
+					if (el.getAttribute('data-tara-inerted') === '1') {
+						el.removeAttribute('inert');
+						/* ⚠ باگِ ظریف که آزمون گرفت: نسخهٔ اول این‌جا
+						 * `removeAttribute('aria-hidden')` می‌زد. برای
+						 * عنصری که از قبل aria-hidden نداشت درست بود،
+						 * ولی برای آیکونِ تزئینیِ قالب که *از قبل*
+						 * aria-hidden="true" داشت، مقدارش را نابود
+						 * می‌کرد — صفحه‌خوان ناگهان آیکونِ تزئینی را
+						 * «★» می‌خواند.
+						 *
+						 * راهِ درست: مقدارِ قبلی را نگه دار و همان را
+						 * برگردان. اگر نداشت، همان نداشتن. */
+						var prevAria = el.getAttribute('data-tara-aria');
+						if (prevAria === null || prevAria === '\u0000') {
+							el.removeAttribute('aria-hidden');
+						} else {
+							el.setAttribute('aria-hidden', prevAria);
+						}
+						el.removeAttribute('data-tara-aria');
+						el.removeAttribute('data-tara-inerted');
+					}
+				}
+				inerted = [];
+				return;
+			}
+
+			inerted = [];
 			var nodes = document.body ? document.body.children : [];
-			for (var i = 0; i < nodes.length; i++) {
-				var el = nodes[i];
-				if (el === panel) {
+			for (i = 0; i < nodes.length; i++) {
+				el = nodes[i];
+				if (!el.tagName || el === panel) {
 					continue;
 				}
-				/* فقط عناصری که واقعاً محتوا دارند — script/style را
-				   دست نزن. */
-				if (!el.tagName) {
+				/* ⚠ پنل می‌تواند *داخلِ* یکی از این عناصر باشد
+				 * (قالب‌هایی که wp_footer را داخلِ <div id="page">
+				 * می‌گذارند). اگر لفافِ پنل را inert کنیم، خودِ
+				 * پنل هم inert می‌شود و همهٔ دکمه‌هایش می‌میرند —
+				 * دوباره بی‌صدا. پس هر عنصری که پنل را در خود
+				 * دارد کنار گذاشته می‌شود. */
+				if (el.contains && el.contains(panel)) {
 					continue;
 				}
-				if (on) {
-					el.setAttribute('inert', '');
-					el.setAttribute('aria-hidden', 'true');
-				} else {
-					el.removeAttribute('inert');
-					el.removeAttribute('aria-hidden');
+				/* اگر خودِ صفحه از inert استفاده کرده، دست نزن. */
+				if (el.hasAttribute('inert')) {
+					continue;
 				}
+				/* مقدارِ aria-hidden را قبل از دست‌زدن ذخیره کن.
+				   `null` یعنی «داشت نداشت» — با یک نشانهٔ جدا
+				   نگه می‌داریم تا با رشتهٔ خالی اشتباه نشود. */
+				var had = el.getAttribute('aria-hidden');
+				el.setAttribute('data-tara-aria', had === null ? '\u0000' : had);
+				el.setAttribute('inert', '');
+				el.setAttribute('aria-hidden', 'true');
+				el.setAttribute('data-tara-inerted', '1');
+				inerted.push(el);
 			}
 		}
 

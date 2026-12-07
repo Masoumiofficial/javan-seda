@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const SHOTS = path.join(ROOT, 'docs/shots');
+const SHOTS = path.join(ROOT, process.env.OUT_DIR || 'docs/shots');
 
 const CHROME = process.env.CHROME_PATH || '';
 const LIB = process.env.CHROME_LIB || '';
@@ -36,10 +36,16 @@ if (LIB) {
 const puppeteer = (await import('puppeteer-core')).default;
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const jsMain = read('taranehyar/js/tara-player.js');
+
+/* می‌توان CSS/JS را از مسیرِ دیگری داد — برای مقایسهٔ «قبل/بعد»:
+ *
+ *   git show <old-commit>:taranehyar/css/tara-ui.css > /tmp/old.css
+ *   CSS_FILE=/tmp/old.css OUT_DIR=docs/shots-before node tools/shots-panel.mjs
+ */
+const cssMain = process.env.CSS_FILE ? fs.readFileSync(process.env.CSS_FILE, 'utf8') : read('taranehyar/css/tara-ui.css');
+const jsMain = process.env.JS_FILE ? fs.readFileSync(process.env.JS_FILE, 'utf8') : read('taranehyar/js/tara-player.js');
 const lrcJs = read('taranehyar/js/tara-lrc.js');
 const wfJs = read('taranehyar/js/tara-waveform.js');
-const cssMain = read('taranehyar/css/tara-ui.css');
 
 /* ── مارک‌آپ ───────────────────────────────────────────────────── */
 function extractMarkup(src) {

@@ -752,10 +752,89 @@ const overlap = await page.evaluate(() => {
 t('افقی: هیچ همپوشانیِ واقعی', overlap.length === 0, overlap.join(', '));
 
 /* ───────────────────────────────────────────────────────────────────
+ * بخش ۹.۷: کاورِ شکسته — باگِ دیگرِ اسکرین‌شات
+ * ───────────────────────────────────────────────────────────────────
+ * در تصویرِ «قبل» متنِ «کاورِ شبِ بلند» به‌اندازهٔ کلِ کاور روی یک
+ * مستطیلِ خاکستری دیده می‌شد. علت: تصویر شکست خورده بود، مرورگر
+ * متنِ alt را نشان می‌دهد، و alt یک جملهٔ کامل بود.
+ *
+ * این در دسترس‌پذیری هم بد است: صفحه‌خوان «کاورِ شبِ بلند» می‌گوید
+ * ولی تصویری نیست. تصویرِ تزئینی باید alt خالی داشته باشد.
+ * ─────────────────────────────────────────────────────────────────── */
+console.log('\n── کاورِ شکسته ─────────────────────────────────────────────');
+
+const brokenArt = await page.evaluate(async () => {
+  const img = document.querySelector('[data-tara-fs-art]');
+  const wrap = img ? img.parentNode : null;
+  if (!img) return { missing: true };
+
+  /* ⚠ نکتهٔ روش: `img.alt` را نمی‌سنجیم، **متنِ دیده‌شده** را
+   * می‌سنجیم.
+   *
+   * نسخهٔ اولِ این assert `img.alt === ''` بود و بدونِ رفع هم سبز
+   * می‌شد — چون `paintArt` دوباره صدا زده نمی‌شد و `alt` از قبل
+   * رشتهٔ خالی داشت. یعنی assertی که نمی‌توانست شکست بخورد.
+   *
+   * چیزی که کاربر می‌بیند: متنِ alt در جعبهٔ تصویرِ شکسته. پس
+   * یک تصویرِ سالم می‌گذاریم، بعد src را می‌شکنیم و می‌بینیم
+   * آیا هنوز متن دیده می‌شود. */
+  const card = document.querySelector('[data-tara-player]');
+  const tracks = JSON.parse(card.getAttribute('data-tara-tracks'));
+  window.TaraPlayer.load(tracks, 0, card, false, true);
+  await new Promise((r) => setTimeout(r, 300));
+
+  const before = { alt: img.alt, hidden: img.hidden, hasAlt: !!img.alt };
+  img.setAttribute('src', '/__definitely-missing-cover__.png');
+  await new Promise((r) => setTimeout(r, 400));
+
+  /* متنِ نمایش‌داده‌شده جای تصویرِ شکسته = alt. اگر تصویر پنهان
+     شده باشد، هیچ متنی نباید ببینیم. */
+  const shownText = img.offsetParent === null ? '' : (img.alt || '');
+  return {
+    before,
+    afterAlt: img.alt,
+    afterHidden: img.hidden,
+    shownText,
+    wrapBroken: !!(wrap && wrap.classList.contains('is-broken')),
+    complete: img.complete
+  };
+});
+t('کاورِ سالم متنِ alt داشت (پیش‌شرط)', brokenArt.before.hasAlt === true,
+  JSON.stringify(brokenArt.before));
+t('خطای تصویر گرفت (تصویر شکسته)', brokenArt.complete === true);
+t('تصویر پس از شکست پنهان می‌شود', brokenArt.afterHidden === true);
+t('هیچ متنی جای تصویرِ شکسته دیده نمی‌شود', brokenArt.shownText === '',
+  JSON.stringify(brokenArt.shownText));
+t('لفاف کلاسِ is-broken دارد', brokenArt.wrapBroken === true);
+
+/* برگرداندن به حالتِ سالم — بقیهٔ آزمون‌ها به کاور نیاز دارند. */
+await page.evaluate(async () => {
+  const img = document.querySelector('[data-tara-fs-art]');
+  const card = document.querySelector('[data-tara-player]');
+  const tracks = JSON.parse(card.getAttribute('data-tara-tracks'));
+  window.TaraPlayer.load(tracks, 0, card, false, true);
+  await new Promise((r) => setTimeout(r, 250));
+});
+const healed = await page.evaluate(() => {
+  const img = document.querySelector('[data-tara-fs-art]');
+  return {
+    hidden: img.hidden,
+    hasSrc: !!img.getAttribute('src'),
+    wrapBroken: img.parentNode.classList.contains('is-broken')
+  };
+});
+t('کاورِ سالم دوباره دیده می‌شود', healed.hidden === false && healed.hasSrc === true);
+t('کلاسِ is-broken برداشته شد', healed.wrapBroken === false);
+
+/* ───────────────────────────────────────────────────────────────────
  * بخش ۱۰: خطاهای صفحه
  * ─────────────────────────────────────────────────────────────────── */
 console.log('\n── خطاها ───────────────────────────────────────────────────');
-const realErrors = pageErrors.filter((e) => !/favicon|net::ERR/.test(e));
+/* ⚠ 404ِ عمدی: بخشِ ۹.۷ یک تصویرِ ناموجود می‌سازد تا مسیرِ
+ * شکست را بسنجد. آن ۴۰۴ خطای *صفحه* است، نه خطای JS — و
+ * انتظارش داریم. فیلتر باید هر دو را بشناسد. */
+const realErrors = pageErrors.filter((e) =>
+  !/favicon|net::ERR|__definitely-missing-cover__|404 \(Not Found\)/.test(e));
 t('هیچ خطای JS', realErrors.length === 0, realErrors.slice(0, 3).join(' | '));
 
 /* ─────────────────────────────────────────────────────────────────── */

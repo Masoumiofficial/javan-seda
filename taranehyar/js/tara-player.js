@@ -3614,6 +3614,39 @@
 				img.alt = '';
 				img.hidden = true;
 			}
+
+			/* ⚠ v4.1.0 — باگِ کاورِ شکسته که در اسکرین‌شات دیدم.
+			 *
+			 * اگر تصویر شکست بخورد (۴۰۴، مسیرِ نسبیِ غلط، CDNِ
+			 * مسدود)، مرورگر متنِ `alt` را در جای تصویر نشان
+			 * می‌دهد. `alt` این‌جا «کاورِ شبِ بلند» است — یعنی یک
+			 * خط متنِ فارسی به‌اندازهٔ کاور، در وسطِ پنل، روی
+			 * یک مستطیلِ خاکستری. هیچ آزمونی این را نمی‌دید،
+			 * چون `alt` را یک ویژگیِ درست می‌شمرد.
+			 *
+			 * رفع: هنگامِ شکست، خودِ تصویر را پنهان کن و آیکونِ
+			 * نواختنیِ CSS را نشان بده — دقیقاً همان چیزی که
+			 * کامنتِ بالای این تابع ادعا می‌کرد ولی پیاده نشده
+			 * بود. `alt` هم خالی می‌شود، چون تصویری نیست که
+			 * توصیف شود. */
+			if (!img.getAttribute('data-tara-art-bound')) {
+				img.setAttribute('data-tara-art-bound', '1');
+				img.addEventListener('error', function () {
+					img.hidden = true;
+					img.alt = '';
+					var wrap = img.parentNode;
+					if (wrap) {
+						wrap.classList.add('is-broken');
+					}
+				});
+				img.addEventListener('load', function () {
+					var wrap = img.parentNode;
+					if (wrap) {
+						wrap.classList.remove('is-broken');
+					}
+				});
+			}
+
 			tintFromCover(panel, img);
 		}
 

@@ -4810,11 +4810,43 @@ html.tara-nav-busy {
 	position: relative;
 	z-index: 1;
 	display: block;
+	/* ⚠ v4.1.0 — `display: block` صریح، `[hidden]`ِ مرورگر را
+	 * می‌بُرد. `img.hidden = true` در JS هیچ اثری نداشت و آیکونِ
+	 * «تصویرِ شکسته» در گوشهٔ کاور می‌ماند — در اسکرین‌شات دیدم.
+	 * هر جای دیگری از پنل که `display` صریح دارد همین خطر را
+	 * دارد؛ این‌جا حداقل برای کاور رفع شد. */
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	border-radius: 12px;
 	background: rgba(255, 255, 255, 0.04);
+	box-shadow:
+		0 24px 60px -18px rgba(0, 0, 0, 0.8),
+		0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ty-fs__art[hidden] {
+	display: none;
+}
+
+/* کاورِ شکسته: تصویر پنهان می‌شود و این آیکون می‌آید.
+   کامنتِ paintArt از اول ادعا می‌کرد این کار را می‌کند، ولی
+   هیچ CSSای نبود — پس در عمل متنِ alt («کاورِ شبِ بلند»)
+   به‌اندازهٔ کلِ کاور نشان داده می‌شد. در اسکرین‌شات دیده شد. */
+.ty-fs__art-wrap.is-broken::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: block;
+	border-radius: 12px;
+	background:
+		radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16) 0 9%, transparent 9.5%),
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 12px),
+		rgba(255, 255, 255, 0.04);
+	background-size: 100% 100%, 100% 22%, 100% 100%;
+	background-position: center, center 64%, center;
+	background-repeat: no-repeat;
 	box-shadow:
 		0 24px 60px -18px rgba(0, 0, 0, 0.8),
 		0 2px 6px rgba(0, 0, 0, 0.45);

@@ -37,6 +37,8 @@ const SUITES = [
   { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
   { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
   { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },
+  { name: 'playlist-access',      kind: 'node', file: 'tools/check-playlist-access.mjs' },
+  { name: 'follow-notify',        kind: 'node', file: 'tools/check-follow-notify.mjs' },
 ];
 
 const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };

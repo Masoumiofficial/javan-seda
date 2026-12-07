@@ -748,7 +748,7 @@ unset( $taranehyar_p0 );
    پروفایل هنرمند، پلی‌لیست‌های منتخب و مرتبط‌های اولویت‌دار. هر سه فایل
    خودشان را با function_exists محافظت می‌کنند و بدون وابستگی به هم بارگذاری
    می‌شوند؛ اگر یکی نبود، بقیه مثل قبل کار می‌کنند. */
-foreach ( array( 'tara-release-date.php', 'tara-artist-profile.php', 'tara-playlists-p1.php', 'tara-related-p1.php' ) as $taranehyar_p1_file ) {
+foreach ( array( 'tara-release-date.php', 'tara-artist-profile.php', 'tara-playlists-p1.php', 'tara-playlist-public.php', 'tara-follow-notify.php', 'tara-related-p1.php' ) as $taranehyar_p1_file ) {
 	$taranehyar_p1_path = TARANEHYAR_DIR . '/inc/' . $taranehyar_p1_file;
 	if ( is_readable( $taranehyar_p1_path ) ) {
 		require_once $taranehyar_p1_path;

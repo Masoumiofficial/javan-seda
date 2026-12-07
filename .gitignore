@@ -27,3 +27,6 @@ tests/fixtures/album-section.html
 tests/fixtures/album-section.json
 tests/fixtures/browser-*.json
 .cache-chromium/
+
+# ابزارهای محلیِ آزمون
+.cache-bin/

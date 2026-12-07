@@ -1322,6 +1322,9 @@ if ( ! function_exists( 'tara_acc_playlists' ) ) {
 				't' => $tracks,
 				'p' => ! empty( $pl['p'] ) ? 1 : 0,
 				'c' => isset( $pl['c'] ) ? (int) $pl['c'] : 0,
+				/* v4.1.0 — حالتِ دسترسیِ سه‌گانه. اگر نبود، خالی
+				   می‌ماند و `tara_pl_visibility()` از `p` مشتق می‌کند. */
+				'v' => isset( $pl['v'] ) && is_string( $pl['v'] ) ? $pl['v'] : '',
 			);
 		}
 		return $out;
@@ -1410,6 +1413,9 @@ if ( ! function_exists( 'tara_acc_playlist_create' ) ) {
 			't' => array(),
 			'p' => 0,
 			'c' => time(),
+			/* v4.1.0 — پلی‌لیستِ تازه همیشه خصوصی است. کاربر باید
+			   آگاهانه عمومی‌اش کند — نه اینکه از قلم بیفتد. */
+			'v' => 'private',
 		);
 		array_unshift( $list, $item );
 		tara_acc_playlist_save( $user_id, $list );
@@ -1449,6 +1455,17 @@ if ( ! function_exists( 'tara_acc_playlist_update' ) ) {
 			}
 			if ( isset( $args['public'] ) ) {
 				$list[ $i ]['p'] = ! empty( $args['public'] ) ? 1 : 0;
+				/* v4.1.0 — هر دو فیلد هم‌زمان، تا صفحهٔ حساب و صفحهٔ
+				   عمومی هیچ‌وقت ناسازگار نباشند. */
+				$list[ $i ]['v'] = ! empty( $args['public'] ) ? 'public' : 'private';
+			}
+			/* v4.1.0 — حالتِ سه‌گانه */
+			if ( isset( $args['visibility'] ) ) {
+				$vis = strtolower( sanitize_key( (string) $args['visibility'] ) );
+				if ( in_array( $vis, array( 'public', 'unlisted', 'private' ), true )
+					&& function_exists( 'tara_pl_set_visibility' ) ) {
+					$list[ $i ] = tara_pl_set_visibility( $list[ $i ], $vis );
+				}
 			}
 			$hit = true;
 			break;
@@ -2403,6 +2420,13 @@ if ( ! function_exists( 'tara_acc_ajax' ) ) {
 
 				if ( 'create' === $op ) {
 					$res = tara_acc_playlist_create( (string) $post( 'name' ), $user_id );
+				} elseif ( 'visibility' === $op ) {
+					/* v4.1.0 — سه حالت: public / unlisted / private */
+					$res = tara_acc_playlist_update(
+						$key,
+						array( 'visibility' => sanitize_key( (string) $post( 'v' ) ) ),
+						$user_id
+					) ? array( 'ok' => true ) : new WP_Error( 'tara_pl', 'پلی‌لیست پیدا نشد.' );
 				} elseif ( 'rename' === $op ) {
 					$res = tara_acc_playlist_update( $key, array( 'name' => (string) $post( 'name' ) ), $user_id ) ? array( 'ok' => true ) : new WP_Error( 'tara_pl', 'پلی‌لیست پیدا نشد.' );
 				} elseif ( 'public' === $op ) {

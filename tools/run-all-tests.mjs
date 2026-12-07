@@ -20,6 +20,11 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const FAST = process.argv.includes('--fast');
+/* ⚠ mutation-testing بخشی از اجرای عادی نیست: ۴۰ ثانیه اضافه
+ * می‌کند و کدِ production را موقتاً تغییر می‌دهد. برای اجرا:
+ *   node tools/run-all-tests.mjs --mutation
+ * یا مستقیماً: node tools/mutation-check.mjs */
+const MUTATION = process.argv.includes('--mutation');
 
 /* ترتیب مهم است: minify پیش از زیپ، lint پیش از بقیه */
 const SUITES = [
@@ -48,6 +53,13 @@ const SUITES = [
   { name: 'playlist-access',      kind: 'node', file: 'tools/check-playlist-access.mjs' },
   { name: 'follow-notify',        kind: 'node', file: 'tools/check-follow-notify.mjs' },
 ];
+
+/* فقط با `--mutation`. کدِ production را موقتاً می‌شکند تا ببیند
+   آزمون‌ها واقعاً می‌سنجند یا نه — «assertی که نمی‌تواند شکست
+   بخورد، assert نیست». */
+if (MUTATION) {
+  SUITES.push({ name: 'mutation-check', kind: 'node', file: 'tools/mutation-check.mjs' });
+}
 
 const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };
 

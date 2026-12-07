@@ -3069,6 +3069,12 @@
 			}
 		}
 
+		/* dock یا پنل ممکن است در ناوبری بازسازی شده باشند. هر دو
+		   init خودشان محافظِ «همان عنصر یا عنصرِ تازه» دارند، پس
+		   صدا زدنشان ارزان و بی‌خطر است. */
+		Mini.init();
+		FS.init();
+
 		document.documentElement.setAttribute('data-tara-rebind', String(Date.now()));
 	}
 
@@ -3492,9 +3498,24 @@
 
 		return {
 			init: function () {
-				dock = document.querySelector('[data-tara-dock]');
-				if (!dock) {
+				var fresh = document.querySelector('[data-tara-dock]');
+				if (!fresh) {
 					return;
+				}
+				/* ⚠ اگر dock از DOM حذف و بازسازی شد (قالبِ دیگر،
+				 * ناوبریِ تهاجمی، افزونهٔ کش)، `dock` ما به یک
+				 * عنصرِ یتیم اشاره می‌کرد و همهٔ شنونده‌ها روی
+				 * عنصری بودند که کاربر نمی‌بیند. نتیجه: Mini
+				 * «کار نمی‌کند» بدونِ هیچ خطا.
+				 *
+				 * حالا اگر عنصرِ تازه با عنصرِ قبلی یکی نبود،
+				 * شنونده‌ها از نو بسته می‌شوند. */
+				if (dock && fresh !== dock) {
+					bound = false;
+					drag = null;
+					dock = fresh;
+				} else if (!dock) {
+					dock = fresh;
 				}
 				bind();
 			},
@@ -4345,6 +4366,19 @@
 
 		return {
 			init: function () {
+				/* ⚠ اگر پنل بازسازی شد، اشاره‌گرِ کهنه را رها کن. */
+				var wasOpen = isOpen;
+				var fresh = document.getElementById('tara-fullscreen') || document.querySelector('[data-tara-fs]');
+				if (panel && fresh && fresh !== panel) {
+					bound = false;
+					panel = fresh;
+					/* اگر پنلِ قبلی باز بود و از DOM رفت، صفحه
+					   نباید قفل بماند. */
+					if (wasOpen) {
+						isOpen = false;
+						lockScroll(false);
+					}
+				}
 				/* ⚠ چرا هم id و هم data-attribute؟
 				 * اول فقط getElementById بود. آزمونِ waveform مارک‌آپ را
 				 * دستی ساخته بود و id را جا انداخته بود — نتیجه:
@@ -4354,7 +4388,9 @@
 				 * بی‌صدا از کار می‌افتد.
 				 * حالا data-attribute هم پذیرفته می‌شود — همان
 				 * چیزی که بقیهٔ کد از آن استفاده می‌کند. */
-				panel = document.getElementById('tara-fullscreen') || document.querySelector('[data-tara-fs]');
+				if (!panel) {
+					panel = fresh;
+				}
 				if (!panel) {
 					return;
 				}

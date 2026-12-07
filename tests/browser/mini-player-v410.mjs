@@ -414,6 +414,85 @@ const rotated = await page.evaluate(() => {
 t('بعد از چرخش در دید است', rotated.top >= -1 && rotated.bottom <= rotated.vh + 1,
   `top=${rotated.top} bottom=${rotated.bottom} vh=${rotated.vh}`);
 
+/* ══════════════════════════════════════════════════════════════════
+ * ۹) بازسازیِ dock (ناوبری)
+ * ══════════════════════════════════════════════════════════════════
+ * dock در ناوبریِ Ajax معمولاً می‌ماند (PHP یک‌بار چاپش می‌کند).
+ * ولی اگر قالب یا افزونه‌ای آن را از DOM بردارد و دوباره بسازد،
+ * اشاره‌گرِ ما به یک عنصرِ یتیم می‌افتاد و Mini بی‌صدا از کار
+ * می‌افتاد — بدونِ هیچ خطایی.
+ *
+ * این آزمون همان سناریو را می‌سازد: dock را حذف و با HTMLِ تازه
+ * دوباره تزریق می‌کند، بعد rebind را صدا می‌زند. */
+console.log('\n── بازسازیِ dock ───────────────────────────────────────────');
+
+const rebuild = await page.evaluate(() => {
+  const old = document.querySelector('[data-tara-dock]');
+  const html = old.outerHTML;
+  /* عنصرِ تازه با همان مارک‌آپ، ولی بدونِ شنونده‌ها */
+  old.remove();
+  const holder = document.createElement('div');
+  holder.innerHTML = html;
+  const fresh = holder.firstElementChild;
+  /* حالتِ دکمه‌ها را دست نزن — آزمون می‌خواهد ببیند bind از نو
+     می‌شود، نه اینکه چیدمان به ارث می‌رسد. */
+  fresh.hidden = false;
+  fresh.classList.add('is-visible');
+  document.body.appendChild(fresh);
+
+  /* ناوبری را شبیه‌سازی کن */
+  window.TaraPlayerReload();
+
+  return {
+    freshExists: !!document.querySelector('[data-tara-dock]'),
+    isSame: document.querySelector('[data-tara-dock]') === fresh
+  };
+});
+t('dockِ تازه ساخته شد', rebuild.freshExists === true);
+t('عنصرِ تازه است (نه کهنه)', rebuild.isSame === true);
+
+/* حالا Mini باید روی عنصرِ تازه کار کند */
+await page.evaluate(() => window.TaraPlayer.mini.float());
+await new Promise((r) => setTimeout(r, 300));
+
+const afterRebuild = await page.evaluate(() => {
+  const d = document.querySelector('[data-tara-dock]');
+  const r = d.getBoundingClientRect();
+  return {
+    floating: window.TaraPlayer.mini.isFloating(),
+    cls: d.classList.contains('is-floating'),
+    inViewport: r.left >= -1 && r.right <= window.innerWidth + 1 && r.top >= -1 && r.bottom <= window.innerHeight + 1,
+    hasRestore: !!d.querySelector('[data-tara-dock-restore]'),
+    restoreHandler: d.querySelector('[data-tara-dock-restore]') !== null
+  };
+});
+t('Mini روی dockِ تازه شناور شد', afterRebuild.floating === true);
+t('کلاسِ is-floating روی عنصرِ تازه', afterRebuild.cls === true);
+t('در دید است', afterRebuild.inViewport === true);
+t('دکمهٔ بازگشت هست', afterRebuild.hasRestore === true);
+
+/* دکمهٔ بازگشت روی عنصرِ تازه هم کار می‌کند */
+await page.click('[data-tara-dock-restore]');
+await new Promise((r) => setTimeout(r, 250));
+const restoredFresh = await page.evaluate(() => {
+  const d = document.querySelector('[data-tara-dock]');
+  return { floating: window.TaraPlayer.mini.isFloating(), cls: d.classList.contains('is-floating') };
+});
+t('دکمهٔ بازگشت روی dockِ تازه کار کرد', restoredFresh.floating === false && restoredFresh.cls === false,
+  JSON.stringify(restoredFresh));
+
+/* پنلِ تمام‌صفحه هم باید روی dockِ تازه کار کند (دکمهٔ کاور) */
+await page.evaluate(() => {
+  const card = document.querySelector('[data-tara-player]');
+  window.TaraPlayer.load(JSON.parse(card.getAttribute('data-tara-tracks')), 0, card, false, false);
+});
+await new Promise((r) => setTimeout(r, 250));
+await page.click('[data-tara-dock-art-btn]');
+await new Promise((r) => setTimeout(r, 350));
+const fsAfter = await page.evaluate(() => window.TaraPlayer.fullscreen.isOpen());
+t('دکمهٔ کاور روی dockِ تازه پنل را باز کرد', fsAfter === true);
+await page.evaluate(() => window.TaraPlayer.fullscreen.close());
+
 console.log('\n── خطاها ───────────────────────────────────────────────────');
 const realErrors = pageErrors.filter((e) => !/favicon|net::ERR/.test(e));
 t('هیچ خطای JS', realErrors.length === 0, realErrors.slice(0, 3).join(' | '));

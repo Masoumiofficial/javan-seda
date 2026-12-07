@@ -62,6 +62,54 @@ if ( '' !== trim( wp_strip_all_tags( $tara_meta_html ) ) ) {
 	echo '<div class="ty-single-meta">' . $tara_meta_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده است
 }
 ?>
+
+<?php
+/* ==========================================================================
+ * v4.1.0 (فاز ۳) — «افزودن به پلی‌لیست» در کارتِ آهنگ
+ * ==========================================================================
+ * شکافی که این دکمه می‌بندد:
+ *   CRUDِ پلی‌لیستِ کاربر و شیتِ انتخاب پلی‌لیست از قبل در صفحهٔ
+ *   حساب بود — ولی کاربر باید اول به حساب می‌رفت تا آهنگی اضافه کند.
+ *   یعنی قابلیت بود، مسیرش نبود.
+ *
+ * چرا <a> و نه <button>؟
+ *   باید با JS شیت را باز کند. ولی اگر JS نبود، باید چیزی کار کند.
+ *   پس <a href="{account}"> است با نقشِ دکمه — بدونِ JS به حساب
+ *   می‌رود، با JS شیت باز می‌کند. هیچ‌وقت بی‌اثر نیست.
+ *
+ * مهمان:
+ *   دکمه دیده می‌شود ولی data-tara-guest="1" دارد. JS مودالِ ورود را
+ *   باز می‌کند، نه شیت را — شیتِ خالی به کاربر نمی‌فهماند چه لازم است.
+ * ========================================================================== */
+$tara_pl_btn_ok = function_exists( 'tara_acc_feature' ) && tara_acc_feature( 'playlists' );
+$tara_pl_acct_url = '';
+if ( function_exists( 'get_page_by_path' ) ) {
+	$tara_pl_acct = get_page_by_path( 'account' );
+	if ( $tara_pl_acct instanceof WP_Post ) {
+		$tara_pl_acct_url = get_permalink( $tara_pl_acct->ID );
+	}
+}
+$tara_pl_logged = function_exists( 'is_user_logged_in' ) && is_user_logged_in();
+if ( $tara_pl_btn_ok ) :
+	?>
+	<div class="ty-single-tools">
+		<a
+			class="ty-single-pl-add"
+			href="<?php echo esc_url( '' !== $tara_pl_acct_url ? $tara_pl_acct_url : home_url( '/' ) ); ?>"
+			role="button"
+			data-tara-pl-open="<?php echo esc_attr( (string) get_the_ID() ); ?>"
+			<?php echo $tara_pl_logged ? '' : 'data-tara-guest="1"'; ?>
+			aria-label="<?php echo esc_attr( $tara_pl_logged ? 'افزودن این آهنگ به پلی‌لیست' : 'ورود برای افزودن به پلی‌لیست' ); ?>"
+		>
+			<i class="icofont-plus" aria-hidden="true"></i>
+			<span><?php echo $tara_pl_logged ? 'افزودن به پلی‌لیست' : 'ورود برای افزودن'; ?></span>
+		</a>
+	</div>
+	<?php
+endif;
+unset( $tara_pl_btn_ok, $tara_pl_acct_url, $tara_pl_acct, $tara_pl_logged );
+?>
+
 </header>
 
 <div class="single_content_box">

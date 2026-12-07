@@ -372,10 +372,7 @@
 		if (closest(t, '[data-tara-close]')) {
 			event.preventDefault();
 			closeModal();
-			var sheet = q('#ty-acct-sheet');
-			if (sheet && !sheet.hidden) {
-				sheet.hidden = true;
-			}
+			closeSheet();
 			return;
 		}
 
@@ -423,6 +420,13 @@
 		var plOpen = closest(t, '[data-tara-pl-open]');
 		if (plOpen) {
 			event.preventDefault();
+			/* v4.1.0 (فاز ۳) — دکمهٔ افزودن به پلی‌لیست در کارتِ آهنگ.
+			   برای مهمان، مودالِ ورود باز می‌شود نه شیتِ پلی‌لیست:
+			   شیت خالی است و کاربر نمی‌فهمد چرا هیچ پلی‌لیستی نیست. */
+			if (plOpen.getAttribute('data-tara-guest') === '1' || !CFG.logged) {
+				openModal();
+				return;
+			}
 			openSheet(plOpen.getAttribute('data-tara-pl-open'));
 			return;
 		}
@@ -679,9 +683,10 @@
 
 	doc.addEventListener('keydown', function (event) {
 		if (event.key === 'Escape') {
-			var sheet = q('#ty-acct-sheet');
+			/* sheet ممکن است هنوز مقدارِ اولیه نگرفته باشد. */
+			if (!sheet) { sheet = q('#ty-acct-sheet'); }
 			if (sheet && !sheet.hidden) {
-				sheet.hidden = true;
+				closeSheet();
 				return;
 			}
 			if (modal && !modal.hidden) {
@@ -825,6 +830,22 @@
 	var sheet = null;
 	var sheetPost = '';
 
+	/* v4.1.0 — بستنِ شیت در یک جا.
+	   سه مسیرِ بسته‌شدن داشتیم (دکمهٔ بستن، Escape، بعد از انتخاب
+	   پلی‌لیست) و هر سه sheet.hidden = true را تکرار می‌کردند. با
+	   اضافه‌شدنِ قفلِ اسکرول، تکرار یعنی خطرِ «قفل ماند». */
+	function closeSheet() {
+		if (sheet && !sheet.hidden) {
+			sheet.classList.remove('is-open');
+			sheet.hidden = true;
+		}
+		/* قفل فقط اگر مودالِ ورود هم باز نباشد آزاد شود. */
+		var m = q('#ty-acct-modal');
+		if (!m || m.hidden) {
+			doc.documentElement.classList.remove('ty-acct-lock');
+		}
+	}
+
 	function openSheet(postId) {
 		sheet = q('#ty-acct-sheet');
 		if (!sheet) {
@@ -837,6 +858,11 @@
 		sheetPost = String(postId || '');
 		sheet.setAttribute('data-tara-post', sheetPost);
 		sheet.hidden = false;
+		/* v4.1.0 — قفلِ اسکرولِ پس‌زمینه.
+		   openModal() این کار را می‌کرد، openSheet() نه. روی موبایل
+		   یعنی شیت باز است و صفحهٔ پشتش با انگشت اسکرول می‌شود.
+		   از همان کلاسِ موجودِ قالب استفاده می‌کنیم. */
+		doc.documentElement.classList.add('ty-acct-lock');
 		later(function () {
 			sheet.classList.add('is-open');
 			var first = sheet.querySelector('[data-tara-pl-add]');
@@ -855,8 +881,11 @@
 			var s = q('#ty-acct-sheet');
 			if (s) {
 				s.classList.remove('is-open');
+				/* v4.1.0 — از closeSheet استفاده کن، نه sheet.hidden.
+				   مستقیم گذاشتنِ hidden، قفلِ اسکرول را روی <html>
+				   باقی می‌گذارد و صفحه تا رفرش بعدی اسکرول نمی‌خورد. */
 				later(function () {
-					s.hidden = true;
+					closeSheet();
 				}, 160);
 			}
 		});

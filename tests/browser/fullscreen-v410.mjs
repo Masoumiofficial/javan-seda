@@ -827,6 +827,70 @@ t('کاورِ سالم دوباره دیده می‌شود', healed.hidden === f
 t('کلاسِ is-broken برداشته شد', healed.wrapBroken === false);
 
 /* ───────────────────────────────────────────────────────────────────
+ * بخش ۹.۸: پنلِ شعر باید کلِ صفحه را بپوشاند
+ * ───────────────────────────────────────────────────────────────────
+ * باگِ ششمِ اسکرین‌شات. پنل داخلِ `.ty-fs__stage` بود و `inset: 0`
+ * نسبت به مرحلهٔ ۵۶۰px حساب می‌شد، نه به صفحه. در ۱۲۸۰px فقط
+ * ستونِ وسط پوشیده می‌شد و کاور/موج/صدا از پشتِ متن دیده
+ * می‌شدند.
+ *
+ * هیچ آزمونی نگرفته بود چون همه می‌پرسیدند «open است؟» — که بود.
+ * سؤالِ درست: چند درصدِ viewport را می‌پوشاند.
+ * ─────────────────────────────────────────────────────────────────── */
+console.log('\n── پوششِ پنلِ شعر ──────────────────────────────────────────');
+
+for (const [w, h, label] of [[1280, 800, 'دسکتاپ'], [390, 844, 'گوشی']]) {
+  await page.setViewport({ width: w, height: h });
+  await page.evaluate(() => window.TaraPlayer.fullscreen.open());
+  await new Promise((r) => setTimeout(r, 250));
+  await page.evaluate(() => {
+    const btn = document.querySelector('[data-tara-fs-lyrics]');
+    if (btn) btn.click();
+  });
+  await new Promise((r) => setTimeout(r, 350));
+
+  const cov = await page.evaluate(() => {
+    const lyr = document.querySelector('[data-tara-fs-lyrics-panel]');
+    if (!lyr || lyr.hidden) return { missing: true };
+    const r = lyr.getBoundingClientRect();
+    const cls = (e) => (e ? String(e.className || e.tagName).split(' ')[0] : null);
+    /* چیزی که در گوشهٔ چپ و راست دیده می‌شود باید خودِ پنل باشد،
+       نه صحنهٔ پشتش. */
+    return {
+      missing: false,
+      left: Math.round(r.left),
+      right: Math.round(r.right),
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      leftHit: cls(document.elementFromPoint(20, window.innerHeight / 2)),
+      rightHit: cls(document.elementFromPoint(window.innerWidth - 20, window.innerHeight / 2)),
+      areaPct: Math.round(((r.width * r.height) / (window.innerWidth * window.innerHeight)) * 100)
+    };
+  });
+
+  if (cov.missing) {
+    t(`پنلِ شعر باز شد — ${label}`, false);
+    continue;
+  }
+  t(`پنلِ شعرِ ${label}: کلِ عرض`, cov.left <= 1 && cov.right >= cov.vw - 1,
+    `${cov.left}..${cov.right} از ${cov.vw}`);
+  t(`پنلِ شعرِ ${label}: کلِ ارتفاع`, cov.top <= 1 && cov.bottom >= cov.vh - 1,
+    `${cov.top}..${cov.bottom} از ${cov.vh}`);
+  t(`پنلِ شعرِ ${label}: چپ و راست خودِ پنل است`,
+    /lyrics/.test(String(cov.leftHit)) && /lyrics/.test(String(cov.rightHit)),
+    `left=${cov.leftHit} right=${cov.rightHit}`);
+  t(`پنلِ شعرِ ${label}: ≥۹۹٪ مساحت`, cov.areaPct >= 99, `${cov.areaPct}%`);
+
+  await page.evaluate(() => {
+    const b = document.querySelector('[data-tara-fs-lyrics-close]');
+    if (b) b.click();
+  });
+  await new Promise((r) => setTimeout(r, 200));
+}
+
+/* ───────────────────────────────────────────────────────────────────
  * بخش ۱۰: خطاهای صفحه
  * ─────────────────────────────────────────────────────────────────── */
 console.log('\n── خطاها ───────────────────────────────────────────────────');

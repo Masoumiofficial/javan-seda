@@ -43,6 +43,25 @@ const jsMain = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-player.js'), 
 const lrcJs = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-lrc.js'), 'utf8');
 const cssMain = fs.readFileSync(path.join(ROOT, 'taranehyar/css/tara-ui.css'), 'utf8');
 
+/* ⚠ v4.1.0 — پنل را از فایلِ PHP استخراج می‌کنیم، نه اینکه
+ * دستی بنویسیم.
+ *
+ * نسخهٔ اولِ این آزمون یک پنلِ *ساده‌شدهٔ* دستی داشت. وقتی
+ * پنلِ شعر را در `tara-fullscreen.php` از داخلِ `.ty-fs__stage`
+ * بیرون بردم (چون پوششِ صفحه را نمی‌داد)، این آزمون **متوجه
+ * نشد** — چون مارکآپِ خودش را داشت و پنل همچنان داخلِ stage بود.
+ * یعنی آزمون چیزی را می‌سنجید که در production وجود نداشت.
+ *
+ * این همان درسِ §۷.۷ است، یک لایه بالاتر: «استخراج از PHP» کافی
+ * نیست اگر استخراج نمی‌کنی. */
+function extractPanel(src) {
+  const start = src.indexOf('?>', src.indexOf('ob_start();'));
+  const end = src.indexOf('<?php', start);
+  return src.slice(start + 2, end).replace(/<\?php[\s\S]*?\?>/g, '');
+}
+const fsPhp = fs.readFileSync(path.join(ROOT, 'taranehyar/inc/tara-fullscreen.php'), 'utf8');
+const panelHtml = extractPanel(fsPhp);
+
 function silentWav(seconds = 30, rate = 8000) {
   const n = seconds * rate;
   const buf = Buffer.alloc(44 + n * 2);
@@ -86,38 +105,7 @@ const PAGE = `<!DOCTYPE html>
   <button type="button" class="ty-dock__btn" data-tara-dock-close aria-label="بستن"></button>
 </div>
 
-<div class="ty-fs" data-tara-fs hidden dir="rtl" role="dialog" aria-modal="true" aria-labelledby="tara-fs-title">
-  <button type="button" class="ty-fs__close" data-tara-fs-close aria-label="بستن"><span class="ty-icon-close"></span></button>
-  <div class="ty-fs__stage">
-    <div class="ty-fs__art-wrap"><img class="ty-fs__art" src="" alt="" data-tara-fs-art><span class="ty-fs__art-glow"></span></div>
-    <div class="ty-fs__meta"><h2 class="ty-fs__title" id="tara-fs-title" data-tara-fs-title>—</h2><p class="ty-fs__artist" data-tara-fs-artist></p><a class="ty-fs__link" href="#" data-tara-fs-link hidden>صفحه</a></div>
-    <div class="ty-fs__wave" data-tara-fs-wave aria-hidden="true"></div>
-    <div class="ty-fs__progress">
-      <label class="ty-fs__sr" for="tara-fs-seek">موقعیت</label>
-      <input type="range" class="ty-fs__seek" id="tara-fs-seek" data-tara-fs-seek min="0" max="1000" value="0" step="1" dir="ltr">
-      <div class="ty-fs__times"><span data-tara-fs-now>۰:۰۰</span><span data-tara-fs-left>−۰:۰۰</span></div>
-    </div>
-    <div class="ty-fs__controls">
-      <button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-shuffle aria-label="shuffle" aria-pressed="false"><span class="ty-icon-shuffle"></span></button>
-      <button type="button" class="ty-fs__btn" data-tara-fs-prev aria-label="قبلی"><span class="ty-icon-prev"></span></button>
-      <button type="button" class="ty-fs__btn ty-fs__btn--main" data-tara-fs-toggle aria-label="پخش"><span class="ty-icon-play"></span><span class="ty-icon-pause"></span></button>
-      <button type="button" class="ty-fs__btn" data-tara-fs-next aria-label="بعدی"><span class="ty-icon-next"></span></button>
-      <button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-repeat aria-label="تکرار" aria-pressed="false"><span class="ty-icon-repeat"></span><span class="ty-icon-repeat1"></span></button>
-    </div>
-    <div class="ty-fs__tools">
-      <button type="button" class="ty-fs__tool" data-tara-fs-like aria-pressed="false"><span class="ty-fs__tool-label">ذخیره</span></button>
-      <button type="button" class="ty-fs__tool" data-tara-fs-queue><span class="ty-fs__tool-label">صف</span></button>
-      <button type="button" class="ty-fs__tool" data-tara-fs-lyrics><span class="ty-fs__tool-label">شعر</span></button>
-      <button type="button" class="ty-fs__tool" data-tara-fs-mini><span class="ty-fs__tool-label">کوچک</span></button>
-    </div>
-    <div class="ty-fs__lyrics" data-tara-fs-lyrics-panel hidden>
-      <div class="ty-fs__lyrics-head"><h3 class="ty-fs__lyrics-title">متن آهنگ</h3><button type="button" class="ty-fs__lyrics-close" data-tara-fs-lyrics-close aria-label="بستنِ متن"><span class="ty-icon-close"></span></button></div>
-      <p class="ty-fs__lyrics-note" data-tara-fs-lyrics-note hidden>تخمینی است</p>
-      <div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
-    </div>
-    <div class="ty-fs__volume"><button type="button" class="ty-fs__vol-btn" data-tara-fs-mute aria-label="بی‌صدا"><span class="ty-icon-vol"></span><span class="ty-icon-muted"></span></button><input type="range" class="ty-fs__vol" data-tara-fs-vol min="0" max="100" value="100" dir="ltr" aria-label="صدا"></div>
-  </div>
-</div>
+${panelHtml}
 
 <script>${jsMain}</script>
 <script>${lrcJs}</script>
@@ -357,6 +345,54 @@ t('اسکرول به سقف نچسبیده', geom.atCeiling === false, 'فضای
 t('خطِ فعال واقعاً وسط است (±۲۰px)', Math.abs(geom.delta) <= 20, `Δ=${geom.delta}px`);
 t('پدینگِ بالا ≈ نیمی از ارتفاع', Math.abs(geom.padTop - geom.halfH) <= 24,
   `pad=${geom.padTop} half=${geom.halfH}`);
+
+/* ⚠ v4.1.0 — دو باگِ پنلِ شعر که فقط در اسکرین‌شات دیده شدند.
+ *
+ * الف) پنل داخلِ `.ty-fs__stage` بود، پس `inset: 0` نسبت به
+ *      ستونِ ۵۶۰px حساب می‌شد، نه صفحه: `44%` پوشش در ۱۲۸۰px
+ *      و کاور/موج از پشتِ متن دیده می‌شدند.
+ *
+ * ب) `.is-active` با `scale(1.06)` روی خطِ تمام‌عرض، ۱۳۰۶px در
+ *      ۱۲۸۰px می‌شد: سرریزِ ۱۳px از هر طرف. در تصویر شبیهِ
+ *      «متنِ چسبیده به راست» بود — یک تشخیصِ غلطِ آسان.
+ *
+ * هر دو با «چند درصد؟» و «خط از کادر بیرون می‌زند؟» سنجیده
+ * می‌شوند، نه با «پنل باز است؟» که همیشه بله بود. */
+const cover = await page.evaluate(() => {
+  const lyr = document.querySelector('[data-tara-fs-lyrics-panel]');
+  const r = lyr.getBoundingClientRect();
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const active = body.querySelector('.is-active');
+  const br = body.getBoundingClientRect();
+  const ar = active ? active.getBoundingClientRect() : null;
+  return {
+    areaPct: Math.round(((r.width * r.height) / (window.innerWidth * window.innerHeight)) * 100),
+    fullW: r.left <= 1 && r.right >= window.innerWidth - 1,
+    fullH: r.top <= 1 && r.bottom >= window.innerHeight - 1,
+    overflowL: ar ? Math.round(br.left - ar.left) : 0,
+    overflowR: ar ? Math.round(ar.right - br.right) : 0,
+    activeMid: ar ? Math.round(ar.left + ar.width / 2) : 0,
+    bodyMid: Math.round(br.left + br.width / 2),
+    hasActive: !!ar,
+    docScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth
+  };
+});
+t('پنلِ شعر ≥۹۹٪ صفحه را می‌پوشاند', cover.areaPct >= 99,
+  `${cover.areaPct}% ${JSON.stringify(await page.evaluate(() => {
+    const lyr = document.querySelector('[data-tara-fs-lyrics-panel]');
+    const r = lyr.getBoundingClientRect();
+    const cs = getComputedStyle(lyr);
+    return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
+      vw: innerWidth, vh: innerHeight, pos: cs.position, parent: lyr.parentNode.className,
+      parentPos: getComputedStyle(lyr.parentNode).position };
+  }))}`);
+t('پنلِ شعر کلِ عرض و ارتفاع', cover.fullW && cover.fullH);
+t('خطِ فعال از کادر بیرون نمی‌زند',
+  cover.overflowL <= 2 && cover.overflowR <= 2,
+  `L+${cover.overflowL} R+${cover.overflowR}`);
+t('خطِ فعال وسطِ کادر است', cover.hasActive && Math.abs(cover.activeMid - cover.bodyMid) <= 20,
+  `${cover.activeMid} vs ${cover.bodyMid}`);
+t('بدونِ اسکرولِ افقی', cover.docScroll === false);
 
 /* ══════════════════════════════════════════════════════════════════ */
 console.log('\n── اسکرولِ دستی، خودکار را متوقف می‌کند ────────────────────');

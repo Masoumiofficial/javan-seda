@@ -213,20 +213,6 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 					</button>
 				</div>
 
-				<!-- پنلِ شعر (خالی؛ با JS پر می‌شود) -------------------------- -->
-				<div class="ty-fs__lyrics" data-tara-fs-lyrics-panel hidden>
-					<div class="ty-fs__lyrics-head">
-						<h3 class="ty-fs__lyrics-title">متن آهنگ</h3>
-						<button type="button" class="ty-fs__lyrics-close" data-tara-fs-lyrics-close aria-label="بستنِ متن">
-							<span class="ty-icon-close" aria-hidden="true"></span>
-						</button>
-					</div>
-					<p class="ty-fs__lyrics-note" data-tara-fs-lyrics-note hidden>
-						زمان‌بندی تخمینی است — متن با مدتِ آهنگ تخمین زده شده.
-					</p>
-					<div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
-				</div>
-
 				<!-- صدا ------------------------------------------------------- -->
 				<div class="ty-fs__volume">
 					<button type="button" class="ty-fs__vol-btn" data-tara-fs-mute aria-label="بی‌صدا / با صدا">
@@ -250,6 +236,29 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 
 			<!-- اعلانِ زنده -------------------------------------------------- -->
 			<p class="ty-fs__sr" role="status" aria-live="polite" data-tara-fs-status></p>
+
+			<!-- پنلِ شعر (خالی؛ با JS پر می‌شود) ------------------------------
+			     ⚠ v4.1.0 — این پنل *بیرونِ* `.ty-fs__stage` است، عمداً.
+			     اول داخلش بود و `position: absolute; inset: 0` فقط
+			     ستونِ ۵۶۰pxِ مرحله را می‌پوشاند: در ۱۲۸۰px، دو طرفِ
+			     صفحه شفاف می‌ماند و کاور و موج و اسلایدر از پشتِ متن
+			     دیده می‌شدند. `position: fixed` هم حلش نکرد، چون
+			     `.ty-fs__stage` هنگامِ باز شدن انیمیشنِ transform دارد
+			     و هر `fixed` داخلِ یک والدِ transform‌دار نسبت به
+			     همان والد حساب می‌شود، نه viewport.
+			     تنها راهِ درست: از والدِ transform‌دار بیرون آمدن. -->
+			<div class="ty-fs__lyrics" data-tara-fs-lyrics-panel hidden>
+				<div class="ty-fs__lyrics-head">
+					<h3 class="ty-fs__lyrics-title">متن آهنگ</h3>
+					<button type="button" class="ty-fs__lyrics-close" data-tara-fs-lyrics-close aria-label="بستنِ متن">
+						<span class="ty-icon-close" aria-hidden="true"></span>
+					</button>
+				</div>
+				<p class="ty-fs__lyrics-note" data-tara-fs-lyrics-note hidden>
+					زمان‌بندی تخمینی است — متن با مدتِ آهنگ تخمین زده شده.
+				</p>
+				<div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
+			</div>
 		</div>
 		<?php
 		return trim( (string) ob_get_clean() );

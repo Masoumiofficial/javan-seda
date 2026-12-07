@@ -39,6 +39,7 @@ const SUITES = [
   { name: 'mini-player',          kind: 'node', file: 'tools/check-mini.mjs' },
   { name: 'media-session',        kind: 'node', file: 'tools/check-media-session.mjs' },
   { name: 'waveform',             kind: 'node', file: 'tools/check-waveform.mjs' },
+  { name: 'lrc',                  kind: 'node', file: 'tools/check-lrc.mjs' },
   { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
   { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
   { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },

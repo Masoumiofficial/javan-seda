@@ -5583,3 +5583,103 @@ html.ty-fs-locked body {
 		height: 28px;
 	}
 }
+
+
+/* ====================================================================
+   شعرِ هم‌گام (LRC) — v4.1.0، فاز ۲
+   ====================================================================
+   چیدمان:
+     یک ستونِ متن که خطِ فعال در وسطش می‌نشیند. خطوطِ دیگر کم‌رنگ‌اند
+     و فقط خطِ فعال پررنگ است — چشم در حرکت، خودش دنبالِ روشن‌ترین
+     می‌رود.
+
+   چرا opacity و نه رنگ؟
+     رنگِ ثابت با پس‌زمینهٔ تیره/روشنِ پنل هم‌خوان نمی‌شود. opacity
+     روی هر پس‌زمینه‌ای کار می‌کند و همان اطلاعات را می‌دهد — یعنی
+     رنگ تنها حاملِ معنا نیست.
+
+   چرا transition فقط روی opacity و transform؟
+     تغییرِ font-size در هر خطِ فعال، layout می‌سازد و متن می‌لرزد.
+     با scale (transform) همان بزرگ‌نمایی را داریم بدونِ reflow.
+   ==================================================================== */
+
+.ty-fs__lyrics-note {
+	margin: 0 20px 8px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 11.5px;
+	line-height: 1.6;
+	text-align: center;
+}
+
+.ty-fs__lyrics-note[hidden] {
+	display: none;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line {
+	margin: 0;
+	padding: 6px 8px;
+	font-size: 17px;
+	line-height: 1.7;
+	color: #fff;
+	opacity: 0.4;
+	/* فقط opacity و transform — هر چیزِ دیگر layout می‌سازد. */
+	transition: opacity 260ms ease, transform 260ms ease;
+	transform-origin: center center;
+	/* یک تورفتگیِ کوچک تا متنِ چندسطری با هم‌سطر اشتباه نشود. */
+	text-wrap: balance;
+	min-height: 1em;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line--gap {
+	/* نفس‌گیری بین بندها — ارتفاع دارد ولی متن ندارد. */
+	height: 0.6em;
+	padding: 0;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line.is-active {
+	opacity: 1;
+	/* scale نه font-size: بدونِ reflow. */
+	transform: scale(1.06);
+	font-weight: 600;
+}
+
+/* خطوطِ گذشته کمی روشن‌تر از آینده — چشم می‌فهمد کدام گذشته.
+   ⚠ این رنگ تنها حامل نیست: خطِ فعال با opacity ۱ و scale متمایز
+   است، و زمانِ متنی هم هست. */
+.ty-fs__lyrics-body .ty-lrc__line.is-past {
+	opacity: 0.55;
+}
+
+.ty-fs__lyrics-body .ty-lrc__plain {
+	font-size: 17px;
+	line-height: 2;
+	white-space: pre-wrap;
+	opacity: 0.85;
+}
+
+.ty-fs__lyrics-body .ty-lrc__empty {
+	opacity: 0.6;
+	text-align: center;
+	padding: 40px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs__lyrics-body .ty-lrc__line {
+		transition: none;
+	}
+
+	.ty-fs__lyrics-body .ty-lrc__line.is-active {
+		transform: none;
+	}
+}
+
+/* روی صفحهٔ کم‌ارتفاع، متن کوچک‌تر تا چند خط در دید بماند. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__lyrics-body .ty-lrc__line {
+		font-size: 15px;
+		padding: 4px 6px;
+	}
+}

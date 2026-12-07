@@ -137,6 +137,7 @@ const SUITES = [
   { name: 'mini-player-v410', file: 'mini-player-v410.mjs', label: 'Mini Playerِ شناور (۴.۱.۰)' },
   { name: 'media-session-v410', file: 'media-session-v410.mjs', label: 'Media Session (۴.۱.۰)' },
   { name: 'waveform-v410', file: 'waveform-v410.mjs', label: 'Waveform (۴.۱.۰)' },
+  { name: 'lyrics-v410', file: 'lyrics-v410.mjs', label: 'شعرِ هم‌گام LRC (۴.۱.۰)' },
   { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
   { name: 'contrast-audit', file: 'contrast-audit.mjs', label: 'کنتراستِ WCAG AA (روز/شب)' },
   { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },

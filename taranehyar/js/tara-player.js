@@ -3768,13 +3768,91 @@
 		 * باشد، همان را نشان می‌دهد؛ وگرنه دکمه پنهان است.
 		 * چرا الان؟ چون اگر دکمه باشد و کاری نکند، کاربر فکر می‌کند
 		 * پلیر خراب است. دکمهٔ بی‌عمل بدتر از دکمهٔ نبودن است. */
-		function findLyrics() {
-			var card = document.querySelector('[data-tara-playing="1"]');
-			card = card && card.closest ? card.closest('[data-tara-card]') : null;
-			if (!card) {
+		/* ── منبعِ متن ─────────────────────────────────────────────────
+		 * چرا `#taranehyar_lyrics_text` و نه فیلدِ تازه؟
+		 *   این همان عنصری است که باکسِ «متن ترانه»ی صفحه را می‌سازد
+		 *   و از فیلدِ `music_text` پر می‌شود. اگر از فیلدِ دیگری
+		 *   می‌خواندیم، دو منبعِ حقیقت با دو باگِ متفاوت می‌داشتیم:
+		 *   کاربر متن را در صفحه ویرایش می‌کرد و پنل چیزِ قدیمی
+		 *   نشان می‌داد.
+		 *
+		 * چرا از innerText و نه innerHTML؟
+		 *   متنِ LRC باید خط‌به‌خط باشد. innerText تگ‌ها را حذف
+		 *   می‌کند و <br>/<p> را به خطِ تازه تبدیل می‌کند — دقیقاً
+		 *   چیزی که LRC می‌خواهد. مزیتِ جانبی: هیچ HTMLِ صفحه‌ای در
+		 *   پنل تزریق نمی‌شود. */
+		/* HTML → متنِ خط‌به‌خط.
+		 *
+		 * ⚠ باگِ واقعی که آزمون گرفت:
+		 *   اول از `innerText` می‌خواندم. برای متنی که با `<br>` ذخیره
+		 *   شده درست بود، ولی برای متنی که با `\n` آمده (فیلدِ
+		 *   textarea — کاملاً ممکن) `innerText` همه را **یک خط**
+		 *   می‌داد، چون `\n` در یک عنصر با `white-space: normal`
+		 *   به فاصله تبدیل می‌شود. نتیجه: کلِ ترانه یک «خط» می‌شد
+		 *   و هم‌گام‌سازی بی‌معنا.
+		 *
+		 * راهِ درست: از HTML شروع کن، `<br>` و بستنِ بلوک‌ها را به
+		 * `\n` تبدیل کن، تگ‌ها را بردار، و entityها را با textarea
+		 * decode کن (الگوی استاندارد — محتوای textarea هرگز به
+		 * عنوان HTML پارس نمی‌شود، پس امن است).
+		 *
+		 * @param {HTMLElement} el
+		 * @return {string}
+		 */
+		function htmlToText(el) {
+			var html = el.innerHTML || '';
+			var hasBreak = /<br\s*\/?>/i.test(html) || /<\/(p|div|li|h[1-6])>/i.test(html);
+			if (!hasBreak) {
+				/* متنِ ساده — `\n`ها همان‌جا هستند. */
+				return el.textContent || '';
+			}
+			var flat = html
+				.replace(/<br\s*\/?>/gi, '\n')
+				.replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
+				.replace(/<[^>]+>/g, '');
+			var holder = document.createElement('textarea');
+			holder.innerHTML = flat;
+			return holder.value;
+		}
+
+		function plainLyricsText() {
+			var src = document.getElementById('taranehyar_lyrics_text');
+			if (!src) {
+				src = document.querySelector('[data-tara-lyrics], .music_lyrics_text, .ty-player__lyrics');
+			}
+			if (!src) {
+				return '';
+			}
+			var raw = htmlToText(src);
+			if (/\[\d{1,3}:\d{1,2}/.test(raw)) {
+				return raw;
+			}
+			return raw.replace(/\n{3,}/g, '\n\n').trim();
+		}
+
+		/* متغیرهای شعر — اسکرولِ خودکار با کشیدنِ کاربر قطع می‌شود. */
+		var lrcLines = null;
+		var lrcActive = -1;
+		var lrcUserScrolledUntil = 0;
+		var lrcHost = null;
+
+		function buildLrc() {
+			if (!window.TaraLrc) {
 				return null;
 			}
-			return card.querySelector('[data-tara-lyrics], .ty-player__lyrics');
+			var raw = plainLyricsText();
+			if (!raw) {
+				return null;
+			}
+			if (window.TaraLrc.looksLikeLrc(raw)) {
+				return window.TaraLrc.parse(raw);
+			}
+			var st = Engine.state();
+			var dur = st.duration || 0;
+			if (dur > 0) {
+				return window.TaraLrc.fromPlain(raw, dur);
+			}
+			return null;
 		}
 
 		function openLyrics() {
@@ -3783,21 +3861,60 @@
 			if (!box || !body) {
 				return;
 			}
-			var src = findLyrics();
-			body.innerHTML = '';
-			if (src) {
-				/* innerHTML از منبعِ خودِ صفحه (نه ورودیِ کاربر). */
-				body.innerHTML = src.innerHTML;
+
+			var lrc = buildLrc();
+			lrcHost = body;
+			lrcActive = -1;
+			lrcUserScrolledUntil = 0;
+
+			if (lrc && window.TaraLrc) {
+				window.TaraLrc.render(body, lrc, {});
+				lrcLines = lrc.lines;
+				/* هشدارِ صادقانه: اگر LRC از متنِ ساده ساخته شده،
+				   زمان‌ها تخمینی‌اند. */
+				var note = q('[data-tara-fs-lyrics-note]');
+				if (note) {
+					note.hidden = !(lrc.meta && lrc.meta.auto === '1');
+				}
 			} else {
+				lrcLines = null;
+				var raw = plainLyricsText();
+				body.textContent = '';
 				var p = document.createElement('p');
-				p.textContent = 'متنِ این آهنگ ثبت نشده است.';
-				p.style.opacity = '0.6';
+				p.className = 'ty-lrc__plain';
+				p.textContent = raw || 'متنی برای این آهنگ ثبت نشده است.';
 				body.appendChild(p);
+				var note2 = q('[data-tara-fs-lyrics-note]');
+				if (note2) {
+					note2.hidden = true;
+				}
 			}
+
 			box.hidden = false;
 			var close = q('[data-tara-fs-lyrics-close]');
 			if (close) {
 				close.focus();
+			}
+			syncLyrics();
+		}
+
+		/* در هر timeupdate: جست‌وجوی دودویی + دو تغییرِ کلاس. */
+		function syncLyrics() {
+			if (!lrcLines || !lrcHost || !window.TaraLrc) {
+				return;
+			}
+			if (Date.now() < lrcUserScrolledUntil) {
+				return;
+			}
+			var st = Engine.state();
+			var idx = window.TaraLrc.indexAt(lrcLines, st.currentTime || 0);
+			if (idx === lrcActive) {
+				return;
+			}
+			lrcActive = idx;
+			var el = window.TaraLrc.setActive(lrcHost, idx);
+			if (el) {
+				window.TaraLrc.scrollTo(lrcHost, el, true);
 			}
 		}
 
@@ -3806,6 +3923,9 @@
 			if (box) {
 				box.hidden = true;
 			}
+			lrcLines = null;
+			lrcHost = null;
+			lrcActive = -1;
 			var btn = q('[data-tara-fs-lyrics]');
 			if (btn) {
 				btn.focus();
@@ -4119,6 +4239,17 @@
 				});
 			}
 
+			/* کاربر اسکرولِ متن را کشید → خودکار نپر، ۴ ثانیه. */
+			var lbody = q('[data-tara-fs-lyrics-body]');
+			if (lbody) {
+				lbody.addEventListener('pointerdown', function () {
+					lrcUserScrolledUntil = Date.now() + 4000;
+				});
+				lbody.addEventListener('wheel', function () {
+					lrcUserScrolledUntil = Date.now() + 4000;
+				}, { passive: true });
+			}
+
 			var vol = q('[data-tara-fs-vol]');
 			if (vol) {
 				vol.addEventListener('input', function () {
@@ -4198,6 +4329,7 @@
 				}
 				if (type === 'time') {
 					paintTime(Engine.state());
+					syncLyrics();
 					return;
 				}
 				if (type === 'load') {

@@ -196,6 +196,9 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 							<span class="ty-icon-close" aria-hidden="true"></span>
 						</button>
 					</div>
+					<p class="ty-fs__lyrics-note" data-tara-fs-lyrics-note hidden>
+						زمان‌بندی تخمینی است — متن با مدتِ آهنگ تخمین زده شده.
+					</p>
 					<div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
 				</div>
 

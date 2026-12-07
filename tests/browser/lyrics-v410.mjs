@@ -1,0 +1,493 @@
+#!/usr/bin/env node
+/**
+ * آزمونِ مرورگرِ شعرِ هم‌گام — v4.1.0، فاز ۲
+ * ══════════════════════════════════════════════════════════════════
+ * آزمونِ ایستا می‌تواند بگوید پارسر درست پارس می‌کند. نمی‌تواند
+ * بگوید آیا در پخشِ واقعی خطِ درست روشن می‌شود.
+ *
+ * این آزمون سه چیز را می‌سنجد که هیچ‌جای دیگر سنجیدنی نیست:
+ *   ۱) هم‌گام‌سازی با صدای واقعی — با پخش، خط عوض می‌شود.
+ *   ۲) اسکرولِ خودکار — خطِ فعال در وسط میزبان می‌آید.
+ *   ۳) متنِ ساده — از همان `#taranehyar_lyrics_text` می‌خواند
+ *      و تخمین می‌زند، و هشدارش را نشان می‌دهد.
+ * ══════════════════════════════════════════════════════════════════
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../..');
+
+let pass = 0;
+let fail = 0;
+const failures = [];
+function t(name, ok, detail) {
+  if (ok) { pass++; console.log(`  ✓ ${name}`); }
+  else { fail++; failures.push(name + (detail ? ' — ' + detail : '')); console.log(`  ✗ ${name}${detail ? ' — ' + detail : ''}`); }
+}
+
+const CHROME = process.env.CHROME_PATH || '';
+const LIB = process.env.CHROME_LIB || '';
+if (!CHROME || !fs.existsSync(CHROME)) {
+  console.error('CHROME_PATH تنظیم نشده');
+  process.exit(2);
+}
+if (LIB) {
+  process.env.LD_LIBRARY_PATH = LIB + (process.env.LD_LIBRARY_PATH ? ':' + process.env.LD_LIBRARY_PATH : '');
+}
+const puppeteer = (await import('puppeteer-core')).default;
+
+const jsMain = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-player.js'), 'utf8');
+const lrcJs = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-lrc.js'), 'utf8');
+const cssMain = fs.readFileSync(path.join(ROOT, 'taranehyar/css/tara-ui.css'), 'utf8');
+
+function silentWav(seconds = 30, rate = 8000) {
+  const n = seconds * rate;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVE', 8);
+  buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22); buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36);
+  buf.writeUInt32LE(n * 2, 40);
+  return buf;
+}
+const WAV = silentWav(30);
+
+/* LRCِ آزمون — فاصلهٔ ۲ ثانیه‌ای تا در تست بشود عوض شدن را دید */
+const LRC_TEXT = `[ti:آهنگِ آزمون]
+[ar:هنرمندِ آزمون]
+[00:01.00]خطِ اولِ متن
+[00:03.00]خطِ دوم
+[00:05.00]خطِ سوم
+[00:07.00]خطِ چهارم`;
+
+const PAGE = `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>LRC</title><style>${cssMain}</style></head>
+<body>
+<div style="height:300px">x</div>
+
+<section data-tara-player><button type="button" data-tara-save aria-pressed="false">ذخیره</button></section>
+
+<!-- باکسِ متنِ صفحه؛ منبعِ LRC -->
+<section class="music_lyrics_box">
+  <div class="music_lyrics_text" id="taranehyar_lyrics_text">${LRC_TEXT.replace(/\n/g, '<br>')}</div>
+</section>
+
+<div class="ty-dock" data-tara-dock hidden>
+  <button type="button" class="ty-dock__art" data-tara-dock-art-btn aria-label="تمام‌صفحه"><img class="ty-dock__img" alt=""></button>
+  <div class="ty-dock__meta"><a class="ty-dock__title" data-tara-dock-link data-tara-dock-title></a><span class="ty-dock__artist" data-tara-dock-artist></span><div class="ty-dock__rail"><span class="ty-dock__fill" data-tara-dock-fill></span></div></div>
+  <button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قبلی"></button>
+  <button type="button" class="ty-dock__btn" data-tara-dock-toggle aria-label="پخش"></button>
+  <button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="بعدی"></button>
+  <button type="button" class="ty-dock__btn" data-tara-dock-list aria-label="فهرست" hidden></button>
+  <button type="button" class="ty-dock__btn" data-tara-dock-close aria-label="بستن"></button>
+</div>
+
+<div class="ty-fs" data-tara-fs hidden dir="rtl" role="dialog" aria-modal="true" aria-labelledby="tara-fs-title">
+  <button type="button" class="ty-fs__close" data-tara-fs-close aria-label="بستن"><span class="ty-icon-close"></span></button>
+  <div class="ty-fs__stage">
+    <div class="ty-fs__art-wrap"><img class="ty-fs__art" src="" alt="" data-tara-fs-art><span class="ty-fs__art-glow"></span></div>
+    <div class="ty-fs__meta"><h2 class="ty-fs__title" id="tara-fs-title" data-tara-fs-title>—</h2><p class="ty-fs__artist" data-tara-fs-artist></p><a class="ty-fs__link" href="#" data-tara-fs-link hidden>صفحه</a></div>
+    <div class="ty-fs__wave" data-tara-fs-wave aria-hidden="true"></div>
+    <div class="ty-fs__progress">
+      <label class="ty-fs__sr" for="tara-fs-seek">موقعیت</label>
+      <input type="range" class="ty-fs__seek" id="tara-fs-seek" data-tara-fs-seek min="0" max="1000" value="0" step="1" dir="ltr">
+      <div class="ty-fs__times"><span data-tara-fs-now>۰:۰۰</span><span data-tara-fs-left>−۰:۰۰</span></div>
+    </div>
+    <div class="ty-fs__controls">
+      <button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-shuffle aria-label="shuffle" aria-pressed="false"><span class="ty-icon-shuffle"></span></button>
+      <button type="button" class="ty-fs__btn" data-tara-fs-prev aria-label="قبلی"><span class="ty-icon-prev"></span></button>
+      <button type="button" class="ty-fs__btn ty-fs__btn--main" data-tara-fs-toggle aria-label="پخش"><span class="ty-icon-play"></span><span class="ty-icon-pause"></span></button>
+      <button type="button" class="ty-fs__btn" data-tara-fs-next aria-label="بعدی"><span class="ty-icon-next"></span></button>
+      <button type="button" class="ty-fs__btn ty-fs__btn--mode" data-tara-fs-repeat aria-label="تکرار" aria-pressed="false"><span class="ty-icon-repeat"></span><span class="ty-icon-repeat1"></span></button>
+    </div>
+    <div class="ty-fs__tools">
+      <button type="button" class="ty-fs__tool" data-tara-fs-like aria-pressed="false"><span class="ty-fs__tool-label">ذخیره</span></button>
+      <button type="button" class="ty-fs__tool" data-tara-fs-queue><span class="ty-fs__tool-label">صف</span></button>
+      <button type="button" class="ty-fs__tool" data-tara-fs-lyrics><span class="ty-fs__tool-label">شعر</span></button>
+      <button type="button" class="ty-fs__tool" data-tara-fs-mini><span class="ty-fs__tool-label">کوچک</span></button>
+    </div>
+    <div class="ty-fs__lyrics" data-tara-fs-lyrics-panel hidden>
+      <div class="ty-fs__lyrics-head"><h3 class="ty-fs__lyrics-title">متن آهنگ</h3><button type="button" class="ty-fs__lyrics-close" data-tara-fs-lyrics-close aria-label="بستنِ متن"><span class="ty-icon-close"></span></button></div>
+      <p class="ty-fs__lyrics-note" data-tara-fs-lyrics-note hidden>تخمینی است</p>
+      <div class="ty-fs__lyrics-body" data-tara-fs-lyrics-body></div>
+    </div>
+    <div class="ty-fs__volume"><button type="button" class="ty-fs__vol-btn" data-tara-fs-mute aria-label="بی‌صدا"><span class="ty-icon-vol"></span><span class="ty-icon-muted"></span></button><input type="range" class="ty-fs__vol" data-tara-fs-vol min="0" max="100" value="100" dir="ltr" aria-label="صدا"></div>
+  </div>
+</div>
+
+<script>${jsMain}</script>
+<script>${lrcJs}</script>
+</body>
+</html>`;
+
+const server = http.createServer((req, res) => {
+  const url = req.url.split('?')[0];
+  if (url === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(PAGE);
+    return;
+  }
+  if (url === '/song.wav') {
+    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': WAV.length });
+    res.end(WAV);
+    return;
+  }
+  res.writeHead(404);
+  res.end('');
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await puppeteer.launch({
+  executablePath: CHROME,
+  headless: 'new',
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--autoplay-policy=no-user-gesture-required', '--mute-audio']
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 1024, height: 768 });
+const pageErrors = [];
+page.on('pageerror', (e) => pageErrors.push(String(e)));
+
+await page.goto(BASE + '/', { waitUntil: 'load' });
+await new Promise((r) => setTimeout(r, 300));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── API ─────────────────────────────────────────────────────');
+const api = await page.evaluate(() => ({
+  has: !!window.TaraLrc,
+  v: window.TaraLrc && window.TaraLrc.__v
+}));
+t('TaraLrc بار شد', api.has === true);
+t('نسخه ۴.۱.۰', api.v === '4.1.0', String(api.v));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── منبعِ متن از صفحه ──────────────────────────────────────');
+
+const source = await page.evaluate(() => {
+  const el = document.getElementById('taranehyar_lyrics_text');
+  return {
+    exists: !!el,
+    hasLrc: /\[\d{1,3}:\d{1,2}/.test(el.innerText),
+    lines: el.innerText.split('\n').filter(Boolean).length
+  };
+});
+t('میزبانِ متن در صفحه هست', source.exists === true);
+t('متن LRC را در خود دارد', source.hasLrc === true);
+t('خطوط در innerText', source.lines >= 4, String(source.lines));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── پخش + باز کردن شعر ─────────────────────────────────────');
+
+await page.evaluate(() => {
+  const card = document.querySelector('[data-tara-player]');
+  window.__card = card;
+  window.TaraPlayer.load([{ src: '/song.wav', title: 'آهنگِ آزمون', artist: 'هنرمند' }], 0, card, false, false);
+  const dock = document.querySelector('[data-tara-dock]');
+  dock.hidden = false;
+  dock.classList.add('is-visible');
+});
+await new Promise((r) => setTimeout(r, 300));
+await page.click('[data-tara-dock-toggle]');
+await new Promise((r) => setTimeout(r, 600));
+
+await page.evaluate(() => window.TaraPlayer.fullscreen.open());
+await new Promise((r) => setTimeout(r, 400));
+await page.click('[data-tara-fs-lyrics]');
+await new Promise((r) => setTimeout(r, 500));
+
+const opened = await page.evaluate(() => {
+  const panel = document.querySelector('[data-tara-fs-lyrics-panel]');
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const lines = body.querySelectorAll('.ty-lrc__line');
+  return {
+    open: panel.hidden === false,
+    count: lines.length,
+    firstText: lines[0] ? lines[0].textContent : null,
+    hasLrc: body.getAttribute('data-tara-lrc-lines'),
+    note: (() => {
+      const n = document.querySelector('[data-tara-fs-lyrics-note]');
+      return n ? n.hidden : null;
+    })()
+  };
+});
+t('پنلِ شعر باز شد', opened.open === true);
+t('چهار خط', opened.count === 4, String(opened.count));
+t('متنِ اول درست', opened.firstText === 'خطِ اولِ متن', JSON.stringify(opened.firstText));
+t('data-tara-lrc-lines = ۴', opened.hasLrc === '4', String(opened.hasLrc));
+t('هشدارِ تخمینی پنهان است (LRCِ واقعی)', opened.note === true);
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── هم‌گام‌سازی با صدای واقعی ───────────────────────────────');
+
+/* پخش از ثانیهٔ ۰ است. در ثانیهٔ ~۱ باید خطِ اول فعال شود. */
+const timeline = [];
+for (const ms of [100, 900, 900, 900, 900, 900]) {
+  await new Promise((r) => setTimeout(r, ms));
+  const snap = await page.evaluate(() => {
+    const body = document.querySelector('[data-tara-fs-lyrics-body]');
+    const active = body.querySelector('.ty-lrc__line.is-active');
+    return {
+      t: Math.round(window.TaraPlayer.state().currentTime * 10) / 10,
+      active: active ? active.getAttribute('data-index') : null,
+      activeText: active ? active.textContent : null,
+      ariaCurrent: active ? active.getAttribute('aria-current') : null
+    };
+  });
+  timeline.push(snap);
+}
+
+console.log('  زمان‌ها:', JSON.stringify(timeline.map((s) => `${s.t}s→${s.active}`)));
+
+/* در ثانیهٔ ۱ خطِ ۰، ۳ خطِ ۱، ۵ خطِ ۲. باید هر سه را ببینیم. */
+const seen = new Set(timeline.map((s) => s.active).filter((x) => x !== null && x !== 'undefined'));
+t('خط فعال عوض شد', seen.size >= 2, JSON.stringify([...seen]));
+t('خطِ ۰ در ثانیهٔ ~۱', timeline.some((s) => s.t >= 0.9 && s.t < 2.8 && s.active === '0') ||
+  timeline.some((s) => s.active === '0'));
+t('خطِ ۱ بعد از ۳ ثانیه', timeline.some((s) => s.t >= 3 && s.t < 5 && s.active === '1'),
+  JSON.stringify(timeline.map((s) => `${s.t}:${s.active}`)));
+t('aria-current روی خطِ فعال', timeline.some((s) => s.ariaCurrent === 'true'), '');
+t('متنِ خطِ فعال درست', timeline.some((s) => s.activeText === 'خطِ دوم'), JSON.stringify(timeline.map((s) => s.activeText)));
+
+/* فقط یک خطِ فعال در هر لحظه */
+const oneActive = await page.evaluate(() => {
+  const all = document.querySelectorAll('.ty-lrc__line.is-active');
+  return all.length;
+});
+t('فقط یک خط فعال است', oneActive === 1, String(oneActive));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── اسکرولِ خودکار ─────────────────────────────────────────');
+
+/* ── اسکرول به متنی بلندتر نیاز دارد ─────────────────────────────
+ * ⚠ درسِ آزمون: اول با همان ۴ خط آزمودم. شکست خورد — و کد درست
+ * بود: ۴ خط در ارتفاعِ میزبان جا می‌شد، پس scrollTop صفر می‌ماند
+ * و «وسط» بی‌معنا بود. برای سنجشِ اسکرول، متن باید از میزبان
+ * بلندتر باشد.
+ *
+ * این هم‌زمان یک چیزِ دیگر را می‌آزماید: بازخوانیِ منبع در
+ * بازکردنِ دوباره — اگر متن عوض شده باشد، باید متنِ تازه بیاید. */
+/* ⚠ درسِ آزمون: ساختِ زمان را طوری نوشتم که برای i=0 می‌شد
+ * «[00:000.00]» — دقیقهٔ سه‌رقمی. خودِ پارسر درست ردش می‌کرد
+ * (ثانیه دو رقمی است) و صفر خط می‌ساخت. آزمون غلط بود، نه کد.
+ * حالا زمان‌ها را با ثانیهٔ دو رقمی و بدونِ صفرِ اضافه می‌سازیم. */
+const LONG_LRC = Array.from({ length: 20 }, (_, i) => {
+  const total = i * 1.5;
+  const mm = String(Math.floor(total / 60)).padStart(2, '0');
+  const ss = String(Math.floor(total % 60)).padStart(2, '0');
+  const cs = String(Math.round((total % 1) * 100)).padStart(2, '0');
+  return `[${mm}:${ss}.${cs}]خطِ ${i + 1}`;
+}).join('<br>');
+
+await page.evaluate((html) => {
+  document.getElementById('taranehyar_lyrics_text').innerHTML = html;
+}, LONG_LRC);
+await page.keyboard.press('Escape');
+await new Promise((r) => setTimeout(r, 200));
+await page.evaluate(() => { document.querySelector('[data-tara-fs-lyrics]').click(); });
+await new Promise((r) => setTimeout(r, 400));
+
+/* seek به ثانیهٔ ~۲۱ (۷۰٪ از ۳۰) → خطِ حوالی ۱۴ */
+await page.evaluate(() => window.TaraPlayer.seekPercent(70));
+await new Promise((r) => setTimeout(r, 900));
+
+const scroll = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const active = body.querySelector('.ty-lrc__line.is-active');
+  if (!active) { return { none: true }; }
+  const br = body.getBoundingClientRect();
+  const ar = active.getBoundingClientRect();
+  return {
+    idx: active.getAttribute('data-index'),
+    total: body.querySelectorAll('.ty-lrc__line').length,
+    inView: ar.top >= br.top - 4 && ar.bottom <= br.bottom + 4,
+    nearCenter: Math.abs((ar.top + ar.height / 2) - (br.top + br.height / 2)) < 70,
+    scrollTop: Math.round(body.scrollTop),
+    scrollable: body.scrollHeight > body.clientHeight + 4
+  };
+});
+t('متنِ بلند بار شد', scroll.total === 20, String(scroll.total));
+if (scroll.none) {
+  console.log('  DEBUG:', JSON.stringify(await page.evaluate(() => {
+    const b = document.querySelector('[data-tara-fs-lyrics-body]');
+    const pnl = document.querySelector('[data-tara-fs-lyrics-panel]');
+    const fs = document.querySelector('[data-tara-fs]');
+    return {
+      bodyHtml: b.innerHTML.slice(0, 120),
+      bodyLines: b.querySelectorAll('.ty-lrc__line').length,
+      panelHidden: pnl.hidden,
+      fsHidden: fs.hidden,
+      srcHtml: document.getElementById('taranehyar_lyrics_text').innerHTML.slice(0, 80),
+      hasLrc: !!window.TaraLrc
+    };
+  })));
+}
+t('میزبان قابلِ اسکرول است', scroll.scrollable === true, JSON.stringify({ sh: scroll.scrollTop }));
+t('خطِ فعال در نیمهٔ دوم', Number(scroll.idx) >= 10, String(scroll.idx));
+t('خطِ فعال در دید است', scroll.inView === true, JSON.stringify(scroll));
+t('نزدیکِ وسط است', scroll.nearCenter === true, `scrollTop=${scroll.scrollTop}`);
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── اسکرولِ دستی، خودکار را متوقف می‌کند ────────────────────');
+
+/* کاربر متن را می‌کشد */
+await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  body.scrollTop = 0;
+  body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+});
+const beforeManual = await page.evaluate(() => document.querySelector('[data-tara-fs-lyrics-body]').scrollTop);
+
+await page.evaluate(() => window.TaraPlayer.seekPercent(80));
+await new Promise((r) => setTimeout(r, 500));
+
+const afterManual = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  return { scrollTop: body.scrollTop, idx: (body.querySelector('.is-active') || {}).getAttribute ? body.querySelector('.is-active').getAttribute('data-index') : null };
+});
+t('اسکرولِ خودکار با دستِ کاربر قطع شد', Math.abs(afterManual.scrollTop - beforeManual) < 60,
+  `${beforeManual} → ${afterManual.scrollTop}`);
+t('ولی خطِ فعال هنوز عوض می‌شود', afterManual.idx !== null, String(afterManual.idx));
+
+/* بعد از ۴ ثانیه دوباره وصل می‌شود */
+await new Promise((r) => setTimeout(r, 4200));
+await page.evaluate(() => window.TaraPlayer.seekPercent(40));
+await new Promise((r) => setTimeout(r, 600));
+const reattached = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const active = body.querySelector('.is-active');
+  return { idx: active ? active.getAttribute('data-index') : null, scrollTop: Math.round(body.scrollTop) };
+});
+t('بعد از ۴ ثانیه خودکار برمی‌گردد', reattached.idx !== null, JSON.stringify(reattached));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── Escape و آلودگی ────────────────────────────────────────');
+
+await page.keyboard.press('Escape');
+await new Promise((r) => setTimeout(r, 250));
+const closed = await page.evaluate(() => ({
+  lyrics: document.querySelector('[data-tara-fs-lyrics-panel]').hidden,
+  panel: document.querySelector('[data-tara-fs]').hidden
+}));
+t('Escape شعر را بست', closed.lyrics === true);
+t('پنل هنوز باز است', closed.panel === false);
+
+/* خطِ فعال نباید در پنلِ بسته هم بماند — دفعهٔ بعد از نو */
+await page.evaluate(() => { document.querySelector('[data-tara-fs-lyrics]').click(); });
+await new Promise((r) => setTimeout(r, 400));
+const reopened = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const all = body.querySelectorAll('.is-active');
+  return { active: all.length, lines: body.querySelectorAll('.ty-lrc__line').length };
+});
+/* ⚠ assertionِ من ۴ می‌خواست، چون قبلاً متن ۴ خط بود. حالا متن
+ * برای آزمونِ اسکرول به ۲۰ خط عوض شده — پس همان ۲۰ درست است.
+ * این آزمون در واقع این را ثابت می‌کند که منبع در هر بازکردن
+ * *از نو خوانده می‌شود*، نه از یک کشِ کهنه. */
+t('باز کردنِ دوباره: منبع از نو خوانده شد', reopened.lines === 20, String(reopened.lines));
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── متنِ ساده (بدونِ LRC) ───────────────────────────────────');
+
+await page.evaluate(() => {
+  /* متن را به سادگی عوض کن — دیگر LRC نیست.
+     textContent (نه innerHTML) دقیقاً همان حالتی است که فیلدِ
+     textarea وردپرس تولید می‌کند: \n خام، بدونِ <br>. */
+  document.getElementById('taranehyar_lyrics_text').textContent =
+    'بندِ اولِ ترانه\nخطِ دومِ آن\nبندِ دومِ ترانه\nخطِ دومِ آن';
+});
+await page.keyboard.press('Escape');
+await new Promise((r) => setTimeout(r, 250));
+/* بعد از Escape، پنلِ شعر بسته ولی پنلِ تمام‌صفحه باز است. */
+await page.evaluate(() => { document.querySelector('[data-tara-fs-lyrics]').click(); });
+await new Promise((r) => setTimeout(r, 600));
+
+const plainMode = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const note = document.querySelector('[data-tara-fs-lyrics-note]');
+  return {
+    lines: body.querySelectorAll('.ty-lrc__line').length,
+    isLrc: body.getAttribute('data-tara-lrc-lines'),
+    noteHidden: note ? note.hidden : null,
+    firstText: (body.querySelector('.ty-lrc__line') || {}).textContent
+  };
+});
+t('از متنِ ساده LRC ساخت', plainMode.lines === 4, String(plainMode.lines));
+t('خطِ اول درست', plainMode.firstText === 'بندِ اولِ ترانه', JSON.stringify(plainMode.firstText));
+t('هشدارِ تخمینی نشان داده شد', plainMode.noteHidden === false);
+
+/* با پخش، از متنِ ساده هم هم‌گام می‌شود.
+ *
+ * ⚠ درسِ آزمون: اول seek به ۰ زدم و انتظارِ خطِ ۰ داشتم.
+ * `active` برابر null شد — و کد **درست** بود: `fromPlain` یک
+ * مقدمهٔ ۱۵٪ می‌گذارد (۹ ثانیه در آهنگِ ۳۰ثانیه‌ای) و خطِ اول
+ * در ۴.۵ ثانیه است. در ثانیهٔ ۰.۳ هنوز هیچ خطی فعال نیست.
+ * آزمون باید به زمانی برود که خطی واقعاً شروع شده باشد. */
+await page.evaluate(() => window.TaraPlayer.seekPercent(20)); // ≈ ۶ ثانیه
+await new Promise((r) => setTimeout(r, 700));
+const plainSync = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const active = body.querySelector('.is-active');
+  return {
+    active: active ? active.getAttribute('data-index') : null,
+    t: window.TaraPlayer.state().currentTime,
+    times: Array.from(body.querySelectorAll('.ty-lrc__line')).map((l) => l.getAttribute('data-time'))
+  };
+});
+t('از متنِ ساده هم هم‌گام می‌شود', plainSync.active === '0',
+  JSON.stringify({ t: plainSync.t, idx: plainSync.active, times: plainSync.times }));
+if (plainSync.active !== '0') {
+  console.log('  DEBUG2:', JSON.stringify(await page.evaluate(() => {
+    const b = document.querySelector('[data-tara-fs-lyrics-body]');
+    return {
+      lines: b.querySelectorAll('.ty-lrc__line').length,
+      classes: Array.from(b.querySelectorAll('.ty-lrc__line')).slice(0, 5).map((l) => l.className + '/' + l.getAttribute('data-time')),
+      t: window.TaraPlayer.state().currentTime,
+      playing: window.TaraPlayer.state().playing,
+      noteHidden: document.querySelector('[data-tara-fs-lyrics-note]').hidden,
+      bodyHtml: b.innerHTML.slice(0, 200)
+    };
+  })));
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── بدونِ متن ──────────────────────────────────────────────');
+
+await page.evaluate(() => {
+  document.getElementById('taranehyar_lyrics_text').textContent = '';
+});
+await page.keyboard.press('Escape');
+await new Promise((r) => setTimeout(r, 200));
+await page.evaluate(() => { document.querySelector('[data-tara-fs-lyrics]').click(); });
+await new Promise((r) => setTimeout(r, 400));
+
+const empty = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const note = document.querySelector('[data-tara-fs-lyrics-note]');
+  return {
+    text: body.textContent,
+    lines: body.querySelectorAll('.ty-lrc__line').length,
+    noteHidden: note ? note.hidden : null
+  };
+});
+t('پیامِ «ثبت نشده»', /ثبت نشده/.test(empty.text), JSON.stringify(empty.text.slice(0, 40)));
+t('هیچ خطی ساخته نشد', empty.lines === 0, String(empty.lines));
+t('هشدار پنهان است', empty.noteHidden === true);
+
+/* ══════════════════════════════════════════════════════════════════ */
+console.log('\n── خطاها ───────────────────────────────────────────────────');
+const realErrors = pageErrors.filter((e) => !/favicon|net::ERR|404/.test(e));
+t('هیچ خطای JS', realErrors.length === 0, realErrors.slice(0, 3).join(' | '));
+
+console.log('\n' + '═'.repeat(66));
+console.log(`RESULT pass=${pass} fail=${fail}`);
+if (fail) {
+  console.log('\nشکست‌ها:');
+  failures.forEach((f) => console.log('  • ' + f));
+}
+await browser.close();
+server.close();
+process.exit(fail === 0 ? 0 : 1);

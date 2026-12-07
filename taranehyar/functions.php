@@ -321,6 +321,21 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 			   تمام‌صفحه باز شود فایل صوتی را می‌خواند. اگر مرورگر
 			   Web Audio نداشت، خودش برمی‌گردد به نوارِ خطی — پس
 			   بارگذاریِ بی‌قید بی‌خطر است. */
+			/* v4.1.0 — LRC: پارسر و هم‌گام‌سازِ متن. مستقل از
+			   پلیر کار می‌کند (تابعِ خالص)، ولی فقط با آن معنا
+			   دارد — پس همان‌جا بار می‌شود. */
+			$tara_lrc = TARANEHYAR_DIR . '/js/tara-lrc.js';
+			if ( file_exists( $tara_lrc ) ) {
+				wp_enqueue_script(
+					'taranehyar-lrc',
+					TARANEHYAR_URI . '/js/tara-lrc.js',
+					array( 'taranehyar-player' ),
+					taranehyar_asset_ver( '/js/tara-lrc.js' ),
+					true
+				);
+			}
+			unset( $tara_lrc );
+
 			$tara_wave = TARANEHYAR_DIR . '/js/tara-waveform.js';
 			if ( file_exists( $tara_wave ) ) {
 				wp_enqueue_script(

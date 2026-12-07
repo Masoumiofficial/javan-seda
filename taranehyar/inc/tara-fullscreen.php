@@ -38,14 +38,39 @@ if ( ! function_exists( 'tara_fullscreen_enabled' ) ) {
 	/**
 	 * آیا پنلِ تمام‌صفحه فعال است؟
 	 *
+	 * چرا `ot_get_option` و نه یک `tara_feature` تازه؟
+	 * ------------------------------------------------------------------
+	 * اول نوشتم `tara_feature('fullscreen_player', true)` — یک تابع
+	 * که **وجود ندارد**. پیامدش این بود که کلیدِ خاموش‌کردن هرگز
+	 * کار نمی‌کرد: تابعِ ناموجود، شرطِ `function_exists` را رد
+	 * می‌کرد و همیشه `true` برمی‌گشت. یک سوئیچِ قلابی.
+	 *
+	 * قالب از قبل `ot_get_option` دارد (Options Tree) و همان
+	 * الگوی جاافتاده است. اگر Options Tree نبود، `function_exists`
+	 * محافظت می‌کند و پیش‌فرض «روشن» می‌ماند — چون نبودِ یک
+	 * افزونه نباید قابلیت را خاموش کند.
+	 *
+	 * کلید: `player_fullscreen` — خاموش‌کردنش پنل را کامل برمی‌دارد
+	 * (مارک‌آپ چاپ نمی‌شود، پس JS هم چیزی برای باز کردن ندارد).
+	 *
 	 * @return bool
 	 */
 	function tara_fullscreen_enabled() {
-		if ( function_exists( 'tara_feature' ) ) {
-			return (bool) tara_feature( 'fullscreen_player', true );
+		if ( function_exists( 'ot_get_option' ) ) {
+			$value = ot_get_option( 'player_fullscreen', 'on' );
+			/* Options Tree مقادیرِ 'on'/'off' می‌دهد؛ رشتهٔ خالی هم
+			   «خاموش» نیست — یعنی کاربر انتخاب نکرده، پس پیش‌فرض. */
+			if ( 'off' === $value ) {
+				return false;
+			}
 		}
 
-		return true;
+		/**
+		 * فیلترِ عمومی — تا کدی بیرون از قالب هم بتواند خاموشش کند.
+		 *
+		 * @param bool $enabled
+		 */
+		return (bool) apply_filters( 'tara_fullscreen_enabled', true );
 	}
 }
 

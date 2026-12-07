@@ -19,9 +19,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { dockFromPhp } from './lib/dock-markup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
+/* dock از PHPِ واقعی — به lib/dock-markup.mjs نگاه کنید. */
+const __uiPhp = fs.readFileSync(path.join(ROOT, 'taranehyar/inc/tara-ui.php'), 'utf8');
+const dockHtml = dockFromPhp(__uiPhp);
 
 let pass = 0;
 let fail = 0;
@@ -128,23 +132,7 @@ const PAGE = `<!DOCTYPE html>
 </section>
 
 <!-- dock -->
-<div class="ty-dock" data-tara-dock hidden>
-  <div class="ty-dock__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <a class="ty-dock__art" href="#"><img width="44" height="44" alt="" src="/cover.svg"></a>
-  <div class="ty-dock__meta"><span class="ty-dock__title">—</span></div>
-  <button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-shuffle aria-label="پخش تصادفی" aria-pressed="false"><span class="ty-icon-shuffle"></span></button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-repeat aria-label="تکرار" aria-pressed="false"><span class="ty-icon-repeat"></span><span class="ty-icon-repeat1"></span></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قبلی"><span class="ty-icon-prev"></span></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-toggle aria-label="پخش"><span class="ty-icon-play"></span><span class="ty-icon-pause"></span></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="بعدی"><span class="ty-icon-next"></span></button>
-  <div class="ty-dock__vol" data-tara-dock-volbox>
-    <button type="button" class="ty-dock__btn ty-dock__btn--vol" data-tara-dock-mute aria-label="بی‌صدا"><span class="ty-icon-vol"></span><span class="ty-icon-muted"></span></button>
-    <input type="range" class="ty-dock__volrange" data-tara-dock-vol min="0" max="100" value="100" dir="ltr" aria-label="صدا">
-  </div>
-  <button type="button" class="ty-dock__btn ty-dock__btn--expand" data-tara-dock-expand aria-label="پخش تمام‌صفحه"><span class="ty-icon-expand"></span></button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--list" data-tara-dock-list aria-label="فهرست" aria-haspopup="dialog"><span class="ty-icon-list"></span></button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--close" data-tara-dock-close aria-label="بستن"><span class="ty-icon-close"></span></button>
-</div>
+${dockHtml}
 
 ${panelHtml}
 

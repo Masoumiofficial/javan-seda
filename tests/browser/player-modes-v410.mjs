@@ -23,6 +23,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dockFromPhp } from './lib/dock-markup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -38,6 +39,7 @@ const t = (name, ok, detail = '') => {
 const playerJs = fs.readFileSync(path.join(THEME, 'js', 'tara-player.js'), 'utf8');
 const uiCss = fs.readFileSync(path.join(THEME, 'css', 'tara-ui.css'), 'utf8');
 const uiPhp = fs.readFileSync(path.join(THEME, 'inc', 'tara-ui.php'), 'utf8');
+const dockHtml = dockFromPhp(uiPhp);
 
 /* ═══════════════════════════════════════════════════════════════
  * ۱) ایستا — مارک‌آپ و CSS
@@ -98,41 +100,7 @@ function page() {
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>آزمون</title>
 <style>${uiCss}</style></head>
 <body>
-<div class="ty-dock" data-tara-dock dir="rtl">
-  <span class="ty-dock__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  <a class="ty-dock__art" href="#" tabindex="-1" aria-hidden="true">
-    <img class="ty-dock__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="44" height="44" alt="" data-tara-dock-art>
-  </a>
-  <div class="ty-dock__meta">
-    <a class="ty-dock__title" href="#" data-tara-dock-link data-tara-dock-title>—</a>
-    <span class="ty-dock__artist" data-tara-dock-artist></span>
-    <div class="ty-dock__rail"><span class="ty-dock__fill" data-tara-dock-fill></span></div>
-  </div>
-  <button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-shuffle aria-label="پخش تصادفی" aria-pressed="false" title="پخش تصادفی">
-    <span class="ty-icon-shuffle" aria-hidden="true"></span>
-  </button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-repeat aria-label="تکرار" aria-pressed="false" title="تکرار: خاموش">
-    <span class="ty-icon-repeat" aria-hidden="true"></span>
-    <span class="ty-icon-repeat1" aria-hidden="true"></span>
-  </button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قطعه قبل"><span class="ty-icon-prev" aria-hidden="true"></span></button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--main" data-tara-dock-toggle aria-label="پخش / توقف">
-    <span class="ty-icon-play" aria-hidden="true"></span><span class="ty-icon-pause" aria-hidden="true"></span>
-  </button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="قطعه بعد"><span class="ty-icon-next" aria-hidden="true"></span></button>
-  <div class="ty-dock__vol" data-tara-dock-volbox>
-    <button type="button" class="ty-dock__btn ty-dock__btn--vol" data-tara-dock-mute aria-label="بی‌صدا">
-      <span class="ty-icon-vol" aria-hidden="true"></span><span class="ty-icon-muted" aria-hidden="true"></span>
-    </button>
-    <input type="range" class="ty-dock__volrange" data-tara-dock-vol min="0" max="100" value="100" step="1" aria-label="بلندی صدا" dir="ltr">
-  </div>
-  <button type="button" class="ty-dock__btn ty-dock__btn--list" data-tara-dock-list aria-label="فهرست پخش">
-    <span class="ty-icon-list" aria-hidden="true"></span>
-  </button>
-  <button type="button" class="ty-dock__btn ty-dock__btn--close" data-tara-dock-close aria-label="بستن پلیر">
-    <span class="ty-icon-close" aria-hidden="true"></span>
-  </button>
-</div>
+${dockHtml}
 
 <div class="ty-modal" id="tara-playlist-modal" data-tara-modal hidden>
   <div class="ty-modal__backdrop" data-tara-modal-close></div>

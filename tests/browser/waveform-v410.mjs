@@ -27,9 +27,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { dockFromPhp } from './lib/dock-markup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
+
+/* dock از PHPِ واقعی — نه ساختهٔ دست. به lib/dock-markup.mjs نگاه کنید. */
+const uiPhp = fs.readFileSync(path.join(ROOT, 'taranehyar/inc/tara-ui.php'), 'utf8');
+const dockHtml = dockFromPhp(uiPhp);
 
 let pass = 0;
 let fail = 0;
@@ -89,15 +94,7 @@ const PAGE = `<!DOCTYPE html>
 <head><meta charset="utf-8"><title>Wave</title><style>${cssMain}</style></head>
 <body>
 <section data-tara-player><button type="button" data-tara-save aria-pressed="false">ذخیره</button></section>
-<div class="ty-dock" data-tara-dock hidden>
-  <button type="button" class="ty-dock__art" data-tara-dock-art-btn aria-label="تمام‌صفحه"><img class="ty-dock__img" alt=""></button>
-  <div class="ty-dock__meta"><a class="ty-dock__title" data-tara-dock-link data-tara-dock-title></a><span class="ty-dock__artist" data-tara-dock-artist></span><div class="ty-dock__rail"><span class="ty-dock__fill" data-tara-dock-fill></span></div></div>
-  <button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قبلی"></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-toggle aria-label="پخش"></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-next aria-label="بعدی"></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-list aria-label="فهرست" hidden></button>
-  <button type="button" class="ty-dock__btn" data-tara-dock-close aria-label="بستن"></button>
-</div>
+${dockHtml}
 
 <div class="ty-fs" data-tara-fs hidden dir="rtl" role="dialog" aria-modal="true" aria-labelledby="tara-fs-title">
   <button type="button" class="ty-fs__close" data-tara-fs-close aria-label="بستن"><span class="ty-icon-close"></span></button>

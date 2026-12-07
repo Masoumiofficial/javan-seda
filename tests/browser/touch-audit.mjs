@@ -18,6 +18,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dockFromPhp } from './lib/dock-markup.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -110,23 +111,7 @@ if (FIXTURE) {
    * داشتند (۲۴×۲۴ و ۸۴×۲۲). آزمون سبز بود چون آن‌ها را
    * نمی‌دید. */
   const uiPhp = fs.readFileSync(path.join(ROOT, 'taranehyar/inc/tara-ui.php'), 'utf8');
-  const dockHtml = (() => {
-    const start = uiPhp.indexOf('<div class="ty-dock"');
-    /* پایان: بستنِ تگِ ریشهٔ dock. از ابتدا عمق می‌شماریم تا
-       `</div>`های داخلی گمراهمان نکنند. */
-    let i = start, depth = 0;
-    const re = /<div\b|<\/div>/g;
-    re.lastIndex = start;
-    let m;
-    while ((m = re.exec(uiPhp))) {
-      depth += m[0] === '</div>' ? -1 : 1;
-      if (depth === 0) { i = re.lastIndex; break; }
-    }
-    return uiPhp.slice(start, i)
-      .replace(/<\?php[\s\S]*?\?>/g, '')
-      .replace(/\$first\['cover'\]/g, '')
-      .replace(/\s+src=""/g, ' src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'44\' height=\'44\'%3E%3Crect width=\'44\' height=\'44\' fill=\'%23264653\'/%3E%3C/svg%3E"');
-  })();
+  const dockHtml = dockFromPhp(uiPhp);
   for (const w of [320, 360, 390, 414, 1280]) {
    /* ⚠ هر عرض دو بار سنجیده می‌شود: چسبیده و شناور.
     *

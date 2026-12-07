@@ -983,7 +983,40 @@
 .ty-dock.is-visible { transform: translateY(0); }
 
 .ty-dock__bars { grid-area: bars; }
-.ty-dock__art { grid-area: art; display: block; line-height: 0; }
+.ty-dock__art {
+	grid-area: art;
+	display: block;
+	line-height: 0;
+	/* v4.1.0 — حالا <button> است، نه <a>. مرورگرها به button حاشیه و
+	   پس‌زمینهٔ پیش‌فرض می‌دهند؛ همه صفر می‌شوند. */
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	border-radius: 10px;
+	/* حلقهٔ فوکوس با outline استاندارد، نه تغییرِ اندازه — تا
+	   چیدمانِ گرید نپرد. */
+	outline-offset: 3px;
+}
+
+.ty-dock__art:focus-visible {
+	outline: 2px solid var(--ty-accent);
+}
+
+/* در حالتِ شناور (Mini Playerِ مستقل) کاور کمی بزرگ‌تر می‌شود:
+   کاربر باید بتواند ببیند کدام آهنگ می‌آید. */
+.ty-dock.is-floating .ty-dock__img {
+	width: 48px;
+	height: 48px;
+}
+
+.ty-dock.is-floating .ty-dock__art {
+	cursor: grab;
+}
+
+.ty-dock.is-floating.is-dragging .ty-dock__art {
+	cursor: grabbing;
+}
 .ty-dock__meta { grid-area: meta; }
 .ty-dock [data-tara-dock-prev] { grid-area: prev; }
 .ty-dock [data-tara-dock-toggle] { grid-area: toggle; }
@@ -5250,4 +5283,178 @@ html.ty-fs-locked body {
 /* ── نمایش اجباری برای آزمون و پرینت ─────────────────────────────── */
 @media print {
 	.ty-fs { display: none !important; }
+}
+
+
+/* ====================================================================
+   Mini Playerِ شناور — v4.1.0
+   ====================================================================
+   صورتِ مسئله:
+     dockِ چسبیده به پایین در همهٔ صفحه‌هاست و فضای صفحه را می‌بلعد.
+     در صفحهٔ آهنگ، کاربر باید بتواند متنِ آهنگ و کامنت‌ها را بخواند
+     بدونِ اینکه یک نوارِ ۶۴px پایین را بگیرد. راه‌حلِ پلیرهای
+     حرفه‌ای: Mini که می‌شود برداشت و جابه‌جا کرد.
+
+   چرا transform و نه left/top؟
+     transform روی لایهٔ کامپوزیت اجرا می‌شود و در هر حرکت reflow
+     نمی‌دهد. با left/top، هر pixel حرکت یک layout می‌سازد و روی
+     گوشیِ ضعیف می‌لرزد.
+
+   چرا translate(-50%, -50%) در مرکز؟
+     چون موقعیتِ ذخیره‌شده درصدی است (نسبت به صفحه) تا با تغییرِ
+     اندازهٔ پنجره معنا حفظ شود. درصد نسبت به مرکزِ نوار است، پس
+     باید نیمِ اندازه‌اش عقب برود.
+   ==================================================================== */
+
+.ty-dock.is-floating {
+	/* نوار از حالتِ کشیدهٔ تمام‌عرض خارج می‌شود و به یک کارتِ
+	   فشرده تبدیل می‌شود. */
+	inset-inline: auto;
+	bottom: auto;
+	width: min(320px, calc(100vw - 24px));
+	padding: 8px 10px;
+	border: 1px solid var(--ty-line);
+	border-radius: 16px;
+	box-shadow:
+		0 18px 40px -16px rgba(0, 0, 0, 0.55),
+		0 2px 8px rgba(0, 0, 0, 0.2);
+	transform: none;
+	/* box-sizing: width شاملِ padding و border است، وگرنه ۳۲۰px
+	   تعریف‌شده + ۲۰px padding + ۲px border = ۳۴۲px واقعی می‌شد.
+	   آزمونِ مرورگر همین را گرفت. */
+	box-sizing: border-box;
+	/* موقعیت با JS از --mini-x/--mini-y می‌آید. */
+	left: var(--mini-x, 50%);
+	top: var(--mini-y, 85%);
+	margin-left: -160px;
+	margin-top: -34px;
+	transition: box-shadow 160ms ease, opacity 160ms ease;
+	touch-action: none;
+}
+
+/* در حالتِ شناور، گرید به دو ردیف می‌شکند:
+   ردیفِ اول: کاور + متن + پخش
+   ردیفِ دوم: نوارِ پیشرفت (تمام‌عرض)
+   چرا: در ۳۰۰px عرض، ۱۲ ناحیهٔ dock جا نمی‌شود. */
+.ty-dock.is-floating {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) auto auto;
+	grid-template-areas:
+		"art meta prev toggle"
+		"art meta next expand"
+		"rail rail rail rail";
+	align-items: center;
+	gap: 6px 8px;
+	padding-bottom: 10px;
+}
+
+.ty-dock.is-floating .ty-dock__bars,
+.ty-dock.is-floating [data-tara-dock-shuffle],
+.ty-dock.is-floating [data-tara-dock-repeat],
+.ty-dock.is-floating .ty-dock__vol,
+.ty-dock.is-floating [data-tara-dock-list],
+.ty-dock.is-floating [data-tara-dock-close] {
+	display: none;
+}
+
+/* نوارِ پیشرفت در ردیفِ آخر: از داخلِ متا بیرون می‌آید و پهن می‌شود. */
+.ty-dock.is-floating .ty-dock__rail {
+	position: absolute;
+	inset-inline: 10px;
+	bottom: 5px;
+	height: 2px;
+	margin: 0;
+}
+
+.ty-dock.is-floating .ty-dock__meta {
+	grid-area: meta;
+	min-width: 0;
+}
+
+.ty-dock.is-floating .ty-dock__title {
+	font-size: 12.5px;
+	/* یک خط در کارتِ کوچک — دو خط متن را به دکمه‌ها می‌چسباند. */
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ty-dock.is-floating .ty-dock__artist {
+	font-size: 11px;
+}
+
+.ty-dock.is-floating [data-tara-dock-prev] { grid-area: prev; }
+.ty-dock.is-floating [data-tara-dock-toggle] { grid-area: toggle; }
+.ty-dock.is-floating [data-tara-dock-next] { grid-area: next; }
+.ty-dock.is-floating [data-tara-dock-expand] { grid-area: expand; }
+
+.ty-dock.is-floating .ty-dock__btn {
+	width: 32px;
+	height: 32px;
+}
+
+.ty-dock.is-floating .ty-dock__btn--main {
+	width: 38px;
+	height: 38px;
+}
+
+/* هنگامِ کشیدن، هیچ transition ای نباشد — وگرنه انگشت از نوار جدا
+   می‌شود و «کِشسانی» مصنوعی حس می‌شود. */
+.ty-dock.is-dragging {
+	transition: none;
+	opacity: 0.92;
+}
+
+/* وقتی به لبه یا گوشه چسبید، سایه کمتر تا مزاحمِ محتوا نباشد. */
+.ty-dock.is-floating.is-docked-edge {
+	border-radius: 16px 4px 4px 16px;
+}
+
+/* دکمهٔ بازگرداندن به پایین — فقط در حالتِ شناور دیده می‌شود.
+   چرا لازم است؟ کاربر می‌تواند نوار را جایی بگذارد که پشتِ محتوا
+   گم شود. بدونِ راهِ بازگشت، دامِ خودساخته است. */
+.ty-dock__restore {
+	display: none;
+	position: absolute;
+	top: -12px;
+	inset-inline-start: -8px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid var(--ty-line);
+	border-radius: 50%;
+	background: var(--ty-surface);
+	color: var(--ty-muted);
+	cursor: pointer;
+	/* بالای دکمه‌های نوار، ولی پایین‌تر از مودال‌ها. */
+	z-index: 1;
+}
+
+.ty-dock.is-floating .ty-dock__restore {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ty-dock__restore:focus-visible {
+	outline: 2px solid var(--ty-accent);
+	outline-offset: 2px;
+}
+
+/* ── گوشی ───────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+	.ty-dock.is-floating {
+		width: min(300px, calc(100vw - 20px));
+		margin-left: -150px;
+	}
+
+	/* در موبایل هم شناور کار می‌کند؛ ولی نوارِ چسبیده پیش‌فرض است
+	   و کاربر خودش انتخاب می‌کند. */
+}
+
+/* ── احترام به کاهشِ حرکت ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+	.ty-dock.is-floating {
+		transition: none;
+	}
 }

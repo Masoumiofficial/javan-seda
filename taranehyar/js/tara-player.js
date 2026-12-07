@@ -3029,6 +3029,329 @@
 	window.TaraPlayerReload = rebindAfterNav;
 
 	/* ==================================================================
+	 * v4.1.0 — Mini Playerِ شناور
+	 * ==================================================================
+	 * صورتِ مسئله:
+	 *   dockِ چسبیده به پایین در همهٔ صفحه‌ها یک نوارِ ۶۴px از فضا
+	 *   می‌گیرد. در صفحهٔ آهنگ که کاربر می‌خواهد متن را بخواند، این
+	 *   نوار آزاردهنده است. Mini یعنی: بردارش، بگذارش کنار، همه‌جا
+	 *   با خودت بیاورش.
+	 *
+	 * تصمیم‌ها:
+	 *   ۱) موقعیت به صورتِ *درصد* ذخیره می‌شود، نه pixel.
+	 *      اگر pixel ذخیره می‌شد، rotating گوشی یا تغییرِ اندازهٔ
+	 *      پنجره نوار را بیرونِ صفحه می‌انداخت. درصد یعنی «۸۰٪ عرضِ
+	 *      صفحه» — در هر اندازه معنا دارد.
+	 *   ۲) ذخیره در localStorage با نسخه‌دار شدن.
+	 *      اگر بعداً ساختار عوض شد، کلیدِ تازه می‌گذاریم و کلیدِ
+	 *      کهنه را دور می‌ریزیم — به‌جای مهاجرت‌های پیچیده.
+	 *   ۳) pointer events، نه touch/mouse جدا.
+	 *      یک مسیر برای ماوس، انگشت و قلم. `setPointerCapture` هم
+	 *      تضمین می‌کند اگر انگشت از نوار بیرون رفت، هنوز حرکت را
+	 *      بگیریم — باگِ کلاسیکِ drag با touch.
+	 *   ۴) آستانهٔ ۶px.
+	 *      بدونِ آستانه، هر کلیکِ کوچکِ لرزان نوار را جابه‌جا می‌کند
+	 *      و دکمه‌ها غیرقابلِ استفاده می‌شوند.
+	 * ================================================================== */
+	var Mini = (function () {
+		var dock = null;
+		var KEY = 'tara:mini:v1';
+		var state = null;
+		var bound = false;
+		var drag = null;
+		var THRESHOLD = 6;
+
+		function clamp(v, min, max) {
+			return Math.max(min, Math.min(max, v));
+		}
+
+		function load() {
+			try {
+				var raw = window.localStorage.getItem(KEY);
+				if (!raw) {
+					return null;
+				}
+				var o = JSON.parse(raw);
+				if (!o || typeof o.x !== 'number' || typeof o.y !== 'number') {
+					return null;
+				}
+				/* مقادیرِ خارج از محدوده (از نسخهٔ قدیمی یا دست‌کاریِ
+				   کاربر) نادیده گرفته می‌شوند، نه اینکه نوار را
+				   بیرونِ صفحه بیندازند. */
+				return { x: clamp(o.x, 8, 92), y: clamp(o.y, 6, 94), edge: !!o.edge };
+			} catch (e) {
+				return null;
+			}
+		}
+
+		function save(o) {
+			try {
+				window.localStorage.setItem(KEY, JSON.stringify(o));
+			} catch (e) {
+				/* حالتِ خصوصیِ سافاری یا سهمیهٔ پر — بی‌خطر. */
+			}
+		}
+
+		function apply(o) {
+			if (!dock) {
+				return;
+			}
+			if (!o) {
+				state = null;
+				dock.classList.remove('is-floating', 'is-docked-edge');
+				dock.style.removeProperty('--mini-x');
+				dock.style.removeProperty('--mini-y');
+				return;
+			}
+			dock.classList.add('is-floating');
+			dock.classList.toggle('is-docked-edge', !!o.edge);
+
+			/* ⚠ درسِ آزمون: x/y درصدی در ۱۰۲۴px معنا دارند، ولی همان
+			 * درصد در ۳۹۰px یعنی نوارِ ۳۰۰px نیمه‌بیرون. درصد نسبت به
+			 * عرضِ صفحه است، پس نیم‌عرضِ نوار هم درصدِ متفاوتی می‌شود.
+			 *
+			 * راهِ درست: پیش از نشان‌دادن، با ابعادِ *فعلی* clamp کن.
+			 * این هم تغییرِ اندازه را پوشش می‌دهد، هم چرخش گوشی، هم
+			 * مقدارِ کهنه در حافظه. */
+			var rect = dock.getBoundingClientRect();
+			var vw = window.innerWidth || 1;
+			var vh = window.innerHeight || 1;
+			var halfW = ((rect.width || 300) / 2 / vw) * 100;
+			var halfH = ((rect.height || 70) / 2 / vh) * 100;
+			var x = clamp(o.x, halfW + 1, 100 - halfW - 1);
+			var y = clamp(o.y, halfH + 1, 100 - halfH - 1);
+			if (x !== o.x || y !== o.y) {
+				o = { x: x, y: y, edge: !!o.edge };
+			}
+			state = o;
+			dock.style.setProperty('--mini-x', o.x + '%');
+			dock.style.setProperty('--mini-y', o.y + '%');
+		}
+
+		/* آیا در حاشیه است؟ برای گردکردنِ گوشه و رهاکردنِ سایه. */
+		function nearEdge(x) {
+			return x < 15 || x > 85;
+		}
+
+		function fromEvent(ev) {
+			var rect = dock.getBoundingClientRect();
+			var vw = window.innerWidth;
+			var vh = window.innerHeight;
+			/* مرکزِ نوار بعد از حرکت. */
+			var cx = ev.clientX;
+			var cy = ev.clientY;
+			var x = (cx / vw) * 100;
+			var y = (cy / vh) * 100;
+			/* نیمِ عرض/ارتفاع را کم کن تا نوار کامل در صفحه بماند. */
+			var halfW = (rect.width / 2 / vw) * 100;
+			var halfH = (rect.height / 2 / vh) * 100;
+			return {
+				x: clamp(x, halfW + 2, 100 - halfW - 2),
+				y: clamp(y, halfH + 2, 100 - halfH - 2)
+			};
+		}
+
+		function start(ev) {
+			if (!dock || !dock.classList.contains('is-floating')) {
+				return;
+			}
+			/* کلیک روی دکمه‌ها شروعِ کشیدن نیست — وگرنه هیچ دکمه‌ای
+			   کار نمی‌کند.
+			 *
+			 * ⚠ درسِ آزمون: اول کاور را استثنا کردم تا «از کاور هم بشود
+			 * کشید». نتیجه: pointerdown شروع به کشیدن می‌کرد، آستانه رد
+			 * می‌شد، و کلیکِ پس از آن نادیده گرفته می‌شد — یعنی دکمهٔ
+			 * کاور هرگز پنل را باز نمی‌کرد. آزمون گرفت.
+			 * حالا هر <button> (کاور هم دکمه است) drag را شروع نمی‌کند.
+			 * برای جابه‌جایی، کاربر نوار را از متن یا فضای خالی می‌گیرد —
+			 * همان چیزی که در پلیرهای حرفه‌ای معمول است. */
+			if (ev.target.closest && ev.target.closest('button, input, a')) {
+				return;
+			}
+			drag = {
+				id: ev.pointerId,
+				startX: ev.clientX,
+				startY: ev.clientY,
+				moved: false
+			};
+			dock.classList.add('is-dragging');
+			/* Capture: حرکت را حتی بیرون از نوار می‌گیریم. */
+			if (ev.pointerId !== undefined && dock.setPointerCapture) {
+				try {
+					dock.setPointerCapture(ev.pointerId);
+				} catch (e) {
+					/* pointercancel شده — بی‌خطر. */
+				}
+			}
+		}
+
+		function move(ev) {
+			if (!drag || ev.pointerId !== drag.id) {
+				return;
+			}
+			var dx = ev.clientX - drag.startX;
+			var dy = ev.clientY - drag.startY;
+			if (!drag.moved && Math.abs(dx) < THRESHOLD && Math.abs(dy) < THRESHOLD) {
+				return;
+			}
+			if (!drag.moved) {
+				drag.moved = true;
+				/* جلوگیری از اسکرولِ صفحه وقتی نوار کشیده می‌شود. */
+				ev.preventDefault();
+			}
+			var pos = fromEvent(ev);
+			/* پیش‌نمایشِ زنده — بدونِ ذخیره در هر فریم. */
+			dock.style.setProperty('--mini-x', pos.x + '%');
+			dock.style.setProperty('--mini-y', pos.y + '%');
+			state = { x: pos.x, y: pos.y, edge: nearEdge(pos.x) };
+		}
+
+		function end(ev) {
+			if (!drag) {
+				return;
+			}
+			if (ev && ev.pointerId !== undefined && ev.pointerId !== drag.id) {
+				return;
+			}
+			var moved = drag.moved;
+			drag = null;
+			if (!dock) {
+				return;
+			}
+			dock.classList.remove('is-dragging');
+			if (moved && state) {
+				state.edge = nearEdge(state.x);
+				apply(state);
+				save(state);
+				/* اعلام به بقیه که Mini جابه‌جا شد — برای آزمون و
+				   برای کدهای آینده (مثلاً پنجرهٔ شعر). */
+				Engine.emit('mini', { x: state.x, y: state.y });
+			}
+		}
+
+		function toggle() {
+			if (!dock) {
+				return;
+			}
+			if (dock.classList.contains('is-floating')) {
+				restore();
+			} else {
+				/* اولین بار: گوشهٔ پایین-راست (در RTL: پایین-چپ).
+				   چرا گوشهٔ پایین؟ چون از dock می‌آید و چشم همان‌جا
+				   را می‌شناسد؛ پریدن به بالا/وسط غافلگیرکننده است. */
+				apply({ x: 78, y: 82, edge: true });
+				save(state);
+				Engine.emit('mini', { x: state.x, y: state.y });
+			}
+			/* اسکرول‌بارتیبیتی: نوار حالا روی محتواست؛ در صفحهٔ
+			   آهنگ فاصلهٔ پایین لازم نیست چون شناور است. */
+		}
+
+		function restore() {
+			apply(null);
+			try {
+				window.localStorage.removeItem(KEY);
+			} catch (e) {
+				/* بی‌خطر */
+			}
+			Engine.emit('mini', { floating: false });
+		}
+
+		function bind() {
+			if (bound) {
+				return;
+			}
+			bound = true;
+
+			/* نقطهٔ شروع: بازگردانیِ موقعیتِ ذخیره‌شده. */
+			var saved = load();
+			if (saved) {
+				apply(saved);
+			}
+
+			dock.addEventListener('pointerdown', start);
+			dock.addEventListener('pointermove', move);
+			dock.addEventListener('pointerup', end);
+			dock.addEventListener('pointercancel', end);
+			/* اگر اشاره‌گر گم شود (مثلاً تماس قطع شود) */
+			window.addEventListener('blur', function () {
+				if (drag) {
+					drag = null;
+					if (dock) {
+						dock.classList.remove('is-dragging');
+					}
+				}
+			});
+
+			/* تغییرِ اندازه / چرخش: موقعیت را دوباره مطابقِ ابعادِ تازه
+			 * تنظیم کن. بدونِ این، چرخشِ گوشی نوار را نیمه‌بیرون می‌گذارد. */
+			var resizeTimer = 0;
+			window.addEventListener('resize', function () {
+				if (!dock || !dock.classList.contains('is-floating') || !state) {
+					return;
+				}
+				window.clearTimeout(resizeTimer);
+				resizeTimer = window.setTimeout(function () {
+					if (state) {
+						apply({ x: state.x, y: state.y, edge: state.edge });
+					}
+				}, 120);
+			});
+
+			var restoreBtn = dock.querySelector('[data-tara-dock-restore]');
+			if (restoreBtn) {
+				restoreBtn.addEventListener('click', function (e) {
+					e.preventDefault();
+					e.stopPropagation();
+					restore();
+				});
+			}
+
+			/* دکمهٔ کاور → پنلِ تمام‌صفحه.
+			   چرا این‌جا و نه در FS؟ چون dock مالکِ دکمه است و Mini
+			   مالکِ dock. FS فقط باز می‌کند. */
+			var artBtn = dock.querySelector('[data-tara-dock-art-btn]');
+			if (artBtn) {
+				artBtn.addEventListener('click', function (e) {
+					e.preventDefault();
+					if (window.TaraPlayer && window.TaraPlayer.fullscreen) {
+						window.TaraPlayer.fullscreen.open();
+					}
+				});
+			}
+		}
+
+		/* شناورکنِ قطعی — نه toggle. برای «کوچک» از پنل. */
+		function float() {
+			if (!dock) {
+				return;
+			}
+			if (!dock.classList.contains('is-floating')) {
+				toggle();
+			}
+		}
+
+		return {
+			init: function () {
+				dock = document.querySelector('[data-tara-dock]');
+				if (!dock) {
+					return;
+				}
+				bind();
+			},
+			toggle: toggle,
+			float: float,
+			restore: restore,
+			isFloating: function () {
+				return !!(dock && dock.classList.contains('is-floating'));
+			},
+			position: function () {
+				return state ? { x: state.x, y: state.y } : null;
+			}
+		};
+	})();
+
+	/* ==================================================================
 	 * v4.1.0 — پنلِ تمام‌صفحه
 	 * ==================================================================
 	 * چرا یک ماژولِ جدا داخلِ همین فایل و نه tara-fullscreen.js؟
@@ -3488,6 +3811,16 @@
 					openLyrics();
 					return;
 				}
+				if (t.closest('[data-tara-fs-mini]')) {
+					/* کوچک‌کردن: پنل ببند، نوار شناور شود.
+					 * ⚠ درسِ آزمون: اول Mini.toggle() صدا زدم. اگر نوار
+					 * از قبل شناور بود، toggle آن را برمی‌گرداند —
+					 * یعنی دقیقاً برعکسِ خواسته. «کوچک» باید idempotent
+					 * باشد: همیشه شناور کند. */
+					close();
+					Mini.float();
+					return;
+				}
 				if (t.closest('[data-tara-fs-queue]')) {
 					/* پنل را ببند و صف را باز کن — کاربر می‌خواهد صف را ببیند،
 					   نه اینکه رویِ پنلِ تمام‌صفحه بماند. */
@@ -3655,6 +3988,9 @@
 	 * این‌جا، بعد از بسته‌شدنِ IIFE، FS حتماً مقدار دارد. */
 	FS.init();
 
+	/* Mini Player — بازگردانیِ موقعیت و بستنِ شنونده‌ها */
+	Mini.init();
+
 	/* دکمهٔ expand در dock — تفویض روی سند تا با رندرِ دوبارهٔ dock هم کار کند */
 	document.addEventListener('click', function (e) {
 		var t = e.target;
@@ -3701,6 +4037,13 @@
 	 */
 	window.TaraPlayer = {
 		__v: '4.1.0',
+		mini: {
+			toggle: function () { Mini.init(); Mini.toggle(); },
+			float: function () { Mini.init(); Mini.float(); },
+			restore: function () { Mini.restore(); },
+			isFloating: function () { return Mini.isFloating(); },
+			position: function () { return Mini.position(); }
+		},
 		fullscreen: {
 			open: function () { FS.init(); FS.open(); },
 			close: function () { FS.close(); },

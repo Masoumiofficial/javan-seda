@@ -967,10 +967,27 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 		ob_start();
 		?>
 		<div class="ty-dock" data-tara-dock hidden dir="rtl">
+			<?php
+			/* v4.1.0 — Mini Player: دکمهٔ بازگرداندن به حالتِ چسبیده.
+			   فقط در حالتِ شناور دیده می‌شود (CSS). چرا لازم است؟ کاربر
+			   می‌تواند نوار را هر جا بگذارد؛ بدونِ راهِ بازگشت، خودش
+			   دامِ خودساخته است. */
+			?>
+			<button type="button" class="ty-dock__restore" data-tara-dock-restore aria-label="بازگرداندنِ پلیر به پایین" title="چسباندن به پایین">
+				<span class="ty-icon-close" aria-hidden="true" style="transform: rotate(45deg); width: 14px; height: 14px;"></span>
+			</button>
 			<span class="ty-dock__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-			<a class="ty-dock__art" href="<?php echo esc_url( $first['link'] ); ?>" tabindex="-1" aria-hidden="true">
+			<?php
+			/* v4.1.0 — Mini Player.
+			   کاور دیگر aria-hidden نیست: تا ۴.۰.۱ یک تصویرِ تزئینی بود،
+			   ولی حالا دکمه‌ای است که پنلِ تمام‌صفحه را باز می‌کند — برای
+			   کاربرِ صفحه‌خوان باید وجود داشته باشد. لینک به صفحهٔ آهنگ
+			   در متنِ کنارش (ty-dock__title) هست، پس این‌جا دکمه است.
+			   title پر می‌شود تا ابزارِ راهنما هم معنا داشته باشد. */
+			?>
+			<button type="button" class="ty-dock__art" data-tara-dock-art-btn aria-label="بازکردنِ پنلِ تمام‌صفحه" title="تمام‌صفحه">
 				<img class="ty-dock__img" src="<?php echo esc_url( $first['cover'] ); ?>" width="44" height="44" alt="" data-tara-dock-art>
-			</a>
+			</button>
 			<div class="ty-dock__meta">
 				<a class="ty-dock__title" href="<?php echo esc_url( $first['link'] ); ?>" data-tara-dock-link data-tara-dock-title><?php echo esc_html( $first['title'] ); ?></a>
 				<span class="ty-dock__artist" data-tara-dock-artist><?php echo esc_html( $first['artist'] ); ?></span>

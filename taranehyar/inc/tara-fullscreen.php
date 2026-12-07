@@ -165,6 +165,15 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 						<span class="ty-icon-note" aria-hidden="true"></span>
 						<span class="ty-fs__tool-label">شعر</span>
 					</button>
+
+					<!-- v4.1.0 — Mini Player: پنل را ببند و یک نوارِ شناور بساز.
+					     چرا این‌جا؟ چون در dock جایی برای دکمهٔ تازه نمانده
+					     (۱۲ ناحیه) و «کوچک‌کردن» طبیعی‌ترین جای ممکن بعد از
+					     تمام‌صفحه است. -->
+					<button type="button" class="ty-fs__tool" data-tara-fs-mini>
+						<span class="ty-icon-expand" aria-hidden="true"></span>
+						<span class="ty-fs__tool-label">کوچک</span>
+					</button>
 				</div>
 
 				<!-- پنلِ شعر (خالی؛ با JS پر می‌شود) -------------------------- -->

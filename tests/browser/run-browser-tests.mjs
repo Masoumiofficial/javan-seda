@@ -75,16 +75,26 @@ if (!fs.existsSync(path.join(FIXTURE, 'index.html'))) {
   fail('هارنس ساخته نشد: ' + path.join(FIXTURE, 'index.html'));
 }
 
-/* ── ۳) Chromium ── */
+/* ── ۳) Chromium ──
+   اگر CHROME_PATH از بیرون داده شده و معتبر است، همان استفاده می‌شود
+   (مثلاً Chromiumِ سیستمی). وگرنه نسخهٔ خودِ مخزن ساخته می‌شود. */
 hr('آماده‌سازیِ Chromium');
-const chromiumPath = path.join(ROOT, '.cache-chromium', 'chromium');
-if (!fs.existsSync(chromiumPath)) {
+const localChromium = path.join(ROOT, '.cache-chromium', 'chromium');
+const localLib      = path.join(ROOT, '.cache-chromium', 'lib');
+
+const externalOk = process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH);
+
+if (!externalOk && !fs.existsSync(localChromium)) {
   const r = spawnSync(process.execPath, [path.join(HERE, 'ensure-chromium.mjs')], {
     cwd: ROOT, stdio: 'inherit',
   });
   if (r.status !== 0) fail('آماده‌سازیِ Chromium شکست خورد.');
 }
-process.env.CHROME_PATH = process.env.CHROME_PATH || chromiumPath;
+
+if (!externalOk) {
+  process.env.CHROME_PATH = localChromium;
+  process.env.CHROME_LIB = process.env.CHROME_LIB || localLib;
+}
 
 /* ── ۴) سرور ── */
 hr('سرورِ فیکسچر');
@@ -121,6 +131,21 @@ const SUITES = [
   { name: 'real-player', file: 'real-player.mjs', label: 'رفتارِ پلیر (۶۶ سنجش)' },
   { name: 'responsive', file: 'responsive.mjs', label: 'چیدمان در ۵ عرض' },
   { name: 'flicker', file: 'flicker.mjs', label: 'پرشِ چیدمان (CLS)' },
+  { name: 'playlist-add-v410', file: 'playlist-add-v410.mjs', label: 'افزودن به پلی‌لیست (۴.۱.۰)' },
+  { name: 'player-modes-v410', file: 'player-modes-v410.mjs', label: 'Shuffle · Repeat · صف (۴.۱.۰)' },
+  { name: 'fullscreen-v410', file: 'fullscreen-v410.mjs', label: 'پنلِ تمام‌صفحه (۴.۱.۰)' },
+  { name: 'mini-player-v410', file: 'mini-player-v410.mjs', label: 'Mini Playerِ شناور (۴.۱.۰)' },
+  { name: 'media-session-v410', file: 'media-session-v410.mjs', label: 'Media Session (۴.۱.۰)' },
+  { name: 'waveform-v410', file: 'waveform-v410.mjs', label: 'Waveform (۴.۱.۰)' },
+  { name: 'codec-audio', file: 'codec-audio.mjs', label: 'کدکِ صدا (WAV/MP3/M4A)' },
+  { name: 'double-player', file: 'double-player.mjs', label: 'دو پلیر در یک صفحه' },
+  { name: 'lyrics-v410', file: 'lyrics-v410.mjs', label: 'شعرِ هم‌گام LRC (۴.۱.۰)' },
+  { name: 'integration-v410', file: 'integration-v410.mjs', label: 'یکپارچگیِ همه با هم (۴.۱.۰)' },
+  { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },
+  { name: 'contrast-audit', file: 'contrast-audit.mjs', label: 'کنتراستِ WCAG AA (روز/شب)' },
+  { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },
+  { name: 'night-toggle', file: 'night-toggle.mjs', label: 'مود شب بدونِ رفرش' },
+  { name: 'lyrics-more', file: 'lyrics-more.mjs', label: '«بیشتر بخوانید» در بارگذاریِ اول' },
 ];
 
 const results = [];

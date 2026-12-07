@@ -2,9 +2,12 @@
 /** Template Name: پلی‌لیست‌های ترانه یار */
 get_header();
 $page_url = get_permalink();
-$selected_id = isset( $_GET['list'] ) && is_scalar( $_GET['list'] ) ? absint( $_GET['list'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-$mood_id = isset( $_GET['mood'] ) && is_scalar( $_GET['mood'] ) ? absint( $_GET['mood'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-$number = isset( $_GET['list_page'] ) && is_scalar( $_GET['list_page'] ) ? max( 1, absint( $_GET['list_page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+/* v4.0.0 — `is_scalar` و `absint` دستی جایش را به tara_get داد.
+   رفتار عیناً یکی است: آرایه رد می‌شود، عددِ منفی مثبت می‌شود.
+   (این‌ها فقط پارامترِ نمایش‌اند، نه عملیاتِ تغییردهنده — پس nonce لازم نیست.) */
+$selected_id = tara_get( 'list', 'absint', 0 );
+$mood_id     = tara_get( 'mood', 'absint', 0 );
+$number      = max( 1, tara_get( 'list_page', 'absint', 1 ) );
 $list = $selected_id ? get_post( $selected_id ) : null;
 if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->post_status || ! empty( $list->post_password ) ) ) { $list = null; }
 ?>
@@ -21,10 +24,10 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<p class="ty-playlists__empty">این پلی‌لیست پیدا نشد یا منتشر نشده است.</p>
 		<a href="<?php echo esc_url( $page_url ); ?>">بازگشت به پلی‌لیست‌ها</a>
 	<?php elseif ( $list ) : ?>
-		<a class="ty-playlists__back" href="<?php echo esc_url( $page_url ); ?>">← همهٔ پلی‌لیست‌ها</a>
+		<a class="ty-playlists__back" href="<?php echo esc_url( $page_url ); ?>">← همه پلی‌لیست‌ها</a>
 		<?php
-		/* v3.17.0 — پوشش: تصویر شاخص، وگرنه کاورِ اولین آهنگِ قابل‌پخش.
-		   برای پلی‌لیستِ بدون آهنگ، اصلاً به این شاخه نمی‌رسیم (پایین‌تر
+		/* v3.17.0 — پوشش: تصویر شاخص، وگرنه کاور اولین آهنگ قابل‌پخش.
+		   برای پلی‌لیست بدون آهنگ، اصلا به این شاخه نمی‌رسیم (پایین‌تر
 		   «منتشرنشده» یا «خالی» پیام می‌گیرد). */
 		$list_cover = function_exists( 'tara_playlist_cover' ) ? tara_playlist_cover( $list->ID, 'medium' ) : array( 'url' => '', 'alt' => '', 'source' => '' );
 		$list_ids   = function_exists( 'tara_playlist_audio_ids' ) ? tara_playlist_audio_ids( get_post_meta( $list->ID, '_tara_playlist_tracks', true ) ) : array();
@@ -57,7 +60,7 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<?php echo tara_playlist_radio( $list_ids, $list->post_title ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<section class="ty-playlists__tracks" id="tracks"><h2>آهنگ‌های این پلی‌لیست</h2>
 		<?php
-		/* v3.17.0 — فهرستِ استانداردِ ردیفِ آهنگ با لینکِ هنرمند (خزش‌پذیر).
+		/* v3.17.0 — فهرست استاندارد ردیف آهنگ با لینک هنرمند (خزش‌پذیر).
 		   اگر آهنگ نبود، پیام حالت خالی. اگر تابع تازه در دسترس نبود،
 		   همان فهرست حساب کاربری (رفتار ۳.۱۶.۰) حفظ می‌شود. */
 		if ( function_exists( 'tara_playlist_tracks_html' ) ) {
@@ -80,7 +83,7 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		$args = array( 'post_type' => 'tara_playlist', 'post_status' => 'publish', 'posts_per_page' => 12, 'paged' => $number, 'ignore_sticky_posts' => true, 'has_password' => false );
 		if ( $mood_id ) { $args['meta_query'] = array( array( 'key' => '_tara_playlist_mood', 'value' => $mood_id, 'compare' => '=' ) ); }
 		$query = new WP_Query( $args );
-		/* v3.17.0 — نمایشِ تعداد واقعی روی همان برگه؛ عددِ ساختگی نیست. */
+		/* v3.17.0 — نمایش تعداد واقعی روی همان برگه؛ عدد ساختگی نیست. */
 		$total_playlists = function_exists( 'tara_playlist_ids' ) ? count( tara_playlist_ids( array( 'limit' => 50 ) ) ) : (int) $query->found_posts;
 		if ( ! $mood_id && $total_playlists > 0 ) :
 			?>
@@ -88,9 +91,9 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<?php endif; ?>
 		<div class="ty-playlists__grid">
 			<?php
-			/* v3.17.0 — کارت از جزءِ مشترک: پوشش (شاخص یا اولین آهنگ)،
-			   توضیحِ واقعی و شمارشِ آهنگ. پلی‌لیست بی‌آهنگ کارت نمی‌گیرد
-			   تا صفحهٔ نازک ساخته نشود. */
+			/* v3.17.0 — کارت از جزء مشترک: پوشش (شاخص یا اولین آهنگ)،
+			   توضیح واقعی و شمارش آهنگ. پلی‌لیست بی‌آهنگ کارت نمی‌گیرد
+			   تا صفحه نازک ساخته نشود. */
 			foreach ( $query->posts as $item ) {
 				if ( function_exists( 'tara_playlist_card_html' ) ) {
 					echo tara_playlist_card_html( $item->ID, $page_url ); // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
@@ -112,14 +115,14 @@ if ( $list && ( 'tara_playlist' !== $list->post_type || 'publish' !== $list->pos
 		<?php if ( empty( $query->posts ) ) : ?>
 			<p class="ty-playlists__empty"><?php echo $mood_id ? 'برای این حال‌وهوا هنوز پلی‌لیستی منتشر نشده است.' : 'هنوز پلی‌لیستی منتشر نشده است.'; ?></p>
 			<?php if ( ! $mood_id ) : ?>
-				<p class="ty-playlists__empty-hint">پلی‌لیست‌ها در پیشخوان ← «پلی‌لیست‌های منتخب» ساخته می‌شوند. تا وقتی پلی‌لیستی آهنگِ قابل‌پخش نداشته باشد، این‌جا نمایش داده نمی‌شود.</p>
+				<p class="ty-playlists__empty-hint">پلی‌لیست‌ها در پیشخوان ← «پلی‌لیست‌های منتخب» ساخته می‌شوند. تا وقتی پلی‌لیستی آهنگ قابل‌پخش نداشته باشد، این‌جا نمایش داده نمی‌شود.</p>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( $query->max_num_pages > 1 ) : ?>
 			<nav class="ty-playlists__pagination" aria-label="صفحات پلی‌لیست">
-				<?php if ( $number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number - 1 ), $page_url ) ); ?>">صفحهٔ قبل</a><?php endif; ?>
+				<?php if ( $number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number - 1 ), $page_url ) ); ?>">صفحه قبل</a><?php endif; ?>
 				<span><?php echo esc_html( $number ); ?> / <?php echo esc_html( $query->max_num_pages ); ?></span>
-				<?php if ( $number < $query->max_num_pages ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number + 1 ), $page_url ) ); ?>">صفحهٔ بعد</a><?php endif; ?>
+				<?php if ( $number < $query->max_num_pages ) : ?><a href="<?php echo esc_url( add_query_arg( array( 'mood' => $mood_id, 'list_page' => $number + 1 ), $page_url ) ); ?>">صفحه بعد</a><?php endif; ?>
 			</nav>
 		<?php endif; ?>
 	<?php endif; ?>

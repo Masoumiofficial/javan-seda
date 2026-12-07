@@ -1,6 +1,6 @@
 <?php
 /**
- * ab-controls.php — «کنترل رابط» (از نسخۀ 3.4.1)
+ * ab-controls.php — «کنترل رابط» (از نسخه 3.4.1)
  *
  * هدف: هر چیزی که در دورهای اخیر در سورس قالب عوض شد و مالک ممکن است بخواهد
  * آن را خاموش/روشن یا تنظیم کند، از این فایل خوانده شود و در تنظیمات قالب
@@ -11,13 +11,13 @@
  *   ۲) وگرنه مقدار تنظیمات قالب (Option Tree)          → انتخاب شما از پیشخوان
  *   ۳) وگرنه مقدار پیش‌فرض همین فایل
  *
- * هیچ گزینه‌ای «فقط تزئینی» نیست: هر کلید جایی واقعاً مصرف می‌شود؛ مصرف‌ها:
- *   ab_glass_ui      → inc/ab-glass.php (لایۀ css/ab-glass.css)
+ * هیچ گزینه‌ای «فقط تزئینی» نیست: هر کلید جایی واقعا مصرف می‌شود؛ مصرف‌ها:
+ *   ab_glass_ui      → inc/ab-glass.php (لایه css/ab-glass.css)
  *   ab_ui_guard      → inc/ab-ui-guard.php (کپی لایه در css/ab-ui.css)
- *   ab_card_stats    → inc/songs_post.php (بازدید/رأی روی کاور)
+ *   ab_card_stats    → inc/songs_post.php (بازدید/رای روی کاور)
  *   ab_sticky_player → inc/ab-post-extras.php (نوار چسبان پخش)
  *   ab_skip_link     → header.php (لینک «پرش به محتوای اصلی»)
- *   ab_quickbar      → home.php (نوار دسترسی بالای صفحۀ اصلی)
+ *   ab_quickbar      → home.php (نوار دسترسی بالای صفحه اصلی)
  *   ab_player_*      → این فایل (CSS درون‌خطی) + بلوک ۳۳ style.css (توکن‌ها)
  *   ab_footer_*      → footer.php (ستون‌ها، لینک‌های میخکوب، لینک‌های دستی، جست‌وجو)
  *
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'tara_ui_define' ) ) {
-	/** مقدار یک constantِ اختیاری به‌صورت bool/null (null = تعریف نشده). */
+	/** مقدار یک constant اختیاری به‌صورت bool/null (null = تعریف نشده). */
 	function tara_ui_define( $name ) {
 		if ( ! defined( $name ) ) {
 			return null;
@@ -45,18 +45,18 @@ if ( ! function_exists( 'tara_ui_define' ) ) {
 
 if ( ! function_exists( 'tara_opt_on' ) ) {
 	/**
-	 * خواندنِ یک کلید روشن/خاموش — **یک قاعده برای همهٔ گزینه‌ها**.
+	 * خواندن یک کلید روشن/خاموش — **یک قاعده برای همه گزینه‌ها**.
 	 *
 	 * چرا این تابع لازم شد؟ در نسخه‌های قبلی هر فایل خودش شرط را می‌نوشت و
 	 * نتیجه این بود که مقدارهای قدیمی («۱»/«۰»، true/false، «yes»/«no» و حتی
-	 * رشتهٔ خالی) در بعضی فایل‌ها «روشن» و در بعضی «خاموش» فهمیده می‌شدند؛
+	 * رشته خالی) در بعضی فایل‌ها «روشن» و در بعضی «خاموش» فهمیده می‌شدند؛
 	 * کاربر هم همان را «برعکس کار کردن کلید» می‌دید.
 	 *
-	 * قاعدهٔ تازه (۳.۷.۴): فقط این‌ها «روشن» هستند: on, 1, true, yes, show, ‌فعال.
+	 * قاعده تازه (۳.۷.۴): فقط این‌ها «روشن» هستند: on, 1, true, yes, show, ‌فعال.
 	 * هر چیز دیگری (off, 0, false, no, خالی) «خاموش» است.
 	 *
 	 * @param string $key     کلید گزینه.
-	 * @param bool   $default پیش‌فرض وقتی گزینه اصلاً وجود ندارد.
+	 * @param bool   $default پیش‌فرض وقتی گزینه اصلا وجود ندارد.
 	 * @return bool
 	 */
 	function tara_opt_on( $key, $default = true ) {
@@ -166,12 +166,12 @@ if ( ! function_exists( 'tara_ui_player_mode' ) ) {
 }
 
 /**
- * v3.4.5 — کاورِ صفحۀ پست: اندازه (پیکسل) + شکل (مربع یا نسبت اصلی).
+ * v3.4.5 — کاور صفحه پست: اندازه (پیکسل) + شکل (مربع یا نسبت اصلی).
  * تنها چیزی که به بیرون داده می‌شود یک توکن (--ab-post-img-size) و یک کلاس بدنه
- * (ab-post-img-square) است؛ قواعدش در بلوک ۳۷ِ style.css است.
+ * (ab-post-img-square) است؛ قواعدش در بلوک ۳۷ style.css است.
  */
 if ( ! function_exists( 'tara_ui_post_img_size' ) ) {
-	/** عدد صحیح داخل بازۀ اسلایدر (۲۴۰ تا ۹۰۰، پیش‌فرض ۵۰۰). */
+	/** عدد صحیح داخل بازه اسلایدر (۲۴۰ تا ۹۰۰، پیش‌فرض ۵۰۰). */
 	function tara_ui_post_img_size() {
 		return tara_ui_num( 'ab_post_img_size', 500, 240, 900 );
 	}
@@ -221,7 +221,7 @@ if ( ! function_exists( 'tara_post_cover_args' ) ) {
 }
 
 if ( ! function_exists( 'tara_ui_body_class' ) ) {
-	/** کلاس‌هایی که بلوک ۳۳ِ style.css روی اساسشان کار می‌کند. */
+	/** کلاس‌هایی که بلوک ۳۳ style.css روی اساسشان کار می‌کند. */
 	function tara_ui_body_class( $classes ) {
 		$mode = tara_ui_player_mode();
 		if ( 'card' !== $mode ) {
@@ -243,8 +243,8 @@ if ( ! function_exists( 'tara_ui_body_class' ) ) {
 }
 
 /**
- * فقط «مقدار»ها را در :root می‌نویسد (توکن‌های --ab-player-*). قواعدِ رفتاریِ این
- * حالت‌ها در بلوک ۳۴ِ style.css است؛ این تکه در انتهای wp_head چاپ می‌شود، یعنی
+ * فقط «مقدار»ها را در :root می‌نویسد (توکن‌های --ab-player-*). قواعد رفتاری این
+ * حالت‌ها در بلوک ۳۴ style.css است؛ این تکه در انتهای wp_head چاپ می‌شود، یعنی
  * بعد از همه استایل‌های enqueue‌شده ⇒ با همان ویژگی برنده می‌شود و !important لازم نیست.
  */
 if ( ! function_exists( 'tara_ui_head_css' ) ) {
@@ -293,7 +293,7 @@ if ( ! function_exists( 'tara_ui_footer_col' ) ) {
 			$v = array_filter( array_map( 'trim', explode( ',', (string) $v ) ) );
 		}
 		if ( empty( $v ) ) {
-			return true; /* اگر افزونۀ Option Tree نصب نبود/چیزی ست نشده بود: مثل قبل */
+			return true; /* اگر افزونه Option Tree نصب نبود/چیزی ست نشده بود: مثل قبل */
 		}
 		return in_array( $col, $v, true );
 	}
@@ -316,7 +316,7 @@ if ( ! function_exists( 'tara_ui_footer_cols_count' ) ) {
 if ( ! function_exists( 'tara_ui_footer_links' ) ) {
 	/**
 	 * لینک‌های ستون «لینک‌های مفید»: دو لینک پیش‌فرض (اگر روشن باشد) + لینک‌های
-	 * دستیِ مالک، هر خط به شکل  عنوان|آدرس  (یا عنوان = آدرس).
+	 * دستی مالک، هر خط به شکل  عنوان|آدرس  (یا عنوان = آدرس).
 	 *
 	 * @return array — هر آیتم = array( 'label' => …, 'url' => …, 'icon' => … )
 	 */
@@ -324,7 +324,7 @@ if ( ! function_exists( 'tara_ui_footer_links' ) ) {
 		$out = array();
 		if ( tara_ui_on( 'ab_footer_pinned', true ) ) {
 			$out[] = array(
-				'label' => 'همهٔ هنرمندان',
+				'label' => 'همه هنرمندان',
 				'url'   => tara_artists_index_url(),
 				'icon'  => 'icofont-microphone-alt',
 			);

@@ -1,11 +1,11 @@
 <?php
 /**
- * ترانه یار ۳.۵.۲ — فرم‌های پیشخوانِ هنرمند و دسته‌بندی
+ * ترانه یار ۳.۵.۲ — فرم‌های پیشخوان هنرمند و دسته‌بندی
  * ==========================================================================
  * چه چیزی را برمی‌گرداند؟
- *   نسخهٔ مبنا (۳.۴.۸) در صفحهٔ «افزودن/ویرایش هنرمند» هیچ فیلدی نداشت؛ مقدارها
- *   فقط از طریق گروه فیلدِ ACF (که روی این سرور نیست/حذف شده) قابل ثبت بودند.
- *   نتیجه: تصویر پروفایل، شبکه‌های اجتماعی، نام لاتین و بیوگرافی هیچ راهی برای
+ *   نسخه مبنا (۳.۴.۸) در صفحه «افزودن/ویرایش هنرمند» هیچ فیلدی نداشت؛ مقدارها
+ *   فقط از طریق گروه فیلد ACF (که روی این سرور نیست/حذف شده) قابل ثبت بودند.
+ *   نتیجه: تصویر پروفایل، شبکه‌های اجتماعی، نام لاتین و بیوگرافی هیچ راه برای
  *   ثبت از پیشخوان نداشتند. این فایل همان فیلدها را با **همان کلیدهای متا**
  *   برمی‌گرداند تا داده‌های قدیمی بدون مهاجرت خوانده و ویرایش شوند.
  *
@@ -14,16 +14,16 @@
  *
  * قواعد امنیت:
  *   • هر فرم یک nonce دارد (tara_term_fields).
- *   • ذخیره فقط با تواناییِ ویرایشِ همان تاکسونومی (cap->edit_terms) و
- *     در نبودِ آن manage_categories.
+ *   • ذخیره فقط با توانایی ویرایش همان تاکسونومی (cap->edit_terms) و
+ *     در نبود آن manage_categories.
  *   • هر مقدار بر اساس نوعش پاک‌سازی می‌شود (esc_url_raw / absint /
  *     sanitize_text_field / wp_kses_post).
  *   • AJAX جست‌وجو: nonce + edit_posts + سقف ۲۰ نتیجه + حداقل ۲ نویسه.
  *
  * تداخل با ACF:
- *   اگر روی همین سرور گروه فیلدِ ACF برای این تاکسونومی وجود داشته باشد
- *   (یعنی فیلدها در پیشخوان دیده می‌شوند)، فرمِ ما چاپ نمی‌شود تا فیلد تکراری
- *   ساخته نشود؛ ولی خواندن/ذخیرهٔ مقدارها همچنان از همان کلیدها انجام می‌شود.
+ *   اگر روی همین سرور گروه فیلد ACF برای این تاکسونومی وجود داشته باشد
+ *   (یعنی فیلدها در پیشخوان دیده می‌شوند)، فرم ما چاپ نمی‌شود تا فیلد تکراری
+ *   ساخته نشود؛ ولی خواندن/ذخیره مقدارها همچنان از همان کلیدها انجام می‌شود.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,13 +31,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* ==================================================================================
-   ۱) تشخیص مدیریتِ ACF (برای جلوگیری از فیلد تکراری)
+   ۱) تشخیص مدیریت ACF (برای جلوگیری از فیلد تکراری)
    ================================================================================== */
 
 if ( ! function_exists( 'tara_acf_manages_fields' ) ) {
 	/**
 	 * آیا ACF برای این تاکسونومی/کلیدها گروه فیلد دارد؟
-	 * فقط خواندن است؛ اگر API نبود false ⇒ فرمِ خودمان چاپ می‌شود.
+	 * فقط خواندن است؛ اگر API نبود false ⇒ فرم خودمان چاپ می‌شود.
 	 */
 	function tara_acf_manages_fields( $taxonomy, $keys = array( 'aimg2' ) ) {
 		static $cache = array();
@@ -72,7 +72,7 @@ if ( ! function_exists( 'tara_acf_manages_fields' ) ) {
 }
 
 /* ==================================================================================
-   ۲) ثبت term meta (برای REST و پاک‌سازیِ استاندارد)
+   ۲) ثبت term meta (برای REST و پاک‌سازی استاندارد)
    ================================================================================== */
 
 if ( ! function_exists( 'tara_register_term_meta' ) ) {
@@ -142,7 +142,7 @@ if ( ! function_exists( 'tara_register_term_meta' ) ) {
    ================================================================================== */
 
 if ( ! function_exists( 'tara_field_image_control' ) ) {
-	/** کنترل تصویر با پیش‌نمایش + کتابخانهٔ رسانه (بدون ساخت سیستم آپلود موازی). */
+	/** کنترل تصویر با پیش‌نمایش + کتابخانه رسانه (بدون ساخت سیستم آپلود موازی). */
 	function tara_field_image_control( $url, $id, $name_url, $name_id, $label = 'تصویر پروفایل', $description = '' ) {
 		$has = ( '' !== $url );
 		?>
@@ -165,8 +165,8 @@ if ( ! function_exists( 'tara_field_image_control' ) ) {
 					echo wp_kses_post( $description );
 				} else {
 					?>
-				همان تصویری که در صفحهٔ اصلی، آرشیو هنرمندان و صفحهٔ هنرمند دیده می‌شود.
-				اگر برای همین هنرمند قبلاً تصویر ثبت شده باشد، همین‌جا نمایش داده می‌شود و
+				همان تصویری که در صفحه اصلی، آرشیو هنرمندان و صفحه هنرمند دیده می‌شود.
+				اگر برای همین هنرمند قبلا تصویر ثبت شده باشد، همین‌جا نمایش داده می‌شود و
 				نیازی به بارگذاری دوباره نیست.
 				<?php } ?>
 			</p>
@@ -194,9 +194,9 @@ if ( ! function_exists( 'tara_field_social_controls' ) ) {
 if ( ! function_exists( 'tara_field_post_picker' ) ) {
 	/**
 	 * جست‌وجو و انتخاب یک نوشته (برای «بیوگرافی کامل»).
-	 * ورودیِ مخفی، شناسه را نگه می‌دارد؛ نتایج با AJAX می‌آید (بدون لیستِ کاملِ نوشته‌ها).
+	 * ورودی مخفی، شناسه را نگه می‌دارد؛ نتایج با AJAX می‌آید (بدون لیست کامل نوشته‌ها).
 	 */
-	function tara_field_post_picker( $value_id, $name = 'ab_bio_post', $label = 'نوشتهٔ بیوگرافی کامل' ) {
+	function tara_field_post_picker( $value_id, $name = 'ab_bio_post', $label = 'نوشته بیوگرافی کامل' ) {
 		$value_id = absint( $value_id );
 		$title    = '';
 		if ( $value_id ) {
@@ -217,8 +217,8 @@ if ( ! function_exists( 'tara_field_post_picker' ) ) {
 				aria-label="<?php echo esc_attr( $label ); ?>">
 			<div class="ab-picker__results" data-ab-picker-results hidden></div>
 			<p class="description">
-				اگر نوشته‌ای انتخاب شود، در صفحهٔ هنرمند دکمهٔ «بیوگرافی کامل» فقط وقتی نمایش داده می‌شود
-				که آن نوشته منتشر شده باشد (یا کاربرِ فعلی اجازهٔ خواندنش را داشته باشد).
+				اگر نوشته‌ای انتخاب شود، در صفحه هنرمند دکمه «بیوگرافی کامل» فقط وقتی نمایش داده می‌شود
+				که آن نوشته منتشر شده باشد (یا کاربر فعلی اجازه خواندنش را داشته باشد).
 			</p>
 		</div>
 		<?php
@@ -229,14 +229,14 @@ if ( ! function_exists( 'tara_artist_banner_group' ) ) {
 	/**
 	 * گروه فیلد «بنر سربرگ» — v3.7.8
 	 * ------------------------------------------------------------------
-	 * جدا شده تا حتی وقتی ACF فیلدهای هنرمند را مدیریت می‌کند (و فرمِ ما
-	 * پنهان است) هم مدیر بتواند بنر را از همین صفحهٔ ترم ثبت کند.
+	 * جدا شده تا حتی وقتی ACF فیلدهای هنرمند را مدیریت می‌کند (و فرم ما
+	 * پنهان است) هم مدیر بتواند بنر را از همین صفحه ترم ثبت کند.
 	 * سایز استاندارد ۱۲۰۰×۴۰۰ (۱۶:۵) و سقف ۳۰۰KB همین‌جا نوشته شده است.
 	 */
 	function tara_artist_banner_group( $term = null ) {
 		?>
 		<div class="ab-termgroup">
-			<h3 class="ab-termgroup__title">بنر سربرگ صفحهٔ هنرمند <span class="ab-termgroup__badge">اختیاری</span></h3>
+			<h3 class="ab-termgroup__title">بنر سربرگ صفحه هنرمند <span class="ab-termgroup__badge">اختیاری</span></h3>
 			<?php
 			$banner_url = ( $term && function_exists( 'tara_artist_banner_url' ) ) ? tara_artist_banner_url( $term, 'full' ) : '';
 			$banner_id  = $term ? absint( tara_artist_field( $term, 'ab_artist_banner_id' ) ) : 0;
@@ -245,9 +245,9 @@ if ( ! function_exists( 'tara_artist_banner_group' ) ) {
 				$banner_id,
 				'ab_artist_banner',
 				'ab_artist_banner_id',
-				'بنر صفحهٔ هنرمند',
+				'بنر صفحه هنرمند',
 				'<strong>سایز استاندارد: ۱۲۰۰×۴۰۰ پیکسل (نسبت ۱۶:۵)، حداکثر ۳۰۰ کیلوبایت</strong> — فرمت JPG یا WebP.'
-				. ' این تصویر در «ستون سوم» سربرگ صفحهٔ هنرمند نمایش داده می‌شود و کل عرض همان ستون را می‌پوشاند؛'
+				. ' این تصویر در «ستون سوم» سربرگ صفحه هنرمند نمایش داده می‌شود و کل عرض همان ستون را می‌پوشاند؛'
 				. ' نام خواننده و متن روی آن نگذارید (قالب خودش نام را می‌نویسد).'
 				. ' اگر خالی بماند، همان تصویر پروفایل (مربعی) مثل قبل نشان داده می‌شود — یعنی صفحه خراب نمی‌شود.'
 			);
@@ -259,7 +259,7 @@ if ( ! function_exists( 'tara_artist_banner_group' ) ) {
 }
 
 if ( ! function_exists( 'tara_artist_form_body' ) ) {
-	/** بدنهٔ مشترکِ فرم هنرمند (در «افزودن» و «ویرایش» عیناً یکی است). */
+	/** بدنه مشترک فرم هنرمند (در «افزودن» و «ویرایش» عینا یکی است). */
 	function tara_artist_form_body( $term = null ) {
 		$img_url = $term ? tara_image_url_from_value( tara_artist_field( $term, 'aimg2' ) ) : '';
 		$img_id  = $term ? absint( tara_artist_field( $term, 'aimg2_id' ) ) : 0;
@@ -276,7 +276,7 @@ if ( ! function_exists( 'tara_artist_form_body' ) ) {
 			<p class="ab-field">
 				<label for="ab-artist-en">نام لاتین</label>
 				<input type="text" id="ab-artist-en" name="artist_en" value="<?php echo esc_attr( $latin ); ?>" class="regular-text" dir="ltr">
-				<span class="description">مثل <code>Mohsen Yeganeh</code> — در سرتیتر صفحهٔ هنرمند استفاده می‌شود.</span>
+				<span class="description">مثل <code>Mohsen Yeganeh</code> — در سرتیتر صفحه هنرمند استفاده می‌شود.</span>
 			</p>
 		</div>
 
@@ -293,14 +293,14 @@ if ( ! function_exists( 'tara_artist_form_body' ) ) {
 			<p class="ab-field">
 				<label for="ab-bio-short">بیوگرافی کوتاه</label>
 				<textarea id="ab-bio-short" name="ab_bio_short" rows="4" class="large-text" maxlength="600"
-					placeholder="معرفی کوتاه، مثلاً ۱ تا ۳ جمله…"><?php echo esc_textarea( $bio ); ?></textarea>
+					placeholder="معرفی کوتاه، مثلا ۱ تا ۳ جمله…"><?php echo esc_textarea( $bio ); ?></textarea>
 				<span class="description">
-					حدود ۲۵۰ تا ۳۵۰ نویسه معمولاً در کارت و سرتیتر خوب جا می‌شود (سقف ۶۰۰). متن ساده است،
+					حدود ۲۵۰ تا ۳۵۰ نویسه معمولا در کارت و سرتیتر خوب جا می‌شود (سقف ۶۰۰). متن ساده است،
 					نه جای بیوگرافی کامل.
 				</span>
 			</p>
 			<p class="ab-field">
-				<label><strong>بیوگرافی کامل</strong> (نوشتهٔ مستقل)</label>
+				<label><strong>بیوگرافی کامل</strong> (نوشته مستقل)</label>
 				<?php tara_field_post_picker( $bio_id ); ?>
 			</p>
 		</div>
@@ -315,7 +315,7 @@ if ( ! function_exists( 'tara_artist_form_body' ) ) {
 if ( ! function_exists( 'tara_artist_add_fields' ) ) {
 	function tara_artist_add_fields( $taxonomy ) {
 		if ( tara_acf_manages_fields( $taxonomy ) ) {
-			/* v3.7.8 — فرمِ کامل پنهان است، ولی بنر باید از همین‌جا قابل ثبت باشد. */
+			/* v3.7.8 — فرم کامل پنهان است، ولی بنر باید از همین‌جا قابل ثبت باشد. */
 			?>
 			<div class="form-field ab-termform">
 				<?php wp_nonce_field( 'tara_save_term', 'tara_term_nonce' ); ?>
@@ -338,7 +338,7 @@ if ( ! function_exists( 'tara_artist_edit_fields' ) ) {
 		if ( tara_acf_manages_fields( $taxonomy ) ) {
 			?>
 			<tr class="form-field ab-termform">
-				<th scope="row"><label>بنر صفحهٔ هنرمند</label></th>
+				<th scope="row"><label>بنر صفحه هنرمند</label></th>
 				<td>
 					<?php wp_nonce_field( 'tara_save_term', 'tara_term_nonce' ); ?>
 					<input type="hidden" name="tara_artist_form" value="1">
@@ -391,8 +391,8 @@ if ( ! function_exists( 'tara_category_desc_fields' ) ) {
 			<textarea id="ab-desc-short" name="ab_desc_short" rows="3" class="large-text" maxlength="400"
 				placeholder="یک یا دو جمله برای معرفی دسته…"><?php echo esc_textarea( $short ); ?></textarea>
 			<span class="description">
-				همین متن، بالای فهرست آثارِ این دسته نمایش داده می‌شود. اگر خالی بماند،
-				توضیحِ خودِ دسته (همان فیلد قدیمی وردپرس) نشان داده می‌شود تا محتوای قبلی از دست نرود.
+				همین متن، بالای فهرست آثار این دسته نمایش داده می‌شود. اگر خالی بماند،
+				توضیح خود دسته (همان فیلد قدیمی وردپرس) نشان داده می‌شود تا محتوای قبلی از دست نرود.
 			</span>
 		</p>
 		<div class="ab-field">
@@ -418,7 +418,7 @@ if ( ! function_exists( 'tara_category_desc_fields' ) ) {
 			}
 			?>
 			<span class="description">
-				متن بلندتر دربارهٔ دسته (تاریخچه، سبک، نکته‌ها). در پایین آرشیو با دکمهٔ «نمایش بیشتر»
+				متن بلندتر درباره دسته (تاریخچه، سبک، نکته‌ها). در پایین آرشیو با دکمه «نمایش بیشتر»
 				نمایش داده می‌شود؛ اگر JavaScript نباشد، کامل و قابل خواندن باقی می‌ماند.
 			</span>
 		</div>
@@ -471,8 +471,8 @@ if ( ! function_exists( 'tara_can_edit_terms' ) ) {
 
 if ( ! function_exists( 'tara_save_term_fields' ) ) {
 	/**
-	 * ذخیرهٔ فیلدهای هنرمند و دسته‌بندی.
-	 * روی edited_terms و created_term نصب می‌شود (هر دو، بعد از ذخیرهٔ خودِ ترم).
+	 * ذخیره فیلدهای هنرمند و دسته‌بندی.
+	 * روی edited_terms و created_term نصب می‌شود (هر دو، بعد از ذخیره خود ترم).
 	 */
 	function tara_save_term_fields( $term_id, $tt_id = 0, $taxonomy = '' ) {
 		$term_id = absint( $term_id );
@@ -550,7 +550,7 @@ if ( ! function_exists( 'tara_save_term_fields' ) ) {
 }
 
 /* ==================================================================================
-   ۷) دارایی‌های پیشخوان (کتابخانهٔ رسانه + انتخاب‌گر)
+   ۷) دارایی‌های پیشخوان (کتابخانه رسانه + انتخاب‌گر)
    ================================================================================== */
 
 if ( ! function_exists( 'tara_admin_assets' ) ) {

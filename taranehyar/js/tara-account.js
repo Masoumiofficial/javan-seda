@@ -1,14 +1,14 @@
 /**
- * ترانه یار — اسکریپتِ حسابِ کاربری (نسخهٔ ۳.۱۰.۰)
+ * ترانه یار — اسکریپت حساب کاربری (نسخه ۳.۱۰.۰)
  * =========================================================================
- * بدونِ هیچ کتابخانهٔ بیرونی. کارها:
- *   ۱) مودالِ ورود: شماره ← کدِ ۶رقمی ← ورود (با تایمرِ ارسالِ دوباره)
- *   ۲) قلبِ «ذخیره» و دکمهٔ «دنبال‌کردن» — خوش‌بینانه، با برگشتِ خودکار
- *   ۳) برگهٔ «افزودن به پلی‌لیست» (ساخت، افزودن، تغییرِ نام، حذف، عمومی)
- *   ۴) ویرایشِ مشخصات، اتصال به ربات، خروج، پاک‌کردنِ تاریخچه
- *   ۵) ثبتِ تاریخچهٔ شنیدن از روی همان دکمه‌های پلیرِ قالب
+ * بدون هیچ کتابخانه بیرونی. کارها:
+ *   ۱) مودال ورود: شماره ← کد ۶رقمی ← ورود (با تایمر ارسال دوباره)
+ *   ۲) قلب «ذخیره» و دکمه «دنبال‌کردن» — خوش‌بینانه، با برگشت خودکار
+ *   ۳) برگه «افزودن به پلی‌لیست» (ساخت، افزودن، تغییر نام، حذف، عمومی)
+ *   ۴) ویرایش مشخصات، اتصال به ربات، خروج، پاک‌کردن تاریخچه
+ *   ۵) ثبت تاریخچه شنیدن از روی همان دکمه‌های پلیر قالب
  *
- * قاعده: هر خطایی به کاربر پیامِ فارسی می‌دهد؛ هیچ‌وقت دکمه در حالتِ
+ * قاعده: هر خطایی به کاربر پیام فارسی می‌دهد؛ هیچ‌وقت دکمه در حالت
  * «در حال انجام» گیر نمی‌کند.
  */
 (function () {
@@ -67,7 +67,7 @@
 			});
 	}
 
-	/* پیامِ شناور */
+	/* پیام شناور */
 	var toastBox = null;
 	function toast(text, kind) {
 		if (!text) {
@@ -191,10 +191,10 @@
 		if (title) {
 			title.textContent =
 				name === 'code'
-					? 'کدِ ۶رقمی را وارد کنید'
+					? 'کد ۶رقمی را وارد کنید'
 					: name === 'password'
-						? 'ورود با رمزِ عبور'
-						: 'با شمارهٔ موبایل وارد شوید';
+						? 'ورود با رمز عبور'
+						: 'با شماره موبایل وارد شوید';
 		}
 		if (sub) {
 			sub.hidden = name !== 'phone';
@@ -252,7 +252,7 @@
 			}
 			if (txt) {
 				txt.textContent =
-					((CFG.labels && CFG.labels.resendIn) || 'ارسالِ دوباره تا %s ثانیه').replace('%s', fa(state.wait));
+					((CFG.labels && CFG.labels.resendIn) || 'ارسال دوباره تا %s ثانیه').replace('%s', fa(state.wait));
 			}
 			state.wait -= 1;
 		};
@@ -303,7 +303,7 @@
 				if (dev) {
 					if (d.dev && d.dev_code) {
 						dev.hidden = false;
-						dev.textContent = 'حالتِ آزمایشی: کدِ شما ' + d.dev_code + ' است (پیامکی ارسال نشد).';
+						dev.textContent = 'حالت آزمایشی: کد شما ' + d.dev_code + ' است (پیامکی ارسال نشد).';
 					} else {
 						dev.hidden = true;
 						dev.textContent = '';
@@ -328,7 +328,7 @@
 		var btn = form ? q('.ty-acct-submit', form) : null;
 		var code = codeValue();
 		if (code.length !== 6) {
-			msg(form, 'کدِ ۶رقمی را کامل وارد کنید.');
+			msg(form, 'کد ۶رقمی را کامل وارد کنید.');
 			return;
 		}
 		setBusy(btn, true);
@@ -372,10 +372,7 @@
 		if (closest(t, '[data-tara-close]')) {
 			event.preventDefault();
 			closeModal();
-			var sheet = q('#ty-acct-sheet');
-			if (sheet && !sheet.hidden) {
-				sheet.hidden = true;
-			}
+			closeSheet();
 			return;
 		}
 
@@ -403,7 +400,7 @@
 			return;
 		}
 
-		/* ---- قلبِ ذخیره ---- */
+		/* ---- قلب ذخیره ---- */
 		var likeBtn = closest(t, '[data-tara-like]');
 		if (likeBtn) {
 			event.preventDefault();
@@ -419,10 +416,17 @@
 			return;
 		}
 
-		/* ---- برگهٔ پلی‌لیست ---- */
+		/* ---- برگه پلی‌لیست ---- */
 		var plOpen = closest(t, '[data-tara-pl-open]');
 		if (plOpen) {
 			event.preventDefault();
+			/* v4.1.0 (فاز ۳) — دکمهٔ افزودن به پلی‌لیست در کارتِ آهنگ.
+			   برای مهمان، مودالِ ورود باز می‌شود نه شیتِ پلی‌لیست:
+			   شیت خالی است و کاربر نمی‌فهمد چرا هیچ پلی‌لیستی نیست. */
+			if (plOpen.getAttribute('data-tara-guest') === '1' || !CFG.logged) {
+				openModal();
+				return;
+			}
 			openSheet(plOpen.getAttribute('data-tara-pl-open'));
 			return;
 		}
@@ -454,7 +458,7 @@
 		var plRename = closest(t, '[data-tara-pl-rename]');
 		if (plRename) {
 			event.preventDefault();
-			var name = window.prompt((CFG.labels && CFG.labels.newList) || 'نامِ تازه', '');
+			var name = window.prompt((CFG.labels && CFG.labels.newList) || 'نام تازه', '');
 			if (name) {
 				playlistOp('rename', { key: plRename.getAttribute('data-tara-pl-rename'), name: name });
 			}
@@ -558,7 +562,7 @@
 			var phone = (form.querySelector('input[name="phone"]') || {}).value || '';
 			phone = phone.replace(/[^\d]/g, '');
 			if (phone.length < 10) {
-				msg(form, 'شمارهٔ موبایل را کامل وارد کنید.');
+				msg(form, 'شماره موبایل را کامل وارد کنید.');
 				return;
 			}
 			sendCode(phone);
@@ -648,7 +652,7 @@
 				function (res) {
 					var created = res && res.playlists && res.playlists[0];
 					if (sheetOpen && created && created.k) {
-						/* در برگه: بلافاصله همان آهنگ به پلی‌لیستِ تازه اضافه شود */
+						/* در برگه: بلافاصله همان آهنگ به پلی‌لیست تازه اضافه شود */
 						addToPlaylist(created.k, null, sheetOpen.getAttribute('data-tara-post'));
 					} else {
 						window.location.reload();
@@ -679,9 +683,10 @@
 
 	doc.addEventListener('keydown', function (event) {
 		if (event.key === 'Escape') {
-			var sheet = q('#ty-acct-sheet');
+			/* sheet ممکن است هنوز مقدارِ اولیه نگرفته باشد. */
+			if (!sheet) { sheet = q('#ty-acct-sheet'); }
 			if (sheet && !sheet.hidden) {
-				sheet.hidden = true;
+				closeSheet();
 				return;
 			}
 			if (modal && !modal.hidden) {
@@ -708,7 +713,7 @@
 		}
 	});
 
-	/* پیستِ کدِ کامل */
+	/* پیست کد کامل */
 	doc.addEventListener('paste', function (event) {
 		var input = event.target;
 		if (!input || !input.closest || !input.closest('[data-tara-code-inputs]')) {
@@ -771,7 +776,7 @@
 		if (txt) {
 			txt.textContent = liked ? 'ذخیره شد' : 'ذخیره';
 		}
-		/* همهٔ قلب‌های همین آهنگ هم‌گام شوند */
+		/* همه قلب‌های همین آهنگ هم‌گام شوند */
 		var id = btn.getAttribute('data-tara-like');
 		qa('[data-tara-like="' + id + '"]').forEach(function (other) {
 			other.classList.toggle('is-on', liked);
@@ -820,10 +825,26 @@
 			});
 	}
 
-	/* ---------------------------------------------------- برگهٔ پلی‌لیست */
+	/* ---------------------------------------------------- برگه پلی‌لیست */
 
 	var sheet = null;
 	var sheetPost = '';
+
+	/* v4.1.0 — بستنِ شیت در یک جا.
+	   سه مسیرِ بسته‌شدن داشتیم (دکمهٔ بستن، Escape، بعد از انتخاب
+	   پلی‌لیست) و هر سه sheet.hidden = true را تکرار می‌کردند. با
+	   اضافه‌شدنِ قفلِ اسکرول، تکرار یعنی خطرِ «قفل ماند». */
+	function closeSheet() {
+		if (sheet && !sheet.hidden) {
+			sheet.classList.remove('is-open');
+			sheet.hidden = true;
+		}
+		/* قفل فقط اگر مودالِ ورود هم باز نباشد آزاد شود. */
+		var m = q('#ty-acct-modal');
+		if (!m || m.hidden) {
+			doc.documentElement.classList.remove('ty-acct-lock');
+		}
+	}
 
 	function openSheet(postId) {
 		sheet = q('#ty-acct-sheet');
@@ -837,6 +858,11 @@
 		sheetPost = String(postId || '');
 		sheet.setAttribute('data-tara-post', sheetPost);
 		sheet.hidden = false;
+		/* v4.1.0 — قفلِ اسکرولِ پس‌زمینه.
+		   openModal() این کار را می‌کرد، openSheet() نه. روی موبایل
+		   یعنی شیت باز است و صفحهٔ پشتش با انگشت اسکرول می‌شود.
+		   از همان کلاسِ موجودِ قالب استفاده می‌کنیم. */
+		doc.documentElement.classList.add('ty-acct-lock');
 		later(function () {
 			sheet.classList.add('is-open');
 			var first = sheet.querySelector('[data-tara-pl-add]');
@@ -855,8 +881,11 @@
 			var s = q('#ty-acct-sheet');
 			if (s) {
 				s.classList.remove('is-open');
+				/* v4.1.0 — از closeSheet استفاده کن، نه sheet.hidden.
+				   مستقیم گذاشتنِ hidden، قفلِ اسکرول را روی <html>
+				   باقی می‌گذارد و صفحه تا رفرش بعدی اسکرول نمی‌خورد. */
 				later(function () {
-					s.hidden = true;
+					closeSheet();
 				}, 160);
 			}
 		});
@@ -933,10 +962,10 @@
 				if (box) {
 					box.hidden = false;
 				}
-				/* v3.11.0 — «رفتن به ربات» فقط بعد از ساختِ کد و به‌عنوانِ گامِ بعد
-				   ظاهر می‌شود (پیش از این دو دکمهٔ هم‌وزن بود و کاربر سردرگم می‌شد).
-				   لینک آگاهانه ساده است (`t.me/<bot>`) چون ربات کد را از متنِ چت
-				   می‌خواند، نه از پارامترِ start. */
+				/* v3.11.0 — «رفتن به ربات» فقط بعد از ساخت کد و به‌عنوان گام بعد
+				   ظاهر می‌شود (پیش از این دو دکمه هم‌وزن بود و کاربر سردرگم می‌شد).
+				   لینک آگاهانه ساده است (`t.me/<bot>`) چون ربات کد را از متن چت
+				   می‌خواند، نه از پارامتر start. */
 				if (link) {
 					link.hidden = false;
 				}
@@ -948,7 +977,7 @@
 			});
 	}
 
-	/* -------------------------------------------------- تاریخچهٔ شنیدن */
+	/* -------------------------------------------------- تاریخچه شنیدن */
 
 	var lastHistory = 0;
 	doc.addEventListener('click', function (event) {
@@ -971,9 +1000,9 @@
 	/* ------------------------------------------------------- شروع */
 
 	/* ------------------------------------------------------------------
-	 * v3.11.0 — آپلودِ تصویرِ پروفایل
-	 * فایل به همان نقطهٔ پایانیِ AJAX با FormData می‌رود و بعد از موفقیت،
-	 * پیش‌نمایشِ پنل و تصویرِ کوچکِ هدر با هم عوض می‌شوند.
+	 * v3.11.0 — آپلود تصویر پروفایل
+	 * فایل به همان نقطه پایانی AJAX با FormData می‌رود و بعد از موفقیت،
+	 * پیش‌نمایش پنل و تصویر کوچک هدر با هم عوض می‌شوند.
 	 * ---------------------------------------------------------------- */
 	function avatarMessage(text, kind) {
 		var box = q('[data-tara-avatar-msg]');
@@ -1011,11 +1040,11 @@
 			return;
 		}
 		if (!/^image\//.test(file.type || '')) {
-			avatarMessage('فقط فایلِ تصویری پذیرفته می‌شود.', 'err');
+			avatarMessage('فقط فایل تصویری پذیرفته می‌شود.', 'err');
 			return;
 		}
 		if (file.size > 2 * 1024 * 1024) {
-			avatarMessage('حجمِ تصویر باید کمتر از ۲ مگابایت باشد.', 'err');
+			avatarMessage('حجم تصویر باید کمتر از ۲ مگابایت باشد.', 'err');
 			return;
 		}
 
@@ -1038,8 +1067,8 @@
 					return;
 				}
 				paintAvatar(json.data && json.data.url);
-				avatarMessage('تصویرِ پروفایل عوض شد.', 'ok');
-				toast('تصویرِ پروفایل عوض شد.', 'ok');
+				avatarMessage('تصویر پروفایل عوض شد.', 'ok');
+				toast('تصویر پروفایل عوض شد.', 'ok');
 			})
 			.catch(function () {
 				avatarMessage((CFG.labels && CFG.labels.error) || 'خطا', 'err');
@@ -1049,7 +1078,7 @@
 	function boot() {
 		modal = q('#ty-acct-modal');
 
-		/* انتخابِ فایل ⇒ آپلودِ فوری */
+		/* انتخاب فایل ⇒ آپلود فوری */
 		doc.addEventListener('change', function (event) {
 			var input = event.target;
 			if (input && input.matches && input.matches('[data-tara-avatar-file]')) {
@@ -1057,7 +1086,7 @@
 			}
 		});
 
-		/* حذفِ تصویر */
+		/* حذف تصویر */
 		doc.addEventListener('click', function (event) {
 			var btn = closest(event.target, '[data-tara-avatar-remove]');
 			if (!btn) {
@@ -1087,7 +1116,7 @@
 				window.localStorage.removeItem('tara_pending_like');
 				post({ do: 'like', post: pending, on: '1' }).then(function (json) {
 					if (json.success) {
-						toast('آهنگِ قبلی ذخیره شد.', 'ok');
+						toast('آهنگ قبلی ذخیره شد.', 'ok');
 					}
 				});
 			}

@@ -20,6 +20,11 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const FAST = process.argv.includes('--fast');
+/* ⚠ mutation-testing بخشی از اجرای عادی نیست: ۴۰ ثانیه اضافه
+ * می‌کند و کدِ production را موقتاً تغییر می‌دهد. برای اجرا:
+ *   node tools/run-all-tests.mjs --mutation
+ * یا مستقیماً: node tools/mutation-check.mjs */
+const MUTATION = process.argv.includes('--mutation');
 
 /* ترتیب مهم است: minify پیش از زیپ، lint پیش از بقیه */
 const SUITES = [
@@ -34,7 +39,27 @@ const SUITES = [
   { name: 'album-js',             kind: 'node', file: 'tools/check-album-js.mjs' },
   { name: 'album-responsive',     kind: 'node', file: 'tools/check-album-responsive.mjs' },
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
+  { name: 'player-modes',         kind: 'node', file: 'tools/check-player-modes.mjs' },
+  { name: 'fullscreen',           kind: 'node', file: 'tools/check-fullscreen.mjs' },
+  { name: 'mini-player',          kind: 'node', file: 'tools/check-mini.mjs' },
+  { name: 'media-session',        kind: 'node', file: 'tools/check-media-session.mjs' },
+  { name: 'waveform',             kind: 'node', file: 'tools/check-waveform.mjs' },
+  { name: 'lrc',                  kind: 'node', file: 'tools/check-lrc.mjs' },
+  { name: 'integration',          kind: 'node', file: 'tools/check-integration.mjs' },
+  { name: 'php-render',           kind: 'node', file: 'tools/check-php-render.mjs' },
+  { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
+  { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
+  { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },
+  { name: 'playlist-access',      kind: 'node', file: 'tools/check-playlist-access.mjs' },
+  { name: 'follow-notify',        kind: 'node', file: 'tools/check-follow-notify.mjs' },
 ];
+
+/* فقط با `--mutation`. کدِ production را موقتاً می‌شکند تا ببیند
+   آزمون‌ها واقعاً می‌سنجند یا نه — «assertی که نمی‌تواند شکست
+   بخورد، assert نیست». */
+if (MUTATION) {
+  SUITES.push({ name: 'mutation-check', kind: 'node', file: 'tools/mutation-check.mjs' });
+}
 
 const BROWSER = { name: 'browser (مرورگر واقعی)', kind: 'node', file: 'tests/browser/run-browser-tests.mjs' };
 

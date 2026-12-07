@@ -120,7 +120,7 @@
     }
   }
 
-  /* --- فهرستِ آهنگ‌ها: اول ۴ ردیف، بعد «نمایش همه» (کم‌کردنِ طولِ صفحه) --- */
+  /* --- فهرست آهنگ‌ها: اول ۴ ردیف، بعد «نمایش همه» (کم‌کردن طول صفحه) --- */
   document.querySelectorAll('.ty-artist .ty-tracklist, .music_box_player .play-list').forEach(function (list) {
     var items = list.querySelectorAll(':scope > li, :scope > .play-list-row');
     if (items.length <= 4 || list.closest('.ty-acct')) { return; }

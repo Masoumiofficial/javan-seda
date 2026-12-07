@@ -2,12 +2,12 @@
 /**
  * Template Name: رادیو ترانه یار
  * ===========================================================================
- * یک صفحهٔ مستقل برای «رادیو»: کارتِ رادیو در حالتِ کامل (با انتخابِ منبع)،
- * توضیحِ کوتاهِ اینکه میکس چطور ساخته می‌شود و فهرستِ ژانرها/حال‌وهواها برای
- * ادامهٔ شنیدن. برای ساختنش: «برگه‌ها ← افزودن» و در «ویژگی‌های برگه» قالبِ
+ * یک صفحه مستقل برای «رادیو»: کارت رادیو در حالت کامل (با انتخاب منبع)،
+ * توضیح کوتاه اینکه میکس چطور ساخته می‌شود و فهرست ژانرها/حال‌وهواها برای
+ * ادامه شنیدن. برای ساختنش: «برگه‌ها ← افزودن» و در «ویژگی‌های برگه» قالب
  * «رادیو ترانه یار» را انتخاب کنید.
  *
- * اگر می‌خواهید همین کارت داخل یک برگهٔ معمولی بیاید، از شورت‌کد
+ * اگر می‌خواهید همین کارت داخل یک برگه معمولی بیاید، از شورت‌کد
  * `[tara_radio]` استفاده کنید؛ هر دو یک مارکاپ دارند.
  *
  * @package Taranehyar
@@ -36,7 +36,7 @@ $radio_text = static function ( $key, $default ) {
 
 	<?php
 	if ( function_exists( 'tara_radio_box' ) && function_exists( 'tara_radio_on' ) && tara_radio_on() ) {
-		echo tara_radio_box( // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپِ همین قالب
+		echo tara_radio_box( // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب
 			array(
 				'context'  => 'page',
 				'title'    => $radio_text( 'player_title', 'رادیو ' . get_bloginfo( 'name' ) ),
@@ -92,7 +92,7 @@ $radio_text = static function ( $key, $default ) {
 	?>
 
 	<?php if ( ! empty( $tara_radio_taxes ) ) : ?>
-		<nav class="ty-radio-page__taxes" aria-label="ادامهٔ شنیدن بر اساس ژانر و حال‌وهوا">
+		<nav class="ty-radio-page__taxes" aria-label="ادامه شنیدن بر اساس ژانر و حال‌وهوا">
 			<?php foreach ( $tara_radio_taxes as $tara_taxonomy => $tara_terms ) : ?>
 				<div class="ty-radio-page__taxgroup">
 					<h2><?php echo esc_html( function_exists( 'tara_music_taxonomy_label' ) ? tara_music_taxonomy_label( $tara_taxonomy, 'plural' ) : $tara_taxonomy ); ?></h2>
@@ -116,7 +116,7 @@ $radio_text = static function ( $key, $default ) {
 	<?php endif; ?>
 
 	<?php
-	/* متنِ برگه (اگر نوشته شده باشد) هم چاپ می‌شود تا صفحهٔ رادیو خالی نماند. */
+	/* متن برگه (اگر نوشته شده باشد) هم چاپ می‌شود تا صفحه رادیو خالی نماند. */
 	while ( have_posts() ) :
 		the_post();
 		$tara_content = trim( (string) get_the_content() );

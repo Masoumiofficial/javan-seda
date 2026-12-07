@@ -66,7 +66,7 @@ function tara_release_auto_checkout( $user_id, $request_id ) {
 	}
 	$service = isset( $row['service'] ) ? (string) $row['service'] : '';
 	if ( 'international' === $service ) { return new WP_Error( 'release_service', 'برای انتشار بین‌المللی فاکتور آنلاین صادر نمی‌شود.' ); }
-	if ( ! in_array( isset( $row['status'] ) ? $row['status'] : '', array( 'new', 'review' ), true ) ) { return new WP_Error( 'release_state', 'برای این درخواست قبلاً فاکتور ثبت شده است.' ); }
+	if ( ! in_array( isset( $row['status'] ) ? $row['status'] : '', array( 'new', 'review' ), true ) ) { return new WP_Error( 'release_state', 'برای این درخواست قبلا فاکتور ثبت شده است.' ); }
 	$catalog = tara_release_catalog( true );
 	if ( ! isset( $catalog[ $service ] ) || (int) $catalog[ $service ]['amount'] <= 0 ) { return new WP_Error( 'release_service', 'تعرفه این خدمت معتبر نیست.' ); }
 	$toman = (int) $catalog[ $service ]['amount'];
@@ -246,21 +246,22 @@ function tara_release_wc_paid( $order_id ) {
 	$updated = false;
 	$result = tara_release_change_request( $user_id, $id, function ( $row ) use ( $order, $user_id, &$updated ) {
 		if ( 'paid' === $row['status'] ) { return $row; }
-		if ( ! tara_release_order_matches_paid( $row, $order, $user_id ) ) { return new WP_Error( 'release_payment', 'پرداخت قابل تأیید نیست.' ); }
+		if ( ! tara_release_order_matches_paid( $row, $order, $user_id ) ) { return new WP_Error( 'release_payment', 'پرداخت قابل تایید نیست.' ); }
 		$updated = true;
 		$paid = tara_release_transition( $row, 'paid', 'verified_gateway', time() );
 		return ! is_wp_error( $paid ) && function_exists( 'tara_release_sms_queue' ) ? tara_release_sms_queue( $paid, 'paid' ) : $paid;
 	} );
 	if ( is_wp_error( $result ) && 'release_lock' === $result->get_error_code() && function_exists( 'wp_schedule_single_event' ) ) { wp_schedule_single_event( time() + 60, 'tara_release_retry_paid', array( (int) $order_id ) ); }
 	if ( ! is_wp_error( $result ) && isset( $result['sms_events']['paid']['status'] ) && 'pending' === $result['sms_events']['paid']['status'] && function_exists( 'tara_release_sms_schedule' ) ) { tara_release_sms_schedule( $user_id, $id, 'paid' ); }
-	if ( $updated && ! is_wp_error( $result ) && function_exists( 'tara_acc_notify' ) ) { tara_acc_notify( $user_id, array( 'title' => 'پرداخت درخواست انتشار تأیید شد.' ) ); }
+	if ( $updated && ! is_wp_error( $result ) && function_exists( 'tara_acc_notify' ) ) { tara_acc_notify( $user_id, array( 'title' => 'پرداخت درخواست انتشار تایید شد.' ) ); }
 }
 
 /** Authorized forced download; the token is looked up in the owner's request, never accepted as a path. */
 function tara_release_download() {
-	$user_id = isset( $_GET['user_id'] ) ? (int) $_GET['user_id'] : 0;
-	$id = isset( $_GET['request_id'] ) && is_string( $_GET['request_id'] ) ? sanitize_text_field( wp_unslash( $_GET['request_id'] ) ) : '';
-	$key = isset( $_GET['file'] ) && is_string( $_GET['file'] ) ? sanitize_key( wp_unslash( $_GET['file'] ) ) : '';
+	/* v4.0.0 — tara_get هم آرایه را رد می‌کند و هم نوع را اعتبارسنجی می‌کند. */
+	$user_id = tara_get( 'user_id', 'int', 0 );
+	$id      = tara_get( 'request_id', 'text', '' );
+	$key     = tara_get( 'file', 'key', '' );
 	if ( ! is_user_logged_in() || $user_id <= 0 || ( get_current_user_id() !== $user_id && ! current_user_can( 'manage_options' ) ) || ! tara_release_file_key_valid( $key ) ) { wp_die( 'دسترسی مجاز نیست.', '', array( 'response' => 403 ) ); }
 	check_admin_referer( 'tara_release_file_' . $user_id . '_' . $id . '_' . $key );
 	$file = null;
@@ -288,7 +289,7 @@ function tara_release_wc_refunded( $order_id ) {
 		if ( 'refunded' === $row['status'] ) { return $row; }
 		if ( ! in_array( $row['status'], array( 'awaiting_payment', 'paid', 'preparing', 'published' ), true ) || empty( $row['order_id'] ) || (int) $row['order_id'] !== (int) $order->get_id() || empty( $row['accepted_quote_hash'] ) || ! hash_equals( $row['accepted_quote_hash'], (string) $order->get_meta( '_tara_release_quote', true ) ) ) { return new WP_Error( 'release_refund', 'بازپرداخت قابل تطبیق نیست.' ); }
 		$currency = $order->get_currency();
-		if ( ! in_array( $currency, array( 'IRT', 'IRR' ), true ) || empty( $row['final_toman'] ) || abs( (float) $order->get_total() - ( (int) $row['final_toman'] * ( 'IRR' === $currency ? 10 : 1 ) ) ) > 0.001 || ( 'awaiting_payment' === $row['status'] && ! $order->get_date_paid() ) ) { return new WP_Error( 'release_refund', 'مبلغ یا پرداخت سفارش قابل تأیید نیست.' ); }
+		if ( ! in_array( $currency, array( 'IRT', 'IRR' ), true ) || empty( $row['final_toman'] ) || abs( (float) $order->get_total() - ( (int) $row['final_toman'] * ( 'IRR' === $currency ? 10 : 1 ) ) ) > 0.001 || ( 'awaiting_payment' === $row['status'] && ! $order->get_date_paid() ) ) { return new WP_Error( 'release_refund', 'مبلغ یا پرداخت سفارش قابل تایید نیست.' ); }
 		$row['status'] = 'refunded';
 		if ( ! isset( $row['history'] ) || ! is_array( $row['history'] ) ) { $row['history'] = array(); }
 		$row['history'][] = array( 'status' => 'refunded', 'time' => time(), 'actor' => 'verified_gateway' );

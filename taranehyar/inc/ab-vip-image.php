@@ -1,22 +1,22 @@
 <?php
 /**
- * ab-vip-image.php — بنرِ «اسلایدر ویژه» در صفحهٔ ویرایش نوشته (نسخهٔ ۳.۸.۳)
+ * ab-vip-image.php — بنر «اسلایدر ویژه» در صفحه ویرایش نوشته (نسخه ۳.۸.۳)
  * =========================================================================
  * چرا این فایل؟
- *   بنرِ اسلایدهای «ویژه» تا امروز فقط از فیلدِ ACF با نام `vip_img` می‌آمد و
- *   توضیحِ خودِ آن فیلد روی سرور «۶۴۰×۳۶۰» نوشته شده بود؛ یعنی در عمل عکسِ
- *   کوچکی وسطِ کادری ۱۶:۷ کشیده/برش می‌خورد. کادرِ اسلایدر در ۳.۸.۲ نسبتِ
- *   استاندارد ۱۶:۷ گرفت و اندازهٔ درستش **۱۹۲۰×۸۴۰** است.
+ *   بنر اسلایدهای «ویژه» تا امروز فقط از فیلد ACF با نام `vip_img` می‌آمد و
+ *   توضیح خود آن فیلد روی سرور «۶۴۰×۳۶۰» نوشته شده بود؛ یعنی در عمل عکس
+ *   کوچکی وسط کادری ۱۶:۷ کشیده/برش می‌خورد. کادر اسلایدر در ۳.۸.۲ نسبت
+ *   استاندارد ۱۶:۷ گرفت و اندازه درستش **۱۹۲۰×۸۴۰** است.
  *
  * چه می‌کند؟
- *   • یک جعبهٔ تازه در صفحهٔ ویرایش نوشته: «بنر اسلایدر ویژه — ۱۹۲۰×۸۴۰».
- *   • آپلود/انتخاب از کتابخانهٔ رسانه + پیش‌نمایش + حذف.
- *   • مقدار در متای `_tara_vip_banner` (شناسهٔ پیوست) ذخیره می‌شود.
+ *   • یک جعبه تازه در صفحه ویرایش نوشته: «بنر اسلایدر ویژه — ۱۹۲۰×۸۴۰».
+ *   • آپلود/انتخاب از کتابخانه رسانه + پیش‌نمایش + حذف.
+ *   • مقدار در متای `_tara_vip_banner` (شناسه پیوست) ذخیره می‌شود.
  *
- * چرا کلیدِ تازه و نه همان `vip_img`؟
- *   فیلدِ ACF هنگامِ ذخیرهٔ نوشته مقدارِ خودش را روی همان کلید می‌نویسد و
+ * چرا کلید تازه و نه همان `vip_img`؟
+ *   فیلد ACF هنگام ذخیره نوشته مقدار خودش را روی همان کلید می‌نویسد و
  *   اگر ما هم به `vip_img` بنویسیم، یکی از دو مقدار بی‌صدا پاک می‌شود. با
- *   کلیدِ تازه هیچ تداخلی نیست؛ `inc/vip_slider.php` اول این کلید را
+ *   کلید تازه هیچ تداخلی نیست؛ `inc/vip_slider.php` اول این کلید را
  *   می‌خواند و اگر خالی بود همان `vip_img` قدیمی را.
  *
  * @package Taranehyar
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! function_exists( 'tara_vip_meta_key' ) ) {
-	/** کلیدِ متای بنرِ ویژه. */
+	/** کلید متای بنر ویژه. */
 	function tara_vip_meta_key() {
 		return '_tara_vip_banner';
 	}
@@ -35,7 +35,7 @@ if ( ! function_exists( 'tara_vip_meta_key' ) ) {
 
 if ( ! function_exists( 'tara_vip_banner_id' ) ) {
 	/**
-	 * شناسهٔ بنرِ ویژهٔ یک نوشته (یا ۰).
+	 * شناسه بنر ویژه یک نوشته (یا ۰).
 	 *
 	 * @param int $post_id شناسه.
 	 * @return int
@@ -51,7 +51,7 @@ if ( ! function_exists( 'tara_vip_banner_id' ) ) {
 }
 
 if ( ! function_exists( 'tara_vip_metabox' ) ) {
-	/** ثبتِ جعبه در صفحهٔ ویرایش نوشته. */
+	/** ثبت جعبه در صفحه ویرایش نوشته. */
 	function tara_vip_metabox() {
 		add_meta_box(
 			'tara-vip-banner',
@@ -69,9 +69,9 @@ if ( function_exists( 'add_action' ) ) {
 
 if ( ! function_exists( 'tara_vip_metabox_render' ) ) {
 	/**
-	 * بدنهٔ جعبه.
+	 * بدنه جعبه.
 	 *
-	 * @param WP_Post $post نوشتهٔ جاری.
+	 * @param WP_Post $post نوشته جاری.
 	 */
 	function tara_vip_metabox_render( $post ) {
 		wp_nonce_field( 'tara_vip_banner', 'tara_vip_banner_nonce' );
@@ -117,7 +117,7 @@ if ( ! function_exists( 'tara_vip_metabox_render' ) ) {
 				</p>
 
 				<p class="tara-vip-box__hint tara-vip-box__hint--muted">
-					فیلد قدیمی «تصویر ویژه» (اگر افزونهٔ ACF آن را نشان می‌دهد) اندازهٔ ۶۴۰×۳۶۰
+					فیلد قدیمی «تصویر ویژه» (اگر افزونه ACF آن را نشان می‌دهد) اندازه ۶۴۰×۳۶۰
 					می‌خواهد و فقط زمانی به کار می‌آید که این‌جا بنری انتخاب نشده باشد.
 				</p>
 			</div>
@@ -128,9 +128,9 @@ if ( ! function_exists( 'tara_vip_metabox_render' ) ) {
 
 if ( ! function_exists( 'tara_vip_metabox_save' ) ) {
 	/**
-	 * ذخیرهٔ شناسهٔ بنر.
+	 * ذخیره شناسه بنر.
 	 *
-	 * @param int $post_id شناسهٔ نوشته.
+	 * @param int $post_id شناسه نوشته.
 	 */
 	function tara_vip_metabox_save( $post_id ) {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -159,7 +159,7 @@ if ( function_exists( 'add_action' ) ) {
 }
 
 if ( ! function_exists( 'tara_vip_metabox_assets' ) ) {
-	/** اسکریپت/استایلِ جعبه، فقط در صفحهٔ ویرایش نوشته. */
+	/** اسکریپت/استایل جعبه، فقط در صفحه ویرایش نوشته. */
 	function tara_vip_metabox_assets( $hook ) {
 		if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
 			return;

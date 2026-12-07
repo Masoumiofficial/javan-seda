@@ -1,19 +1,19 @@
 <?php
 /**
- * فهرست آهنگ‌های یک ترم — قالب مشترکِ تاکسونومی‌های موسیقی
+ * فهرست آهنگ‌های یک ترم — قالب مشترک تاکسونومی‌های موسیقی
  * ==========================================================================
  * `taxonomy-tara_genre.php`، `taxonomy-tara_mood.php`، `taxonomy-tara_songwriter.php`،
  * `taxonomy-tara_composer.php` و `taxonomy-tara_arranger.php` همه همین فایل را
  * بار می‌کنند؛ پس ظاهرشان یکی است و نگه‌داری‌شان یک‌جاست.
  *
- * v3.9.0 — «ژانر» و «حال‌وهوا» صفحهٔ کامل‌تری گرفتند:
- *   ۱) سربرگِ تصویری + آمارِ واقعی + چیپ‌های ترم‌های مرتبط (inc/tara-tax-hero.php)
- *   ۲) رادیو/دی‌جیِ همان دسته (inc/tara-radio.php + inc/tara-radio-ui.php)
+ * v3.9.0 — «ژانر» و «حال‌وهوا» صفحه کامل‌تری گرفتند:
+ *   ۱) سربرگ تصویری + آمار واقعی + چیپ‌های ترم‌های مرتبط (inc/tara-tax-hero.php)
+ *   ۲) رادیو/دی‌جی همان دسته (inc/tara-radio.php + inc/tara-radio-ui.php)
  *   ۳) فهرست کامل آهنگ‌ها + صفحه‌بندی
- *   ۴) متنِ معرفیِ یکتا در انتهای صفحه (سئوی محتوا)
+ *   ۴) متن معرفی یکتا در انتهای صفحه (سئوی محتوا)
  *
- * تاکسونومی‌های نقش (ترانه‌سرا/آهنگساز/تنظیم) همان چیدمانِ قبلی را دارند؛
- * فقط برای پرهیز از تکرار، همان مسیر با سربرگِ ساده اجرا می‌شود.
+ * تاکسونومی‌های نقش (ترانه‌سرا/آهنگساز/تنظیم) همان چیدمان قبلی را دارند؛
+ * فقط برای پرهیز از تکرار، همان مسیر با سربرگ ساده اجرا می‌شود.
  *
  * @package Taranehyar
  */
@@ -24,17 +24,17 @@ $tara_term  = get_queried_object();
 $tara_tax   = ( $tara_term instanceof WP_Term ) ? $tara_term->taxonomy : '';
 $tara_name  = ( $tara_term instanceof WP_Term ) ? $tara_term->name : 'آرشیو';
 
-/* v3.17.14 — توضیحاتِ کوتاهِ دسته‌بندی همان‌جا بماند.
+/* v3.17.14 — توضیحات کوتاه دسته‌بندی همان‌جا بماند.
    ----------------------------------------------------------------------
-   صفحهٔ دسته تا ۳.۱۷.۱۳ قالبِ مستقلِ category.php را داشت و «توضیح
-   کوتاه» را از متای `ab_desc_short` می‌خواند. حالا که همان چیدمانِ
+   صفحه دسته تا ۳.۱۷.۱۳ قالب مستقل category.php را داشت و «توضیح
+   کوتاه» را از متای `ab_desc_short` می‌خواند. حالا که همان چیدمان
    ژانر را اجرا می‌کند، اگر فقط get_the_archive_description() را
-   بخوانیم، آن توضیحِ ویرایش‌شده در پیشخوان دیده نمی‌شود.
+   بخوانیم، آن توضیح ویرایش‌شده در پیشخوان دیده نمی‌شود.
 
-   ترتیب انتخاب (همان ترتیبِ category.php قدیمی):
-     ۱) متای ab_desc_short  ← ویرایشگرِ «توضیح کوتاه»
-     ۲) توضیح دستهٔ وردپرس (get_the_archive_description)
-   اگر هر دو خالی باشند، سربرگ کادرِ خالی چاپ نمی‌کند. */
+   ترتیب انتخاب (همان ترتیب category.php قدیمی):
+     ۱) متای ab_desc_short  ← ویرایشگر «توضیح کوتاه»
+     ۲) توضیح دسته وردپرس (get_the_archive_description)
+   اگر هر دو خالی باشند، سربرگ کادر خالی چاپ نمی‌کند. */
 $tara_desc = '';
 if ( 'category' === $tara_tax && function_exists( 'tara_category_desc_short_text' ) ) {
 	$tara_short = trim( (string) tara_category_desc_short_text( $tara_term ) );
@@ -66,7 +66,7 @@ $tara_label = ( function_exists( 'tara_music_taxonomy_label' ) && '' !== $tara_t
 
 	<?php if ( $tara_music && function_exists( 'tara_tax_hero' ) ) : ?>
 
-		<?php echo tara_tax_hero( $tara_term, $tara_desc ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپِ همین قالب ?>
+		<?php echo tara_tax_hero( $tara_term, $tara_desc ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب ?>
 
 	<?php else : ?>
 
@@ -100,18 +100,18 @@ $tara_label = ( function_exists( 'tara_music_taxonomy_label' ) && '' !== $tara_t
 
 	<?php
 	/* ------------------------------------------------------------------
-	 * رادیو/دی‌جیِ همین دسته — آهنگ‌های همان ترم، با میکسِ خودکار.
+	 * رادیو/دی‌جی همین دسته — آهنگ‌های همان ترم، با میکس خودکار.
 	 * فقط اگر روشن باشد و آهنگی با فایل صوتی وجود داشته باشد.
 	 * ------------------------------------------------------------------ */
 	if ( $tara_music && function_exists( 'tara_radio_box' ) && function_exists( 'tara_radio_on' ) && tara_radio_on() && 'on' === (string) tara_radio_option( 'archives', 'on' ) ) :
 		?>
 		<div class="ty-archive__radio" id="ty-tax-radio">
 			<?php
-			echo tara_radio_box( // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپِ همین قالب
+			echo tara_radio_box( // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب
 				array(
 					'context'    => 'tax',
-					'title'      => 'میکس زندهٔ «' . $tara_name . '»',
-					'subtitle'   => 'دی‌جیِ خودکارِ ترانه یار از میان آهنگ‌های همین بخش انتخاب می‌کند و با کراس‌فید پخش می‌کند.',
+					'title'      => 'میکس زنده «' . $tara_name . '»',
+					'subtitle'   => 'دی‌جی خودکار ترانه یار از میان آهنگ‌های همین بخش انتخاب می‌کند و با کراس‌فید پخش می‌کند.',
 					'limit'      => 20,
 					'sources'    => true,
 					'hide_empty' => true,
@@ -164,7 +164,7 @@ $tara_label = ( function_exists( 'tara_music_taxonomy_label' ) && '' !== $tara_t
 
 	<?php
 	if ( $tara_music && function_exists( 'tara_tax_about' ) ) {
-		echo tara_tax_about( $tara_term ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپِ همین قالب
+		echo tara_tax_about( $tara_term ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب
 	}
 	?>
 

@@ -481,7 +481,7 @@ sec('مکمل — سیاستِ پخش و کلیکِ پیاپی');
   /* Promiseِ ردشده در microtask رسیدگی می‌شود */
   await Promise.resolve();
   await Promise.resolve();
-  t('NotAllowedError ⇒ پیامِ راهنما', statusText(document).includes('اجازهٔ پخش'),
+  t('NotAllowedError ⇒ پیامِ راهنما', statusText(document).includes('اجازه پخش'),
     statusText(document));
 }
 

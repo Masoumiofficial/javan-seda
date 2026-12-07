@@ -26,7 +26,7 @@ const t = (name, ok, note = '') => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({
-  executablePath: '/tmp/chromium',
+  executablePath: CHROME,
   headless: true,
   args: [
     '--no-sandbox',
@@ -214,7 +214,7 @@ console.log('\n════ ۵) منبعِ ۴۰۴ ════');
   t('مرورگر واقعاً خطای مدیا داد', m.err !== null, JSON.stringify(m.err));
   t('کدِ خطا ۴ (SRC_NOT_SUPPORTED) است', m.err && m.err.code === 4, `code=${m.err?.code}`);
   t('وضعیت = error', st === 'error', st);
-  t('پیام فارسی و انسانی است', /قابل پخش نیست|معتبر نیست|دریافت/.test(message), message);
+  t('پیام فارسی و انسانی است', /قابل پخش نیست|معتبر نیست|پاسخ نداد/.test(message), message);
   t('متن خامِ مرورگر نمایش داده نشد',
     !/MEDIA_ERR|DEMUXER|FFmpegDemuxer|Format error/i.test(message), message);
   t('دکمهٔ تلاش دوباره ظاهر شد', retryVisible === true);

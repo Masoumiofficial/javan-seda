@@ -1,16 +1,16 @@
 <?php
 /**
- * inc/tara-playlists-p1.php — پلی‌لیست‌های منتخب: لایهٔ نمایشِ ۳.۱۷.۰
+ * inc/tara-playlists-p1.php — پلی‌لیست‌های منتخب: لایه نمایش ۳.۱۷.۰
  * =====================================================================
- * سامانهٔ پلی‌لیست از قبل وجود داشت (`inc/tara-playlists.php`): پست‌تایپ
- * `tara_playlist`، متای `_tara_playlist_tracks` و برگهٔ «پلی‌لیست‌های ترانه یار».
- * پس **سامانهٔ دوم ساخته نشد**؛ فقط لایهٔ نمایشی که کم بود اضافه شد:
+ * سامانه پلی‌لیست از قبل وجود داشت (`inc/tara-playlists.php`): پست‌تایپ
+ * `tara_playlist`، متای `_tara_playlist_tracks` و برگه «پلی‌لیست‌های ترانه یار».
+ * پس **سامانه دوم ساخته نشد**؛ فقط لایه نمایشی که کم بود اضافه شد:
  *
- *   • هر پلی‌لیست فقط وقتی لینک/کارت می‌گیرد که منتشر شده و **حداقل یک آهنگِ
- *     قابل‌پخش** داشته باشد → صفحهٔ خالی و محتوای نازک ساخته نمی‌شود.
- *   • فهرست آهنگ‌ها با لینک هنرمند (خزش‌پذیر، نه AJAX) و ترتیبِ واقعی.
- *   • «پلی‌لیست‌های مرتبط» برای هر آهنگ، فقط از روی عضویتِ واقعی در متا.
- *   • توصیف و شمارشِ واقعی؛ حالت خالیِ روشن.
+ *   • هر پلی‌لیست فقط وقتی لینک/کارت می‌گیرد که منتشر شده و **حداقل یک آهنگ
+ *     قابل‌پخش** داشته باشد → صفحه خالی و محتوای نازک ساخته نمی‌شود.
+ *   • فهرست آهنگ‌ها با لینک هنرمند (خزش‌پذیر، نه AJAX) و ترتیب واقعی.
+ *   • «پلی‌لیست‌های مرتبط» برای هر آهنگ، فقط از روی عضویت واقعی در متا.
+ *   • توصیف و شمارش واقعی؛ حالت خالی روشن.
  *
  * هیچ جدول/متای تازه‌ای ساخته نمی‌شود و هیچ پلی‌لیستی خودکار ساخته نمی‌شود.
  *
@@ -23,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! function_exists( 'tara_playlist_is_public' ) ) {
 	/**
-	 * آیا این پلی‌لیست اجازهٔ نمایش و لینک دارد؟
+	 * آیا این پلی‌لیست اجازه نمایش و لینک دارد؟
 	 *
-	 * شرط‌ها: نوع درست + منتشرشده + بدون رمز + حداقل یک آهنگِ قابل‌پخش.
+	 * شرط‌ها: نوع درست + منتشرشده + بدون رمز + حداقل یک آهنگ قابل‌پخش.
 	 *
 	 * @param int|WP_Post $playlist پلی‌لیست.
 	 * @return bool
@@ -45,7 +45,7 @@ if ( ! function_exists( 'tara_playlist_is_public' ) ) {
 
 if ( ! function_exists( 'tara_playlist_ids' ) ) {
 	/**
-	 * شناسهٔ پلی‌لیست‌های قابل‌نمایش، تازه‌ترین اول.
+	 * شناسه پلی‌لیست‌های قابل‌نمایش، تازه‌ترین اول.
 	 *
 	 * @param array $args limit، exclude.
 	 * @return int[]
@@ -78,11 +78,11 @@ if ( ! function_exists( 'tara_playlist_ids' ) ) {
 
 if ( ! function_exists( 'tara_playlist_cover' ) ) {
 	/**
-	 * پوشش پلی‌لیست: تصویر شاخص؛ اگر نبود، کاورِ اولین آهنگِ قابل‌پخش؛
-	 * اگر آن هم نبود، رشتهٔ خالی (و قالب «هیچ تصویری» نشان نمی‌دهد).
+	 * پوشش پلی‌لیست: تصویر شاخص؛ اگر نبود، کاور اولین آهنگ قابل‌پخش؛
+	 * اگر آن هم نبود، رشته خالی (و قالب «هیچ تصویری» نشان نمی‌دهد).
 	 *
 	 * @param int    $playlist_id شناسه.
-	 * @param string $size        اندازهٔ تصویر.
+	 * @param string $size        اندازه تصویر.
 	 * @return array{url:string,alt:string,source:string}
 	 */
 	function tara_playlist_cover( $playlist_id, $size = 'medium' ) {
@@ -110,7 +110,7 @@ if ( ! function_exists( 'tara_playlist_cover' ) ) {
 
 if ( ! function_exists( 'tara_playlist_tracks' ) ) {
 	/**
-	 * آهنگ‌های پلی‌لیست با لینکِ واقعیِ هنرمند.
+	 * آهنگ‌های پلی‌لیست با لینک واقعی هنرمند.
 	 *
 	 * @param int $playlist_id شناسه.
 	 * @param int $limit       سقف.
@@ -147,7 +147,7 @@ if ( ! function_exists( 'tara_playlist_tracks' ) ) {
 
 if ( ! function_exists( 'tara_playlist_description' ) ) {
 	/**
-	 * توضیحِ واقعیِ پلی‌لیست (چکیدهٔ متن خودش). هیچ متنِ ساختگی ساخته نمی‌شود.
+	 * توضیح واقعی پلی‌لیست (چکیده متن خودش). هیچ متن ساختگی ساخته نمی‌شود.
 	 *
 	 * @param int $playlist_id شناسه.
 	 * @param int $words       تعداد کلمه.
@@ -171,7 +171,7 @@ if ( ! function_exists( 'tara_playlist_tracks_html' ) ) {
 	 * فهرست آهنگ‌های پلی‌لیست با لینک هنرمند.
 	 *
 	 * از همان ردیف استاندارد `tara_track_row()` استفاده می‌شود که کارت‌ها و
-	 * صفحهٔ هنرمند هم دارند؛ پس ظاهر/پخش یکدست است و دوباره‌کاری نمی‌شود.
+	 * صفحه هنرمند هم دارند؛ پس ظاهر/پخش یکدست است و دوباره‌کاری نمی‌شود.
 	 *
 	 * @param int   $playlist_id شناسه.
 	 * @param array $args        limit، show_artist.
@@ -182,7 +182,7 @@ if ( ! function_exists( 'tara_playlist_tracks_html' ) ) {
 		$tracks = tara_playlist_tracks( $playlist_id, (int) $args['limit'] );
 
 		if ( ! $tracks ) {
-			return '<p class="ty-playlists__empty">آهنگِ قابل‌پخشی در این پلی‌لیست نیست؛ به‌زودی تکمیل می‌شود.</p>';
+			return '<p class="ty-playlists__empty">آهنگ قابل‌پخشی در این پلی‌لیست نیست؛ به‌زودی تکمیل می‌شود.</p>';
 		}
 
 		$queue = function_exists( 'tara_track_playlist' ) ? tara_track_playlist( wp_list_pluck( $tracks, 'id' ) ) : array();
@@ -218,12 +218,12 @@ if ( ! function_exists( 'tara_playlist_tracks_html' ) ) {
 
 if ( ! function_exists( 'tara_playlist_related_to_track' ) ) {
 	/**
-	 * پلی‌لیست‌هایی که این اثر **واقعاً** در آن‌ها هست.
+	 * پلی‌لیست‌هایی که این اثر **واقعا** در آن‌ها هست.
 	 *
 	 * کوئری با LIKE روی متای سریالی انجام می‌شود و سپس با `in_array` روی
-	 * شناسه‌های عددی تأیید می‌شود؛ چون LIKE می‌تواند ۱۲ را در ۱۱۲ ببیند.
+	 * شناسه‌های عددی تایید می‌شود؛ چون LIKE می‌تواند ۱۲ را در ۱۱۲ ببیند.
 	 *
-	 * @param int $post_id شناسهٔ اثر.
+	 * @param int $post_id شناسه اثر.
 	 * @param int $limit   سقف.
 	 * @return int[]
 	 */
@@ -267,10 +267,10 @@ if ( ! function_exists( 'tara_playlist_related_to_track' ) ) {
 
 if ( ! function_exists( 'tara_playlist_card_html' ) ) {
 	/**
-	 * کارتِ یک پلی‌لیست با لینکِ برگه (خزش‌پذیر، بدون AJAX) و توضیحِ واقعی.
+	 * کارت یک پلی‌لیست با لینک برگه (خزش‌پذیر، بدون AJAX) و توضیح واقعی.
 	 *
 	 * @param int    $playlist_id شناسه.
-	 * @param string $page_url    آدرس برگهٔ پلی‌لیست‌ها.
+	 * @param string $page_url    آدرس برگه پلی‌لیست‌ها.
 	 * @return string
 	 */
 	function tara_playlist_card_html( $playlist_id, $page_url ) {
@@ -305,10 +305,10 @@ if ( ! function_exists( 'tara_playlist_card_html' ) ) {
 
 if ( ! function_exists( 'tara_playlists_for_track_html' ) ) {
 	/**
-	 * بلوک «این آهنگ در این پلی‌لیست‌ها هست» برای صفحهٔ آهنگ.
-	 * فقط اگر رابطهٔ واقعی وجود داشت؛ در غیر این صورت رشتهٔ خالی.
+	 * بلوک «این آهنگ در این پلی‌لیست‌ها هست» برای صفحه آهنگ.
+	 * فقط اگر رابطه واقعی وجود داشت؛ در غیر این صورت رشته خالی.
 	 *
-	 * @param int $post_id شناسهٔ اثر.
+	 * @param int $post_id شناسه اثر.
 	 * @return string
 	 */
 	function tara_playlists_for_track_html( $post_id ) {

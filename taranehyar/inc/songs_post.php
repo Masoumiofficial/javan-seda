@@ -1,9 +1,9 @@
 <?php
-/* v3.3.7 — آمارِ اثر روی کاور: «تعداد بازدید» (متای views) و «میانگین رأی» (kksr_avg /
-   kksr_ratings ÷ kksr_casts). چرا این‌جا؟ چون همین فایل کارتِ همهٔ ریل‌هاست (خانۀ سایت،
-   دسته‌ها، جست‌وجو، صفحۀ هنرمند) ⇒ با یک نقطۀ افزودن، همه یکسان می‌شوند.
+/* v3.3.7 — آمار اثر روی کاور: «تعداد بازدید» (متای views) و «میانگین رای» (kksr_avg /
+   kksr_ratings ÷ kksr_casts). چرا این‌جا؟ چون همین فایل کارت همه ریل‌هاست (خانه سایت،
+   دسته‌ها، جست‌وجو، صفحه هنرمند) ⇒ با یک نقطه افزودن، همه یکسان می‌شوند.
    خاموشی کامل:  define( 'TARA_CARD_STATS', false );   یا   add_filter( 'tara_card_stats', '__return_false' );
-   بدون JS، بدون کوئری اضافه (get_post_meta از کشِ متای همان درخواست می‌خواند). */
+   بدون JS، بدون کوئری اضافه (get_post_meta از کش متای همان درخواست می‌خواند). */
 if ( ! function_exists( 'tara_card_stats' ) ) {
 	function tara_card_stats( $ab_post_id = 0, $return = false ) {
 		static $on = null;
@@ -25,7 +25,7 @@ if ( ! function_exists( 'tara_card_stats' ) ) {
 		}
 		$avg = max( 0.0, min( 5.0, (float) $avg ) );
 		if ( $views < 1 && $avg < 0.05 ) {
-			return ''; /* هیچ عددی ثبت نشده ⇒ کارۀ خالی نسازیم */
+			return ''; /* هیچ عددی ثبت نشده ⇒ کاره خالی نسازیم */
 		}
 		$out  = '<div class="ab-card-stats"><div class="ab-card-stats__in">';
 		if ( $views > 0 ) {
@@ -39,7 +39,7 @@ if ( ! function_exists( 'tara_card_stats' ) ) {
 			      . esc_html( number_format_i18n( $avg, 1 ) )
 			      . '<span class="screen-reader-text"> از ۵</span></i>';
 			if ( $casts > 0 ) {
-				$out .= '<em>' . esc_html( number_format_i18n( $casts ) ) . '<span class="screen-reader-text"> رأی</span></em>';
+				$out .= '<em>' . esc_html( number_format_i18n( $casts ) ) . '<span class="screen-reader-text"> رای</span></em>';
 			}
 			$out .= '</span>';
 		}
@@ -55,13 +55,13 @@ if ( ! function_exists( 'tara_card_stats' ) ) {
 
 if ( ! function_exists( 'tara_post_card' ) ) {
 	/**
-	 * کارتِ آهنگ به‌صورت رشته (نسخهٔ ۳.۱۶.۰).
+	 * کارت آهنگ به‌صورت رشته (نسخه ۳.۱۶.۰).
 	 *
-	 * همان مارک‌آپِ فایل است، ولی بدون وابستگی به حلقهٔ اصلی؛ بخش‌های تازهٔ
-	 * صفحهٔ اصلی باید کارتِ نوشته‌های دلخواه را چاپ کنند و `the_post()` دوباره
-	 * صدا زدن، حلقهٔ صفحه را می‌شکست.
+	 * همان مارک‌آپ فایل است، ولی بدون وابستگی به حلقه اصلی؛ بخش‌های تازه
+	 * صفحه اصلی باید کارت نوشته‌های دلخواه را چاپ کنند و `the_post()` دوباره
+	 * صدا زدن، حلقه صفحه را می‌شکست.
 	 *
-	 * @param int $post_id شناسهٔ نوشته (۰ = نوشتهٔ جاری).
+	 * @param int $post_id شناسه نوشته (۰ = نوشته جاری).
 	 * @return string
 	 */
 	function tara_post_card( $post_id = 0 ) {
@@ -95,7 +95,7 @@ if ( ! function_exists( 'tara_post_card' ) ) {
 			$inner = esc_html( $title );
 		}
 
-		/* تاریخ فقط وقتی چاپ می‌شود که دادهٔ واقعی باشد؛ برچسب هم صادق است */
+		/* تاریخ فقط وقتی چاپ می‌شود که داده واقعی باشد؛ برچسب هم صادق است */
 		$date = function_exists( 'tara_track_date_html' )
 			? tara_track_date_html( $post_id, array( 'class' => 'tara-date tara-date--card', 'label' => false ) )
 			: '';
@@ -111,41 +111,41 @@ if ( ! function_exists( 'tara_post_card' ) ) {
 <article class="songs_post">
 <header>
 <figure><a href="<?php the_permalink(); ?>">
-<?php /* v3.1.4 — یک سایز برای همهٔ دستگاه‌ها (thumb2 = 190×190) + lazy/async؛ دیگر wp_is_mobile() تصمیم نمی‌گیرد
-      (تصمیمِ UA‌محور با کش می‌جنگید و در موبایل تصویر ۱۵۰px در کادر ۱۹۰px تار می‌شد).
-      rel="nofollow" هم از لینکِ داخلی برداشته شد؛ این ویژگی فقط برای لینک خروجی لازم است. */
+<?php /* v3.1.4 — یک سایز برای همه دستگاه‌ها (thumb2 = 190×190) + lazy/async؛ دیگر wp_is_mobile() تصمیم نمی‌گیرد
+      (تصمیم UA‌محور با کش می‌جنگید و در موبایل تصویر ۱۵۰px در کادر ۱۹۰px تار می‌شد).
+      rel="nofollow" هم از لینک داخلی برداشته شد؛ این ویژگی فقط برای لینک خروجی لازم است. */
 $ab_img_attr = array( 'alt' => get_the_title(), 'title' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async' );
 if ( has_post_thumbnail() ) { /* v3.3.8 — دو سایز به WP بدهید تا خودکار srcset/sizes بسازد (۱۹۰ و ۳۸۰ ⇒ شارپ روی DPR2) */ the_post_thumbnail( array( 'thumb2', 'thumb2x' ), $ab_img_attr ); } else { ?>
 <img src="<?php echo esc_url( get_template_directory_uri() . '/images/nomusics.jpg' ); ?>" width="190" height="190" alt="<?php echo esc_attr( get_the_title() ); ?>" title="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" decoding="async"><?php } ?></a><?php
-/* v3.7.9 — نشانهٔ «موزیک ویدیو» روی کاور: تا از فهرست هم معلوم باشد این اثر
+/* v3.7.9 — نشانه «موزیک ویدیو» روی کاور: تا از فهرست هم معلوم باشد این اثر
    ویدیو دارد و کاربر لازم نباشد اول وارد صفحه شود. خروجی برای آثار صوتی
-   رشتهٔ خالی است، پس هیچ کلاس/فاصلهٔ اضافه‌ای ساخته نمی‌شود. */
+   رشته خالی است، پس هیچ کلاس/فاصله اضافه‌ای ساخته نمی‌شود. */
 if ( function_exists( 'tara_media_badge' ) ) { echo tara_media_badge( get_the_ID(), 'card' ); }
 ?><?php if ( ! empty( $GLOBALS['tara_card_play'] ) && function_exists( 'tara_card_play' ) ) { echo tara_card_play(); /* escape شده در تابع */ } ?><?php tara_card_stats(); ?></figure>
 <?php
 /* v3.8.1 — تیتر کارت دیگر چهار بار `tara_get_field()` خام صدا نمی‌زند:
    بدون ACF کل صفحه با خطای کشنده می‌افتاد و در هر کارت هم چهار فراخوانی
-   جدا بود. `tara_music_field()` هم ACF و هم متای خام را می‌خواند و رشتهٔ
+   جدا بود. `tara_music_field()` هم ACF و هم متای خام را می‌خواند و رشته
    امن برمی‌گرداند؛ اگر «آهنگ» خالی باشد، <span> خالی هم چاپ نمی‌شود. */
 $ab_card_artist = function_exists( 'tara_music_field' ) ? tara_music_field( 'artist' ) : '';
 $ab_card_song   = function_exists( 'tara_music_field' ) ? tara_music_field( 'song' ) : '';
 ?>
 <h2><a href="<?php echo esc_url( get_permalink() ); ?>"><?php if ( '' !== $ab_card_artist || '' !== $ab_card_song ) { ?> <?php echo esc_html( $ab_card_artist ); ?><?php if ( '' !== $ab_card_song ) { ?><span><?php echo esc_html( $ab_card_song ); ?></span><?php } ?><?php } else { the_title( '' ); } ?></a></h2>
 <?php
-/* v3.16.0 — تاریخ روی کارت (درخواست APEX): فقط اگر دادهٔ واقعی باشد.
+/* v3.16.0 — تاریخ روی کارت (درخواست APEX): فقط اگر داده واقعی باشد.
    برای آثار عادی همان تاریخ انتشار در سایت با آیکون و بدون برچسب چاپ
    می‌شود؛ اگر متای تاریخ انتشار (`_tara_release_date`) موجود باشد، همان
-   تاریخِ واقعی نمایش داده می‌شود. هیچ تاریخی ساخته نمی‌شود. */
+   تاریخ واقعی نمایش داده می‌شود. هیچ تاریخی ساخته نمی‌شود. */
 if ( function_exists( 'tara_track_date_html' ) ) {
 	echo tara_track_date_html( get_the_ID(), array( 'class' => 'tara-date tara-date--card', 'label' => false ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- در تابع escape شده
 }
 ?>
 </header>
 <?php
-/* v3.7.8 — «mp3/mp4» روی کارت‌ها حذف شد (درخواست صریح) و خودِ <footer> هم
-   برداشته شد: با خالی‌ماندنش فقط ۱۲px فاصلهٔ بی‌دلیل زیر هر کارت می‌ساخت.
-   همان اطلاعات در تیتر صفحهٔ آهنگ هست («آهنگ»/«آلبوم»/«موزیک‌ویدیو»).
-   اگر روزی لازم شد: یک <footer> تازه با همان spanِ برچسب و مقدارِ
+/* v3.7.8 — «mp3/mp4» روی کارت‌ها حذف شد (درخواست صریح) و خود <footer> هم
+   برداشته شد: با خالی‌ماندنش فقط ۱۲px فاصله بی‌دلیل زیر هر کارت می‌ساخت.
+   همان اطلاعات در تیتر صفحه آهنگ هست («آهنگ»/«آلبوم»/«موزیک‌ویدیو»).
+   اگر روزی لازم شد: یک <footer> تازه با همان span برچسب و مقدار
    get_field_object( 'musics_type' ) برگردانید. */
 ?>
 </article>

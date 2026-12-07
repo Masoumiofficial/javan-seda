@@ -16,7 +16,7 @@ $targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 // before and after widget arguments are defined by themes
 echo $args['before_widget'];
 if ( ! empty( $title ) )
-echo $args['before_title'] . $title . $args['after_title'];
+echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // v4.0.0 — عنوانِ ویجت escape می‌شود
 ?>
 <?php global $post;
 $tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;
@@ -97,7 +97,7 @@ $post_numbers = apply_filters( 'widget_numbers', isset( $instance['post_numbers'
 $targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 echo $args['before_widget'];
 if ( ! empty( $title ) )
-echo $args['before_title'] . $title . $args['after_title'];
+echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // v4.0.0 — عنوانِ ویجت escape می‌شود
 ?>
 <ul>
 <?php global $post;
@@ -186,7 +186,7 @@ $targets = ! empty( $instance['targets'] ) ? 'true' : 'false';
 // before and after widget arguments are defined by themes
 echo $args['before_widget'];
 if ( ! empty( $title ) )
-echo $args['before_title'] . $title . $args['after_title'];
+echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // v4.0.0 — عنوانِ ویجت escape می‌شود
 ?>
 <?php global $post;
 $tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;

@@ -15,9 +15,9 @@ add_action( 'init', 'tara_playlist_register', 15 );
  * Only published audio posts with a usable source; never expose drafts.
  *
  * v3.17.0 — پرهیز از N+1: پیش از این برای هر شناسه `get_post` صدا زده
- * می‌شد و در پلی‌لیستِ ۲۰تایی ۲۰ کوئری اضافه می‌ساخت. حالا کلِ فهرست با
+ * می‌شد و در پلی‌لیست ۲۰تایی ۲۰ کوئری اضافه می‌ساخت. حالا کل فهرست با
  * یک کوئری یکجا واکشی و همان قواعد روی نتیجه اعمال می‌شود؛ ترتیب و
- * رفتار (حذف پیش‌نویس/رمزدار/غیرصوتی/بدون منبع) دقیقاً همان قبلی است.
+ * رفتار (حذف پیش‌نویس/رمزدار/غیرصوتی/بدون منبع) دقیقا همان قبلی است.
  */
 function tara_playlist_audio_ids( $ids ) {
 	$out  = array();
@@ -31,7 +31,7 @@ function tara_playlist_audio_ids( $ids ) {
 	if ( ! $list ) {
 		return $out;
 	}
-	/* واکشیِ دسته‌ای: هر شناسه فقط یک بار (کشِ داخلی WP هم آن را پر می‌کند). */
+	/* واکشی دسته‌ای: هر شناسه فقط یک بار (کش داخلی WP هم آن را پر می‌کند). */
 	$posts_cache = array();
 	foreach ( array_chunk( $list, 200 ) as $chunk ) {
 		foreach ( (array) get_posts( array(
@@ -68,9 +68,9 @@ function tara_playlist_meta_box( $post ) {
 	$terms = get_terms( array( 'taxonomy' => 'tara_mood', 'hide_empty' => false ) );
 	echo '<p><label for="tara-playlist-mood">حال‌وهوا</label> <select id="tara-playlist-mood" name="tara_playlist_mood"><option value="0">بدون حال‌وهوا</option>';
 	if ( ! is_wp_error( $terms ) ) { foreach ( $terms as $term ) { echo '<option value="' . esc_attr( $term->term_id ) . '"' . selected( $mood, $term->term_id, false ) . '>' . esc_html( $term->name ) . '</option>'; } }
-	echo '</select></p><p><label for="tara-playlist-tracks">شناسهٔ آهنگ‌ها به ترتیب، با ویرگول جدا کنید</label></p>';
+	echo '</select></p><p><label for="tara-playlist-tracks">شناسه آهنگ‌ها به ترتیب، با ویرگول جدا کنید</label></p>';
 	echo '<textarea id="tara-playlist-tracks" name="tara_playlist_tracks" rows="4" class="widefat">' . esc_textarea( implode( ', ', (array) $ids ) ) . '</textarea>';
-	echo '<p>فقط شناسهٔ نوشته‌های منتشرشدهٔ صوتی دارای فایل پذیرفته می‌شود؛ سقف ۲۰۰ آهنگ. کاور را در «تصویر شاخص» و توضیح را در ویرایشگر وارد کنید. حال‌وهوا از بخش نوشته‌ها ← حال‌وهواها مدیریت می‌شود.</p>';
+	echo '<p>فقط شناسه نوشته‌های منتشرشده صوتی دارای فایل پذیرفته می‌شود؛ سقف ۲۰۰ آهنگ. کاور را در «تصویر شاخص» و توضیح را در ویرایشگر وارد کنید. حال‌وهوا از بخش نوشته‌ها ← حال‌وهواها مدیریت می‌شود.</p>';
 }
 function tara_playlist_meta_register() { add_meta_box( 'tara-playlist-details', 'آهنگ‌ها و حال‌وهوا', 'tara_playlist_meta_box', 'tara_playlist', 'normal', 'high' ); }
 add_action( 'add_meta_boxes', 'tara_playlist_meta_register' );
@@ -112,13 +112,13 @@ function tara_playlists_home() {
 	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'page-playlists.php', 'number' => 1, 'post_status' => 'publish' ) );
 	if ( empty( $pages ) ) { return ''; }
 	$url = get_permalink( $pages[0] );
-	/* v3.17.0 — فقط پلی‌لیست‌های واقعیِ دارای آهنگِ قابل‌پخش؛ کارت از جزء
-	   مشترک (پوشش/توضیح/شمارش). پلی‌لیستِ خالی این‌جا هم دیده نمی‌شود. */
+	/* v3.17.0 — فقط پلی‌لیست‌های واقعی دارای آهنگ قابل‌پخش؛ کارت از جزء
+	   مشترک (پوشش/توضیح/شمارش). پلی‌لیست خالی این‌جا هم دیده نمی‌شود. */
 	$items = function_exists( 'tara_playlist_ids' ) ? tara_playlist_ids( array( 'limit' => 4 ) ) : array();
 	if ( empty( $items ) ) { return ''; }
 	ob_start();
 	?>
-	<section class="ty-playlists ty-playlists--home" dir="rtl"><header class="ty-playlists__homehead"><h2>پلی‌لیست‌های منتخب</h2><a href="<?php echo esc_url( $url ); ?>">همهٔ پلی‌لیست‌ها</a></header><div class="ty-playlists__grid">
+	<section class="ty-playlists ty-playlists--home" dir="rtl"><header class="ty-playlists__homehead"><h2>پلی‌لیست‌های منتخب</h2><a href="<?php echo esc_url( $url ); ?>">همه پلی‌لیست‌ها</a></header><div class="ty-playlists__grid">
 	<?php foreach ( $items as $item_id ) : ?>
 		<?php
 		if ( function_exists( 'tara_playlist_card_html' ) ) {

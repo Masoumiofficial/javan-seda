@@ -3,13 +3,13 @@
  * تاکسونومی‌های موسیقی — ترانه‌سرا، آهنگساز، تنظیم، ژانر و حال‌وهوا
  * ==========================================================================
  * چرا تاکسونومی و نه فیلد متنی؟
- *   • «ترانه‌سرا» و «آهنگساز» در سایت‌های موسیقی معمولاً چند آهنگ دارند؛ با
- *     تاکسونومی می‌شود صفحهٔ هر کدام را داشت (`/songwriter/...`).
+ *   • «ترانه‌سرا» و «آهنگساز» در سایت‌های موسیقی معمولا چند آهنگ دارند؛ با
+ *     تاکسونومی می‌شود صفحه هر کدام را داشت (`/songwriter/...`).
  *   • «ژانر» درختی است (پاپ ← پاپ ایرانی) و برای فیلتر و سئو لازم است.
  *   • با `show_in_rest` همه در ویرایشگر بلوک و REST API هم دیده می‌شوند.
  *
- * هیچ داده‌ای مهاجرت نمی‌کند و هیچ فیلد قبلی دست نمی‌خورد: فیلدهای متنیِ
- * شناسنامه (inc/ab-credits.php) سر جایشان هستند؛ این‌ها فقط لایهٔ فیلتر و
+ * هیچ داده‌ای مهاجرت نمی‌کند و هیچ فیلد قبلی دست نمی‌خورد: فیلدهای متنی
+ * شناسنامه (inc/ab-credits.php) سر جایشان هستند؛ این‌ها فقط لایه فیلتر و
  * آرشیو اضافه می‌کنند.
  *
  * خاموش‌کردن هر تاکسونومی:
@@ -58,7 +58,7 @@ if ( ! function_exists( 'tara_music_taxonomies' ) ) {
 				'plural'      => 'ترانه‌سراها',
 				'hierarchical' => false,
 				'icon'        => 'dashicons-edit',
-				'description' => 'نویسندهٔ متن ترانه.',
+				'description' => 'نویسنده متن ترانه.',
 			),
 			'composer'   => array(
 				'taxonomy'    => 'tara_composer',
@@ -67,7 +67,7 @@ if ( ! function_exists( 'tara_music_taxonomies' ) ) {
 				'plural'      => 'آهنگسازها',
 				'hierarchical' => false,
 				'icon'        => 'dashicons-format-audio',
-				'description' => 'سازندهٔ ملودی.',
+				'description' => 'سازنده ملودی.',
 			),
 			'arranger'   => array(
 				'taxonomy'    => 'tara_arranger',
@@ -86,7 +86,7 @@ if ( ! function_exists( 'tara_music_taxonomies' ) ) {
 
 if ( ! function_exists( 'tara_music_taxonomy_ids' ) ) {
 	/**
-	 * فقط نامکِ تاکسونومی‌ها (برای حلقه‌ها و بررسی `taxonomy_exists`).
+	 * فقط نامک تاکسونومی‌ها (برای حلقه‌ها و بررسی `taxonomy_exists`).
 	 *
 	 * @return string[]
 	 */
@@ -97,7 +97,7 @@ if ( ! function_exists( 'tara_music_taxonomy_ids' ) ) {
 
 if ( ! function_exists( 'tara_register_music_taxonomies' ) ) {
 	/**
-	 * ثبت همهٔ تاکسونومی‌ها روی نوشته‌ها.
+	 * ثبت همه تاکسونومی‌ها روی نوشته‌ها.
 	 */
 	function tara_register_music_taxonomies() {
 		foreach ( tara_music_taxonomies() as $key => $config ) {
@@ -112,7 +112,7 @@ if ( ! function_exists( 'tara_register_music_taxonomies' ) ) {
 				'name'                       => $config['plural'],
 				'singular_name'              => $config['singular'],
 				'search_items'               => 'جست‌وجوی ' . $config['singular'],
-				'all_items'                  => 'همهٔ ' . $config['plural'],
+				'all_items'                  => 'همه ' . $config['plural'],
 				'parent_item'                => 'والد (' . $config['singular'] . ')',
 				'parent_item_colon'          => 'والد:',
 				'edit_item'                  => 'ویرایش ' . $config['singular'],
@@ -178,15 +178,15 @@ add_action( 'after_switch_theme', 'tara_music_taxonomies_flush' );
 
 if ( ! function_exists( 'tara_music_taxonomies_stamp' ) ) {
 	/**
-	 * مهرِ نسخهٔ پیوند یکتا.
+	 * مهر نسخه پیوند یکتا.
 	 *
 	 * چرا لازم است؟ اگر فقط به `after_switch_theme` تکیه کنیم، سایتی که قالب
 	 * از قبل روشن است هیچ‌وقت قوانین تازه را نمی‌گیرد و آدرس‌های
-	 * `/songwriter/...` تا «ذخیرهٔ پیوندهای یکتا» ۴۰۴ می‌دهند. این تابع
+	 * `/songwriter/...` تا «ذخیره پیوندهای یکتا» ۴۰۴ می‌دهند. این تابع
 	 * یک مهر در دیتابیس نگه می‌دارد؛ هر بار مقدار مهر عوض شود (مثل تغییر
 	 * نامک آرشیو در ۳.۷.۱)، یک‌بار قوانین نرم بازسازی می‌شوند.
 	 *
-	 * فقط یک گزینهٔ سبک اضافه می‌کند و هیچ داده‌ای را جابه‌جا نمی‌کند.
+	 * فقط یک گزینه سبک اضافه می‌کند و هیچ داده‌ای را جابه‌جا نمی‌کند.
 	 */
 	function tara_music_taxonomies_stamp() {
 		$stamp = (string) apply_filters( 'tara_music_rewrite_stamp', '2026-10-28-english-slugs' );
@@ -231,7 +231,7 @@ add_filter( 'manage_post_posts_columns', 'tara_music_columns' );
 if ( ! function_exists( 'tara_music_column_content' ) ) {
 	/**
 	 * @param string $column  نام ستون.
-	 * @param int    $post_id شناسهٔ نوشته.
+	 * @param int    $post_id شناسه نوشته.
 	 */
 	function tara_music_column_content( $column, $post_id ) {
 		if ( ! in_array( $column, array( 'tara_genre', 'tara_mood' ), true ) ) {
@@ -260,15 +260,15 @@ add_action( 'manage_post_posts_custom_column', 'tara_music_column_content', 10, 
  * ---------------------------------------------------------------------- */
 if ( ! function_exists( 'tara_music_taxonomy_label' ) ) {
 	/**
-	 * برچسبِ مفرد/جمعِ یک تاکسونومی از روی نامک.
+	 * برچسب مفرد/جمع یک تاکسونومی از روی نامک.
 	 *
 	 * @param string $taxonomy نامک.
 	 * @param string $which    singular | plural.
 	 * @return string
 	 */
 	function tara_music_taxonomy_label( $taxonomy, $which = 'singular' ) {
-		/* v3.17.14 — دسته‌بندی هم مثل ژانر برچسبِ فارسی بگیرد
-		   (پیش از این نامکِ انگلیسیِ «category» چاپ می‌شد). */
+		/* v3.17.14 — دسته‌بندی هم مثل ژانر برچسب فارسی بگیرد
+		   (پیش از این نامک انگلیسی «category» چاپ می‌شد). */
 		if ( 'category' === (string) $taxonomy ) {
 			return 'singular' === $which ? 'دسته' : 'دسته‌ها';
 		}

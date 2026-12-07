@@ -40,10 +40,10 @@
 	margin: 22px 0;
 	border: 1px solid var(--ty-line);
 	border-radius: var(--ty-radius);
-	/* v3.7.8 — گرادیانتِ سبک از رنگ کاور:
-	   `--ty-cover-1/2` را js/tara-player.js از میانگین رنگ‌های خودِ کاور
-	   می‌سازد؛ نبودشان ⇒ همان آبیِ اصلی سایت. شدت‌ها کم است تا متن همیشه
-	   خوانا بماند و کارت «رنگیِ تند» نشود. */
+	/* v3.7.8 — گرادیانت سبک از رنگ کاور:
+	   `--ty-cover-1/2` را js/tara-player.js از میانگین رنگ‌های خود کاور
+	   می‌سازد؛ نبودشان ⇒ همان آبی اصلی سایت. شدت‌ها کم است تا متن همیشه
+	   خوانا بماند و کارت «رنگی تند» نشود. */
 	background:
 		radial-gradient(120% 140% at 100% 0%, var(--ty-cover-1, rgba(24, 90, 219, 0.10)) 0%, transparent 56%),
 		radial-gradient(110% 130% at 0% 100%, var(--ty-cover-2, rgba(24, 90, 219, 0.05)) 0%, transparent 60%),
@@ -52,7 +52,7 @@
 	transition: background .35s ease, border-color .25s ease;
 }
 
-/* نشانهٔ رنگی‌شدن: یک خطِ نازک بالای کارت با رنگ کاور (خیلی ملایم) */
+/* نشانه رنگی‌شدن: یک خط نازک بالای کارت با رنگ کاور (خیلی ملایم) */
 .ty-player.has-cover-tint::before {
 	content: "";
 	position: absolute;
@@ -71,9 +71,9 @@
 		var(--ty-surface);
 }
 
-/* v3.8.2 — راست‌چینیِ صریحِ پلیر.
+/* v3.8.2 — راست‌چینی صریح پلیر.
    کارت `dir="rtl"` دارد، ولی بخشی از کنترل‌ها (نوار زمان/ابزارها) در
-   بعضی مرورگرها به `text-align` ارثیِ والد تکیه می‌کردند و روی بعضی
+   بعضی مرورگرها به `text-align` ارثی والد تکیه می‌کردند و روی بعضی
    قالب‌ها چپ می‌شدند. این‌جا صریح شده است. */
 .ty-player,
 .ty-player__head,
@@ -102,14 +102,14 @@
 	box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.8);
 }
 
-/* v3.7.8 — دکمهٔ کوچک دوربین روی کاور پلیر.
+/* v3.7.8 — دکمه کوچک دوربین روی کاور پلیر.
    فقط با کلیک/فوکوس دیده می‌شود تا تصویر کاور تمیز بماند؛ روی دستگاه‌های لمسی
-   همیشه پیدا است. کارش: باز کردن نسخهٔ اصلی تصویر در پاپ‌آپ (data-tara-zoom).
+   همیشه پیدا است. کارش: باز کردن نسخه اصلی تصویر در پاپ‌آپ (data-tara-zoom).
    تعداد درخواست‌ها بالا نمی‌رود چون تصویر بزرگ فقط هنگام باز شدن پاپ‌آپ لود می‌شود. */
-/* v3.7.8 — کاورِ جانشین: فقط وقتی آهنگ فایل صوتی ندارد (پلیر چاپ نمی‌شود).
-   همان دکمهٔ دوربین روی آن هم کار می‌کند. */
-/* v3.8.2 — کاورِ جانشین (آهنگی که فایل صوتی ندارد) هم عرضِ صفحه را
-   نمی‌گیرد؛ همان اندازهٔ استانداردِ کاورِ آهنگ، وسط‌چین. */
+/* v3.7.8 — کاور جانشین: فقط وقتی آهنگ فایل صوتی ندارد (پلیر چاپ نمی‌شود).
+   همان دکمه دوربین روی آن هم کار می‌کند. */
+/* v3.8.2 — کاور جانشین (آهنگی که فایل صوتی ندارد) هم عرض صفحه را
+   نمی‌گیرد؛ همان اندازه استاندارد کاور آهنگ، وسط‌چین. */
 .ty-cover-fallback {
 	position: relative;
 	max-width: 420px;
@@ -355,7 +355,13 @@
 .ty-icon-caret,
 .ty-icon-expand,
 .ty-icon-pip,
-.ty-icon-muted {
+.ty-icon-muted,
+.ty-icon-shuffle,
+.ty-icon-repeat,
+.ty-icon-repeat1,
+.ty-icon-heart,
+.ty-icon-star,
+.ty-icon-share {
 	display: inline-block;
 	position: relative;
 	width: 18px;
@@ -413,13 +419,59 @@
 .ty-icon-prev::after { inset-inline-start: 2px; }
 .ty-icon-next::after { inset-inline-end: 2px; }
 
+/* v4.1.0 — Shuffle و Repeat.
+   با SVGِ درون‌خطی کشیده می‌شوند، نه با فونت آیکون: قالب نباید
+   برای دو آیکون به یک وابستگیِ بیرونی تکیه کند. هر دو از currentColor
+   رنگ می‌گیرند تا با تمِ شب و هاور خودکار هماهنگ شوند. */
+.ty-icon-shuffle::before,
+.ty-icon-repeat::before,
+.ty-icon-repeat1::before {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	background: currentColor;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+.ty-icon-shuffle::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3h5v5'/%3E%3Cpath d='M4 20 21 3'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M15 15l6 6'/%3E%3Cpath d='M4 4l5 5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3h5v5'/%3E%3Cpath d='M4 20 21 3'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M15 15l6 6'/%3E%3Cpath d='M4 4l5 5'/%3E%3C/svg%3E");
+}
+
+.ty-icon-repeat::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+}
+
+/* Repeat One — همان فلش‌ها + «۱» */
+.ty-icon-repeat1::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+}
+
+.ty-icon-repeat1::after {
+	content: "۱";
+	position: absolute;
+	inset-inline-end: 1px;
+	bottom: -1px;
+	font-size: 9px;
+	font-weight: 800;
+	line-height: 1;
+	color: currentColor;
+}
+
 /* v3.7.8 — آیکون صدا، بازطراحی‌شده.
-   قبلاً «مستطیل + مثلث» بود و لبه‌هایش با آیکون‌های همسایه هم‌تراز نبود.
-   حالا یک بلندگوی واقعی است (بدنهٔ بریده‌شده با clip-path) + یک موج کمانی
-   + نقطهٔ موج دوم که با پس‌زمینهٔ شعاعی کشیده می‌شود. هر دو حالت
-   (با صدا / بی‌صدا) دقیقاً هم‌اندازه و هم‌مرکزند، پس با کلیک «نمی‌پرد». */
-/* v3.7.8 — هندسهٔ آیکون صدا عمداً با مختصات فیزیکی (left/right) نوشته شده
-   و `direction: ltr` گرفته است؛ وگرنه در صفحهٔ راست‌به‌چپ، شکلِ بلندگو و
+   قبلا «مستطیل + مثلث» بود و لبه‌هایش با آیکون‌های همسایه هم‌تراز نبود.
+   حالا یک بلندگوی واقعی است (بدنه بریده‌شده با clip-path) + یک موج کمانی
+   + نقطه موج دوم که با پس‌زمینه شعاعی کشیده می‌شود. هر دو حالت
+   (با صدا / بی‌صدا) دقیقا هم‌اندازه و هم‌مرکزند، پس با کلیک «نمی‌پرد». */
+/* v3.7.8 — هندسه آیکون صدا عمدا با مختصات فیزیکی (left/right) نوشته شده
+   و `direction: ltr` گرفته است؛ وگرنه در صفحه راست‌به‌چپ، شکل بلندگو و
    موج‌هایش روی هم می‌افتادند و «بی‌تراز» دیده می‌شدند. */
 .ty-icon-vol,
 .ty-icon-muted {
@@ -442,7 +494,7 @@
 	clip-path: polygon(0 32%, 34% 32%, 74% 2%, 74% 98%, 34% 68%, 0 68%);
 }
 
-/* با صدا: یک کمان موج + نقطهٔ موج دوم */
+/* با صدا: یک کمان موج + نقطه موج دوم */
 .ty-icon-vol::after {
 	content: "";
 	position: absolute;
@@ -456,15 +508,15 @@
 }
 
 .ty-icon-vol {
-	/* v3.18.1 — نقطهٔ موج دوم در ۱۵.۵px بود ولی جعبهٔ آیکون ۱۸px و
-	   کمان تا ۱۵px می‌رفت؛ در اسکرین‌شاتِ واقعی، نقطه بریده دیده شد.
+	/* v3.18.1 — نقطه موج دوم در ۱۵.۵px بود ولی جعبه آیکون ۱۸px و
+	   کمان تا ۱۵px می‌رفت؛ در اسکرین‌شات واقعی، نقطه بریده دیده شد.
 	   جعبه دو پیکسل بازتر شد و نقطه کمی به داخل آمد. */
 	width: 20px;
 	background-image: radial-gradient(circle at 15px 9px, currentColor 1.2px, transparent 1.7px);
 	background-repeat: no-repeat;
 }
 
-/* بی‌صدا: همان بلندگو + خط مورّب روی موج */
+/* بی‌صدا: همان بلندگو + خط مورب روی موج */
 .ty-icon-muted::after {
 	content: "";
 	position: absolute;
@@ -515,8 +567,81 @@
 }
 
 
-/* آیکون‌های تازهٔ ۳.۸.۰ ------------------------------------------------ */
-/* v3.7.4 — آیکون «فهرست پخش»: دو خطِ فهرست + مثلث پخش (به‌جای سه خطِ ساده) */
+/* آیکون‌های پنلِ تمام‌صفحه ۴.۱.۰ -------------------------------------- */
+/* چرا CSS خالص و نه فونت‌آیکون یا SVG درون‌خطی؟
+   • فونت‌آیکون: یک درخواستِ شبکهٔ اضافه و پرشِ چیدمان هنگام بارگذاری.
+   • SVG درون‌خطی: درست است، ولی مارک‌آپِ PHP را شلوغ می‌کند و همان
+     آیکون را باید در JS هم تکرار کنیم.
+   • CSS: صفر درخواست، صفر تکرار، و با currentColor رنگ می‌گیرد.
+   تنها هزینه‌اش این است که افزودنِ آیکونِ تازه کدِ CSS لازم دارد؛
+   با ۱۹ آیکون فعلی، این هزینه پرداخت‌شده است. */
+
+/* قلب — دو نیم‌دایرهٔ چرخیده + مربع. */
+.ty-icon-heart::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 3px;
+	top: 4px;
+	width: 12px;
+	height: 8px;
+	background: currentColor;
+	border-radius: 0 0 3px 3px;
+}
+
+.ty-icon-heart::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 2px;
+	top: 1px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 6px 0 0 currentColor;
+}
+
+/* ستاره — پنج‌وجهی با clip-path؛ ساده‌ترین راهِ درست بدونِ SVG. */
+.ty-icon-star::before {
+	content: "";
+	position: absolute;
+	inset: 1px;
+	background: currentColor;
+	clip-path: polygon(
+		50% 0%, 61% 35%, 98% 35%, 68% 57%,
+		79% 91%, 50% 70%, 21% 91%, 32% 57%,
+		2% 35%, 39% 35%
+	);
+}
+
+/* اشتراک — سه نقطه + دو خط. */
+.ty-icon-share::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 2px;
+	top: 1px;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: currentColor;
+	box-shadow: 10px 5px 0 currentColor, 0 10px 0 currentColor;
+}
+
+.ty-icon-share::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 5px;
+	top: 4px;
+	width: 6px;
+	height: 2px;
+	background: currentColor;
+	transform: rotate(28deg);
+	transform-origin: left center;
+	box-shadow: 0 6px 0 currentColor;
+}
+
+
+/* آیکون‌های تازه ۳.۸.۰ ------------------------------------------------ */
+/* v3.7.4 — آیکون «فهرست پخش»: دو خط فهرست + مثلث پخش (به‌جای سه خط ساده) */
 .ty-icon-list::before {
 	content: "";
 	position: absolute;
@@ -589,8 +714,8 @@
 	border-color: currentColor transparent transparent transparent;
 }
 
-/* v3.8.3 — آیکونِ تمام‌صفحه حالا SVGِ درون‌خطی است (استانداردِ چهار گوشه).
-   این قاعده فقط برای سازگاری با مارک‌آپِ قدیمی مانده است؛ دیگر استفاده نمی‌شود. */
+/* v3.8.3 — آیکون تمام‌صفحه حالا SVG درون‌خطی است (استاندارد چهار گوشه).
+   این قاعده فقط برای سازگاری با مارک‌آپ قدیمی مانده است؛ دیگر استفاده نمی‌شود. */
 .ty-icon-expand::before,
 .ty-icon-expand::after {
 	content: "";
@@ -603,7 +728,7 @@
 .ty-icon-expand::before { inset-inline-start: 1px; top: 1px; border-width: 2px 0 0 2px; }
 .ty-icon-expand::after { inset-inline-end: 1px; bottom: 1px; border-width: 0 2px 2px 0; }
 
-/* ---- آیکونِ تازهٔ تمام‌صفحه: چهار گوشهٔ رو‌به‌بیرون / رو‌به‌داخل ---- */
+/* ---- آیکون تازه تمام‌صفحه: چهار گوشه رو‌به‌بیرون / رو‌به‌داخل ---- */
 .ty-video__ico {
 	display: block;
 	width: 18px;
@@ -834,10 +959,14 @@
 	z-index: 9990;
 	display: grid;
 	/* v3.7.7 — یک ستون برای هر فرزند (نوار اکولایزر، کاور، متن، قبلی،
-	   پخش، بعدی، صدا، فهرست، بستن). قبلاً هشت ستون بود و با اضافه‌شدن
-	   کنترل صدا، اسلایدر به بیرونِ شبکه می‌افتاد. */
-	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto;
-	grid-template-areas: "bars art meta prev toggle next vol list close";
+	   پخش، بعدی، صدا، فهرست، بستن). قبلا هشت ستون بود و با اضافه‌شدن
+	   کنترل صدا، اسلایدر به بیرون شبکه می‌افتاد. */
+	/* v4.1.0 — دو ستون برای Shuffle و Repeat، و یکی برای Expand. */
+	/* اگر تعدادِ ستون‌ها از ناحیه‌ها کم شود، ناحیهٔ آخر (close) به
+	   ستونِ ضمنی می‌رود و دکمهٔ بستن از نوار بیرون می‌زند. دقیقاً
+	   همین اتفاق با افزودنِ expand افتاد؛ آزمونِ چیدمان گرفت. */
+	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto auto auto auto;
+	grid-template-areas: "bars art meta shuf rep prev toggle next vol expand list close";
 	align-items: center;
 	gap: 10px;
 	padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
@@ -854,7 +983,40 @@
 .ty-dock.is-visible { transform: translateY(0); }
 
 .ty-dock__bars { grid-area: bars; }
-.ty-dock__art { grid-area: art; display: block; line-height: 0; }
+.ty-dock__art {
+	grid-area: art;
+	display: block;
+	line-height: 0;
+	/* v4.1.0 — حالا <button> است، نه <a>. مرورگرها به button حاشیه و
+	   پس‌زمینهٔ پیش‌فرض می‌دهند؛ همه صفر می‌شوند. */
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	border-radius: 10px;
+	/* حلقهٔ فوکوس با outline استاندارد، نه تغییرِ اندازه — تا
+	   چیدمانِ گرید نپرد. */
+	outline-offset: 3px;
+}
+
+.ty-dock__art:focus-visible {
+	outline: 2px solid var(--ty-accent);
+}
+
+/* در حالتِ شناور (Mini Playerِ مستقل) کاور کمی بزرگ‌تر می‌شود:
+   کاربر باید بتواند ببیند کدام آهنگ می‌آید. */
+.ty-dock.is-floating .ty-dock__img {
+	width: 48px;
+	height: 48px;
+}
+
+.ty-dock.is-floating .ty-dock__art {
+	cursor: grab;
+}
+
+.ty-dock.is-floating.is-dragging .ty-dock__art {
+	cursor: grabbing;
+}
 .ty-dock__meta { grid-area: meta; }
 .ty-dock [data-tara-dock-prev] { grid-area: prev; }
 .ty-dock [data-tara-dock-toggle] { grid-area: toggle; }
@@ -862,8 +1024,57 @@
 .ty-dock__vol { grid-area: vol; }
 .ty-dock [data-tara-dock-list] { grid-area: list; }
 .ty-dock [data-tara-dock-close] { grid-area: close; }
+.ty-dock [data-tara-dock-shuffle] { grid-area: shuf; }
+.ty-dock [data-tara-dock-repeat] { grid-area: rep; }
+
+/* v4.1.0 — در موبایل، Shuffle/Repeat پنهان می‌شوند.
+   دلیل: عرضِ ۳۹۰px جا برای ۱۱ کنترل ندارد و دکمه‌ها زیر ۳۲px
+   می‌روند که هدفِ لمس را از حداقلِ ۴۴px دور می‌کند. این دو
+   حالت از طریقِ پلیرِ کارت (که تمامِ عرض را دارد) تنظیم می‌شوند. */
+@media (max-width: 640px) {
+	.ty-dock [data-tara-dock-shuffle],
+	.ty-dock [data-tara-dock-repeat] { display: none; }
+}
 
 body.has-tara-dock { padding-bottom: 76px; }
+
+/* ── v4.1.0: نشانگرِ Loading / Buffering ──
+   همان میله‌های اکولایزر، ولی ساکن و کم‌رنگ — «منتظریم، گیر نکرده».
+   انیمیشنِ نوارِ پیشرفت برای loading استفاده می‌شود تا کاربر بفهمد
+   داده در راه است. هیچ‌کدام layout را عوض نمی‌کنند (بدونِ CLS). */
+.ty-dock.is-loading .ty-dock__bars i,
+.ty-dock.is-buffering .ty-dock__bars i {
+	animation-play-state: paused;
+	opacity: .45;
+}
+
+.ty-dock.is-loading .ty-dock__bars,
+.ty-dock.is-buffering .ty-dock__bars {
+	position: relative;
+	overflow: hidden;
+}
+
+.ty-dock.is-loading .ty-dock__rail::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	top: 0;
+	bottom: 0;
+	width: 40%;
+	background: linear-gradient(90deg, transparent, var(--ty-accent), transparent);
+	animation: ty-loading-sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes ty-loading-sweep {
+	from { transform: translateX(-120%); }
+	to   { transform: translateX(320%); }
+}
+
+/* احترام به prefers-reduced-motion — کاربری که انیمیشن نمی‌خواهد
+   باید نشانگرِ ساکن ببیند، نه هیچ. */
+@media (prefers-reduced-motion: reduce) {
+	.ty-dock.is-loading .ty-dock__rail::after { animation: none; opacity: .5; width: 100%; }
+}
 
 /* کنترل صدا داخل نوار چسبان ----------------------------------------- */
 .ty-dock__vol {
@@ -889,7 +1100,10 @@ body.has-tara-dock { padding-bottom: 76px; }
 	appearance: none;
 	width: 84px;
 	min-width: 56px;
-	height: 22px;
+	/* v4.1.0 — ارتفاعِ لمسی: ۴۴px. اسلایدر ۲۲px بود و روی
+	   دسکتاپ با ماوس می‌شد، با انگشت نه. ریلِ دیداری همان ۴px
+	   می‌ماند؛ ۴۴px فقط ناحیهٔ گرفتن است. */
+	height: 44px;
 	background: transparent;
 	cursor: pointer;
 	accent-color: var(--ty-accent);
@@ -974,6 +1188,9 @@ body.has-tara-dock { padding-bottom: 76px; }
 	border-radius: 999px;
 	background: var(--ty-line);
 	overflow: hidden;
+	/* v4.1.0 — نشانگرِ loading با ::after مطلق کشیده می‌شود و به
+	   این نقطهٔ مرجع نیاز دارد. بدونش، نوار روی کلِ صفحه می‌افتد. */
+	position: relative;
 }
 
 .ty-dock__fill {
@@ -1051,25 +1268,66 @@ body.has-tara-dock { padding-bottom: 76px; }
 .ty-dock__art { display: block; line-height: 0; }
 
 .ty-dock__btn--list,
+.ty-dock__btn--expand,
+.ty-dock__btn--mode,
 .ty-dock__btn--close { width: 34px; height: 34px; color: var(--ty-muted); }
+
+/* v4.1.0 — دکمهٔ تمام‌صفحه.
+   آیکونِ expand از قبل وجود داشت (برای ویدئو) و همین‌جا استفاده
+   می‌شود. در صفحه‌های باریک پنهان می‌شود چون پنل هنوز فضای کافی
+   ندارد و نوار شلوغ می‌شود. */
+.ty-dock__btn--expand { grid-area: expand; }
+
+@media (max-width: 640px) {
+	.ty-dock__btn--expand { display: none; }
+}
+
+/* v4.1.0 — دکمهٔ حالتِ روشن.
+   فقط رنگ عوض نمی‌شود: یک نقطهٔ کوچک هم زیرِ آیکون می‌آید تا در
+   تمِ شب و برای کاربرِ کم‌بینا هم «روشن است» بدونِ تکیه بر رنگ
+   فهمیده شود (WCAG 1.4.1: رنگ تنها حاملِ معنا نباشد). */
+.ty-dock__btn--mode { position: relative; }
+
+.ty-dock__btn--mode.is-on {
+	color: var(--ty-accent);
+	background: var(--ty-accent-soft);
+}
+
+.ty-dock__btn--mode.is-on::after {
+	content: "";
+	position: absolute;
+	bottom: 3px;
+	left: 50%;
+	width: 3px;
+	height: 3px;
+	margin-left: -1.5px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+/* Repeat One: آیکونِ «۱» را نشان بده، آیکونِ ساده را پنهان کن */
+.ty-icon-repeat1 { display: none; }
+
+.ty-dock__btn--mode.is-one .ty-icon-repeat { display: none; }
+.ty-dock__btn--mode.is-one .ty-icon-repeat1 { display: inline-block; }
 
 .ty-dock__btn--close:hover { background: #fdeef3; color: #8b1e3f; }
 
 /* =========================================================================
    ۴) ردیف آهنگ (فهرست‌های عمومی)
    ====================================================================== */
-/* v3.17.15 — فهرستِ آهنگ‌ها چندستونه شد (خواستهٔ کاربر).
+/* v3.17.15 — فهرست آهنگ‌ها چندستونه شد (خواسته کاربر).
    ------------------------------------------------------------------------
-   پیش از این `.ty-tracklist` یک gridِ تک‌ستونه بود و هر ردیف تمامِ عرضِ
+   پیش از این `.ty-tracklist` یک grid تک‌ستونه بود و هر ردیف تمام عرض
    صفحه را می‌گرفت. روی دسکتاپ نتیجه: کاور در راست، عنوان در چپ، و
-   فاصلهٔ خالیِ چند صد پیکسلی بینشان — هم شلخته، هم فقط ۱۰ آهنگ در
+   فاصله خالی چند صد پیکسلی بینشان — هم شلخته، هم فقط ۱۰ آهنگ در
    یک دید. حالا هر ستون یک «کارت» است و صفحه ۲ تا ۳ ستون می‌گیرد.
 
    چرا auto-fill با minmax(320px, 1fr)؟
      • دسکتاپ عریض (≥1200px)  → ۳ ستون
      • لپ‌تاپ/تبلت افقی       → ۲ ستون
-     • موبایل                 → ۱ ستون (همان ردیفِ آشنای قبلی)
-   هیچ breakpointِ دستی لازم نیست و روی هر عرضی خودش جا می‌افتد. */
+     • موبایل                 → ۱ ستون (همان ردیف آشنای قبلی)
+   هیچ breakpoint دستی لازم نیست و روی هر عرضی خودش جا می‌افتد. */
 .ty-tracklist {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -1080,8 +1338,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 	align-items: start;
 }
 
-/* در چندستونه شدن، ستون‌های `auto` (تاریخ/دکمه) ممکن است عرضِ کارت را
-   به‌هم بزنند. ستونِ عنوان minmax(0,1fr) می‌ماند تا متن با ellipsis
+/* در چندستونه شدن، ستون‌های `auto` (تاریخ/دکمه) ممکن است عرض کارت را
+   به‌هم بزنند. ستون عنوان minmax(0,1fr) می‌ماند تا متن با ellipsis
    کوتاه شود و کارت‌ها هم‌عرض بمانند. */
 .ty-track {
 	display: grid;
@@ -1096,8 +1354,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 
 /* تاریخ روی کارت‌های باریک جا نمی‌شود؛ زیر ۱۰۸۰px پنهان می‌شود تا
    عنوان فضا داشته باشد. (تاریخ در data-tara-date برای مرتب‌سازی
-   و برای صفحهٔ آهنگ باقی است.) */
-/* li خودش گریدِ داخلی ندارد؛ فقط نباید چیزی به کارت اضافه کند. */
+   و برای صفحه آهنگ باقی است.) */
+/* li خودش گرید داخلی ندارد؛ فقط نباید چیزی به کارت اضافه کند. */
 .ty-tracklist > li {
 	margin: 0;
 	padding: 0;
@@ -1105,10 +1363,10 @@ body.has-tara-dock { padding-bottom: 76px; }
 	min-width: 0;
 }
 
-/* هر کارت یک قابِ ملایم بگیرد تا در چیدمانِ چندستونه، ستون‌ها از هم
+/* هر کارت یک قاب ملایم بگیرد تا در چیدمان چندستونه، ستون‌ها از هم
    قابل تشخیص باشند (بدون قاب، ردیف‌ها با gap = 4px به هم می‌چسبند و
    دوباره شلخته به‌نظر می‌رسند). در تک‌ستونه (موبایل) قاب برداشته
-   می‌شود تا همان ردیفِ تمیزِ قبلی بماند. */
+   می‌شود تا همان ردیف تمیز قبلی بماند. */
 .ty-tracklist--cards > li .ty-track,
 .ty-archive__list > li .ty-track {
 	border: 1px solid var(--ty-line);
@@ -1133,7 +1391,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 }
 
 /* در تک‌ستونه (موبایل) تاریخ برمی‌گردد.
-   آستانهٔ ۵۶۰px: تبلتِ عمودی (~۷۶۸px) دو ستون می‌گیرد و موبایلِ بزرگ
+   آستانه ۵۶۰px: تبلت عمودی (~۷۶۸px) دو ستون می‌گیرد و موبایل بزرگ
    (~۴۳۰px) تک‌ستونه می‌ماند. */
 @media (max-width: 560px) {
 	.ty-tracklist {
@@ -1260,8 +1518,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 /* =========================================================================
    ۷) موبایل
    ====================================================================== */
-/* v3.8.0 — دکمه‌های سربرگِ موبایل حالا <button> واقعی‌اند (منو و جست‌وجو).
-   ظاهرشان نباید یک ذره عوض شود، فقط ظاهرِ پیش‌فرضِ مرورگر صفر می‌شود. */
+/* v3.8.0 — دکمه‌های سربرگ موبایل حالا <button> واقعی‌اند (منو و جست‌وجو).
+   ظاهرشان نباید یک ذره عوض شود، فقط ظاهر پیش‌فرض مرورگر صفر می‌شود. */
 #mobiles_header .navicon,
 #mobiles_header .search_mobile_box {
 	appearance: none;
@@ -1280,16 +1538,16 @@ body.has-tara-dock { padding-bottom: 76px; }
 /* =========================================================================
    v3.8.1 — سربرگ موبایل: دکمه‌های «واقعی»، درشت‌تر و وسط‌چین
    ---------------------------------------------------------------------
-   کاربر (با اسکرین‌شات) گفت دکمهٔ منو و جست‌وجو «خیلی کوچک‌اند و افتاده‌اند
-   در گوشهٔ بالا». پیش از این دو مربع ۴۰×۴۰ با گوشهٔ ۴px و چسبیده به لبهٔ
+   کاربر (با اسکرین‌شات) گفت دکمه منو و جست‌وجو «خیلی کوچک‌اند و افتاده‌اند
+   در گوشه بالا». پیش از این دو مربع ۴۰×۴۰ با گوشه ۴px و چسبیده به لبه
    بالا بودند (margin-top ثابت ۱۲px روی هدر ۷۰px ⇒ نامتوازن).
 
-   v3.8.2 — شکلِ «دایرهٔ مشکی» به درخواست کاربر:
-     • دو دکمهٔ گردِ ۴۶px با گرادیانِ تیره و حلقهٔ نازکِ روشن
-     • دقیقاً وسطِ عمودیِ نوار، ۱۰px از لبه و ۶۲px از هم
-     • آیکون ذره‌بین ۲۰px و خط‌های همبرگر ۲۲px، هر دو در مرکزِ هندسیِ دایره
-   توجه: قاعدهٔ بالا `left/top/right/bottom: 0; margin: auto` دارد و
-   نسخهٔ ۳.۸.۱ فقط `left`/`top` را عوض می‌کرد؛ چون `right:0` سر جایش بود،
+   v3.8.2 — شکل «دایره مشکی» به درخواست کاربر:
+     • دو دکمه گرد ۴۶px با گرادیان تیره و حلقه نازک روشن
+     • دقیقا وسط عمودی نوار، ۱۰px از لبه و ۶۲px از هم
+     • آیکون ذره‌بین ۲۰px و خط‌های همبرگر ۲۲px، هر دو در مرکز هندسی دایره
+   توجه: قاعده بالا `left/top/right/bottom: 0; margin: auto` دارد و
+   نسخه ۳.۸.۱ فقط `left`/`top` را عوض می‌کرد؛ چون `right:0` سر جایش بود،
    در RTL همان `right` برنده می‌شد و آیکون از مرکز بیرون می‌زد. حالا با
    `inset: 0; margin: auto` هر چهار لبه بازنویسی می‌شوند. */
 @media (max-width: 800px) {
@@ -1320,11 +1578,11 @@ body.has-tara-dock { padding-bottom: 76px; }
 
 	#mobiles_header .search_mobile_box { left: 64px; }
 
-	/* v3.11.0 — هدرِ گوشی هم با اسکرولِ رو به پایین پنهان می‌شود و با
-	   برگشتن به بالا/بازکردنِ منو برمی‌گردد (هم‌رفتار با هدرِ دسکتاپ). */
-	/* توجه: هیچ‌جا `will-change: transform` یا `filter` روی هدرِ گوشی نگذارید؛
-	   هر کدام «جرم مرجع» می‌سازند و منوی کشوییِ fixed داخلِ هدر را به
-	   ارتفاعِ هدر گیر می‌اندازند (همان باگِ کشیِ ۳.۳.۳). transform فقط
+	/* v3.11.0 — هدر گوشی هم با اسکرول رو به پایین پنهان می‌شود و با
+	   برگشتن به بالا/بازکردن منو برمی‌گردد (هم‌رفتار با هدر دسکتاپ). */
+	/* توجه: هیچ‌جا `will-change: transform` یا `filter` روی هدر گوشی نگذارید؛
+	   هر کدام «جرم مرجع» می‌سازند و منوی کشویی fixed داخل هدر را به
+	   ارتفاع هدر گیر می‌اندازند (همان باگ کشی ۳.۳.۳). transform فقط
 	   وقتی مقدار می‌گیرد که منو بسته است. */
 	#mobiles_header {
 		transition: transform .28s ease, box-shadow .28s ease;
@@ -1340,7 +1598,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 		#mobiles_header { transition: none; }
 	}
 
-	/* آیکون ذره‌بین: مرکزِ دایره، بدون جابه‌جاییِ خطِ مبنای فونت */
+	/* آیکون ذره‌بین: مرکز دایره، بدون جابه‌جایی خط مبنای فونت */
 	#mobiles_header .search_mobile_box > i {
 		display: inline-flex;
 		align-items: center;
@@ -1350,7 +1608,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 		line-height: 1;
 	}
 
-	/* در شب همان دکمه، یک پله روشن‌تر تا از پس‌زمینهٔ تیره جدا شود */
+	/* در شب همان دکمه، یک پله روشن‌تر تا از پس‌زمینه تیره جدا شود */
 	.night #mobiles_header .navicon,
 	.night #mobiles_header .search_mobile_box {
 		background: linear-gradient(160deg, #2c303a 0%, #14161d 100%);
@@ -1368,7 +1626,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 		outline-offset: 2px;
 	}
 
-	/* خط‌های همبرگر: دقیقاً وسطِ دایره، روشن و ۲۲px */
+	/* خط‌های همبرگر: دقیقا وسط دایره، روشن و ۲۲px */
 	#mobiles_header .responsive-menu-button-inner,
 	#mobiles_header .responsive-menu-button-inner::before,
 	#mobiles_header .responsive-menu-button-inner::after {
@@ -1391,11 +1649,11 @@ body.has-tara-dock { padding-bottom: 76px; }
 	#mobiles_header .responsive-menu-button-inner::before { bottom: -6px; right: auto; left: 0; }
 	#mobiles_header .responsive-menu-button-inner::after { top: -6px; right: auto; left: 0; }
 
-	/* نوار جست‌وجوی کشویی هم دقیقاً به ارتفاع نوار باشد؛ پیش از این ۶۵px
-	   روی هدرِ ۷۰px بود و یک نوار ۵ پیکسلیِ خالی زیرش می‌ماند. */
+	/* نوار جست‌وجوی کشویی هم دقیقا به ارتفاع نوار باشد؛ پیش از این ۶۵px
+	   روی هدر ۷۰px بود و یک نوار ۵ پیکسلی خالی زیرش می‌ماند. */
 	#mobiles_header .searches_mobile { height: 100%; }
 
-	/* لوگو هم وسطِ عمودی؛ وگرنه با دکمه‌ها هم‌تراز نیست */
+	/* لوگو هم وسط عمودی؛ وگرنه با دکمه‌ها هم‌تراز نیست */
 	#mobiles_header .logo_mobiles {
 		position: absolute;
 		top: 50%;
@@ -1417,12 +1675,12 @@ body.has-tara-dock { padding-bottom: 76px; }
 }
 
 /* =========================================================================
-   v3.8.1 — منوی موبایل: از «تیرهٔ زغالی» به «شیشهٔ روشن»
+   v3.8.1 — منوی موبایل: از «تیره زغالی» به «شیشه روشن»
    ---------------------------------------------------------------------
-   کاربر گفت منو از حالت تیره دربیاید و شیشه‌ای شود. سطح از توکن‌های لایهٔ
+   کاربر گفت منو از حالت تیره دربیاید و شیشه‌ای شود. سطح از توکن‌های لایه
    شیشه می‌آید؛ رنگ متن/آیکون هم به‌همان اندازه روشن می‌شود (وگرنه سفید روی
-   سفید می‌شد). اگر مرورگر backdrop-filter نداشته باشد، توکنِ جامدِ
-   `--ab-glass-bg-strong` می‌نشیند و همان سطح سفیدِ مات می‌ماند — خوانا.
+   سفید می‌شد). اگر مرورگر backdrop-filter نداشته باشد، توکن جامد
+   `--ab-glass-bg-strong` می‌نشیند و همان سطح سفید مات می‌ماند — خوانا.
    ===================================================================== */
 .mobiles_menu {
 	overscroll-behavior: contain;
@@ -1473,10 +1731,10 @@ body.has-tara-dock { padding-bottom: 76px; }
 /* =========================================================================
    v3.8.1 — کلید شب/روز به شکل اموجی، داخل کشوی منوی موبایل
    ---------------------------------------------------------------------
-   همان کلاس `.dark_light_mode` است تا اسکریپتِ درون‌خطیِ قالب (که هر
+   همان کلاس `.dark_light_mode` است تا اسکریپت درون‌خطی قالب (که هر
    `.dark_light_mode` را می‌شناسد و `aria-checked` را هم‌گام می‌کند) بدون
    هیچ کد تازه‌ای کار کند. فقط ظاهر عوض شده: خورشید/ماه اموجی + برچسب +
-   وضعیتِ «روشن/خاموش».
+   وضعیت «روشن/خاموش».
    ===================================================================== */
 #mobiles_header .ty-night-toggle,
 .ty-night-toggle {
@@ -1568,8 +1826,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-night-toggle__emoji { transition: none; }
 }
 
-/* فیلد جست‌وجو حالا type="search" است (کیبورد گوشی دکمهٔ «جست‌وجو»
-   می‌دهد). دکمهٔ پاک‌کردنِ خودِ WebKit روی آیکون ذره‌بین می‌افتاد؛
+/* فیلد جست‌وجو حالا type="search" است (کیبورد گوشی دکمه «جست‌وجو»
+   می‌دهد). دکمه پاک‌کردن خود WebKit روی آیکون ذره‌بین می‌افتاد؛
    خاموشش می‌کنیم تا ظاهر همان کپسول قبلی بماند. */
 #searches .searchfield::-webkit-search-decoration,
 #searches .searchfield::-webkit-search-cancel-button,
@@ -1585,8 +1843,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 		gap: 26px;
 	}
 
-	/* v3.8.2 — کاربر گفت کاورِ پلیر در دسکتاپ «کمی بزرگ‌تر» باشد؛
-	   ۱۶۸ → ۱۹۲px (هم‌اندازه با نسبتِ استانداردِ کاورِ آهنگ در فهرست‌ها). */
+	/* v3.8.2 — کاربر گفت کاور پلیر در دسکتاپ «کمی بزرگ‌تر» باشد؛
+	   ۱۶۸ → ۱۹۲px (هم‌اندازه با نسبت استاندارد کاور آهنگ در فهرست‌ها). */
 	.ty-player__art {
 		width: 192px;
 		height: 192px;
@@ -1604,23 +1862,23 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-player__seek { height: 8px; }
 }
 
-/* v3.7.10 — پلیر موبایل: کارتِ جمع‌وجور با سه ناحیهٔ روشن.
+/* v3.7.10 — پلیر موبایل: کارت جمع‌وجور با سه ناحیه روشن.
    ------------------------------------------------------------------------
-   نسخهٔ قبل «display:contents» را روی main می‌گذاشت ولی ردیف سرتیتر را با
-   flex و space-between می‌چید؛ نتیجه روی گوشی این بود که دو دکمهٔ ابزار
-   (فهرست/صفحهٔ آهنگ) وسطِ کارت شناور می‌ماندند، بین نام خواننده و دکمهٔ پخش
-   یک فضای خالی بزرگ می‌افتاد و ردیفِ زمان/نوار پیشرفت به خط سوم می‌رفت و
-   از کادر بیرون می‌زد. در اسکرین‌شاتِ کاربر همین دیده می‌شد.
+   نسخه قبل «display:contents» را روی main می‌گذاشت ولی ردیف سرتیتر را با
+   flex و space-between می‌چید؛ نتیجه روی گوشی این بود که دو دکمه ابزار
+   (فهرست/صفحه آهنگ) وسط کارت شناور می‌ماندند، بین نام خواننده و دکمه پخش
+   یک فضای خالی بزرگ می‌افتاد و ردیف زمان/نوار پیشرفت به خط سوم می‌رفت و
+   از کادر بیرون می‌زد. در اسکرین‌شات کاربر همین دیده می‌شد.
 
-   چیدمان تازه (شبکهٔ صریح، بدون شناوری):
+   چیدمان تازه (شبکه صریح، بدون شناوری):
      ردیف ۱: [کاور ۷۶] [سرتیتر: برچسب / نام آهنگ / خواننده / ابزارها]
-     ردیف ۲: [نوار پیشرفت تمام‌عرض با زمانِ دو سر]
+     ردیف ۲: [نوار پیشرفت تمام‌عرض با زمان دو سر]
      ردیف ۳: [قبلی] [پخش] [بعدی]  … زمان و آیکون بی‌صدا
    ===================================================================== */
 @media (max-width: 782px) {
 	.ty-player {
-		/* v3.8.0 — کاربر گفت کاور صفحهٔ آهنگ در گوشی «خیلی کوچک» است؛
-		   ۷۶px به ۱۰۴px رسید (+۳۷٪). در عوض برچسب‌ها تمام عرضِ ستونِ متن را
+		/* v3.8.0 — کاربر گفت کاور صفحه آهنگ در گوشی «خیلی کوچک» است؛
+		   ۷۶px به ۱۰۴px رسید (+۳۷٪). در عوض برچسب‌ها تمام عرض ستون متن را
 		   گرفتند و ابزارها به ردیف دوم رفتند، پس نام آهنگ جای بیشتری از
 		   قبل دارد (نه کمتر). */
 		grid-template-columns: 120px minmax(0, 1fr);
@@ -1645,7 +1903,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 
 	.ty-player__img { border-radius: 12px; }
 
-	/* کاور روی گوشی ۱۰۴px است؛ دکمهٔ دوربین کوچک می‌ماند تا روی خودِ
+	/* کاور روی گوشی ۱۰۴px است؛ دکمه دوربین کوچک می‌ماند تا روی خود
 	   تصویر را نپوشاند ولی با انگشت هم قابل زدن باشد. */
 	.ty-player__zoom {
 		width: 26px;
@@ -1665,14 +1923,14 @@ body.has-tara-dock { padding-bottom: 76px; }
 	}
 
 	/* v3.8.0 — با بزرگ‌شدن کاور به ۱۰۴px، اگر ابزارها کنار برچسب‌ها می‌ماندند
-	   ستونِ متن به ~۹۰px می‌رسید و نام آهنگ بعد از ۶ حرف «…» می‌شد. حالا
+	   ستون متن به ~۹۰px می‌رسید و نام آهنگ بعد از ۶ حرف «…» می‌شد. حالا
 	   برچسب‌ها تمام عرض ستون را می‌گیرند (بیشتر از قبل) و ابزارها یک ردیف
-	   پایین‌تر، چسبیده به لبهٔ چپ می‌نشینند — بدون شناوریِ وسط کارت. */
+	   پایین‌تر، چسبیده به لبه چپ می‌نشینند — بدون شناوری وسط کارت. */
 	.ty-player__labels { flex: 1 1 100%; gap: 1px; }
 
 	.ty-player__eyebrow { font-size: 10.5px; }
 
-	/* نام آهنگ: حداکثر دو خط با «…» — یک خطِ بریده اطلاعات را از بین می‌برد */
+	/* نام آهنگ: حداکثر دو خط با «…» — یک خط بریده اطلاعات را از بین می‌برد */
 	.ty-player__song {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
@@ -1732,7 +1990,7 @@ body.has-tara-dock { padding-bottom: 76px; }
 		margin: 0;
 	}
 
-	/* خودِ <audio> همیشه پنهان است و در شبکه جای نمی‌گیرد */
+	/* خود <audio> همیشه پنهان است و در شبکه جای نمی‌گیرد */
 	.ty-player__audio {
 		position: absolute;
 		width: 1px;
@@ -1757,11 +2015,11 @@ body.has-tara-dock { padding-bottom: 76px; }
 }
 
 /* =========================================================================
-   ۷.۴) نوار چسبانِ گوشی — v3.7.10 (فلکس با شکست خط)
+   ۷.۴) نوار چسبان گوشی — v3.7.10 (فلکس با شکست خط)
    ---------------------------------------------------------------------
-   چرا از شبکه درآمد؟ در شبکه، سه دکمهٔ ترابری مجبور بودند در ناحیه‌های
-   انتهایی جا شوند و نیمهٔ چپ نوار خالی می‌ماند. با `display:flex` و یک
-   شکست‌خطِ نامرئی (`::after` با عرض ۱۰۰٪):
+   چرا از شبکه درآمد؟ در شبکه، سه دکمه ترابری مجبور بودند در ناحیه‌های
+   انتهایی جا شوند و نیمه چپ نوار خالی می‌ماند. با `display:flex` و یک
+   شکست‌خط نامرئی (`::after` با عرض ۱۰۰٪):
      ردیف ۱ → کاور | عنوان و هنرمند | فهرست پخش | بستن   (فهرست کنار بستن)
      ردیف ۲ → قبلی ......... پخش ......... بعدی          (space-between)
    ارتفاع هم از ۱۵۸px به حدود ۱۰۰px رسید.
@@ -1776,8 +2034,8 @@ body.has-tara-dock { padding-bottom: 76px; }
 		padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
 	}
 
-	/* شکست خط بین ردیف اطلاعات و ردیف کنترل‌ها — ترتیبِ ۵ و ترابری ۶/۷/۸.
-	   (اگر این عدد از ترابری بزرگ‌تر باشد، شکست به آخر می‌رود و همهٔ هفت
+	/* شکست خط بین ردیف اطلاعات و ردیف کنترل‌ها — ترتیب ۵ و ترابری ۶/۷/۸.
+	   (اگر این عدد از ترابری بزرگ‌تر باشد، شکست به آخر می‌رود و همه هفت
 	   عنصر در یک ردیف فشرده می‌شوند.) */
 	.ty-dock::after {
 		content: "";
@@ -1790,10 +2048,22 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-dock__vol,
 	.ty-dock__link { display: none; }
 
-	.ty-dock__art { order: 1; }
+	.ty-dock__art { order: 1; flex: 0 0 auto; }
 	.ty-dock__img { width: 40px; height: 40px; border-radius: 10px; }
 
-	.ty-dock__meta { order: 2; flex: 1 1 0; min-width: 0; }
+	/* ⚠ v4.1.0 — `flex: 1 1 0` این‌جا باعثِ یک باگِ چیدمانِ عجیب
+	 * می‌شد: در ۳۹۰px، meta عرضِ ۳۱۶px می‌گرفت (کلِ ردیف) و
+	 * دکمه‌های فهرست/بستن به ردیفِ سوم می‌رفتند — dock می‌شد
+	 * ۱۱۴px و عنوان از کنترل‌ها جدا می‌افتاد. در ۳۶۰px هم
+	 * برعکس: meta به ۶px می‌رسید و عنوان ناپدید می‌شد.
+	 *
+	 * `flex-basis: 0` با `min-width: 0` یعنی «تا جایی که می‌شود
+	 * کوچک شو» — که با flex-wrap یعنی «اول بقیه جا بگیرند».
+	 * نتیجه به ترتیبِ DOM وابسته می‌شد، نه به آنچه می‌خواهیم.
+	 *
+	 * درست: یک پایهٔ کوچک بده و بگذار بزرگ شود، ولی هرگز از
+	 * ۳۰٪ باریک‌تر نشو تا عنوان خوانا بماند. */
+	.ty-dock__meta { order: 2; flex: 1 1 120px; min-width: 90px; max-width: 100%; }
 	.ty-dock__title { font-size: 12.5px; line-height: 1.5; }
 	.ty-dock__artist { font-size: 10.5px; line-height: 1.5; }
 	.ty-dock__rail { margin-top: 3px; height: 3px; }
@@ -1805,20 +2075,65 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-dock [data-tara-dock-toggle] { order: 7; }
 	.ty-dock [data-tara-dock-next] { order: 8; }
 
-	.ty-dock [data-tara-dock-prev],
-	.ty-dock [data-tara-dock-next],
-	.ty-dock [data-tara-dock-list],
-	.ty-dock [data-tara-dock-close] { width: 34px; height: 34px; }
+	.ty-dock__btn--main { width: 48px; height: 48px; }
+}
 
-	.ty-dock__btn--main { width: 46px; height: 46px; }
+/* =========================================================================
+   ۷.۴.۹) هدفِ لمسیِ dock — v4.1.0
+   ---------------------------------------------------------------------
+   باگِ واقعی که فقط اسکرین‌شات و اندازه‌گیری گرفت. سه سال دکمه‌های
+   dock در موبایل ۳۴px و در دسکتاپ ۳۸px بودند. حداقل ۴۴px است
+   (WCAG 2.5.5، Apple HIG، Material).
 
-	body.has-tara-dock { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+   چرا هیچ آزمونی نگرفته بود؟ چون آزمون‌ها فقط دکمه‌های *پنلِ
+   تمام‌صفحه* را می‌سنجیدند — که از اول ۴۴px بود. dock آزمونِ
+   اندازه نداشت.
+
+   این قاعده بعد از `.ty-dock__btn` (خط ~۱۲۰۱) می‌آید تا cascade را
+   ببرد. اگر جایش را عوض کنید، بی‌صدا به ۳۸px برمی‌گردد.
+   ====================================================================== */
+.ty-dock__btn,
+.ty-dock [data-tara-dock-prev],
+.ty-dock [data-tara-dock-next],
+.ty-dock [data-tara-dock-list],
+.ty-dock [data-tara-dock-close],
+.ty-dock__btn--mode {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.ty-dock__btn--main {
+	width: 48px;
+	height: 48px;
+	min-width: 48px;
+	min-height: 48px;
+}
+
+/* ناحیهٔ ۴۴px را می‌دهیم ولی آیکون کوچک‌ترش را نگه می‌داریم —
+   وگرنه آیکون‌ها بی‌قواره بزرگ می‌شوند. خودِ دکمه بزرگ است،
+   چیزی که می‌بینیم نه. */
+.ty-dock__btn > span {
+	transform: scale(0.92);
+}
+
+/* در عرضِ کم، dock دو ردیف است. عرضِ دکمهٔ کاور هم ۴۴px.
+   ستونِ `art` در گرید ۴۴px بود؛ در flex باید صریح باشد. */
+@media (max-width: 782px) {
+	.ty-dock__art,
+	.ty-dock__art .ty-dock__img {
+		width: 44px;
+		height: 44px;
+	}
+
+	body.has-tara-dock { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
 }
 
 /* =========================================================================
    ۷.۵) پاپ‌آپ تصویر کاور (v3.7.8)
    ---------------------------------------------------------------------
-   با کلیک روی دکمهٔ دوربین، همین عنصر با JS ساخته می‌شود؛ هیچ مارکاپی در
+   با کلیک روی دکمه دوربین، همین عنصر با JS ساخته می‌شود؛ هیچ مارکاپی در
    صفحه‌های بی‌کاور چاپ نمی‌شود. تصویر با lazy-loading بار می‌شود تا صفحه
    سنگین نشود، و لینک «باز کردن اصل تصویر» هم برای دانلود در دسترس است.
    ====================================================================== */
@@ -1894,13 +2209,13 @@ body.has-tara-dock { padding-bottom: 76px; }
 body.tara-lb-open { overflow: hidden; }
 
 /* =========================================================================
-   ۷.۶) رنگِ «کلمات لینک‌دار» = رنگ اصلی سایت (v3.7.8)
+   ۷.۶) رنگ «کلمات لینک‌دار» = رنگ اصلی سایت (v3.7.8)
    ---------------------------------------------------------------------
    تا امروز لینک‌های داخل متن رنگ #333 (هم‌رنگ متن) داشتند و فقط با هاور
-   از هم تشخیص داده می‌شدند. حالا هر لینکِ داخل محتوای متنی رنگ اصلی سایت
-   (`--ab-blue` که از تنظیمات رنگ قالب می‌آید) را می‌گیرد و زیرخطِ نازکِ
-   هم‌رنگ می‌خورد. کامپوننت‌های رابط (دکمهٔ دانلود، چیپ، ردیف آهنگ، دکمهٔ
-   صفحهٔ هنرمند) از این قاعده مستثنا هستند تا ظاهرشان عوض نشود.
+   از هم تشخیص داده می‌شدند. حالا هر لینک داخل محتوای متنی رنگ اصلی سایت
+   (`--ab-blue` که از تنظیمات رنگ قالب می‌آید) را می‌گیرد و زیرخط نازک
+   هم‌رنگ می‌خورد. کامپوننت‌های رابط (دکمه دانلود، چیپ، ردیف آهنگ، دکمه
+   صفحه هنرمند) از این قاعده مستثنا هستند تا ظاهرشان عوض نشود.
    ====================================================================== */
 .single_content_box :is(p, li, blockquote, td, dd, .music_lyrics_text) a:not([class]),
 .single_content_box :is(p, li, blockquote, td, dd) a:not(.dl_link_128):not(.dl_links_320):not(.artist_songs_page):not(.ty-chip):not(.ty-track__title):not(.music_lyrics_artist_link),
@@ -1946,7 +2261,7 @@ body.tara-lb-open { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۹) نوار شناسهٔ آهنگ در صفحهٔ نوشته
+   ۹) نوار شناسه آهنگ در صفحه نوشته
    ====================================================================== */
 .ty-single-meta {
 	display: flex;
@@ -1967,7 +2282,7 @@ body.tara-lb-open { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۹) کادر فهرست پخش (پاپ‌آپ) — نسخهٔ ۳.۷.۳
+   ۹) کادر فهرست پخش (پاپ‌آپ) — نسخه ۳.۷.۳
    ====================================================================== */
 .ty-modal {
 	position: fixed;
@@ -2000,7 +2315,7 @@ body.tara-lb-open { overflow: hidden; }
 	flex-direction: column;
 	width: min(560px, 100%);
 	max-height: min(82vh, 720px);
-	max-height: min(82dvh, 720px); /* ارتفاع واقعیِ گوشی، بدون نوار آدرس */
+	max-height: min(82dvh, 720px); /* ارتفاع واقعی گوشی، بدون نوار آدرس */
 	border-radius: 22px;
 	background: var(--ty-surface, #fff);
 	border: 1px solid var(--ty-line, #e6e8ee);
@@ -2116,7 +2431,77 @@ body.tara-lb-open { overflow: hidden; }
 	scrollbar-width: thin;
 }
 
-.ty-modal__row { margin: 0; }
+.ty-modal__row {
+	margin: 0;
+	/* v4.1.0 — ردیف سه‌ستونه: خودِ آهنگ + ابزارها.
+	   ابزارها در ستونِ باریکِ سمتِ چپ (در RTL: چپ) می‌نشینند تا
+	   دکمهٔ پخشِ آهنگ تمامِ عرض را بگیرد و لمسش آسان بماند. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 2px;
+	border-radius: 12px;
+}
+
+/* ── ابزارهای ردیف: بعدی / حذف ── */
+.ty-modal__row-tools {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-inline-end: 4px;
+}
+
+.ty-modal__tool {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ty-muted);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	/* هدفِ لمس: ۳۰px کمی کوچک است، ولی padding محیطیِ ردیف
+	   (۸px بالا/پایین) آن را به ۴۶px می‌رساند. */
+}
+
+.ty-modal__tool:hover,
+.ty-modal__tool:focus-visible {
+	background: var(--ty-accent-soft);
+	color: var(--ty-accent);
+}
+
+.ty-modal__tool:focus-visible {
+	outline: 2px solid var(--ty-accent);
+	outline-offset: 1px;
+}
+
+.ty-modal__tool--del:hover,
+.ty-modal__tool--del:focus-visible {
+	background: #fdeef3;
+	color: #8b1e3f;
+}
+
+/* ── drag&drop ── */
+.ty-modal__row.is-dragging { opacity: .45; }
+
+.ty-modal__row.is-drop-target {
+	box-shadow: inset 0 2px 0 var(--ty-accent);
+}
+
+.ty-modal__row.is-drop-target .ty-modal__row-btn {
+	background: var(--ty-accent-soft);
+}
+
+/* در حینِ کشیدن، متنِ ردیف نباید انتخاب شود — وگرنه کاربر
+   ناخواسته متن را هایلایت می‌کند و drag را از دست می‌دهد. */
+.ty-modal__row.is-dragging .ty-modal__row-btn { user-select: none; }
 
 .ty-modal__row-btn {
 	appearance: none;
@@ -2224,16 +2609,16 @@ body.tara-lb-open { overflow: hidden; }
 body.has-tara-modal { overflow: hidden; }
 
 /* =========================================================================
-   ۱۰) پلیر ویدیو — نسخهٔ ۳.۷.۳
+   ۱۰) پلیر ویدیو — نسخه ۳.۷.۳
    ====================================================================== */
 /* v3.8.2 — پلیر ویدیو «استاندارد» شد.
    -------------------------------------------------------------------------
-   کاربر گفت کاورِ پلیر ویدیو «کل صفحه را گرفته». ریشه: پلیر تمامِ عرضِ
-   ستونِ محتوا را می‌گرفت و با نسبتِ ۱۶:۹ روی دسکتاپِ ۱۲۰۰px یعنی کادری
-   ≈۶۷۵px بلند — تقریباً تمامِ ارتفاعِ یک لپ‌تاپ.
+   کاربر گفت کاور پلیر ویدیو «کل صفحه را گرفته». ریشه: پلیر تمام عرض
+   ستون محتوا را می‌گرفت و با نسبت ۱۶:۹ روی دسکتاپ ۱۲۰۰px یعنی کادری
+   ≈۶۷۵px بلند — تقریبا تمام ارتفاع یک لپ‌تاپ.
    حالا حداکثر عرض ۸۶۰px و وسط‌چین است (≈۴۸۴px ارتفاع با همان نسبت)،
-   مثل هر پلیر استانداردِ دیگری. در گوشی همان ۱۰۰٪ عرض می‌ماند.
-   متن و کنترل‌ها هم صریحاً راست‌چین‌اند (قبلاً به dir ارثی تکیه داشتند). */
+   مثل هر پلیر استاندارد دیگری. در گوشی همان ۱۰۰٪ عرض می‌ماند.
+   متن و کنترل‌ها هم صریحا راست‌چین‌اند (قبلا به dir ارثی تکیه داشتند). */
 .ty-video {
 	max-width: 860px;
 	margin: 22px auto;
@@ -2262,11 +2647,11 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 /* ==================================================================
-   v3.18.0 — ناحیهٔ وضعیتِ پلیر ویدیو
+   v3.18.0 — ناحیه وضعیت پلیر ویدیو
    ==================================================================
    پیش از این پلیر هیچ بازخوردی نداشت؛ اگر اینترنت کند بود یا فایل
-   خطا می‌داد، کاربر فقط تصویرِ سیاه می‌دید و نمی‌دانست چه شده.
-   حالا هر وضعیت پیامِ فارسیِ روشن دارد.
+   خطا می‌داد، کاربر فقط تصویر سیاه می‌دید و نمی‌دانست چه شده.
+   حالا هر وضعیت پیام فارسی روشن دارد.
    ================================================================== */
 .ty-video__status {
 	position: absolute;
@@ -2287,7 +2672,7 @@ body.has-tara-modal { overflow: hidden; }
 	pointer-events: none;
 }
 
-/* خطا کلِ صحنه را می‌پوشاند تا کاربر پیام را واقعاً ببیند */
+/* خطا کل صحنه را می‌پوشاند تا کاربر پیام را واقعا ببیند */
 .ty-video.is-error .ty-video__status {
 	inset: 0;
 	background: rgba(0, 0, 0, .78);
@@ -2297,9 +2682,9 @@ body.has-tara-modal { overflow: hidden; }
 .ty-video__status[hidden] { display: none; }
 
 .ty-video__status-text {
-	/* v3.18.0 — `42ch` روی صفحهٔ ۳۶۰pxی موبایل از عرضِ کادر بیشتر
-	   می‌شد چون `ch` به عرضِ رقمِ فونت گره خورده، نه به کادر. `min()`
-	   هر دو قید را با هم نگه می‌دارد: خواناییِ خط و نبودِ سرریز. */
+	/* v3.18.0 — `42ch` روی صفحه ۳۶۰pxی موبایل از عرض کادر بیشتر
+	   می‌شد چون `ch` به عرض رقم فونت گره خورده، نه به کادر. `min()`
+	   هر دو قید را با هم نگه می‌دارد: خوانایی خط و نبود سرریز. */
 	max-width: min(42ch, 100%);
 	text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
 	overflow-wrap: anywhere;
@@ -2338,10 +2723,10 @@ body.has-tara-modal { overflow: hidden; }
 
 .ty-video__retry[hidden] { display: none; }
 
-/* هنگامِ بافرینگ، تصویر کمی محو می‌شود تا معلوم باشد «گیر کرده» */
+/* هنگام بافرینگ، تصویر کمی محو می‌شود تا معلوم باشد «گیر کرده» */
 .ty-video.is-loading .ty-video__el { opacity: .55; }
 
-/* دکمهٔ PiP فقط وقتی نمایش داده می‌شود که مرورگر پشتیبانی کند */
+/* دکمه PiP فقط وقتی نمایش داده می‌شود که مرورگر پشتیبانی کند */
 .ty-video__pip[hidden] { display: none; }
 .ty-video__pip.is-active { color: var(--ta-accent, #2aabee); }
 
@@ -2375,9 +2760,9 @@ body.has-tara-modal { overflow: hidden; }
 	inset: 0;
 	width: 100%;
 	height: 100%;
-	/* v3.8.2 — پوستر تمامِ کادر را پر می‌کند (بدون نوارِ خالی/محو در دو طرف).
-	   کادر هم به ۱۶:۹ و عرضِ حداکثر ۸۶۰px محدود شده، پس دیگر «کل صفحه» را
-	   نمی‌گیرد. اگر پوسترِ مربعی باشد، فقط لبه‌های بالا/پایین بریده می‌شود. */
+	/* v3.8.2 — پوستر تمام کادر را پر می‌کند (بدون نوار خالی/محو در دو طرف).
+	   کادر هم به ۱۶:۹ و عرض حداکثر ۸۶۰px محدود شده، پس دیگر «کل صفحه» را
+	   نمی‌گیرد. اگر پوستر مربعی باشد، فقط لبه‌های بالا/پایین بریده می‌شود. */
 	object-fit: cover;
 	object-position: center;
 	opacity: .9;
@@ -2387,7 +2772,7 @@ body.has-tara-modal { overflow: hidden; }
 	content: "";
 	position: absolute;
 	inset: 0;
-	/* گرادیان سبک‌تر از قبل تا پوسترِ `contain` تیره و «محو» نشود */
+	/* گرادیان سبک‌تر از قبل تا پوستر `contain` تیره و «محو» نشود */
 	background: linear-gradient(180deg, rgba(13, 11, 22, 0) 45%, rgba(13, 11, 22, .62) 100%);
 }
 
@@ -2450,12 +2835,12 @@ body.has-tara-modal { overflow: hidden; }
 
 .ty-video__btn:hover { background: rgba(255, 255, 255, .12); }
 
-/* v3.18.0 — حلقهٔ فوکوسِ روشن برای کاربرانِ صفحه‌کلید.
+/* v3.18.0 — حلقه فوکوس روشن برای کاربران صفحه‌کلید.
    ------------------------------------------------------------------
    پیش از این `outline: 0` روی `:focus-visible` گذاشته شده بود: کاربری
-   که با Tab بینِ دکمه‌ها می‌گشت **هیچ نشانه‌ای** نمی‌دید کجاست. این
+   که با Tab بین دکمه‌ها می‌گشت **هیچ نشانه‌ای** نمی‌دید کجاست. این
    هم دسترس‌پذیری را می‌شکند (WCAG 2.4.7) و هم روی تلویزیون/ریموت
-   آزاردهنده است. حالا حلقهٔ روشن داریم و پس‌زمینه هم عوض می‌شود. */
+   آزاردهنده است. حالا حلقه روشن داریم و پس‌زمینه هم عوض می‌شود. */
 .ty-video__btn:focus-visible {
 	background: rgba(255, 255, 255, .18);
 	outline: 2px solid #fff;
@@ -2465,9 +2850,27 @@ body.has-tara-modal { overflow: hidden; }
 .ty-video__btn.is-muted { color: #f0a8bd; }
 
 .ty-video__btn--text {
+	/* v3.19.0 — دکمه کیفیت در موبایل می‌شکست و نوار را دو خطی می‌کرد.
+	   ------------------------------------------------------------------
+	   گزارش کاربر: «تو موبایل اون قسمت کیفیت عدد بصورت افقی میفته».
+	   اندازه‌گیری در Chromium نشان داد با برچسب فارسی «۱۰۸۰p»:
+
+	     عرض ۳۲۰px → ارتفاع نوار ۵۶px ⇒ ۱۰۲px   (دو خط شد)
+	     و متن از دکمه بیرون می‌زد (۴۱px متن در دکمه ۴۰px با پدینگ)
+
+	   دو علت: `white-space: normal` بود (پس «۱۰۸۰p» بین عدد و p
+	   می‌شکست) و `width: auto` اجازه می‌داد محتوا از کادر بزند.
+
+	   حالا: بدون شکستن خط، عرض حداقلی کافی، و پدینگ کمتر در
+	   صفحه‌های باریک. */
 	width: auto;
+	min-width: 52px;
+	max-width: 76px;
 	padding: 0 12px;
 	border-radius: 999px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: 13px;
 	font-weight: 700;
 	background: rgba(255, 255, 255, .10);
@@ -2508,8 +2911,8 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 .ty-video__time {
-	/* v3.18.1 — ۱۱px روی دسکتاپ عملاً ناخوانا بود. ۱۳px حداقلِ
-	   راحت برای ارقامِ فارسی است. */
+	/* v3.18.1 — ۱۱px روی دسکتاپ عملا ناخوانا بود. ۱۳px حداقل
+	   راحت برای ارقام فارسی است. */
 	font-size: 13px;
 	font-variant-numeric: tabular-nums;
 	color: rgba(255, 255, 255, .78);
@@ -2603,16 +3006,16 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۱۱) دکمهٔ پخش روی کارت آهنگ (صفحهٔ اصلی و بخش‌ها)
+   ۱۱) دکمه پخش روی کارت آهنگ (صفحه اصلی و بخش‌ها)
    ====================================================================== */
 .songs_post header figure { position: relative; }
 
-/* v3.7.4 — دکمهٔ پخش وسط کاور: قبلاً پایین-چپ بود و روی عدد بازدید می‌افتاد. */
+/* v3.7.4 — دکمه پخش وسط کاور: قبلا پایین-چپ بود و روی عدد بازدید می‌افتاد. */
 .ty-cardplay {
 	position: absolute;
 	left: 50%;
 	top: 50%;
-	/* v3.7.7 — transform فقط یک‌بار نوشته می‌شود. قبلاً یک قاعدهٔ بعدی
+	/* v3.7.7 — transform فقط یک‌بار نوشته می‌شود. قبلا یک قاعده بعدی
 	   `transform: translateY(6px)` را می‌نشاند و مرکزگیری را باطل می‌کرد؛
 	   نتیجه: مثلث پخش از وسط دایره بیرون می‌زد. */
 	transform: translate(-50%, -50%) scale(0.92);
@@ -2663,7 +3066,7 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 /* مثلث باید «بینایی» در وسط دایره بنشیند؛ عرض ۱۰px + آفست ۳px = ۱۳ از ۱۶،
-   پس ۱.۵px به راست هدایت می‌شود تا مرکز بصری دقیقاً وسط باشد. */
+   پس ۱.۵px به راست هدایت می‌شود تا مرکز بصری دقیقا وسط باشد. */
 .ty-cardplay .ty-icon-play::before {
 	border-width: 6px 0 6px 10px;
 	inset-inline-start: 3px;
@@ -2685,13 +3088,13 @@ body.has-tara-modal { overflow: hidden; }
 }
 
 /* =========================================================================
-   ۱۱.۵) نشانهٔ نوعِ اثر روی کارت — v3.8.0
+   ۱۱.۵) نشانه نوع اثر روی کارت — v3.8.0
    -------------------------------------------------------------------------
-   ۳.۷.۹ فقط «ویدیو» را نشان می‌داد و — به‌خاطر `inset-inline-end` — در گوشهٔ
+   ۳.۷.۹ فقط «ویدیو» را نشان می‌داد و — به‌خاطر `inset-inline-end` — در گوشه
    **چپ** می‌نشست. در RTL، `inset-inline-end` یعنی چپ؛ کاربر همین را دید و
    خواست به **راست** برود و قرینه‌اش برای آثار صوتی هم ساخته شود.
 
-   حالا دو پیلِ هم‌اندازه داریم که هر دو در گوشهٔ **راست-بالا** می‌نشینند
+   حالا دو پیل هم‌اندازه داریم که هر دو در گوشه **راست-بالا** می‌نشینند
    (`inset-inline-start` در RTL = راست):
      • `.ab-card-video` → مثلث پخش + «ویدیو»
      • `.ab-card-audio` → نت موسیقی + «آهنگ»
@@ -2725,7 +3128,7 @@ body.has-tara-modal { overflow: hidden; }
 	background: rgba(12, 18, 32, 0.78);
 }
 
-/* نسخهٔ صوتی: کمی کم‌رنگ‌تر تا روی کاورها داد نزند و «ویدیو» برجسته بماند */
+/* نسخه صوتی: کمی کم‌رنگ‌تر تا روی کاورها داد نزند و «ویدیو» برجسته بماند */
 .ab-card-audio {
 	background: rgba(12, 18, 32, 0.52);
 	color: rgba(255, 255, 255, 0.94);
@@ -2743,11 +3146,11 @@ body.has-tara-modal { overflow: hidden; }
 	font-style: normal;
 }
 
-/* آیکونِ ویدیو کمی روشن‌تر تا از نتِ موسیقی جدا شود */
+/* آیکون ویدیو کمی روشن‌تر تا از نت موسیقی جدا شود */
 .ab-card-video i { color: #fff; }
 .ab-card-audio i { color: rgba(255, 255, 255, 0.8); }
 
-/* روی کارت‌های ریز (بخش‌های سه‌ستونهٔ گوشی) فقط آیکون بماند */
+/* روی کارت‌های ریز (بخش‌های سه‌ستونه گوشی) فقط آیکون بماند */
 @media (max-width: 480px) {
 	.ab-card-video,
 	.ab-card-audio { padding: 0 5px; height: 18px; top: 5px; inset-inline-start: 5px; }
@@ -2756,7 +3159,7 @@ body.has-tara-modal { overflow: hidden; }
 	.ab-card-audio em { display: none; }
 }
 
-/* ردیف فهرست آهنگ: آیکون کوچک کنار تیتر، هم‌رنگ متنِ کم‌رنگ */
+/* ردیف فهرست آهنگ: آیکون کوچک کنار تیتر، هم‌رنگ متن کم‌رنگ */
 .ty-track__vid {
 	display: inline-flex;
 	align-items: center;
@@ -2778,11 +3181,11 @@ body.has-tara-modal { overflow: hidden; }
 /* =========================================================================
    ۱۲) «مشخصات اثر» — بازطراحی ۳.۷.۸ (کارت استاندارد و خوانا)
    ---------------------------------------------------------------------
-   ایرادهای نسخهٔ قبل: ردیفِ چیپ‌های ریز با جداکننده‌های نامنظم، در موبایل
-   دو ستونِ ناهم‌ارتفاع و نام‌ها بدون برچسبِ خوانا. حالا:
-     • یک کارت با سرتیتر و شبکهٔ «برچسب/مقدار» (مانند جدولِ مشخصات حرفه‌ای).
-     • خطوط مویی بین خانه‌ها با شکافِ ۱px روی پس‌زمینهٔ خط.
-     • بدون پس‌زمینهٔ سفیدِ تکراری (خودِ کارت سطح دارد) و بدون آیکون‌های
+   ایرادهای نسخه قبل: ردیف چیپ‌های ریز با جداکننده‌های نامنظم، در موبایل
+   دو ستون ناهم‌ارتفاع و نام‌ها بدون برچسب خوانا. حالا:
+     • یک کارت با سرتیتر و شبکه «برچسب/مقدار» (مانند جدول مشخصات حرفه‌ای).
+     • خطوط مویی بین خانه‌ها با شکاف ۱px روی پس‌زمینه خط.
+     • بدون پس‌زمینه سفید تکراری (خود کارت سطح دارد) و بدون آیکون‌های
        پرت در هر خانه؛ فقط سرتیتر آیکون دارد.
    ====================================================================== */
 .ab-credits.ab-credits {
@@ -2995,7 +3398,7 @@ a.ty-person__chip:hover {
 }
 
 /* =========================================================================
-   ۱۴) پوستهٔ سایت — هدر و فوتر جذاب‌تر (v3.7.3)
+   ۱۴) پوسته سایت — هدر و فوتر جذاب‌تر (v3.7.3)
    ====================================================================== */
 @media (min-width: 801px) {
 	#header {
@@ -3069,7 +3472,7 @@ a.ty-person__chip:hover {
 }
 
 /* جست‌وجوی سربرگ — v3.7.7
-   ساده‌تر و خالص‌تر: کپسول نرمِ کم‌رنگ با دکمهٔ دایره‌ایِ کوچک (به‌جای نوار
+   ساده‌تر و خالص‌تر: کپسول نرم کم‌رنگ با دکمه دایره‌ای کوچک (به‌جای نوار
    بنفش تمام‌قد). رنگ‌ها از توکن‌های تم می‌آیند تا در مود شب هم هم‌خوان باشند. */
 #searches,
 #header #searches {
@@ -3175,7 +3578,7 @@ html[data-tara-night="1"] #searches #lsds::placeholder {
 	#header #searches { width: 176px; }
 }
 
-/* کلید شب/روز: ناحیهٔ کلیک بزرگ‌تر، بالای لایه‌ها و با نشانگر دست */
+/* کلید شب/روز: ناحیه کلیک بزرگ‌تر، بالای لایه‌ها و با نشانگر دست */
 .dark_light_mode {
 	position: relative;
 	z-index: 5;
@@ -3189,8 +3592,8 @@ html[data-tara-night="1"] #searches #lsds::placeholder {
 .dark_light_mode i { pointer-events: none; }
 .toggle_modes { cursor: pointer; }
 
-/* دکمهٔ «بالا» — v3.7.5
-   دیگر به jQuery وابسته نیست: کلاس is-shown را اسکریپت داخلیِ پانوشت
+/* دکمه «بالا» — v3.7.5
+   دیگر به jQuery وابسته نیست: کلاس is-shown را اسکریپت داخلی پانوشت
    می‌گذارد. تا وقتی اسکرول نشده، دکمه دیده نمی‌شود ولی جای صفحه را نمی‌گیرد. */
 .top_page {
 	display: flex !important;
@@ -3209,10 +3612,10 @@ html[data-tara-night="1"] #searches #lsds::placeholder {
 	transform: none;
 }
 
-/* دکمهٔ «بالا» — v3.7.4
+/* دکمه «بالا» — v3.7.4
    نکته: display را دست نزنید! style.css آن را display:none می‌گذارد و
    jQuery هنگام اسکرول fadeIn/fadeOut می‌کند؛ اگر display اجباری شود،
-   دکمه همیشه روی صفحه می‌ماند. فقط جای آن را با نوار چسبانِ پخش هماهنگ
+   دکمه همیشه روی صفحه می‌ماند. فقط جای آن را با نوار چسبان پخش هماهنگ
    می‌کنیم تا روی هم نیفتند. */
 .top_page {
 	z-index: 999999;
@@ -3222,7 +3625,7 @@ html[data-tara-night="1"] #searches #lsds::placeholder {
 body.has-tara-dock .top_page { bottom: 92px; }
 body.tara-dock-open .top_page { bottom: 92px; }
 
-/* ستون کناریِ صفحهٔ آهنگ: هنگام اسکرول همراه بماند (v3.7.4) */
+/* ستون کناری صفحه آهنگ: هنگام اسکرول همراه بماند (v3.7.4) */
 @media (min-width: 901px) {
 	#left_side {
 		position: sticky;
@@ -3280,7 +3683,7 @@ body.tara-dock-open .top_page { bottom: 92px; }
 	border-top: 1px solid rgba(255, 255, 255, .08);
 }
 
-/* دکمهٔ «بالا» ------------------------------------------------------- */
+/* دکمه «بالا» ------------------------------------------------------- */
 .top_page {
 	display: inline-flex;
 	align-items: center;
@@ -3309,7 +3712,7 @@ body.tara-dock-open .top_page { bottom: 92px; }
 }
 
 /* =========================================================================
-   ۳.۷.۷ — لایهٔ تکمیلی: موبایلِ نوار چسبان، تمام‌صفحهٔ ویدیو، کاور پلیر
+   ۳.۷.۷ — لایه تکمیلی: موبایل نوار چسبان، تمام‌صفحه ویدیو، کاور پلیر
    ====================================================================== */
 
 @media (max-width: 380px) {
@@ -3343,9 +3746,9 @@ body.tara-dock-open .top_page { bottom: 92px; }
 	body.has-tara-dock { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
 }
 
-/* ---- دکمهٔ «بالا» نباید روی نوار چسبان بیفتد ----
+/* ---- دکمه «بالا» نباید روی نوار چسبان بیفتد ----
    ارتفاع نوار در گوشی دو ردیفه است؛ ۹۸px در دسکتاپ و ۱۳۶px در موبایل
-   فاصلهٔ امن می‌دهد. */
+   فاصله امن می‌دهد. */
 body.has-tara-dock .top_page {
 	bottom: calc(84px + env(safe-area-inset-bottom)) !important;
 }
@@ -3359,7 +3762,7 @@ body.has-tara-dock .top_page {
 	}
 }
 
-/* ---- پلیر ویدیو: تمام‌صفحهٔ واقعی + شبه‌تمام‌صفحه ---- */
+/* ---- پلیر ویدیو: تمام‌صفحه واقعی + شبه‌تمام‌صفحه ---- */
 .ty-video {
 	position: relative;
 }
@@ -3370,7 +3773,7 @@ body.has-tara-dock .top_page {
 	inset: 0;
 	z-index: 999999;
 	/* v3.8.2 — پلیر در حالت عادی max-width:860px دارد؛ در تمام‌صفحه باید
-	   آزاد شود، وگرنه «تمام‌صفحه» فقط ۸۶۰px وسطِ سیاهی می‌شد. */
+	   آزاد شود، وگرنه «تمام‌صفحه» فقط ۸۶۰px وسط سیاه می‌شد. */
 	max-width: none;
 	width: 100vw;
 	height: 100vh;
@@ -3398,7 +3801,7 @@ body.has-tara-dock .top_page {
 	background: rgba(10, 8, 18, .96);
 }
 
-/* شبه‌تمام‌صفحهٔ چرخیده: تصویر ۹۰ درجه می‌چرخد تا در گوشیِ عمودی مثل
+/* شبه‌تمام‌صفحه چرخیده: تصویر ۹۰ درجه می‌چرخد تا در گوشی عمودی مثل
    پلیر افقی تمام‌صفحه دیده شود. */
 .ty-video.is-pseudofs.is-rotated {
 	width: 100vh;
@@ -3421,13 +3824,13 @@ body.tara-fs-open {
 	overscroll-behavior: none;
 }
 
-/* در تمام‌صفحه، دکمهٔ «بستن/خروج» همیشه دیده شود */
+/* در تمام‌صفحه، دکمه «بستن/خروج» همیشه دیده شود */
 .ty-video.is-fullscreen [data-tara-video-fs],
 .ty-video.is-pseudofs [data-tara-video-fs] {
 	background: rgba(255, 255, 255, .18);
 }
 
-/* ---- پلیر موبایل: کاور بزرگ و مربعی (قبلاً نواری ۱۹۰px بود) ---- */
+/* ---- پلیر موبایل: کاور بزرگ و مربعی (قبلا نواری ۱۹۰px بود) ---- */
 @media (max-width: 782px) {
 	.ty-player__art {
 		width: 100%;
@@ -3463,7 +3866,9 @@ body.tara-fs-open {
 	.ty-video__bar { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
 	.ty-video__rail { min-width: 90px; }
 	.ty-video__btn { width: 40px; height: 40px; }
-	.ty-video__btn--text { padding: 0 10px; }
+	/* v3.19.0 — با برچسب فارسی («۱۰۸۰p») دکمه کیفیت می‌شکست و نوار را
+	   به ۱۰۲px می‌رساند. پدینگ و عرض در صفحه‌های باریک کم می‌شود. */
+	.ty-video__btn--text { padding: 0 9px; font-size: 12px; min-width: 46px; max-width: 64px; }
 	.ty-video__bigplay { width: 62px; height: 62px; }
 	.ty-video__bigplay .ty-icon-play { width: 22px; height: 22px; }
 	.ty-video__bigplay .ty-icon-play::before { border-width: 9px 0 9px 14px; }
@@ -3471,7 +3876,7 @@ body.tara-fs-open {
 }
 
 /* =========================================================================
-   ۳.۷.۷ — شناسنامهٔ اثر: خواناتر و مرتب‌تر (بدون هیچ پس‌زمینهٔ سفید)
+   ۳.۷.۷ — شناسنامه اثر: خواناتر و مرتب‌تر (بدون هیچ پس‌زمینه سفید)
    -------------------------------------------------------------------------
    هر قلم یک «ستون کوچک» با خط راهنمای نازک در کنار است؛ برچسب کم‌رنگ و
    مقدار پررنگ. چیدمان دو-سه ستونه در دسکتاپ و دو ستونه در گوشی.
@@ -3549,13 +3954,13 @@ html[data-tara-night="1"] .ab-credits.ab-credits .ab-credit:hover {
 }
 
 /* =========================================================================
-   ۳.۷.۷ — «صفحهٔ اختصاصی هنرمند» در بخش سایر آهنگ‌ها: دکمهٔ واقعی، نه یک
-   برچسب خاکستری. قرصِ گرادیانی با آیکون میکروفن در دایره و فلش، همراه با
+   ۳.۷.۷ — «صفحه اختصاصی هنرمند» در بخش سایر آهنگ‌ها: دکمه واقعی، نه یک
+   برچسب خاکستری. قرص گرادیانی با آیکون میکروفن در دایره و فلش، همراه با
    بالا‌آمدن نرم در هاور. در گوشی هم به‌جای پنهان‌شدن، تمام‌عرض می‌شود.
    ====================================================================== */
-/* v3.7.8 — «دکمهٔ صفحهٔ اختصاصی» سمت چپ تیتر، با فاصله؛ فلش در سمت راست دکمه.
-   ساختار: تیتر (راست) + دکمه (چپ) در یک ردیفِ flex؛ خط جداکننده تمام‌عرض
-   زیر هر دو می‌نشیند. در گوشی تیتر تمام‌عرض و دکمه یک ردیف کاملِ مرتب. */
+/* v3.7.8 — «دکمه صفحه اختصاصی» سمت چپ تیتر، با فاصله؛ فلش در سمت راست دکمه.
+   ساختار: تیتر (راست) + دکمه (چپ) در یک ردیف flex؛ خط جداکننده تمام‌عرض
+   زیر هر دو می‌نشیند. در گوشی تیتر تمام‌عرض و دکمه یک ردیف کامل مرتب. */
 .rel_sing_bbt .title_tarlanweb_box {
 	display: flex;
 	flex-wrap: wrap;
@@ -3623,7 +4028,7 @@ html[data-tara-night="1"] .ab-credits.ab-credits .ab-credit:hover {
 	font-size: 15px;
 }
 
-/* فلش در سمت راستِ دکمه: یک مثلثِ CSS که در RTL جابه‌جا/معکوس نمی‌شود */
+/* فلش در سمت راست دکمه: یک مثلث CSS که در RTL جابه‌جا/معکوس نمی‌شود */
 .rel_sing_bbt .artist_songs_page::after {
 	content: "";
 	order: -1;
@@ -3665,7 +4070,7 @@ html[data-tara-night="1"] .ab-credits.ab-credits .ab-credit:hover {
 		text-align: center;
 	}
 
-	/* دکمهٔ تکراری انتهای فهرست دیگر لازم نیست */
+	/* دکمه تکراری انتهای فهرست دیگر لازم نیست */
 	.rel_sing_bbt .mobile_more_artist { display: none !important; }
 }
 
@@ -3713,7 +4118,7 @@ html[data-tara-night="1"] .rel_sing_bbt .artist_songs_page {
 /* =========================================================================
    ۱۱.۹) «چیزی پیدا نشد» — v3.8.0
    -------------------------------------------------------------------------
-   جای تصویرِ ۶۲۶×۴۹۶ و پیام ۴۰۴، یک بلوکِ ساده و قابل‌استفاده برای
+   جای تصویر ۶۲۶×۴۹۶ و پیام ۴۰۴، یک بلوک ساده و قابل‌استفاده برای
    جست‌وجوی بی‌نتیجه و آرشیو خالی نشست. بدون تصویر، بدون JS، بدون ریدایرکت.
    ====================================================================== */
 .ab-empty {
@@ -3811,14 +4216,14 @@ html[data-tara-night="1"] .rel_sing_bbt .artist_songs_page {
 /* ==========================================================================
    v3.8.3 — لوگوی حالت روز و شب
    --------------------------------------------------------------------------
-   هر حالت لوگوی خودش را دارد و تعویض فقط یک قاعدهٔ CSS است؛ هیچ درخواستِ
-   تازه‌ای در لحظهٔ تغییرِ حالت ساخته نمی‌شود و لوگو لحظه‌ای خالی نمی‌شود.
-   اگر «لوگوی شب» در تنظیمات خالی باشد، تصویر دوم اصلاً چاپ نمی‌شود و
+   هر حالت لوگوی خودش را دارد و تعویض فقط یک قاعده CSS است؛ هیچ درخواست
+   تازه‌ای در لحظه تغییر حالت ساخته نمی‌شود و لوگو لحظه‌ای خالی نمی‌شود.
+   اگر «لوگوی شب» در تنظیمات خالی باشد، تصویر دوم اصلا چاپ نمی‌شود و
    همین قواعد بی‌اثر می‌مانند.
    ========================================================================== */
-/* نکتهٔ ۳.۸.۴ — این قواعد با شناسه (#) و !important نوشته می‌شوند، چون
-   style.css قاعدهٔ `#header .logo_top img { display:block !important }` را
-   دارد و با یک کلاسِ تنها شکست می‌خورد؛ نتیجه‌اش همان بود که کاربر دید:
+/* نکته ۳.۸.۴ — این قواعد با شناسه (#) و !important نوشته می‌شوند، چون
+   style.css قاعده `#header .logo_top img { display:block !important }` را
+   دارد و با یک کلاس تنها شکست می‌خورد؛ نتیجه‌اش همان بود که کاربر دید:
    لوگوی شب در حالت روز «زیر» لوگوی روز هم چاپ می‌شد. */
 #header .logo_top img.ab-logo__img--night,
 #mobiles_header .logo_mobiles img.ab-logo__img--night { display: none !important; }
@@ -3833,8 +4238,8 @@ body.night #mobiles_header .logo_mobiles img.ab-logo__img--night,
 html[data-tara-night="1"] #header .logo_top img.ab-logo__img--night,
 html[data-tara-night="1"] #mobiles_header .logo_mobiles img.ab-logo__img--night { display: block !important; }
 
-/* فقط یک تصویر در جریانِ صفحه است؛ دومی با display:none کاملاً از چیدمان
-   بیرون می‌رود، پس نه ارتفاع می‌گیرد و نه زیرِ لوگوی روز می‌افتد. */
+/* فقط یک تصویر در جریان صفحه است؛ دومی با display:none کاملا از چیدمان
+   بیرون می‌رود، پس نه ارتفاع می‌گیرد و نه زیر لوگوی روز می‌افتد. */
 .logo_top figure,
 #mobiles_header .logo_mobiles figure { line-height: 0; }
 
@@ -3844,7 +4249,7 @@ html[data-tara-night="1"] #mobiles_header .logo_mobiles img.ab-logo__img--night 
    v3.8.3 — احترام به «کاهش حرکت» (prefers-reduced-motion)
    --------------------------------------------------------------------------
    کاربرانی که در سیستم‌عامل «کاهش انیمیشن» را روشن کرده‌اند (میگرن، اختلال
-   تعادل، صرفه‌جویی باتری) نباید اسلایدرِ خودکار، محو‌شدن‌ها و پرش‌های نرم
+   تعادل، صرفه‌جویی باتری) نباید اسلایدر خودکار، محو‌شدن‌ها و پرش‌های نرم
    ببینند. این‌جا فقط پویایی کم می‌شود؛ هیچ چیدمانی عوض نمی‌شود.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -3864,10 +4269,10 @@ html[data-tara-night="1"] #mobiles_header .logo_mobiles img.ab-logo__img--night 
 }
 
 /* ==========================================================================
-   v3.8.3 — خواناییِ حالت شب
+   v3.8.3 — خوانایی حالت شب
    --------------------------------------------------------------------------
-   چند متنِ ریز/کم‌رنگ در حالت شب زیرِ نسبتِ کنتراست ۴٫۵:۱ می‌افتادند
-   (خاکستری روی زمینهٔ تیره). این‌جا فقط رنگِ متن‌ها یک پله روشن‌تر می‌شود؛
+   چند متن ریز/کم‌رنگ در حالت شب زیر نسبت کنتراست ۴٫۵:۱ می‌افتادند
+   (خاکستری روی زمینه تیره). این‌جا فقط رنگ متن‌ها یک پله روشن‌تر می‌شود؛
    هیچ اندازه و فاصله‌ای تغییر نمی‌کند.
    ========================================================================== */
 .night .ty-player,
@@ -3888,9 +4293,9 @@ html[data-tara-night="1"] :is(.ty-meta, .ty-player__meta, .ty-track__artist, .ty
 }
 
 /* =========================================================================
-   ۲۰) دکمهٔ «مشاهده در ربات تلگرام» — v3.10.1
-   زیرِ لینک‌های دانلودِ صفحهٔ آهنگ می‌نشیند (جای دکمهٔ حذف‌شدهٔ رادیو).
-   تمامِ استایل روی متغیرهای --ty-* سوار است تا در حالتِ شب هم درست بماند.
+   ۲۰) دکمه «مشاهده در ربات تلگرام» — v3.10.1
+   زیر لینک‌های دانلود صفحه آهنگ می‌نشیند (جای دکمه حذف‌شده رادیو).
+   تمام استایل روی متغیرهای --ty-* سوار است تا در حالت شب هم درست بماند.
    ====================================================================== */
 .ty-bot-song {
 	display: flex;
@@ -3974,7 +4379,7 @@ html[data-tara-night="1"] :is(.ty-meta, .ty-player__meta, .ty-track__artist, .ty
 	opacity: 0.85;
 }
 
-/* حالت شب — هر دو سازوکارِ قالب پوشش داده می‌شود */
+/* حالت شب — هر دو سازوکار قالب پوشش داده می‌شود */
 .night .ty-bot-song__btn,
 html[data-tara-night="1"] .ty-bot-song__btn {
 	background:
@@ -4022,20 +4427,20 @@ html[data-tara-night="1"] .ty-bot-song__note {
 }
 
 /* =========================================================================
-   ۲۱) سیستمِ دکمهٔ واحد — v3.11.0
+   ۲۱) سیستم دکمه واحد — v3.11.0
    ---------------------------------------------------------------
-   مالک گفت: «دیزاینِ دکمهٔ مشاهده در تلگرام خوب است؛ همین زبانِ بصری را
-   برای بقیهٔ دکمه‌های سایت (لینک‌های دانلود و…) هم استفاده کن.»
-   اصولِ مشترک (همان دکمهٔ ربات):
-     · شعاعِ بزرگ (۱۴–۱۸px) · حاشیهٔ نازکِ آبیِ کم‌رنگ
-     · پس‌زمینهٔ گرادیانِ ملایم روی سطحِ صفحه
-     · آیکون در یک «چیپِ» گرادیانیِ مربعی سمت راست
-     · متنِ درشت + برچسبِ ریزِ کم‌رنگ در انتها
-     · سایهٔ نرم و بالا آمدنِ ۱px در هاور
+   مالک گفت: «دیزاین دکمه مشاهده در تلگرام خوب است؛ همین زبان بصری را
+   برای بقیه دکمه‌های سایت (لینک‌های دانلود و…) هم استفاده کن.»
+   اصول مشترک (همان دکمه ربات):
+     · شعاع بزرگ (۱۴–۱۸px) · حاشیه نازک آبی کم‌رنگ
+     · پس‌زمینه گرادیان ملایم روی سطح صفحه
+     · آیکون در یک «چیپ» گرادیانی مربعی سمت راست
+     · متن درشت + برچسب ریز کم‌رنگ در انتها
+     · سایه نرم و بالا آمدن ۱px در هاور
    ====================================================================== */
 .dl_links_box {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
 	gap: 10px;
 	margin: 16px 0 8px;
 	text-align: start;
@@ -4084,7 +4489,7 @@ html[data-tara-night="1"] .ty-bot-song__note {
 	box-shadow: 0 8px 18px -12px rgba(24, 90, 219, 0.9);
 }
 
-/* برچسبِ کیفیّت در انتهای دکمه — همان نقشِ «note» در دکمهٔ ربات */
+/* برچسب کیفیت در انتهای دکمه — همان نقش «note» در دکمه ربات */
 .dl_links_box a::after,
 .dl_linksv_box a::after {
 	margin-inline-start: auto;
@@ -4125,7 +4530,7 @@ html[data-tara-night="1"] .ty-bot-song__note {
 .dl_linksv_box { margin: 10px 0 16px; }
 .dl_linksv_box ul {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(238px, 100%), 1fr));
 	gap: 10px;
 	margin: 0;
 	padding: 0;
@@ -4167,7 +4572,7 @@ html[data-tara-night="1"] .dl_linksv_box a::after {
 	.dl_linksv_box a i { width: 36px; height: 36px; border-radius: 11px; font-size: 16px; }
 }
 
-/* — همان سیستمِ دکمه برای دکمهٔ کوچکِ دانلودِ پلیر (`.download_box`) — */
+/* — همان سیستم دکمه برای دکمه کوچک دانلود پلیر (`.download_box`) — */
 .download_box a {
 	border-radius: 10px;
 	background: linear-gradient(140deg, #2aabee, #185adb);
@@ -4185,18 +4590,18 @@ html[data-tara-night="1"] .dl_linksv_box a::after {
 }
 
 /* ==========================================================================
-   v3.17.17 — ناوبریِ بدونِ ریلود (js/tara-nav.js)
+   v3.17.17 — ناوبری بدون ریلود (js/tara-nav.js)
    --------------------------------------------------------------------------
-   وقتی کاربر روی لینک داخلی می‌زند، فقط <main> عوض می‌شود و نوارِ چسبان
+   وقتی کاربر روی لینک داخلی می‌زند، فقط <main> عوض می‌شود و نوار چسبان
    دست‌نخورده می‌ماند، پس موسیقی قطع نمی‌شود.
 
-   این بلوک عمداً کوچک است: هدفش فقط «نشان دادنِ کار در جریان» و یک
-   ورودِ نرم است. هیچ‌کدام روی حالتِ بی‌JS اثر ندارند، چون کلاس‌ها را
-   خودِ JS می‌گذارد.
+   این بلوک عمدا کوچک است: هدفش فقط «نشان دادن کار در جریان» و یک
+   ورود نرم است. هیچ‌کدام روی حالت بی‌JS اثر ندارند، چون کلاس‌ها را
+   خود JS می‌گذارد.
    ========================================================================== */
 
-/* نوارِ نازکِ بالای صفحه هنگام آوردنِ صفحهٔ تازه.
-   ارتفاع ۳px و رنگِ اصلی سایت؛ به هیچ چیدمانی دست نمی‌زند. */
+/* نوار نازک بالای صفحه هنگام آوردن صفحه تازه.
+   ارتفاع ۳px و رنگ اصلی سایت؛ به هیچ چیدمانی دست نمی‌زند. */
 html.tara-nav-busy::before {
 	content: "";
 	position: fixed;
@@ -4221,7 +4626,7 @@ html.tara-nav-busy::before {
 	to   { background-position: -100% 0; }
 }
 
-/* ورودِ نرمِ محتوای تازه — ۲۰۰ms، فقط شفافیت و ۴px جابه‌جایی.
+/* ورود نرم محتوای تازه — ۲۰۰ms، فقط شفافیت و ۴px جابه‌جایی.
    کوتاه است که «کند» حس نشود؛ بلندتر از این آزاردهنده می‌شود. */
 html.tara-nav-ready #tara-main {
 	transition: opacity 0.2s ease, transform 0.2s ease;
@@ -4237,13 +4642,1294 @@ html.tara-nav-ready #tara-main {
 	html.tara-nav-ready #tara-main { transition: none; }
 }
 
-/* حالتِ «در حال رفتن»: نشانگرِ ماوس، ولی لینک‌ها هنوز کلیک‌پذیرند
+/* حالت «در حال رفتن»: نشانگر ماوس، ولی لینک‌ها هنوز کلیک‌پذیرند
    (بعضی کاربران دوبار می‌زنند؛ JS خودش قفل دارد). */
 html.tara-nav-busy {
 	cursor: progress;
 }
 
-/* محتوایی که با ناوبری آمده، نباید «پرش» کند: تصاویر با نسبتِ ثابت. */
+/* محتوایی که با ناوبری آمده، نباید «پرش» کند: تصاویر با نسبت ثابت. */
 #tara-main img {
 	height: auto;
+}
+
+
+/* ====================================================================
+   پنلِ تمام‌صفحهٔ پلیر — v4.1.0
+   ====================================================================
+   چیدمان: یک ستونِ میانی که همه‌چیز را در خود دارد، با max-width.
+   چرا ستون و نه گریدِ دوستونه در دسکتاپ؟
+     آلبوم‌ها عموماً کاورِ مربعی دارند. در عرضِ بزرگ، کنارِ هم گذاشتنِ
+     کاور و متن آلبوم خوب به نظر می‌رسد، ولی مشکل دارد: روی لپ‌تاپِ
+     ۱۳ اینچ، پنلِ دوستونه فشرده می‌شود و متن به زیرِ کاور می‌پرد.
+     یک ستونِ ۵۶۰px در همه‌جا ثابت است — کاربر هرگز چیدمانِ ناگهانی
+     نمی‌بیند. کاور هم مربع می‌ماند.
+
+   ارتفاع: dvh و نه vh.
+     در سافاریِ iOS، `100vh` شاملِ نوارِ آدرس است و محتوا زیرش می‌رود.
+     `100dvh` ارتفاعِ واقعیِ دیدنی را می‌دهد. `100vh` فقط fallback.
+   ==================================================================== */
+
+.ty-fs {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	display: flex;
+	/* ⚠ v4.1.0 — `align-items: center` بود.
+	 *
+	 * این یک باگِ چیدمانی بود که فقط با اسکرین‌شات پیدا شد:
+	 * روی ۳۹۰×۸۴۴، محتوا ۵۶۷px بود و مرحله ۶۴۳px، پس
+	 * `center` آن را وسط می‌انداخت و ۱۰۱px بالا + ۱۰۱px پایین
+	 * فضای مرده می‌ماند. پنل شبیهِ یک جعبهٔ کوچک در وسطِ صفحه
+	 * بود، نه یک صفحهٔ تمام‌صفحه.
+	 *
+	 * `stretch` اجازه می‌دهد مرحله کلِ ارتفاع را بگیرد؛ خودش
+	 * با `justify-content: safe center` محتوا را وسط می‌چیند
+	 * و اگر کم بود، از بالا شروع می‌کند. */
+	align-items: stretch;
+	justify-content: center;
+	background: #0b0b0d;
+	color: #f4f4f5;
+	overflow: hidden;
+	/* رنگِ کاور با --tint می‌آید؛ اگر نبود، همین سیاهِ خنثی. */
+	background-image:
+		radial-gradient(120% 90% at 50% 0%, var(--tint, #1a1a20) 0%, transparent 65%);
+	opacity: 1;
+}
+
+.ty-fs[hidden] {
+	display: none;
+}
+
+/* ورود/خروج: فقط opacity و transform — نه height (باعثِ reflow). */
+@keyframes ty-fs-in {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+@keyframes ty-fs-stage-in {
+	from { opacity: 0; transform: translateY(12px) scale(0.98); }
+	to   { opacity: 1; transform: none; }
+}
+
+.ty-fs.is-opening {
+	animation: ty-fs-in 180ms ease-out both;
+}
+
+.ty-fs.is-opening .ty-fs__stage {
+	animation: ty-fs-stage-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs.is-opening,
+	.ty-fs.is-opening .ty-fs__stage {
+		animation: none;
+	}
+}
+
+/* ── دکمهٔ بستن ─────────────────────────────────────────────────── */
+.ty-fs__close {
+	position: absolute;
+	top: max(12px, env(safe-area-inset-top));
+	inset-inline-start: max(12px, env(safe-area-inset-left));
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: inherit;
+	cursor: pointer;
+	/* پس‌زمینهٔ نیمه‌شفاف روی کاورِ روشن هم دیده می‌شود. */
+	transition: background-color 140ms ease;
+}
+
+.ty-fs__close:hover {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.ty-fs__close:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__close .ty-modal__close,
+.ty-fs__close .ty-icon-close {
+	color: inherit;
+}
+
+/* ── صحنه ───────────────────────────────────────────────────────── */
+.ty-fs__stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* ⚠ v4.1.0 — `align-items: center` روی والدِ این مرحله، محتوا را
+	 * عمودی وسط می‌انداخت. روی گوشیِ ۸۴۴px، محتوا ۵۶۷px است و
+	 * ۱۰۱px بالا + ۱۰۱px پایین فضای مرده می‌ماند — پنل شبیهِ یک
+	 * جعبهٔ شناور در وسطِ صفحه بود، نه یک صفحهٔ تمام‌عفحه.
+	 *
+	 * `justify-content: center` روی خودِ مرحله این را درست می‌کند
+	 * *بدونِ* از دست دادنِ مرکزیت در صفحه‌های بلند: اگر محتوا کم
+	 * بود، وسط؛ اگر زیاد بود، از بالا شروع می‌شود و اسکرول
+	 * می‌شود. `margin: auto 0` همان کار را برای هر دو حالت
+	 * می‌کند و به `safe` نیاز ندارد. */
+	justify-content: center;
+	gap: 18px;
+	width: min(100%, 560px);
+	max-height: 100dvh;
+	padding:
+		max(56px, calc(env(safe-area-inset-top) + 44px))
+		20px
+		max(20px, env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+/* اگر محتوا بلندتر از دید شد، از بالا شروع کن — نه اینکه بالای
+ * آن بیرون بزند. `justify-content: center` با محتوای سرریز،
+ * بالای محتوا را غیرقابل‌دسترس می‌کند (باگِ شناختهٔ flexbox). */
+@supports (height: 1svh) {
+	.ty-fs__stage {
+		justify-content: safe center;
+	}
+}
+
+/* ── کاور ───────────────────────────────────────────────────────── */
+.ty-fs__art-wrap {
+	position: relative;
+	flex: 0 0 auto;
+	width: min(64vw, 320px);
+	aspect-ratio: 1 / 1;
+}
+
+.ty-fs__art {
+	position: relative;
+	z-index: 1;
+	display: block;
+	/* ⚠ v4.1.0 — `display: block` صریح، `[hidden]`ِ مرورگر را
+	 * می‌بُرد. `img.hidden = true` در JS هیچ اثری نداشت و آیکونِ
+	 * «تصویرِ شکسته» در گوشهٔ کاور می‌ماند — در اسکرین‌شات دیدم.
+	 * هر جای دیگری از پنل که `display` صریح دارد همین خطر را
+	 * دارد؛ این‌جا حداقل برای کاور رفع شد. */
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.04);
+	box-shadow:
+		0 24px 60px -18px rgba(0, 0, 0, 0.8),
+		0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ty-fs__art[hidden] {
+	display: none;
+}
+
+/* کاورِ شکسته: تصویر پنهان می‌شود و این آیکون می‌آید.
+   کامنتِ paintArt از اول ادعا می‌کرد این کار را می‌کند، ولی
+   هیچ CSSای نبود — پس در عمل متنِ alt («کاورِ شبِ بلند»)
+   به‌اندازهٔ کلِ کاور نشان داده می‌شد. در اسکرین‌شات دیده شد. */
+.ty-fs__art-wrap.is-broken::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: block;
+	border-radius: 12px;
+	background:
+		radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16) 0 9%, transparent 9.5%),
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 12px),
+		rgba(255, 255, 255, 0.04);
+	background-size: 100% 100%, 100% 22%, 100% 100%;
+	background-position: center, center 64%, center;
+	background-repeat: no-repeat;
+	box-shadow:
+		0 24px 60px -18px rgba(0, 0, 0, 0.8),
+		0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* هالهٔ پشتِ کاور — همان هنر، تار و بزرگ‌تر.
+   چرا یک <img> دوم؟ چون blur روی خودِ کاور لبه‌هایش را نرم می‌کند.
+   این نسخه aria-hidden است و در دسترس‌پذیری نقشی ندارد. */
+.ty-fs__art-glow {
+	position: absolute;
+	inset: 6% -8% -14%;
+	z-index: 0;
+	border-radius: 24px;
+	background: var(--tint, #222);
+	filter: blur(42px) saturate(1.4);
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+@supports not (filter: blur(2px)) {
+	.ty-fs__art-glow { display: none; }
+}
+
+/* ── متادیتا ────────────────────────────────────────────────────── */
+.ty-fs__meta {
+	width: 100%;
+	text-align: center;
+}
+
+.ty-fs__title {
+	margin: 0;
+	font-size: clamp(18px, 4.4vw, 26px);
+	font-weight: 700;
+	line-height: 1.35;
+	/* دو خط بیشینه؛ بیشتر از آن با … بریده می‌شود تا چیدمان نپرد. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-wrap: balance;
+}
+
+.ty-fs__artist {
+	margin: 6px 0 0;
+	font-size: 14px;
+	opacity: 0.72;
+	line-height: 1.5;
+}
+
+.ty-fs__link {
+	display: inline-block;
+	margin-top: 6px;
+	font-size: 12px;
+	opacity: 0.7;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.ty-fs__link[hidden] {
+	display: none;
+}
+
+/* ── پیشرفت ─────────────────────────────────────────────────────── */
+.ty-fs__progress {
+	width: 100%;
+	/* dbl: شکافِ ریز بینِ نوار و زمان‌ها. */
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ty-fs__seek {
+	width: 100%;
+	margin: 0;
+	height: 22px;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+
+/* نوارِ پیشرفت با background-image خطی ساخته می‌شود.
+   چرا نه ::before؟ چون input[type=range] شبه‌عنصر نمی‌پذیرد
+   (به‌طورِ قابل‌اتکا در همهٔ مرورگرها).
+   --p ارزشِ ۰..۱۰۰ است که JS می‌نویسد. */
+.ty-fs__seek::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 999px;
+	background-image: linear-gradient(
+		to left,
+		#fff 0%,
+		#fff var(--p, 0%),
+		rgba(255, 255, 255, 0.22) var(--p, 0%),
+		rgba(255, 255, 255, 0.22) 100%
+	);
+}
+
+.ty-fs__seek::-moz-range-track {
+	height: 4px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.ty-fs__seek::-moz-range-progress {
+	height: 4px;
+	border-radius: 999px;
+	background: #fff;
+}
+
+.ty-fs__seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	margin-top: -5px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+	/* دستگیره در لمس بزرگ‌تر می‌شود — هدفِ لمسی ۴۴px با padding والد. */
+	transition: transform 120ms ease;
+}
+
+.ty-fs__seek:active::-webkit-slider-thumb {
+	transform: scale(1.15);
+}
+
+.ty-fs__seek::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__seek:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 4px;
+	border-radius: 999px;
+}
+
+.ty-fs__times {
+	display: flex;
+	justify-content: space-between;
+	font-variant-numeric: tabular-nums;
+	font-size: 12px;
+	opacity: 0.75;
+	direction: ltr;
+}
+
+/* ── کنترل‌ها ───────────────────────────────────────────────────── */
+.ty-fs__controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(10px, 4vw, 22px);
+	width: 100%;
+}
+
+.ty-fs__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	/* هدفِ لمسیِ ۴۴px در هر اندازه. */
+	width: 44px;
+	height: 44px;
+	transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.ty-fs__btn:hover {
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.ty-fs__btn:active {
+	transform: scale(0.94);
+}
+
+.ty-fs__btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__btn--main {
+	width: 64px;
+	height: 64px;
+	background: #fff;
+	color: #111;
+	box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+}
+
+.ty-fs__btn--main:hover {
+	background: #fff;
+	transform: scale(1.04);
+}
+
+.ty-fs__btn--main .ty-icon-play,
+.ty-fs__btn--main .ty-icon-pause {
+	width: 24px;
+	height: 24px;
+}
+
+/* وضعیتِ پخش/توقف: در حالتِ پخش، مثلث و در توقف، دو میله. */
+.ty-fs__btn--main .ty-icon-pause { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-icon-play { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-icon-pause { display: inline-block; }
+
+/* حالت‌های shuffle/repeat:
+   نشانگرِ غیررنگی — یک نقطه زیرِ آیکون. طبقِ WCAG 1.4.1، «رنگ تنها
+   حاملِ معنا نباشد». کسی که کوررنگی دارد هم باید بفهمد روشن است. */
+.ty-fs__btn--mode {
+	position: relative;
+}
+
+.ty-fs__btn--mode::after {
+	content: "";
+	position: absolute;
+	bottom: 6px;
+	left: 50%;
+	width: 4px;
+	height: 4px;
+	margin-left: -2px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0;
+	transition: opacity 140ms ease;
+}
+
+.ty-fs__btn--mode.is-on::after {
+	opacity: 1;
+}
+
+.ty-fs__btn--mode.is-on {
+	color: #7ee0a8;
+}
+
+/* repeat-one: آیکونِ repeat1 به‌جای repeat، و نقطه پررنگ‌تر. */
+.ty-fs__btn--mode .ty-icon-repeat1 { display: none; }
+.ty-fs__btn--mode.is-one .ty-icon-repeat { display: none; }
+.ty-fs__btn--mode.is-one .ty-icon-repeat1 { display: inline-block; }
+
+/* ── ابزارها ────────────────────────────────────────────────────── */
+.ty-fs__tools {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	gap: clamp(4px, 2.5vw, 14px);
+	width: 100%;
+	padding-block: 2px;
+}
+
+.ty-fs__tool {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	min-width: 52px;
+	padding: 8px 6px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: background-color 140ms ease;
+}
+
+.ty-fs__tool:hover {
+	background: rgba(255, 255, 255, 0.07);
+}
+
+.ty-fs__tool:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__tool .ty-icon-heart,
+.ty-fs__tool .ty-icon-star,
+.ty-fs__tool .ty-icon-share,
+.ty-fs__tool .ty-icon-list,
+.ty-fs__tool .ty-icon-note {
+	width: 20px;
+	height: 20px;
+	opacity: 0.8;
+}
+
+.ty-fs__tool-label {
+	font-size: 11px;
+	line-height: 1;
+	opacity: 0.7;
+}
+
+/* وضعیتِ روشن (ذخیره‌شده / علاقه‌مندی): قلب و ستاره پر می‌شوند.
+   آیکون از پیش پر است؛ پس فقط رنگ و نقطه را عوض می‌کنیم. */
+.ty-fs__tool[aria-pressed="true"] {
+	color: #ff7a90;
+}
+
+.ty-fs__tool[aria-pressed="true"] .ty-fs__tool-label {
+	opacity: 1;
+}
+
+.ty-fs__tool[aria-pressed="true"] .ty-icon-heart,
+.ty-fs__tool[aria-pressed="true"] .ty-icon-star {
+	opacity: 1;
+}
+
+/* ── پنلِ شعر ───────────────────────────────────────────────────── */
+.ty-fs__lyrics {
+	/* ⚠ v4.1.0 — `absolute` اشتباه بود.
+	 *
+	 * این پنل داخلِ `.ty-fs__stage` است، و مرحله `position: relative`
+	 * با عرضِ `min(100%, 560px)` دارد. پس `inset: 0` نسبت به
+	 * *مرحله* حساب می‌شد، نه به صفحه: در ۱۲۸۰px، پنلِ شعر فقط
+	 * وسطِ صفحه (۳۶۰..۹۲۰) را می‌پوشاند و دو طرفش شفاف می‌ماند.
+	 * کاور، موج و اسلایدرِ صدا از پشتِ متن دیده می‌شدند.
+	 *
+	 * هیچ آزمونی نگرفته بود، چون همه می‌پرسیدند «پنل باز است؟»
+	 * — که بود. پرسشِ درست این است که «چند درصدِ صفحه را
+	 * می‌پوشاند؟».
+	 *
+	 * راهِ درست دو بخش داشت: پنل را از `.ty-fs__stage` بیرون
+	 * بردم (در `tara-fullscreen.php`) و این‌جا `absolute` نگه
+	 * داشتم. حالا `inset: 0` نسبت به `.ty-fs` حساب می‌شود —
+	 * که خودش `fixed` و تمامِ صفحه است.
+	 *
+	 * `fixed` را هم آزمودم: بی‌اثر بود، چون پدرِ مرحله انیمیشنِ
+	 * transform دارد و `fixed` داخلِ والدِ transform‌دار نسبت به
+	 * همان والد حساب می‌شود. */
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	/* کامل مات — هیچ چیزِ صفحه نباید پشتِ متن دیده شود. */
+	background: #0b0b0d;
+	animation: ty-fs-in 160ms ease-out both;
+}
+
+.ty-fs__lyrics[hidden] {
+	display: none;
+}
+
+.ty-fs__lyrics-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px 8px;
+}
+
+.ty-fs__lyrics-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+.ty-fs__lyrics-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: inherit;
+	cursor: pointer;
+}
+
+.ty-fs__lyrics-body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	/* سرریزِ افقیِ ناشی از scale را ببند — وگرنه نوارِ افقی
+	   می‌آید یا محتوا بیرون می‌زند. */
+	overflow-x: hidden;
+	overscroll-behavior: contain;
+	/* ⚠ v4.1.0 — باگِ اسکرولِ شعر.
+	 *
+	 * `scrollTo` خطِ فعال را با فرمولِ
+	 *   scrollTop + (elTop - hostTop) - hostH/2 + elH/2
+	 * وسط می‌آورد. این فرمول درست است، ولی فقط اگر بتوان به آن
+	 * مقدار اسکرول کرد. با پدینگِ ۸px بالا و ۴۰px پایین،
+	 * `scrollHeight` تقریباً برابرِ ارتفاعِ محتوا بود و
+	 * `maxScroll` فقط ۱۳۰px — یعنی خطِ ۱۴ هرگز به وسط نمی‌رسید،
+	 * هرچقدر هم که کد تلاش می‌کرد. آزمون این را گرفت:
+	 *   target=233 scrollTop=130 maxScroll=130
+	 *
+	 * راهِ استاندارد (همان کاری که پلیرهای LRC می‌کنند): فضای
+	 * خالی به اندازهٔ نیمی از ارتفاعِ کادر، بالا و پایین. آن‌وقت
+	 * هر خطی — حتی اولی و آخری — می‌تواند در وسط بنشیند.
+	 *
+	 * از `50%` استفاده می‌کنیم نه یک عددِ ثابت، چون ارتفاعِ کادر
+	 * بین ۵۶۸px و ۹۰۰px (و در افقی ۳۹۰px) تغییر می‌کند.
+	 * `padding-block` درصدی نسبت به *عرض* حساب می‌شود، نه ارتفاع،
+	 * پس نمی‌شود. به‌جایش یک شبه‌عنصرِ خالی با ارتفاعِ ۵۰٪ —
+	 * همان روشِ قابلِ اتکا در همهٔ مرورگرها. */
+	padding: 0 24px;
+	font-size: 17px;
+	line-height: 2;
+	text-align: center;
+	scrollbar-width: thin;
+}
+
+/* ⚠ چرا `height: 45%` این‌جا کار نمی‌کند و `padding-block` با
+ * یک متغیر بهتر است:
+ *
+ * `.ty-fs__lyrics-body` یک کادرِ `overflow: auto` است، نه flex.
+ * شبه‌عنصرهای بلوکی داخلش بخشی از محتوای اسکرول می‌شوند، ولی
+ * `45%` نسبت به ارتفاعِ *خودِ کادر* حل می‌شود — که همان
+ * `clientHeight` است، نه `scrollHeight`. در مرورگرها این
+ * درصد در کادرِ اسکرول‌دار قابلِ اتکا نیست.
+ *
+ * راهِ قابلِ اتکا: `padding-block` که JS با نصفِ
+ * `clientHeight` مقدار می‌دهد. اگر JS نبود (یا متن کوتاه بود)،
+ * یک مقدارِ ثابتِ امن می‌ماند. */
+.ty-fs__lyrics-body {
+	padding-block: var(--ty-lrc-pad, 120px);
+}
+
+/* ── صدا ────────────────────────────────────────────────────────── */
+.ty-fs__volume {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	/* در موبایل عرضِ کامل، در دسکتاپ ثابت — تا نوارِ صدا کوتاه نباشد. */
+	width: min(100%, 300px);
+	padding-block: 2px;
+}
+
+.ty-fs__vol-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.ty-fs__vol-btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ty-fs__vol-btn .ty-icon-muted { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-vol { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-muted { display: inline-block; }
+
+.ty-fs__vol {
+	flex: 1 1 auto;
+	margin: 0;
+	height: 22px;
+	background: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+}
+
+.ty-fs__vol::-webkit-slider-runnable-track {
+	height: 3px;
+	border-radius: 999px;
+	background-image: linear-gradient(
+		to left,
+		#fff 0%,
+		#fff var(--p, 100%),
+		rgba(255, 255, 255, 0.22) var(--p, 100%),
+		rgba(255, 255, 255, 0.22) 100%
+	);
+}
+
+.ty-fs__vol::-moz-range-track {
+	height: 3px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.ty-fs__vol::-moz-range-progress {
+	height: 3px;
+	border-radius: 999px;
+	background: #fff;
+}
+
+.ty-fs__vol::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	margin-top: -4.5px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__vol::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-fs__vol:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.7);
+	outline-offset: 4px;
+	border-radius: 999px;
+}
+
+/* ── کمکی ───────────────────────────────────────────────────────── */
+.ty-fs__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ── قفلِ اسکرولِ صفحه وقتی پنل باز است ─────────────────────────── */
+html.ty-fs-locked,
+html.ty-fs-locked body {
+	overflow: hidden;
+	/* جبرانِ نوارِ اسکرول حذف‌شده تا محتوا نپرد. JS مقدارش را می‌دهد. */
+	padding-inline-end: var(--ty-fs-scrollbar, 0px);
+}
+
+/* ── تلفنِ افقی: چیدمانِ کنارِ هم ────────────────────────────────── */
+/* وقتی ارتفاع کم است (گوشیِ چرخیده)، ستونِ عمودی جا نمی‌شود.
+   کاور به چپ می‌رود و بقیه به راست. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__stage {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 14px 20px;
+		width: min(100%, 860px);
+		max-height: 100dvh;
+		padding: 12px 16px;
+	}
+
+	.ty-fs__art-wrap {
+		width: min(38vh, 200px);
+		flex: 0 0 auto;
+	}
+
+	.ty-fs__meta,
+	.ty-fs__progress,
+	.ty-fs__controls,
+	.ty-fs__tools,
+	.ty-fs__volume {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.ty-fs__meta,
+	.ty-fs__progress,
+	.ty-fs__controls,
+	.ty-fs__tools,
+	.ty-fs__volume {
+		width: auto;
+	}
+
+	.ty-fs__tools {
+		order: 5;
+	}
+}
+
+/* ── صفحه‌های خیلی کوچک ─────────────────────────────────────────── */
+@media (max-width: 360px) {
+	.ty-fs__art-wrap {
+		width: min(58vw, 240px);
+	}
+
+	.ty-fs__btn {
+		width: 40px;
+		height: 40px;
+	}
+
+	.ty-fs__btn--main {
+		width: 56px;
+		height: 56px;
+	}
+
+	.ty-fs__tool {
+		min-width: 46px;
+	}
+
+	.ty-fs__tool-label {
+		font-size: 10px;
+	}
+}
+
+/* ── نمایش اجباری برای آزمون و پرینت ─────────────────────────────── */
+@media print {
+	.ty-fs { display: none !important; }
+}
+
+
+/* ====================================================================
+   Mini Playerِ شناور — v4.1.0
+   ====================================================================
+   صورتِ مسئله:
+     dockِ چسبیده به پایین در همهٔ صفحه‌هاست و فضای صفحه را می‌بلعد.
+     در صفحهٔ آهنگ، کاربر باید بتواند متنِ آهنگ و کامنت‌ها را بخواند
+     بدونِ اینکه یک نوارِ ۶۴px پایین را بگیرد. راه‌حلِ پلیرهای
+     حرفه‌ای: Mini که می‌شود برداشت و جابه‌جا کرد.
+
+   چرا transform و نه left/top؟
+     transform روی لایهٔ کامپوزیت اجرا می‌شود و در هر حرکت reflow
+     نمی‌دهد. با left/top، هر pixel حرکت یک layout می‌سازد و روی
+     گوشیِ ضعیف می‌لرزد.
+
+   چرا translate(-50%, -50%) در مرکز؟
+     چون موقعیتِ ذخیره‌شده درصدی است (نسبت به صفحه) تا با تغییرِ
+     اندازهٔ پنجره معنا حفظ شود. درصد نسبت به مرکزِ نوار است، پس
+     باید نیمِ اندازه‌اش عقب برود.
+   ==================================================================== */
+
+.ty-dock.is-floating {
+	/* نوار از حالتِ کشیدهٔ تمام‌عرض خارج می‌شود و به یک کارتِ
+	   فشرده تبدیل می‌شود. */
+	inset-inline: auto;
+	bottom: auto;
+	width: min(320px, calc(100vw - 24px));
+	padding: 8px 10px;
+	border: 1px solid var(--ty-line);
+	border-radius: 16px;
+	box-shadow:
+		0 18px 40px -16px rgba(0, 0, 0, 0.55),
+		0 2px 8px rgba(0, 0, 0, 0.2);
+	/* box-sizing: width شاملِ padding و border است، وگرنه ۳۲۰px
+	   تعریف‌شده + ۲۰px padding + ۲px border = ۳۴۲px واقعی می‌شد.
+	   آزمونِ مرورگر همین را گرفت. */
+	box-sizing: border-box;
+	/* موقعیت با JS از --mini-x/--mini-y می‌آید. */
+	left: var(--mini-x, 50%);
+	top: var(--mini-y, 85%);
+
+	/* ⚠ v4.1.0 — این دو عدد ثابت، نصفِ ابعادِ dock را دستی تکرار
+	 * می‌کردند: -160px برای عرضِ ۳۲۰px و -34px برای ارتفاعِ ۶۸px.
+	 *
+	 * وقتی دکمه‌ها را به ۴۴px رساندم (هدفِ لمسی)، dock در حالتِ
+	 * شناور شد ۱۲۴px. `-34px` دیگر نصفِ ۱۲۴ نبود، پس نوار ۲۸px
+	 * پایین‌تر از نقطهٔ واقعی می‌نشست. روی ۳۹۰px ارتفاع (گوشیِ
+	 * چرخیده) این یعنی بیرون از دید — آزمون گرفت.
+	 *
+	 * حسابِ دستی همیشه از قلم می‌افتد. `translate(-50%, -50%)`
+	 * همان کار را با ابعادِ *واقعی* می‌کند، هر چه باشد. */
+	transform: translate(-50%, -50%);
+	transition: box-shadow 160ms ease, opacity 160ms ease;
+	touch-action: none;
+}
+
+/* در حالتِ شناور، گرید به دو ردیف می‌شکند:
+   ردیفِ اول: کاور + متن + پخش
+   ردیفِ دوم: نوارِ پیشرفت (تمام‌عرض)
+   چرا: در ۳۰۰px عرض، ۱۲ ناحیهٔ dock جا نمی‌شود. */
+.ty-dock.is-floating {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) 44px 48px;
+	grid-template-areas:
+		"art meta prev toggle"
+		"art meta next expand"
+		"rail rail rail rail";
+	align-items: center;
+	gap: 6px 8px;
+	padding-bottom: 10px;
+}
+
+.ty-dock.is-floating .ty-dock__bars,
+.ty-dock.is-floating [data-tara-dock-shuffle],
+.ty-dock.is-floating [data-tara-dock-repeat],
+.ty-dock.is-floating .ty-dock__vol,
+.ty-dock.is-floating [data-tara-dock-list],
+.ty-dock.is-floating [data-tara-dock-close] {
+	display: none;
+}
+
+/* نوارِ پیشرفت در ردیفِ آخر: از داخلِ متا بیرون می‌آید و پهن می‌شود. */
+.ty-dock.is-floating .ty-dock__rail {
+	position: absolute;
+	inset-inline: 10px;
+	bottom: 5px;
+	height: 2px;
+	margin: 0;
+}
+
+.ty-dock.is-floating .ty-dock__meta {
+	grid-area: meta;
+	min-width: 0;
+}
+
+.ty-dock.is-floating .ty-dock__title {
+	font-size: 12.5px;
+	/* یک خط در کارتِ کوچک — دو خط متن را به دکمه‌ها می‌چسباند. */
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ty-dock.is-floating .ty-dock__artist {
+	font-size: 11px;
+}
+
+.ty-dock.is-floating [data-tara-dock-prev] { grid-area: prev; }
+.ty-dock.is-floating [data-tara-dock-toggle] { grid-area: toggle; }
+.ty-dock.is-floating [data-tara-dock-next] { grid-area: next; }
+.ty-dock.is-floating [data-tara-dock-expand] { grid-area: expand; }
+
+/* ⚠ v4.1.0 — ۳۲px این‌جا هم یک باگ بود.
+ *
+ * یک قاعدهٔ ۴۴px برایِ `.ty-dock__btn` نوشتم، ولی این قاعده
+ * (که بعدتر می‌آید و specificity بیشتری هم دارد) آن را می‌بُرد.
+ * نتیجه: دکمه‌های dockِ شناور ۳۲px ماندند و آزمونِ لمسی سبز
+ * می‌شد چون روی *fixture*ها اجرا می‌شد، نه روی dock.
+ *
+ * در کارتِ ۳۰۰px، ۳ ردیف داریم: کاور+متن+قبلی/بعدی در دو ردیفِ
+ * بالا و نوار در پایین. با ۴۴px هم جا می‌شود — محاسبه:
+ *   48 (art) + 8 + meta(min 40) + 8 + 44 + 8 + 44 = 200px < 280px
+ */
+.ty-dock.is-floating .ty-dock__btn {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.ty-dock.is-floating .ty-dock__btn--main {
+	width: 48px;
+	height: 48px;
+	min-width: 48px;
+	min-height: 48px;
+}
+
+/* هنگامِ کشیدن، هیچ transition ای نباشد — وگرنه انگشت از نوار جدا
+   می‌شود و «کِشسانی» مصنوعی حس می‌شود. */
+.ty-dock.is-dragging {
+	transition: none;
+	opacity: 0.92;
+}
+
+/* وقتی به لبه یا گوشه چسبید، سایه کمتر تا مزاحمِ محتوا نباشد. */
+.ty-dock.is-floating.is-docked-edge {
+	border-radius: 16px 4px 4px 16px;
+}
+
+/* دکمهٔ بازگرداندن به پایین — فقط در حالتِ شناور دیده می‌شود.
+   چرا لازم است؟ کاربر می‌تواند نوار را جایی بگذارد که پشتِ محتوا
+   گم شود. بدونِ راهِ بازگشت، دامِ خودساخته است. */
+.ty-dock__restore {
+	display: none;
+	position: absolute;
+	/* v4.1.0 — هدفِ لمسی: ۴۴×۴۴ (WCAG 2.5.5 / AAA).
+	   ۲۴×۲۴ بود و روی گوشی عملاً غیرقابلِ‌زدن. دایرهٔ دیداری
+	   ۲۴px می‌ماند (با background)، ولی ناحیهٔ کلیک ۴۴px است:
+	   مرکزِ دکمه روی گوشهٔ نوار می‌نشیند و ۱۰px بیرون می‌زند،
+	   که همان حاشیهٔ ۱۰pxیِ dockِ شناور را پر می‌کند. */
+	top: -22px;
+	inset-inline-start: -18px;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--ty-muted);
+	cursor: pointer;
+	/* بالای دکمه‌های نوار، ولی پایین‌تر از مودال‌ها. */
+	z-index: 1;
+}
+
+/* در ۳۲۰px بیرون‌زدنِ ۱۰px از لبهٔ viewport می‌زند. دکمه را
+   به داخلِ نوار می‌آوریم: همان ۴۴px، بدونِ سرریز. */
+@media (max-width: 360px) {
+	.ty-dock__restore {
+		inset-inline-start: 2px;
+		top: -24px;
+	}
+}
+
+/* دایرهٔ دیداریِ ۲۴px وسطِ ناحیهٔ ۴۴px. */
+.ty-dock__restore::before {
+	content: "";
+	position: absolute;
+	inset: 10px;
+	border: 1px solid var(--ty-line);
+	border-radius: 50%;
+	background: var(--ty-surface);
+	z-index: -1;
+}
+
+.ty-dock.is-floating .ty-dock__restore {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ty-dock__restore:focus-visible {
+	outline: 2px solid var(--ty-accent);
+	outline-offset: 2px;
+}
+
+/* ── گوشی ───────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+	.ty-dock.is-floating {
+		width: min(300px, calc(100vw - 20px));
+		/* ⚠ v4.1.0 — این‌جا `margin-left: -150px` بود: باقیماندهٔ
+		 * نسخهٔ قدیمی که مرکز کردن را با حاشیهٔ منفی دستی انجام
+		 * می‌داد. وقتی `transform: translate(-50%, -50%)` را
+		 * گذاشتم، این حاشیه دیگر حذف نشد و جابه‌جایی **دوبار**
+		 * اعمال شد: dock در ۳۹۰px، ۶۴px بیرون از لبهٔ چپ.
+		 *
+		 * خودِ آزمون این را گرفت: left=-64 right=236 vw=390.
+		 * علامتش هم عجیب بود — نوار در موبایل «کمی» بیرون بود،
+		 * نه کاملاً. یک جابه‌جاییِ دوبار دقیقاً همین را می‌کند. */
+	}
+
+	/* در موبایل هم شناور کار می‌کند؛ ولی نوارِ چسبیده پیش‌فرض است
+	   و کاربر خودش انتخاب می‌کند. */
+}
+
+/* ── احترام به کاهشِ حرکت ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+	.ty-dock.is-floating {
+		transition: none;
+	}
+}
+
+
+/* ====================================================================
+   Waveformِ پنلِ تمام‌صفحه — v4.1.0
+   ====================================================================
+   چیدمان:
+     موج و نوارِ range روی هم می‌نشینند. range نامرئی است ولی
+     همچنان LTR با کشیدن، فوکوس، و صفحه‌کلید. چرا؟
+       اگر range را می‌حذف کردیم و یک div کلیک‌پذیر گذاشتیم، باید
+       ARIA، کشیدنِ لمسی، و پشتیبانیِ صفحه‌کلید را از نو می‌ساختیم —
+       و یقیناً چیزی کمتر دسترس‌پذیر می‌شد. موج فقط تزئینِ اطلاعاتی
+       است؛ کاربر از آن می‌فهمد کجای آهنگ است.
+
+   رنگ:
+     ستون‌های پخش‌شده با accent، بقیه با ۲۲٪ سفید. چرا غیررنگی
+     نیست؟ چون «چه‌قدر گذشته» تنها اطلاعاتی است که موج حمل
+     می‌کند و رنگ تنها راهِ نمایشش است — ولی همان اطلاعات از
+     نوارِ range و زمانِ متنی هم می‌آید. یعنی رنگ تنها حامل نیست.
+   ==================================================================== */
+
+.ty-fs__wave {
+	position: relative;
+	width: 100%;
+	height: 44px;
+	/* چرا margin منفی؟ چون range بالای آن است و می‌خواهیم موج
+	   دقیقاً پشتِ همان خط بنشیند، نه بالاییش. */
+	margin-block: 2px -6px;
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2px;
+	pointer-events: none;
+}
+
+.ty-fs__wave.is-ready {
+	display: flex;
+}
+
+.ty-fs__wave.is-loading {
+	display: flex;
+	/* تا آمدنِ موج، یک خطِ نازک — نه پرشِ چیدمان. */
+	height: 44px;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(255, 255, 255, 0.06) 50%,
+		transparent 100%
+	);
+	background-size: 200% 100%;
+	animation: ty-wave-shimmer 1.4s linear infinite;
+}
+
+.ty-fs__wave.is-unavailable {
+	display: none;
+}
+
+@keyframes ty-wave-shimmer {
+	from { background-position: 200% 0; }
+	to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs__wave.is-loading {
+		animation: none;
+		background: rgba(255, 255, 255, 0.05);
+	}
+}
+
+.ty-fs__wave .ty-wave__bar {
+	flex: 1 1 0;
+	min-width: 1px;
+	/* چرا min-height؟ ستون‌های سکوت نباید ناپدید شوند. */
+	min-height: 2px;
+	border-radius: 1px;
+	background: rgba(255, 255, 255, 0.22);
+	transition: background-color 120ms linear;
+}
+
+.ty-fs__wave .ty-wave__bar.is-played {
+	background: #fff;
+}
+
+/* وقتی موج آماده است، نوارِ range فقط تعاملی می‌ماند — خطِ خودش
+   پنهان می‌شود چون موج همان کار را بهتر می‌کند. دستگیره
+   می‌ماند تا کاربر بفهمد قابلِ کشیدن است. */
+.has-wave .ty-fs__seek::-webkit-slider-runnable-track {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek::-moz-range-track {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek::-moz-range-progress {
+	background: transparent;
+}
+
+.has-wave .ty-fs__seek {
+	position: relative;
+	z-index: 1;
+}
+
+/* موبایل: موج کوتاه‌تر. چرا؟ ارتفاعِ پنل در ۸۴۴px با کاورِ
+   ۳۲۰px و همهٔ کنترل‌ها تنگ است. ۳۶px کافی است تا شکل دیده شود. */
+@media (max-width: 520px) {
+	.ty-fs__wave {
+		height: 36px;
+	}
+
+	.ty-fs__wave.is-loading {
+		height: 36px;
+	}
+
+	.ty-fs__wave .ty-wave__bar {
+		gap: 1px;
+	}
+}
+
+/* روی پردهٔ کم‌ارتفاع، موج را پنهان کن — جا نیست و اطلاعاتش
+   از نوار و زمان می‌آید. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__wave {
+		height: 28px;
+	}
+}
+
+
+/* ====================================================================
+   شعرِ هم‌گام (LRC) — v4.1.0، فاز ۲
+   ====================================================================
+   چیدمان:
+     یک ستونِ متن که خطِ فعال در وسطش می‌نشیند. خطوطِ دیگر کم‌رنگ‌اند
+     و فقط خطِ فعال پررنگ است — چشم در حرکت، خودش دنبالِ روشن‌ترین
+     می‌رود.
+
+   چرا opacity و نه رنگ؟
+     رنگِ ثابت با پس‌زمینهٔ تیره/روشنِ پنل هم‌خوان نمی‌شود. opacity
+     روی هر پس‌زمینه‌ای کار می‌کند و همان اطلاعات را می‌دهد — یعنی
+     رنگ تنها حاملِ معنا نیست.
+
+   چرا transition فقط روی opacity و transform؟
+     تغییرِ font-size در هر خطِ فعال، layout می‌سازد و متن می‌لرزد.
+     با scale (transform) همان بزرگ‌نمایی را داریم بدونِ reflow.
+   ==================================================================== */
+
+.ty-fs__lyrics-note {
+	margin: 0 20px 8px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 11.5px;
+	line-height: 1.6;
+	text-align: center;
+}
+
+.ty-fs__lyrics-note[hidden] {
+	display: none;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line {
+	/* ⚠ v4.1.0 — `scale(1.06)` روی خطِ تمام‌عرض، سرریز می‌ساخت.
+	 *
+	 * خطِ فعال ۱٫۰۶ برابر بزرگ می‌شود (بدونِ reflow — درست). ولی
+	 * اگر خط تمامِ عرضِ ۱۲۸۰px را بگیرد، بزرگ‌نمایی می‌شود
+	 * ۱۳۰۶px: ۱۳px از هر طرف بیرون می‌زند. در اسکرین‌شات این
+	 * را به‌صورتِ متنی که به راست چسبیده دیده بودم، ولی علت
+	 * سرریز بود، نه `text-align`.
+	 *
+	 * با `max-width` خطوط در ستونِ خوانا می‌مانند (۶۰ حرف
+	 * ~ ۷۰ch) و بزرگ‌نمایی روی فضای خالیِ اطراف اثر می‌کند.
+	 * `margin-inline: auto` ستون را وسط می‌چیند. */
+	max-width: min(100%, 46rem);
+	margin: 0 auto;
+	padding: 6px 8px;
+	font-size: 17px;
+	line-height: 1.7;
+	color: #fff;
+	opacity: 0.4;
+	/* فقط opacity و transform — هر چیزِ دیگر layout می‌سازد. */
+	transition: opacity 260ms ease, transform 260ms ease;
+	transform-origin: center center;
+	/* یک تورفتگیِ کوچک تا متنِ چندسطری با هم‌سطر اشتباه نشود. */
+	text-wrap: balance;
+	min-height: 1em;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line--gap {
+	/* نفس‌گیری بین بندها — ارتفاع دارد ولی متن ندارد. */
+	height: 0.6em;
+	padding: 0;
+}
+
+.ty-fs__lyrics-body .ty-lrc__line.is-active {
+	opacity: 1;
+	/* scale نه font-size: بدونِ reflow. */
+	transform: scale(1.06);
+	font-weight: 600;
+}
+
+/* خطوطِ گذشته کمی روشن‌تر از آینده — چشم می‌فهمد کدام گذشته.
+   ⚠ این رنگ تنها حامل نیست: خطِ فعال با opacity ۱ و scale متمایز
+   است، و زمانِ متنی هم هست. */
+.ty-fs__lyrics-body .ty-lrc__line.is-past {
+	opacity: 0.55;
+}
+
+.ty-fs__lyrics-body .ty-lrc__plain {
+	font-size: 17px;
+	line-height: 2;
+	white-space: pre-wrap;
+	opacity: 0.85;
+}
+
+.ty-fs__lyrics-body .ty-lrc__empty {
+	opacity: 0.6;
+	text-align: center;
+	padding: 40px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ty-fs__lyrics-body .ty-lrc__line {
+		transition: none;
+	}
+
+	.ty-fs__lyrics-body .ty-lrc__line.is-active {
+		transform: none;
+	}
+}
+
+/* روی صفحهٔ کم‌ارتفاع، متن کوچک‌تر تا چند خط در دید بماند. */
+@media (orientation: landscape) and (max-height: 520px) {
+	.ty-fs__lyrics-body .ty-lrc__line {
+		font-size: 15px;
+		padding: 4px 6px;
+	}
 }

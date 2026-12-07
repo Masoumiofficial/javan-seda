@@ -2,20 +2,20 @@
 /**
  * Template Name: هنرمندان
  *
- * صفحهٔ «همهٔ هنرمندان» — آدرسِ خودِ این برگه از tara_artists_index_url() هم خوانده می‌شود.
+ * صفحه «همه هنرمندان» — آدرس خود این برگه از tara_artists_index_url() هم خوانده می‌شود.
  *
  * این فایل فقط «نمایش» است: نه تاکسونومی ثبت می‌کند، نه rewrite را تغییر می‌دهد،
- * نه در جایی از سایت دخالت می‌کند. اگر این فایل را بردارید، قالب قبلی دقیقاً مثل
+ * نه در جایی از سایت دخالت می‌کند. اگر این فایل را بردارید، قالب قبلی دقیقا مثل
  * قبل کار می‌کند. فقط روی همان برگه‌ای اثر دارد که قالبش «هنرمندان» انتخاب شده است.
  *
  * قابلیت‌ها:
- *   • ترتیب واقعی حروف الفبای فارسی (ی/ي و ک/ك و آ/ا و حرکات یکسان‌سازی می‌شوند)
- *   • نوار حروف الفبا + بخش‌بندی گروهی (هر حرف یک بخش با لنگر #letter-…)
- *   • جست‌وجوی زندهٔ نام هنرمند (بدون درخواست به سرور، با نرمال‌سازی فارسی)
+ *   • ترتیب واقعی حروف الفبای فارسی (ی/ی و ک/ک و آ/ا و حرکات یکسان‌سازی می‌شوند)
+ *   • نوار حروف الفبا + بخش‌بندی گروه (هر حرف یک بخش با لنگر #letter-…)
+ *   • جست‌وجوی زنده نام هنرمند (بدون درخواست به سرور، با نرمال‌سازی فارسی)
  *   • ترتیب بر اساس «بیشترین آهنگ» در کنار ترتیب الفبایی (?sort=songs)
  *   • فیلتر حرف با آدرس مخصوص خودش (?letter=ب) برای اشتراک‌گذاری و ایندکس شدن
  *   • تعداد آهنگ هر هنرمند روی کارت + خط آمار کل + ساختار داده ItemList برای گوگل
- *   • تصویر تنبل‌بار (lazy) با srcset، دکمهٔ «اول صفحه»، پیام حالت خالی و حالت شب
+ *   • تصویر تنبل‌بار (lazy) با srcset، دکمه «اول صفحه»، پیام حالت خالی و حالت شب
  *
  * تنظیم‌ها و همه‌چیز از طریق فیلتر «tara_artists_config» قابل تغییر است.
  *
@@ -30,13 +30,13 @@ if ( ! defined( 'ABSPATH' ) ) {
    ۰) تنظیم‌ها — اگر خواستید چیزی را عوض کنید، فقط همین جدول
    ================================================================================== */
 $ab_cfg = array(
-	'taxonomy'    => tara_artist_tax(), // نامک فعالِ تاکسونومی هنرمند (artist یا singer)
-	'hide_empty'  => true,     // هنرمندانِ بدون آهنگ پنهان بمانند
+	'taxonomy'    => tara_artist_tax(), // نامک فعال تاکسونومی هنرمند (artist یا singer)
+	'hide_empty'  => true,     // هنرمندان بدون آهنگ پنهان بمانند
 	'max_terms'   => 1200,     // بیشتر از این تعداد → حالت صفحه‌بندی (برای امنیت سرعت)
 	'per_page'    => 60,       // فقط در حالت صفحه‌بندی
 	'show_counts' => true,     // تعداد آهنگ روی هر کارت
 	'show_az'     => true,     // نوار حروف الفبا
-	'show_search' => true,     // جعبهٔ جست‌وجوی زنده
+	'show_search' => true,     // جعبه جست‌وجوی زنده
 	'show_sort'   => true,     // لینک‌های ترتیب (الفبا / بیشترین آهنگ)
 	'show_latin'  => true,     // نام لاتین/انگلیسی هنرمند زیر نام فارسی
 	'show_top'    => true,     // ردیف «پرکارترین هنرمندان»
@@ -60,11 +60,11 @@ if ( ! function_exists( 'tara_artists_chars' ) ) {
 }
 
 if ( ! function_exists( 'tara_artists_normalize' ) ) {
-	/** ي/ك عربی، ة/ۀ، آ/أ/إ، حرکات، کشیده و نیم‌فاصله را یکسان می‌کند */
+	/** شکل‌های عربی حروف، حرکات، کشیده و نیم‌فاصله را یکسان می‌کند */
 	function tara_artists_normalize( $text ) {
 		$text = (string) $text;
 		$text = str_replace(
-			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ي', 'ك', 'ة', 'ۀ', 'ؤ', 'أ', 'إ', 'آ', 'ٱ', 'ئ', 'ى', 'ك' ),
+			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى', 'ک' ),
 			array( ' ', ' ', 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'ا', 'ا', 'ی', 'ی', 'ک' ),
 			$text
 		);
@@ -75,7 +75,7 @@ if ( ! function_exists( 'tara_artists_normalize' ) ) {
 }
 
 if ( ! function_exists( 'tara_artists_sort_key' ) ) {
-	/** کلید مرتب‌سازی: هر حرف فارسی → شمارهٔ جای آن در الفبا */
+	/** کلید مرتب‌سازی: هر حرف فارسی → شماره جای آن در الفبا */
 	function tara_artists_sort_key( $text, $index ) {
 		$key = '';
 		foreach ( tara_artists_chars( tara_artists_normalize( $text ) ) as $char ) {
@@ -98,8 +98,8 @@ if ( ! function_exists( 'tara_artists_sort_key' ) ) {
 if ( ! function_exists( 'tara_artists_image' ) ) {
 	/** تصویر هنرمند از فیلد ACF «aimg2» (شناسه/آرایه/آدرس) + تصویر پیش‌فرض قالب */
 	function tara_artists_image( $term, $size = 'medium' ) {
-		/* v3.5.2 — همان ترتیبِ بقیهٔ قالب: ACF → term meta. تصویرِ ثبت‌شده در
-		   پیشخوانِ هنرمند (بدون ACF) هم همین‌جا نمایش داده می‌شود. */
+		/* v3.5.2 — همان ترتیب بقیه قالب: ACF → term meta. تصویر ثبت‌شده در
+		   پیشخوان هنرمند (بدون ACF) هم همین‌جا نمایش داده می‌شود. */
 		$image = '';
 		if ( function_exists( 'tara_artist_field' ) ) {
 			$image = tara_artist_field( $term, 'aimg2' );
@@ -190,7 +190,7 @@ if ( ! function_exists( 'tara_artists_latin_name' ) ) {
 /* ==================================================================================
    ۲) الفبای فارسی و ورودی‌های آدرس (?letter= و ?sort= و ?q=)
    ================================================================================== */
-$ab_alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+$ab_alphabet = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوه';
 $ab_index    = array();
 $ab_pos      = 0;
 foreach ( tara_artists_chars( $ab_alphabet ) as $ab_char ) {
@@ -198,21 +198,22 @@ foreach ( tara_artists_chars( $ab_alphabet ) as $ab_char ) {
 	$ab_pos++;
 }
 
-$ab_letter = isset( $_GET['letter'] ) ? sanitize_text_field( wp_unslash( $_GET['letter'] ) ) : '';
+/* v4.0.0 — خواندن از لایهٔ استانداردِ tara_get() به‌جای الگوی دستی.
+   رفتار عیناً همان است: متنِ پاک‌شده، پیش‌فرضِ رشتهٔ خالی. */
+$ab_letter = tara_get( 'letter', 'text', '' );
 $ab_letter = tara_artists_normalize( $ab_letter );
 if ( '' !== $ab_letter && ! isset( $ab_index[ $ab_letter ] ) && '#' !== $ab_letter ) {
 	$ab_letter = '';
 }
 
-$ab_sort = isset( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : 'name';
-if ( ! in_array( $ab_sort, array( 'name', 'songs' ), true ) ) {
-	$ab_sort = 'name';
-}
+/* v4.0.0 — اعتبارسنجی داخلِ تابع، نه بعدش. مقدارِ خارج از فهرست
+   همان‌جا به پیش‌فرض برمی‌گردد. */
+$ab_sort = tara_get( 'sort', 'enum', 'name', array( 'name', 'songs' ) );
 
-$ab_search      = isset( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
+$ab_search      = trim( tara_get( 'q', 'text', '' ) );
 $ab_search_norm = tara_artists_normalize( $ab_search );
 
-/* صفحه‌های ?sort= و ?q= ارزش ایندکس‌شدن ندارند (محتوای تکراری/نتیجهٔ جست‌وجو) */
+/* صفحه‌های ?sort= و ?q= ارزش ایندکس‌شدن ندارند (محتوای تکراری/نتیجه جست‌وجو) */
 if ( ( '' !== $ab_sort && 'name' !== $ab_sort ) || '' !== $ab_search ) {
 	add_filter(
 		'wp_robots',
@@ -237,9 +238,9 @@ if ( isset( $_GET['ab_artists_diag'] ) && current_user_can( 'manage_options' ) )
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );
 
-	$ab_diag_lines[] = '=== گزارش «صفحهٔ همهٔ هنرمندان» ===';
+	$ab_diag_lines[] = '=== گزارش «صفحه همه هنرمندان» ===';
 	$ab_diag_lines[] = 'فایل قالب در حال اجرا: ' . __FILE__;
-	$ab_diag_lines[] = 'قالب ثبت‌شدهٔ این برگه (page template): ' . (string) get_page_template_slug( get_queried_object_id() );
+	$ab_diag_lines[] = 'قالب ثبت‌شده این برگه (page template): ' . (string) get_page_template_slug( get_queried_object_id() );
 	$ab_diag_lines[] = 'queried_object: ' . ( is_object( get_queried_object() ) ? get_class( get_queried_object() ) . ( get_queried_object() instanceof WP_Post ? ' → ' . get_queried_object()->post_name : '' ) : gettype( get_queried_object() ) );
 	$ab_diag_lines[] = 'permalink_structure: ' . (string) get_option( 'permalink_structure' );
 	$ab_diag_lines[] = 'taxonomy_exists(' . $ab_taxonomy . '): ' . ( taxonomy_exists( $ab_taxonomy ) ? 'YES' : 'NO' );
@@ -300,15 +301,37 @@ $ab_terms = array();
 if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 	$ab_error = new WP_Error( 'no_tax', 'تاکسونومی «' . $ab_taxonomy . '» روی این سایت ثبت نشده است.' );
 } else {
-	$ab_terms = get_terms(
-		array(
-			'taxonomy'   => $ab_taxonomy,
-			'hide_empty' => ! empty( $ab_cfg['hide_empty'] ),
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-			'number'     => 0,
-		)
-	);
+	/* v4.0.0 — کشِ فهرستِ هنرمندان.
+	   ------------------------------------------------------------------
+	   پیش از این `get_terms()` با `number => 0` **همهٔ** هنرمندان را
+	   می‌گرفت، بعد `update_termmeta_cache()` برای همه متا می‌خواند،
+	   بعد ۷ کلیدِ رشته‌ای برای هر ترم در PHP ساخته می‌شد و کلِ آرایه
+	   دو بار sort می‌شد — فقط برای نمایش ۶۰ ردیف.
+
+	   روی سایتی با ۷٬۰۰۰ هنرمند این یعنی یک SELECTِ بی‌LIMIT + یک
+	   کوئریِ متا + آرایه‌ای چند مگابایتی در **هر** بازدید.
+
+	   کش ۱۰ دقیقه‌ای با کلیدِ نسخه‌دار. هر تغییر در تاکسونومی نسخه را
+	   عوض می‌کند، پس invalidation درست است و کشِ کهنه سرو نمی‌شود. */
+	$ab_cache_ver = (int) get_option( 'tara_artists_epoch', 1 );
+	$ab_cache_key = 'tara_artists_' . md5( $ab_taxonomy . '|' . $ab_cache_ver . '|' . (int) ! empty( $ab_cfg['hide_empty'] ) );
+	$ab_terms     = get_transient( $ab_cache_key );
+
+	if ( false === $ab_terms ) {
+		$ab_terms = get_terms(
+			array(
+				'taxonomy'   => $ab_taxonomy,
+				'hide_empty' => ! empty( $ab_cfg['hide_empty'] ),
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+				'number'     => 0,
+			)
+		);
+		if ( ! is_wp_error( $ab_terms ) ) {
+			set_transient( $ab_cache_key, $ab_terms, 10 * MINUTE_IN_SECONDS );
+		}
+	}
+	unset( $ab_cache_key, $ab_cache_ver );
 
 	if ( is_wp_error( $ab_terms ) ) {
 		$ab_error = $ab_terms;
@@ -317,7 +340,7 @@ if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 }
 
 if ( ! $ab_error && $ab_terms ) {
-	/* همهٔ متای ترم‌ها یک‌جا خوانده شود (جلوگیری از صدها کوئری برای تصویرها) */
+	/* همه متای ترم‌ها یک‌جا خوانده شود (جلوگیری از صدها کوئری برای تصویرها) */
 	update_termmeta_cache( wp_list_pluck( $ab_terms, 'term_id' ) );
 
 	foreach ( $ab_terms as $ab_term ) {
@@ -370,6 +393,21 @@ foreach ( $ab_items as $ab_item ) {
 /* پرکارترین هنرمندان — ردیف لینک‌های سریع (قبل از اعمال فیلترها) */
 $ab_top = array();
 if ( ! empty( $ab_cfg['show_top'] ) ) {
+	/* v4.0.0 — اندازه‌گیری نشان داد الگوریتمِ «n بزرگ‌ترین» کندتر است.
+	   ------------------------------------------------------------------
+	   ایدهٔ اولیه: به‌جای usort کلِ آرایه، فقط n بزرگ‌ترین را نگه دار.
+	   نتیجهٔ واقعی (php-wasm، ۲۰ تکرار):
+
+	     N=  500   usort:  4.4ms   n-largest:  4.7ms   ×۰٫۹
+	     N= 2000   usort:  8.9ms   n-largest: 12.6ms   ×۰٫۷
+	     N= 7000   usort: 28.5ms   n-largest: 44.4ms   ×۰٫۶
+
+	   یعنی بدتر شد. دلیل: usort در C نوشته شده و مقایسه‌هایش تقریباً
+	   رایگان است؛ حلقهٔ PHP با array_splice در هر گام، هزینهٔ
+	   تفسیرِ PHP را چند برابر می‌کند.
+
+	   درس: پیچیدگیِ الگوریتمیک در PHP با ثابتِ بزرگِ مفسر شکست
+	   می‌خورد. اندازه‌گیری، نه تحلیل. برگشت به usort. */
 	$ab_by_count = $ab_items;
 	usort(
 		$ab_by_count,
@@ -443,6 +481,14 @@ if ( $ab_paged < 1 ) {
 $ab_paged       = max( 1, $ab_paged );
 $ab_total_pages = $ab_use_pagination ? (int) ceil( $ab_total / $ab_per_page ) : 1;
 
+/* v3.19.0 — مجموع آهنگ‌ها **پیش از برش** حساب می‌شود.
+   اگر بعد از `array_slice` حساب شود، فقط ردیف‌های همین صفحه شمرده
+   می‌شوند و عددی مثل «۴۷ آهنگ» به‌جای «۷٬۰۰۰» نشان داده می‌شود. */
+$ab_songs_before_slice = 0;
+foreach ( $ab_items as $ab_song_row ) {
+	$ab_songs_before_slice += (int) $ab_song_row['count'];
+}
+
 if ( $ab_use_pagination ) {
 	$ab_items  = array_slice( $ab_items, ( $ab_paged - 1 ) * $ab_per_page, $ab_per_page );
 	$ab_groups = array();
@@ -451,12 +497,32 @@ if ( $ab_use_pagination ) {
 	}
 }
 
-/* آمار نمای فعلی: چند هنرمند و چند آهنگ در همین صفحه دیده می‌شود */
-$ab_stat_artists = count( $ab_items );
-$ab_stat_songs   = 0;
-foreach ( $ab_items as $ab_item ) {
-	$ab_stat_songs += $ab_item['count'];
-}
+/* =====================================================================
+ * v3.19.0 — آمار باید **کل سایت** را بگوید، نه همین صفحه را
+ * =====================================================================
+ * گزارش کاربر: «اگر ۷۰۰۰ آهنگ پاپ داریم، بجای ۷۰۰۰ می‌گه ۱۰ تا،
+ * چون تو اون صفحه ۱۰ تا آهنگ عاشقانه هست».
+ *
+ * علت واقعی: این محاسبه **پس از** `array_slice` انجام می‌شد. یعنی
+ * فقط ردیف‌های همان صفحه جاری شمرده می‌شد:
+ *
+ *     «۱۰ هنرمند · ۴۷ آهنگ»     ← برای صفحه ۲ از ۷۰
+ *
+ * عدد درست باید از پیش از برش بیاید:
+ *     ${ab_total}          = تعداد کل هنرمندان (پیش از برش)
+ *     ${ab_total_songs}    = مجموع count همه ترم‌ها (پیش از برش)
+ *
+ * استثنا: وقتی کاربر حرف یا عبارت جست‌وجو انتخاب کرده، «کل» یعنی
+ * همان نتیجه فیلترشده — نه کل سایت. آن حالت هم درست است، چون
+ * `$ab_items` در آن لحظه فیلتر شده ولی هنوز برش نخورده است.
+ * ===================================================================== */
+$ab_id_filtered = ( '' !== $ab_letter || '' !== $ab_search_norm );
+
+$ab_stat_artists = $ab_id_filtered
+	? max( 0, (int) $ab_view_total )   /* نتیجه فیلتر، پیش از برش */
+	: max( 0, (int) $ab_total );
+
+$ab_stat_songs = max( 0, (int) $ab_songs_before_slice );
 
 /* ==================================================================================
    ۵) سرتیتر صفحه (h1) — یکتا برای هر آدرس
@@ -470,8 +536,8 @@ if ( '' === $ab_page_title ) {
 	$ab_page_title = 'لیست هنرمندان';
 }
 
-/* v3.4.8 — تیترِ این صفحه را می‌توان از تنظیمات قالب عوض کرد، بدونِ دست‌زدن به عنوانِ برگه:
-   «تنظیمات پوسته ← رابط کاربری ← تیترِ صفحۀ هنرمندان» */
+/* v3.4.8 — تیتر این صفحه را می‌توان از تنظیمات قالب عوض کرد، بدون دست‌زدن به عنوان برگه:
+   «تنظیمات پوسته ← رابط کاربری ← تیتر صفحه هنرمندان» */
 $ab_title_opt = function_exists( 'ot_get_option' ) ? trim( (string) ot_get_option( 'ab_artists_title', '' ) ) : '';
 if ( '' !== $ab_title_opt ) {
 	$ab_page_title = $ab_title_opt;
@@ -536,17 +602,17 @@ get_template_part( 'inc/breadcrumbs' );
 
 					<div class="ab-artists__notice">
 						<?php if ( $ab_error ) : ?>
-							<p><strong>فهرست هنرمندان فعلاً نمایش داده نمی‌شود.</strong></p>
+							<p><strong>فهرست هنرمندان فعلا نمایش داده نمی‌شود.</strong></p>
 							<?php if ( current_user_can( 'manage_options' ) ) : ?>
 								<p class="ab-artists__admin">(فقط مدیر می‌بیند) دلیل: <?php echo esc_html( $ab_error->get_error_message() ); ?><br>
 								برای بررسی کامل، همین آدرس را با <code>?ab_artists_diag=1</code> باز کنید.</p>
 							<?php endif; ?>
 						<?php elseif ( '' !== $ab_search ) : ?>
 							<p>نتیجه‌ای برای «<?php echo esc_html( $ab_search ); ?>» پیدا نشد.</p>
-							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهٔ هنرمندان</a></p>
+							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه هنرمندان</a></p>
 						<?php elseif ( '' !== $ab_letter ) : ?>
 							<p>برای حرف «<?php echo esc_html( $ab_letter ); ?>» هنرمندی ثبت نشده است.</p>
-							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهٔ هنرمندان</a></p>
+							<p><a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه هنرمندان</a></p>
 						<?php else : ?>
 							<p>هنوز هیچ هنرمندی ثبت نشده است.</p>
 						<?php endif; ?>
@@ -563,7 +629,7 @@ get_template_part( 'inc/breadcrumbs' );
 						<p class="ab-artists__intro">
 							هنرمندانی که نامشان با حرف «<?php echo esc_html( $ab_letter ); ?>» شروع می‌شود
 							(<?php echo esc_html( number_format_i18n( $ab_stat_artists ) ); ?> هنرمند).
-							<a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همهٔ حروف الفبا</a>
+							<a href="<?php echo esc_url( $ab_url_all ); ?>">نمایش همه حروف الفبا</a>
 						</p>
 					<?php elseif ( 'songs' !== $ab_sort ) : ?>
 						<p class="ab-artists__intro">
@@ -608,7 +674,7 @@ get_template_part( 'inc/breadcrumbs' );
 									<?php echo esc_html( $ab_top_item['name'] ); ?><span class="ab-artists__pill-count"><?php echo esc_html( number_format_i18n( $ab_top_item['count'] ) ); ?></span>
 								</a>
 							<?php endforeach; ?>
-							<a class="ab-artists__pill ab-artists__pill--more" href="<?php echo esc_url( $ab_url_songs ); ?>">همهٔ پرتعدادها</a>
+							<a class="ab-artists__pill ab-artists__pill--more" href="<?php echo esc_url( $ab_url_songs ); ?>">همه پرتعدادها</a>
 						</nav>
 					<?php endif; ?>
 
@@ -692,7 +758,7 @@ get_template_part( 'inc/breadcrumbs' );
 						<p class="ab-artists__loadmore">
 							<a class="ab-artists__loadmore-btn" href="<?php echo esc_url( add_query_arg( 'paged', $ab_paged + 1, $ab_base_url ) ); ?>">
 								مشاهده بیشتر …
-								<span class="ab-artists__loadmore-hint">(صفحهٔ <?php echo esc_html( number_format_i18n( $ab_paged + 1 ) ); ?> از <?php echo esc_html( number_format_i18n( $ab_total_pages ) ); ?>)</span>
+								<span class="ab-artists__loadmore-hint">(صفحه <?php echo esc_html( number_format_i18n( $ab_paged + 1 ) ); ?> از <?php echo esc_html( number_format_i18n( $ab_total_pages ) ); ?>)</span>
 							</a>
 						</p>
 					<?php endif; ?>
@@ -778,10 +844,10 @@ if ( ! $ab_error && $ab_items ) {
 	function normalize(text) {
 		return (text || '')
 			.replace(/[\u200c\u200d]/g, ' ')
-			.replace(/[يى]/g, 'ی')
-			.replace(/ك/g, 'ک')
-			.replace(/[ةۀ]/g, 'ه')
-			.replace(/[أإآٱ]/g, 'ا')
+			.replace(/[یى]/g, 'ی')
+			.replace(/ک/g, 'ک')
+			.replace(/[هه]/g, 'ه')
+			.replace(/[ااآا]/g, 'ا')
 			.replace(/ئ/g, 'ی')
 			.replace(/[\u064B-\u0652\u0640\u0670]/g, '')
 			.replace(/\s+/g, ' ')

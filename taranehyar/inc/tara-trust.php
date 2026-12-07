@@ -1,24 +1,24 @@
 <?php
 /**
- * نشانِ تأییدِ هنرمند + مدیریتِ تعدادِ دنبال‌کننده‌ها (v3.12.0)
+ * نشان تایید هنرمند + مدیریت تعداد دنبال‌کننده‌ها (v3.12.0)
  * =========================================================================
  * دو چیز در این فایل است و هر دو جای دیگری هم استفاده می‌شوند:
  *
- * ۱) تیکِ آبیِ هنرمندِ تأییدشده
- *    • منبعِ حقیقت: ترم‌متای `tara_verified` روی ترمِ هنرمند.
- *    • هر جا نامِ هنرمند چاپ می‌شود (سربرگِ صفحهٔ هنرمند، کارت‌ها، ردیفِ
+ * ۱) تیک آبی هنرمند تاییدشده
+ *    • منبع حقیقت: ترم‌متای `tara_verified` روی ترم هنرمند.
+ *    • هر جا نام هنرمند چاپ می‌شود (سربرگ صفحه هنرمند، کارت‌ها، ردیف
  *      آهنگ‌ها، دیدگاه‌ها) همان تابع `tara_verified_badge()` صدا زده می‌شود
  *      تا نشان یک‌شکل باشد.
- *    • در دیدگاه‌ها: اگر نویسندهٔ دیدگاه کاربری باشد که به یک ترمِ تأییدشده
- *      وصل است (`tara_artist_term`)، نشان کنارِ نامش می‌آید؛ یعنی مخاطب
- *      مطمئن می‌شود «این همان اکانتِ خودِ هنرمند است».
+ *    • در دیدگاه‌ها: اگر نویسنده دیدگاه کاربری باشد که به یک ترم تاییدشده
+ *      وصل است (`tara_artist_term`)، نشان کنار نامش می‌آید؛ یعنی مخاطب
+ *      مطمئن می‌شود «این همان اکانت خود هنرمند است».
  *
- * ۲) تعدادِ دنبال‌کننده‌ی قابلِ‌تنظیم + تاریخچه + هشدارِ مدیر
- *    • عددِ نمایشی در `tara_followers` است و مدیر می‌تواند از پیشخوانِ ترم
- *      عوضش کند (مثلِ همان چیزی که اینستاگرام به کسب‌وکارها می‌دهد).
+ * ۲) تعداد دنبال‌کننده‌ی قابل‌تنظیم + تاریخچه + هشدار مدیر
+ *    • عدد نمایشی در `tara_followers` است و مدیر می‌تواند از پیشخوان ترم
+ *      عوضش کند (مثل همان چیزی که اینستاگرام به کسب‌وکارها می‌دهد).
  *    • هر تغییر در `tara_follower_history` ثبت می‌شود (حداکثر ۳۰ مورد) و
  *      بالاترین عدد در `tara_follower_peak` نگه داشته می‌شود.
- *    • اگر عددی از رکوردِ همیشگی پایین‌تر بیاید، به مدیر هشدار داده می‌شود
+ *    • اگر عددی از رکورد همیشگی پایین‌تر بیاید، به مدیر هشدار داده می‌شود
  *      («ممکن است اشتباه تایپی باشد») — همان چیزی که خواسته شد.
  *
  * @package Taranehyar
@@ -29,11 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۱) نشانِ تأیید
+ * ۱) نشان تایید
  * ---------------------------------------------------------------------- */
 
 if ( ! function_exists( 'tara_trust_on' ) ) {
-	/** آیا نشانِ تأیید در سایت فعال است؟ (تنظیماتِ قالب → هنرمندان) */
+	/** آیا نشان تایید در سایت فعال است؟ (تنظیمات قالب → هنرمندان) */
 	function tara_trust_on() {
 		if ( ! function_exists( 'ot_get_option' ) ) {
 			return true;
@@ -44,7 +44,7 @@ if ( ! function_exists( 'tara_trust_on' ) ) {
 
 if ( ! function_exists( 'tara_artist_is_verified' ) ) {
 	/**
-	 * آیا این هنرمند تأیید شده است؟
+	 * آیا این هنرمند تایید شده است؟
 	 *
 	 * @param int|WP_Term $term ترم یا شناسه.
 	 * @return bool
@@ -63,9 +63,9 @@ if ( ! function_exists( 'tara_artist_is_verified' ) ) {
 
 if ( ! function_exists( 'tara_artist_verify' ) ) {
 	/**
-	 * ثبت/برداشتنِ تأییدِ هنرمند.
+	 * ثبت/برداشتن تایید هنرمند.
 	 *
-	 * @param int  $term_id شناسهٔ ترم.
+	 * @param int  $term_id شناسه ترم.
 	 * @param bool $on      وضعیت.
 	 * @return bool
 	 */
@@ -87,10 +87,10 @@ if ( ! function_exists( 'tara_artist_verify' ) ) {
 
 if ( ! function_exists( 'tara_verified_badge' ) ) {
 	/**
-	 * مارکاپِ تیکِ آبی.
+	 * مارکاپ تیک آبی.
 	 *
 	 * @param array $args size (sm|md|lg)، class، title.
-	 * @return string خالی اگر تأیید غیرفعال باشد.
+	 * @return string خالی اگر تایید غیرفعال باشد.
 	 */
 	function tara_verified_badge( $args = array() ) {
 		if ( ! tara_trust_on() ) {
@@ -101,7 +101,7 @@ if ( ! function_exists( 'tara_verified_badge' ) ) {
 			array(
 				'size'  => 'md',
 				'class' => '',
-				'title' => 'هنرمندِ تأییدشده',
+				'title' => 'هنرمند تاییدشده',
 			)
 		);
 
@@ -122,7 +122,7 @@ if ( ! function_exists( 'tara_verified_badge' ) ) {
 
 if ( ! function_exists( 'tara_artist_verified_badge' ) ) {
 	/**
-	 * نشانِ تأیید برای یک ترم — خالی اگر تأیید نشده باشد.
+	 * نشان تایید برای یک ترم — خالی اگر تایید نشده باشد.
 	 *
 	 * @param int|WP_Term $term ترم.
 	 * @param array       $args تنظیم‌ها.
@@ -138,9 +138,9 @@ if ( ! function_exists( 'tara_artist_verified_badge' ) ) {
 
 if ( ! function_exists( 'tara_artist_term_of_user' ) ) {
 	/**
-	 * ترمِ هنرمندی که این کاربر مالکش است (۰ = هیچ).
+	 * ترم هنرمندی که این کاربر مالکش است (۰ = هیچ).
 	 *
-	 * @param int $user_id شناسهٔ کاربر.
+	 * @param int $user_id شناسه کاربر.
 	 * @return int
 	 */
 	function tara_artist_term_of_user( $user_id = 0 ) {
@@ -158,9 +158,9 @@ if ( ! function_exists( 'tara_artist_term_of_user' ) ) {
 
 if ( ! function_exists( 'tara_artist_term_user' ) ) {
 	/**
-	 * کاربرِ متصل به یک ترمِ هنرمند (۰ = هیچ).
+	 * کاربر متصل به یک ترم هنرمند (۰ = هیچ).
 	 *
-	 * @param int $term_id شناسهٔ ترم.
+	 * @param int $term_id شناسه ترم.
 	 * @return int
 	 */
 	function tara_artist_term_user( $term_id ) {
@@ -172,7 +172,7 @@ if ( ! function_exists( 'tara_artist_term_user' ) ) {
 		if ( $direct > 0 ) {
 			return $direct;
 		}
-		// مسیرِ پشتیبان: اولین کاربری که ترم را به نامِ خود ثبت کرده است.
+		// مسیر پشتیبان: اولین کاربری که ترم را به نام خود ثبت کرده است.
 		if ( function_exists( 'get_users' ) ) {
 			$users = get_users(
 				array(
@@ -192,9 +192,9 @@ if ( ! function_exists( 'tara_artist_term_user' ) ) {
 
 if ( ! function_exists( 'tara_user_verified_badge' ) ) {
 	/**
-	 * نشانِ تأیید برای کاربر (اگر صاحبِ یک هنرمندِ تأییدشده باشد).
+	 * نشان تایید برای کاربر (اگر صاحب یک هنرمند تاییدشده باشد).
 	 *
-	 * @param int   $user_id شناسهٔ کاربر.
+	 * @param int   $user_id شناسه کاربر.
 	 * @param array $args    تنظیم‌ها.
 	 * @return string
 	 */
@@ -209,14 +209,14 @@ if ( ! function_exists( 'tara_user_verified_badge' ) ) {
 
 if ( ! function_exists( 'tara_comment_author_verified' ) ) {
 	/**
-	 * تیکِ آبیِ نویسندهٔ دیدگاه — روی فیلترِ `get_comment_author_link`.
+	 * تیک آبی نویسنده دیدگاه — روی فیلتر `get_comment_author_link`.
 	 *
-	 * فقط وقتی نشان داده می‌شود که دیدگاه به یک کاربرِ ثبت‌نام‌شده تعلق
-	 * داشته باشد و آن کاربر صاحبِ هنرمندِ تأییدشده باشد. دیدگاه‌های مهمان
-	 * هیچ نشان نمی‌گیرند (وگرنه قابلِ جعل بود).
+	 * فقط وقتی نشان داده می‌شود که دیدگاه به یک کاربر ثبت‌نام‌شده تعلق
+	 * داشته باشد و آن کاربر صاحب هنرمند تاییدشده باشد. دیدگاه‌های مهمان
+	 * هیچ نشان نمی‌گیرند (وگرنه قابل جعل بود).
 	 *
-	 * @param string $link پیوندِ نویسنده.
-	 * @param int    $comment_id شناسهٔ دیدگاه.
+	 * @param string $link پیوند نویسنده.
+	 * @param int    $comment_id شناسه دیدگاه.
 	 * @return string
 	 */
 	function tara_comment_author_verified( $link, $comment_id = 0 ) {
@@ -236,7 +236,7 @@ if ( ! function_exists( 'tara_comment_author_verified' ) ) {
 }
 
 if ( ! function_exists( 'tara_trust_filters' ) ) {
-	/** سیم‌کشیِ فیلترهای وردپرس. */
+	/** سیم‌کشی فیلترهای وردپرس. */
 	function tara_trust_filters() {
 		add_filter( 'get_comment_author_link', 'tara_comment_author_verified', 10, 2 );
 	}
@@ -244,12 +244,12 @@ if ( ! function_exists( 'tara_trust_filters' ) ) {
 tara_trust_filters();
 
 /* -------------------------------------------------------------------------
- * ۲) تعدادِ دنبال‌کننده‌ها: مقدارِ نمایشی، تاریخچه و رکورد
+ * ۲) تعداد دنبال‌کننده‌ها: مقدار نمایشی، تاریخچه و رکورد
  * ---------------------------------------------------------------------- */
 
 if ( ! function_exists( 'tara_artist_followers' ) ) {
 	/**
-	 * تعدادِ نمایشیِ دنبال‌کننده‌ها.
+	 * تعداد نمایشی دنبال‌کننده‌ها.
 	 *
 	 * @param int|WP_Term $term ترم.
 	 * @return int
@@ -267,7 +267,7 @@ if ( ! function_exists( 'tara_artist_follower_peak' ) ) {
 	/**
 	 * بالاترین عددی که این هنرمند تا حالا داشته است.
 	 *
-	 * @param int $term_id شناسهٔ ترم.
+	 * @param int $term_id شناسه ترم.
 	 * @return int
 	 */
 	function tara_artist_follower_peak( $term_id ) {
@@ -282,9 +282,9 @@ if ( ! function_exists( 'tara_artist_follower_peak' ) ) {
 
 if ( ! function_exists( 'tara_artist_follower_history' ) ) {
 	/**
-	 * تاریخچهٔ تغییرهای تعدادِ دنبال‌کننده (تازه‌ترین اول).
+	 * تاریخچه تغییرهای تعداد دنبال‌کننده (تازه‌ترین اول).
 	 *
-	 * @param int $term_id شناسهٔ ترم.
+	 * @param int $term_id شناسه ترم.
 	 * @return array[] هر آیتم: t (زمان)، n (عدد)، src (منبع)، note.
 	 */
 	function tara_artist_follower_history( $term_id ) {
@@ -299,15 +299,15 @@ if ( ! function_exists( 'tara_artist_follower_history' ) ) {
 
 if ( ! function_exists( 'tara_artist_followers_set' ) ) {
 	/**
-	 * ثبتِ عددِ تازهٔ دنبال‌کننده‌ها (تنها مسیرِ مجازِ نوشتن).
+	 * ثبت عدد تازه دنبال‌کننده‌ها (تنها مسیر مجاز نوشتن).
 	 *
-	 * سه کار می‌کند: ذخیرهٔ عدد، به‌روزرسانیِ رکورد، ثبتِ تاریخچه.
-	 * اگر عددِ تازه از رکورد پایین‌تر باشد، پرچمِ «بررسیِ مدیر» می‌گذارد؛
-	 * خودِ عدد ذخیره می‌شود ولی مدیر یک هشدارِ زرد می‌بیند تا اگر اشتباه
-	 * تایپی بوده برگرداند. (خواستهٔ صریحِ مالک.)
+	 * سه کار می‌کند: ذخیره عدد، به‌روزرسانی رکورد، ثبت تاریخچه.
+	 * اگر عدد تازه از رکورد پایین‌تر باشد، پرچم «بررسی مدیر» می‌گذارد؛
+	 * خود عدد ذخیره می‌شود ولی مدیر یک هشدار زرد می‌بیند تا اگر اشتباه
+	 * تایپی بوده برگرداند. (خواسته صریح مالک.)
 	 *
-	 * @param int    $term_id  شناسهٔ ترم.
-	 * @param int    $value    عددِ تازه.
+	 * @param int    $term_id  شناسه ترم.
+	 * @param int    $value    عدد تازه.
 	 * @param string $note     توضیح/منبع.
 	 * @param string $source   منبع: manual|follow|import.
 	 * @return array{drop:bool,peak:int,value:int}
@@ -353,7 +353,7 @@ if ( ! function_exists( 'tara_artist_followers_set' ) ) {
 
 		update_term_meta( $term_id, 'tara_followers', $value );
 
-		/* هر تغییر تازه پس از تأیید هشدار قبلی باید دوباره بررسی شود. */
+		/* هر تغییر تازه پس از تایید هشدار قبلی باید دوباره بررسی شود. */
 		if ( $value !== $current ) {
 			delete_term_meta( $term_id, 'tara_follower_drop_ok' );
 		}
@@ -389,7 +389,7 @@ if ( ! function_exists( 'tara_artist_followers_set' ) ) {
 }
 
 if ( ! function_exists( 'tara_follower_warnings' ) ) {
-	/** فهرستِ هشدارهای «افتِ تعدادِ دنبال‌کننده» برای نمایش به مدیر. */
+	/** فهرست هشدارهای «افت تعداد دنبال‌کننده» برای نمایش به مدیر. */
 	function tara_follower_warnings() {
 		if ( ! function_exists( 'get_option' ) ) {
 			return array();
@@ -401,9 +401,9 @@ if ( ! function_exists( 'tara_follower_warnings' ) ) {
 
 if ( ! function_exists( 'tara_follower_warning_link' ) ) {
 	/**
-	 * آدرسِ صفحهٔ ویرایشِ ترم (برای لینکِ هشدار).
+	 * آدرس صفحه ویرایش ترم (برای لینک هشدار).
 	 *
-	 * @param int $term_id شناسهٔ ترم.
+	 * @param int $term_id شناسه ترم.
 	 * @return string
 	 */
 	function tara_follower_warning_link( $term_id ) {
@@ -413,14 +413,14 @@ if ( ! function_exists( 'tara_follower_warning_link' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۳) پیشخوانِ ترم: فیلدِ تأیید، عددِ دنبال‌کننده و تاریخچه
+ * ۳) پیشخوان ترم: فیلد تایید، عدد دنبال‌کننده و تاریخچه
  * ---------------------------------------------------------------------- */
 
 if ( ! function_exists( 'tara_trust_term_fields' ) ) {
 	/**
-	 * فیلدهای تازه در فرمِ ویرایشِ هنرمند.
+	 * فیلدهای تازه در فرم ویرایش هنرمند.
 	 *
-	 * @param WP_Term $term ترمِ جاری.
+	 * @param WP_Term $term ترم جاری.
 	 * @return void
 	 */
 	function tara_trust_term_fields( $term ) {
@@ -437,32 +437,32 @@ if ( ! function_exists( 'tara_trust_term_fields' ) ) {
 		wp_nonce_field( 'tara_trust_save', 'tara_trust_nonce' );
 		?>
 		<tr class="form-field">
-			<th scope="row"><label for="tara_followers">تعدادِ دنبال‌کننده‌ها</label></th>
+			<th scope="row"><label for="tara_followers">تعداد دنبال‌کننده‌ها</label></th>
 			<td>
 				<input type="number" min="0" step="1" name="tara_followers" id="tara_followers" value="<?php echo esc_attr( (string) $followers ); ?>" class="small-text">
 				<p class="description">
-					عددی که در سایت نمایش داده می‌شود. رکوردِ همیشگی: <strong><?php echo esc_html( number_format_i18n( $peak ) ); ?></strong>
+					عددی که در سایت نمایش داده می‌شود. رکورد همیشگی: <strong><?php echo esc_html( number_format_i18n( $peak ) ); ?></strong>
 					<?php if ( $followers < $peak ) : ?>
-						<br><span style="color:#b45309">⚠ عددِ فعلی از رکورد پایین‌تر است؛ اگر اشتباهِ تایپی است همین‌جا اصلاح کنید.</span>
+						<br><span style="color:#b45309">⚠ عدد فعلی از رکورد پایین‌تر است؛ اگر اشتباه تایپی است همین‌جا اصلاح کنید.</span>
 					<?php endif; ?>
 				</p>
 			</td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row">هنرمندِ تأییدشده</th>
+			<th scope="row">هنرمند تاییدشده</th>
 			<td>
 				<label for="tara_verified">
 					<input type="checkbox" name="tara_verified" id="tara_verified" value="1" <?php checked( $verified ); ?>>
-					تیکِ آبی کنارِ نامِ هنرمند (در صفحهٔ هنرمند، کارت‌ها، ردیفِ آهنگ‌ها و دیدگاه‌ها) نمایش داده شود.
+					تیک آبی کنار نام هنرمند (در صفحه هنرمند، کارت‌ها، ردیف آهنگ‌ها و دیدگاه‌ها) نمایش داده شود.
 				</label>
 				<?php if ( $owner > 0 ) : ?>
-					<p class="description">حسابِ کاربریِ متصل: <a href="<?php echo esc_url( get_edit_user_link( $owner ) ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $owner ) ); ?></a></p>
+					<p class="description">حساب کاربری متصل: <a href="<?php echo esc_url( get_edit_user_link( $owner ) ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $owner ) ); ?></a></p>
 				<?php endif; ?>
 			</td>
 		</tr>
 		<?php if ( ! empty( $history ) ) : ?>
 			<tr class="form-field">
-				<th scope="row">تاریخچهٔ تغییرها</th>
+				<th scope="row">تاریخچه تغییرها</th>
 				<td>
 					<table class="widefat striped" style="max-width:520px">
 						<thead><tr><th>تاریخ</th><th>از</th><th>به</th><th>منبع</th></tr></thead>
@@ -486,9 +486,9 @@ if ( ! function_exists( 'tara_trust_term_fields' ) ) {
 
 if ( ! function_exists( 'tara_trust_save_term' ) ) {
 	/**
-	 * ذخیرهٔ فیلدهای ترم.
+	 * ذخیره فیلدهای ترم.
 	 *
-	 * @param int $term_id شناسهٔ ترم.
+	 * @param int $term_id شناسه ترم.
 	 * @return void
 	 */
 	function tara_trust_save_term( $term_id ) {
@@ -508,7 +508,7 @@ if ( ! function_exists( 'tara_trust_save_term' ) ) {
 
 		if ( isset( $_POST['tara_followers'] ) ) {
 			$value = (int) wp_unslash( $_POST['tara_followers'] );
-			// تغییرِ آگاهانه از پیشخوان ⇒ پرچمِ هشدار پاک می‌شود تا هر بار تکرار نشود.
+			// تغییر آگاهانه از پیشخوان ⇒ پرچم هشدار پاک می‌شود تا هر بار تکرار نشود.
 			delete_term_meta( $term_id, 'tara_follower_drop_ok' );
 			tara_artist_followers_set( $term_id, $value, 'ویرایش از پیشخوان', 'manual' );
 		}
@@ -516,7 +516,7 @@ if ( ! function_exists( 'tara_trust_save_term' ) ) {
 }
 
 if ( ! function_exists( 'tara_trust_register_term_fields' ) ) {
-	/** اتصالِ فیلدها به تاکسونومیِ هنرمند. */
+	/** اتصال فیلدها به تاکسونومی هنرمند. */
 	function tara_trust_register_term_fields() {
 		$tax = function_exists( 'tara_artist_tax' ) ? tara_artist_tax() : 'artist';
 		add_action( $tax . '_edit_form_fields', 'tara_trust_term_fields', 10, 1 );
@@ -529,12 +529,12 @@ if ( function_exists( 'add_action' ) ) {
 }
 
 /* -------------------------------------------------------------------------
- * ۴) هشدارِ پیشخوان
+ * ۴) هشدار پیشخوان
  * ---------------------------------------------------------------------- */
 
 if ( ! function_exists( 'tara_trust_admin_notice' ) ) {
 	/**
-	 * نمایشِ هشدارهای «افتِ تعدادِ دنبال‌کننده» به مدیر.
+	 * نمایش هشدارهای «افت تعداد دنبال‌کننده» به مدیر.
 	 *
 	 * @return void
 	 */
@@ -543,10 +543,14 @@ if ( ! function_exists( 'tara_trust_admin_notice' ) ) {
 			return;
 		}
 
-		// تأییدِ دستی: ?tara_fw_ok=<term>&_wpnonce=…
-		if ( isset( $_GET['tara_fw_ok'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$term_id = (int) $_GET['tara_fw_ok']; // phpcs:ignore WordPress.Security.NonceVerification
-			$nonce   = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['_wpnonce'] ) ) : '';
+		// تایید دستی: ?tara_fw_ok=<term>&_wpnonce=…
+		/* v4.0.0 — `(int) $_GET[...]` روی آرایه در PHP ۸ هشدار می‌داد.
+		   tara_get آرایه را رد می‌کند و پیش‌فرض (صفر) می‌دهد.
+		   امنیت این‌جا از capability + nonce می‌آید، نه از نوعِ ورودی. */
+		$tara_fw_term = tara_get( 'tara_fw_ok', 'absint', 0 );
+		if ( $tara_fw_term > 0 ) {
+			$term_id = $tara_fw_term;
+			$nonce   = tara_get( '_wpnonce', 'text', '' );
 			if ( $term_id > 0 && wp_verify_nonce( $nonce, 'tara_fw_ok_' . $term_id ) ) {
 					$warnings = tara_follower_warnings();
 				if ( isset( $warnings[ $term_id ] ) ) {
@@ -561,12 +565,12 @@ if ( ! function_exists( 'tara_trust_admin_notice' ) ) {
 			return;
 		}
 
-		echo '<div class="notice notice-warning"><p><strong>ترانه یار:</strong> تعدادِ دنبال‌کنندهٔ بعضی هنرمندان از رکوردِ همیشگی‌شان پایین‌تر آمده است. ممکن است اشتباهِ تایپی باشد:</p><ul style="margin:6px 0 6px 18px;list-style:disc">';
+		echo '<div class="notice notice-warning"><p><strong>ترانه یار:</strong> تعداد دنبال‌کننده بعضی هنرمندان از رکورد همیشگی‌شان پایین‌تر آمده است. ممکن است اشتباه تایپی باشد:</p><ul style="margin:6px 0 6px 18px;list-style:disc">';
 		foreach ( array_slice( $warnings, 0, 5, true ) as $term_id => $row ) {
 			$name = function_exists( 'get_term' ) ? get_term( (int) $term_id ) : null;
 			$name = ( $name && ! is_wp_error( $name ) ) ? $name->name : '#' . (int) $term_id;
 			$ok   = wp_nonce_url( admin_url( 'index.php?tara_fw_ok=' . (int) $term_id ), 'tara_fw_ok_' . (int) $term_id );
-			echo '<li><a href="' . esc_url( tara_follower_warning_link( (int) $term_id ) ) . '">' . esc_html( $name ) . '</a> — عددِ فعلی '
+			echo '<li><a href="' . esc_url( tara_follower_warning_link( (int) $term_id ) ) . '">' . esc_html( $name ) . '</a> — عدد فعلی '
 				. esc_html( number_format_i18n( (int) $row['value'] ) ) . ' ولی رکورد '
 				. esc_html( number_format_i18n( (int) $row['peak'] ) ) . ' بوده است. '
 				. '<a href="' . esc_url( $ok ) . '">این عدد درست است</a></li>';

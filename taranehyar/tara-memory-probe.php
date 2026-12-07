@@ -1,8 +1,8 @@
 <?php
 /**
- * ترانه‌یار — کاوشگرِ حافظه (نسخهٔ ۳.۱۷.۱۶)
+ * ترانه‌یار — کاوشگر حافظه (نسخه ۳.۱۷.۱۶)
  * ==========================================================================
- * انگیزه: لاگِ debug (3).log چند بار این را نشان داد:
+ * انگیزه: لاگ debug (3).log چند بار این را نشان داد:
  *
  *     Allowed memory size of 536870912 bytes exhausted
  *     (tried to allocate 234885120 bytes) in class-wpdb.php on line 1277
@@ -12,7 +12,7 @@
  * `memory_get_usage()` را می‌خواند و تفاوت را گزارش می‌دهد.
  *
  * نصب:
- *     فایل را در ریشهٔ قالب بگذارید (همان‌جا که style.css هست).
+ *     فایل را در ریشه قالب بگذارید (همان‌جا که style.css هست).
  *
  * اجرا:
  *     https://ahangban.ir/wp-content/themes/taranehyar/tara-memory-probe.php?key=taranehyar
@@ -20,48 +20,48 @@
  *     https://ahangban.ir/wp-content/themes/taranehyar/tara-memory-probe.php?key=taranehyar&target=db
  *
  * ⚠ پس از تشخیص، فایل را **پاک کنید**. کلید را هم عوض نکنید و در
- *   مخزنِ عمومی نگه ندارید.
+ *   مخزن عمومی نگه ندارید.
  *
  * @package Taranehyar
  */
 
 /* =====================================================================
- * v3.18.1 — قفلِ امنیتیِ این ابزارِ تشخیصی
+ * v3.18.1 — قفل امنیتی این ابزار تشخیصی
  * =====================================================================
- * مشکل: پیش از این تنها محافظ، یک کلیدِ ثابت و **هاردکدشده** بود:
+ * مشکل: پیش از این تنها محافظ، یک کلید ثابت و **هاردکدشده** بود:
  *
  *     $SECRET = 'taranehyar';
  *
- * این کلید در مخزنِ عمومیِ گیت‌هاب است. یعنی هر کسی که نامِ فایل را
- * حدس بزند (یا از فهرستِ فایل‌های زیپ ببیند) می‌تواند این ابزار را
- * روی سایتِ زنده اجرا کند. برای tara-plugin-blame.php این یعنی
- * غیرفعال/فعال‌کردنِ افزونه‌های سایت از راهِ یک درخواستِ GET.
+ * این کلید در مخزن عمومی گیت‌هاب است. یعنی هر کسی که نام فایل را
+ * حدس بزند (یا از فهرست فایل‌های زیپ ببیند) می‌تواند این ابزار را
+ * روی سایت زنده اجرا کند. برای tara-plugin-blame.php این یعنی
+ * غیرفعال/فعال‌کردن افزونه‌های سایت از راه یک درخواست GET.
  *
- * سه لایهٔ محافظ حالا لازم است — تا وقتی یک لایه شکست، بقیه بندند:
+ * سه لایه محافظ حالا لازم است — تا وقتی یک لایه شکست، بقیه بندند:
  *
- *   ۱) کلید دیگر هاردکد نیست. از ثابتِ `TARA_PROBE_KEY` در
- *      wp-config.php خوانده می‌شود، یا از فایلِ
- *      `wp-content/tara-probe.key` (بیرونِ این پوشه).
- *   ۲) فقط کاربرِ وارد‌شده با مجوزِ `manage_options` (مدیرِ سایت).
+ *   ۱) کلید دیگر هاردکد نیست. از ثابت `TARA_PROBE_KEY` در
+ *      wp-config.php خوانده می‌شود، یا از فایل
+ *      `wp-content/tara-probe.key` (بیرون این پوشه).
+ *   ۲) فقط کاربر وارد‌شده با مجوز `manage_options` (مدیر سایت).
  *      این تنها لایه‌ای است که با حدس‌زدن شکسته نمی‌شود.
- *   ۳) اگر کلیدی تنظیم نشده باشد، ابزار **کاملاً غیرفعال** است.
+ *   ۳) اگر کلیدی تنظیم نشده باشد، ابزار **کاملا غیرفعال** است.
  *
- * راهِ استفاده:
- *   در wp-config.php این خط را اضافه کنید (رشتهٔ تصادفیِ بلند):
- *     define( 'TARA_PROBE_KEY', 'یک-رشتهٔ-تصادفیِ-۶۴-کاراکتری' );
+ * راه استفاده:
+ *   در wp-config.php این خط را اضافه کنید (رشته تصادفی بلند):
+ *     define( 'TARA_PROBE_KEY', 'یک-رشته-تصادفی-۶۴-کاراکتری' );
  *   سپس:  ?key=همان-رشته
  *   بعد از تشخیص، فایل را حذف کنید.
  *
- * اگر وردپرس بار نشود (مثلاً برای اندازه‌گیریِ خطای پیش از بارگذاری)،
- * فقط بررسیِ کلید انجام می‌شود و لایهٔ ۲ در دسترس نیست — پس کلید
- * باید واقعاً تصادفی باشد، نه یک واژه.
+ * اگر وردپرس بار نشود (مثلا برای اندازه‌گیری خطای پیش از بارگذاری)،
+ * فقط بررسی کلید انجام می‌شود و لایه ۲ در دسترس نیست — پس کلید
+ * باید واقعا تصادفی باشد، نه یک واژه.
  * ===================================================================== */
 function tara_probe_key() {
-	/* ۱) ثابتِ wp-config.php — امن‌ترین جا، بیرونِ کنترلِ گیت */
+	/* ۱) ثابت wp-config.php — امن‌ترین جا، بیرون کنترل گیت */
 	if ( defined( 'TARA_PROBE_KEY' ) && is_string( TARA_PROBE_KEY ) && '' !== TARA_PROBE_KEY ) {
 		return (string) TARA_PROBE_KEY;
 	}
-	/* ۲) فایلِ کلید بیرونِ قالب (wp-content/tara-probe.key) */
+	/* ۲) فایل کلید بیرون قالب (wp-content/tara-probe.key) */
 	$candidates = array(
 		dirname( __FILE__, 2 ) . '/tara-probe.key',   // wp-content/tara-probe.key
 		dirname( __FILE__, 3 ) . '/tara-probe.key',   // یک پله بالاتر
@@ -85,7 +85,7 @@ function tara_probe_deny() {
 
 $SECRET = tara_probe_key();
 
-/* اگر کلیدی تنظیم نشده، ابزار کامل خاموش است — نه با یک پیش‌فرضِ حدس‌زدنی */
+/* اگر کلیدی تنظیم نشده، ابزار کامل خاموش است — نه با یک پیش‌فرض حدس‌زدنی */
 if ( '' === $SECRET ) {
 	tara_probe_deny();
 }
@@ -94,9 +94,9 @@ if ( ! isset( $_GET['key'] ) || ! hash_equals( $SECRET, (string) $_GET['key'] ) 
 	tara_probe_deny();
 }
 
-/* لایهٔ دوم: فقط مدیرِ وارد‌شده. اگر وردپرس در دسترس است، این شرط
-   الزامی است. اگر وردپرس بار نشده (ابزارِ پیش از بارگذاری)، این
-   بررسی ممکن نیست و به کلیدِ تصادفی تکیه می‌کنیم. */
+/* لایه دوم: فقط مدیر وارد‌شده. اگر وردپرس در دسترس است، این شرط
+   الزامی است. اگر وردپرس بار نشده (ابزار پیش از بارگذاری)، این
+   بررسی ممکن نیست و به کلید تصادفی تکیه می‌کنیم. */
 if ( ! defined( 'TARA_PROBE_SKIP_CAP' ) ) {
 	$tara_wp_load = dirname( __FILE__ ) . '/wp-load.php';
 	if ( is_readable( $tara_wp_load ) && ! function_exists( 'current_user_can' ) ) {
@@ -116,7 +116,13 @@ while ( ob_get_level() > 0 ) {
 }
 header( 'Content-Type: text/html; charset=utf-8' );
 
-$TARGET = isset( $_GET['target'] ) ? (string) $_GET['target'] : 'sections';
+/* v4.0.0 — whitelist، مثلِ tara-apex-probe.php */
+$TARGET = isset( $_GET['target'] ) && is_string( $_GET['target'] )
+	? sanitize_key( wp_unslash( $_GET['target'] ) )
+	: 'sections';
+if ( ! in_array( $TARGET, array( 'sections', 'plugins', 'db' ), true ) ) {
+	$TARGET = 'sections';
+}
 
 /* ------------------------------------------------------------------ */
 /* ابزار                                                               */
@@ -160,7 +166,7 @@ function mp_head() {
 	$lim = mp_lim_bytes();
 	$raw = (string) ini_get( 'memory_limit' );
 	echo '<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8">';
-	echo '<title>کاوشگرِ حافظه — ترانه‌یار</title>';
+	echo '<title>کاوشگر حافظه — ترانه‌یار</title>';
 	echo '<style>
 		body{font:14px/1.9 Tahoma,sans-serif;background:#0f1117;color:#e6e8ef;margin:0;padding:22px;direction:rtl}
 		h1{font-size:19px;margin:0 0 14px;color:#fff;border-bottom:2px solid #185adb;padding-bottom:9px}
@@ -178,7 +184,7 @@ function mp_head() {
 		.note{background:#1a1f2b;border:1px solid #2a2f3d;border-radius:9px;padding:12px 15px;margin:14px 0;font-size:12.5px;line-height:2}
 		code{background:#242938;padding:1px 5px;border-radius:4px;font-family:ui-monospace,monospace;direction:ltr;display:inline-block}
 	</style>';
-	echo "<h1>کاوشگرِ حافظه — ترانه‌یار ۳.۱۷.۱۶</h1>";
+	echo "<h1>کاوشگر حافظه — ترانه‌یار ۳.۱۷.۱۶</h1>";
 	echo '<div class="note">';
 	printf(
 		'سقف: <b>%s</b> · مصرف در شروع: <b>%s</b> · اوج: <b>%s</b>',
@@ -189,7 +195,7 @@ function mp_head() {
 	if ( $lim > 0 ) {
 		printf( ' · <b>%s%%</b> از سقف', round( ( memory_get_usage( true ) / $lim ) * 100, 1 ) );
 	} else {
-		echo ' · <span class="warn">سقفِ حافظه نامحدود است (-1)</span>';
+		echo ' · <span class="warn">سقف حافظه نامحدود است (-1)</span>';
 	}
 	echo '<br>زمان: ' . date( 'Y-m-d H:i:s' );
 	echo '</div>';
@@ -241,7 +247,7 @@ function mp_run( $label, $fn ) {
 }
 
 function mp_table_open() {
-	echo '<table><tr><th>بخش</th><th>زمان</th><th>حافظهٔ افزوده</th><th>اوج پس از آن</th><th>٪ سقف</th><th>خروجی</th></tr>';
+	echo '<table><tr><th>بخش</th><th>زمان</th><th>حافظه افزوده</th><th>اوج پس از آن</th><th>٪ سقف</th><th>خروجی</th></tr>';
 }
 function mp_table_close() {
 	echo '</table>';
@@ -265,8 +271,8 @@ require_once $wp_load;
 /* ------------------------------------------------------------------ */
 
 if ( 'sections' === $TARGET ) {
-	echo '<h2>۱) بخش‌های صفحهٔ اصلی — هر کدام جدا</h2>';
-	echo '<div class="note">اگر یکی از این‌ها حافظهٔ زیادی می‌برد، همان مقصر است. عددِ «حافظهٔ افزوده» تفاضلِ پیش و پس از فراخوانی است، پس کشِ وردپرس هم حساب می‌شود.</div>';
+	echo '<h2>۱) بخش‌های صفحه اصلی — هر کدام جدا</h2>';
+	echo '<div class="note">اگر یکی از این‌ها حافظه زیادی می‌برد، همان مقصر است. عدد «حافظه افزوده» تفاضل پیش و پس از فراخوانی است، پس کش وردپرس هم حساب می‌شود.</div>';
 
 	$fns = array(
 		'tara_home_releases_section' => 'انتشارها',
@@ -286,7 +292,7 @@ if ( 'sections' === $TARGET ) {
 	}
 	mp_table_close();
 
-	echo '<h2>۲) هستهٔ APEX</h2>';
+	echo '<h2>۲) هسته APEX</h2>';
 	mp_table_open();
 	mp_run( 'tara_latest_releases_ids(8)', function () {
 		return count( (array) tara_latest_releases_ids( 8 ) );
@@ -318,17 +324,17 @@ if ( 'sections' === $TARGET ) {
 /* ------------------------------------------------------------------ */
 
 if ( 'plugins' === $TARGET ) {
-	echo '<h2>افزونه‌ها و مصرفِ حافظه</h2>';
+	echo '<h2>افزونه‌ها و مصرف حافظه</h2>';
 	echo '<div class="note">';
-	echo 'این جدول فقط نشان می‌دهد کدام افزونه فعال است و اندازهٔ کدش چقدر است. ';
+	echo 'این جدول فقط نشان می‌دهد کدام افزونه فعال است و اندازه کدش چقدر است. ';
 	echo 'مصرف واقعی را باید با <code>target=sections</code> دید. ';
-	echo 'برای دیدنِ اینکه کدام افزونه هنگام درخواست، حافظه می‌خورد، در ';
+	echo 'برای دیدن اینکه کدام افزونه هنگام درخواست، حافظه می‌خورد، در ';
 	echo '<code>wp-config.php</code> قبل از بارگذاری وردپرس این را بگذارید: ';
 	echo '<code>define(\'WP_MEMORY_LIMIT\',\'256M\');</code> — ولی توجه: این کار OOM را پنهان می‌کند، نه حل.';
 	echo '</div>';
 
 	$plugins = get_option( 'active_plugins', array() );
-	echo '<table><tr><th>افزونه</th><th>اندازهٔ پوشه</th><th>محلِ OOM در لاگ</th></tr>';
+	echo '<table><tr><th>افزونه</th><th>اندازه پوشه</th><th>محل OOM در لاگ</th></tr>';
 
 	foreach ( (array) $plugins as $p ) {
 		$dir  = WP_PLUGIN_DIR . '/' . dirname( $p );
@@ -388,7 +394,7 @@ if ( 'db' === $TARGET ) {
 	foreach ( (array) $idx as $r ) {
 		$grouped[ $r->Key_name ][] = $r->Column_name;
 	}
-	echo '<table><tr><th>نامِ ایندکس</th><th>ستون‌ها</th><th>وضعیت</th></tr>';
+	echo '<table><tr><th>نام ایندکس</th><th>ستون‌ها</th><th>وضعیت</th></tr>';
 	foreach ( $grouped as $name => $cols ) {
 		$ok = ( 'meta_key' === $name || 'post_id' === $name || ( in_array( 'meta_key', $cols, true ) && in_array( 'post_id', $cols, true ) ) );
 		echo '<tr><td class="mono">' . esc_html( $name ) . '</td>';
@@ -424,23 +430,23 @@ $peak = memory_get_peak_usage( true );
 
 echo '<h2>جمع‌بندی</h2>';
 echo '<div class="note">';
-echo 'اوجِ مصرف در این اجرا: <b class="mono">' . esc_html( mp_num( $peak ) ) . '</b>';
+echo 'اوج مصرف در این اجرا: <b class="mono">' . esc_html( mp_num( $peak ) ) . '</b>';
 if ( $lim > 0 ) {
 	printf( ' از <b class="mono">%s</b> (%%%s)', esc_html( mp_num( $lim ) ), esc_html( (string) round( ( $peak / $lim ) * 100, 1 ) ) );
 	if ( $peak > $lim * 0.8 ) {
-		echo ' — <b class="bad">نزدیکِ سقف</b>';
+		echo ' — <b class="bad">نزدیک سقف</b>';
 	}
 }
 echo '<br>حداکثر زمان اجرا: <code>' . esc_html( (string) ini_get( 'max_execution_time' ) ) . '</code>';
-echo ' · نسخهٔ PHP: <code>' . esc_html( PHP_VERSION ) . '</code>';
+echo ' · نسخه PHP: <code>' . esc_html( PHP_VERSION ) . '</code>';
 echo ' · WP: <code>' . esc_html( get_bloginfo( 'version' ) ) . '</code>';
 echo '</div>';
 
-echo '<div class="note warn">⚠ این فایل را پس از تشخیص <b>پاک کنید</b>. کلیدِ ثابتی دارد و هر کسی با آن می‌تواند وضعیت سرور را ببیند.</div>';
+echo '<div class="note warn">⚠ این فایل را پس از تشخیص <b>پاک کنید</b>. کلید ثابتی دارد و هر کسی با آن می‌تواند وضعیت سرور را ببیند.</div>';
 
 if ( function_exists( 'tara_memory_report' ) ) {
 	$rep = tara_memory_report();
-	echo '<h2>گزارشِ نگهبان</h2><table><tr><th>کلید</th><th>مقدار</th></tr>';
+	echo '<h2>گزارش نگهبان</h2><table><tr><th>کلید</th><th>مقدار</th></tr>';
 	foreach ( $rep as $k => $v ) {
 		echo '<tr><td class="mono">' . esc_html( $k ) . '</td><td class="mono">' . esc_html( (string) $v ) . '</td></tr>';
 	}

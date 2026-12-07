@@ -1,26 +1,26 @@
 <div class="clear"></div>
 </main>
 <?php $upbs = function_exists( 'tara_opt_on' ) ? tara_opt_on( 'upb' ) : ( 'off' != ot_get_option( 'upb' ) ); if ( $upbs ) { ?>
-<?php /* v3.8.0 — دکمهٔ «بالا» از divِ فقط-لمسی به role=button با tabindex و
+<?php /* v3.8.0 — دکمه «بالا» از div فقط-لمسی به role=button با tabindex و
    برچسب تبدیل شد؛ با Tab و Enter/Space هم کار می‌کند (کلیدها در اسکریپت
    درون‌خطی tara_runtime_inline_js). */ ?>
 <div class="top_page boxes_shadows" role="button" tabindex="0" aria-label="بازگشت به بالای صفحه"><i class="icofont-thin-up" aria-hidden="true"></i></div>
 <?php } ?>
 <?php /* v3.2.0 — «باکس شناور پایین-راست» (تلگرام/اینستاگرام) از پایین صفحه حذف شد.
-   لینک‌های اجتماعی حالا در باکس «ما را دنبال کنید» بالای لینک‌های دانلودِ همان صفحهٔ پست
-   نمایش داده می‌شوند (inc/ab-post-extras.php). گزینهٔ fixbtn در تنظیمات قالب هم به همان باکس
+   لینک‌های اجتماعی حالا در باکس «ما را دنبال کنید» بالای لینک‌های دانلود همان صفحه پست
+   نمایش داده می‌شوند (inc/ab-post-extras.php). گزینه fixbtn در تنظیمات قالب هم به همان باکس
    وصل شده است؛ برای همین این بلوک دیگر لازم نیست. اگر خواستید برگردد، همین ۷ خط را
-   از نسخهٔ 3.1.4 جای‌گذاری کنید. */ ?>
+   از نسخه 3.1.4 جای‌گذاری کنید. */ ?>
 
 <?php
 /* v3.4.1 — کنترل فوتر از «تنظیمات قالب ← کنترل رابط». اگر فایل inc/ab-controls.php
-   نصب نباشد، مقدارهای زیر دقیقاً رفتار نسخهٔ قبل را بازتولید می‌کنند. */
+   نصب نباشد، مقدارهای زیر دقیقا رفتار نسخه قبل را بازتولید می‌کنند. */
 $ab_footer_cats_num = 8;
 if ( function_exists( 'tara_ui_footer_cats' ) ) {
 	$ab_footer_cats_num = tara_ui_footer_cats();
 }
 $ab_footer_links = array(
-	array( 'label' => 'همهٔ هنرمندان', 'url' => tara_artists_index_url(), 'icon' => 'icofont-microphone-alt' ),
+	array( 'label' => 'همه هنرمندان', 'url' => tara_artists_index_url(), 'icon' => 'icofont-microphone-alt' ),
 	array( 'label' => 'تازه‌ترین آهنگ‌ها', 'url' => home_url('/#new-songs'), 'icon' => 'icofont-music-notes' ),
 );
 if ( function_exists( 'tara_ui_footer_links' ) ) {
@@ -40,8 +40,8 @@ if ( function_exists( 'tara_ui_footer_cols_count' ) ) {
 			<h4 class="ab-footer__title">درباره ما</h4>
 			<div class="ab-footer__content">
 				<?php
-				/* ۳.۷.۰ — ترتیب تازه: «دربارهٔ سایت» (تب تازه) → settings → توضیح سایت.
-				   اگر گزینهٔ نمایش در پانوشت خاموش باشد، همان رفتار قبلی برمی‌گردد. */
+				/* ۳.۷.۰ — ترتیب تازه: «درباره سایت» (تب تازه) → settings → توضیح سایت.
+				   اگر گزینه نمایش در پانوشت خاموش باشد، همان رفتار قبلی برمی‌گردد. */
 				$ab_about = '';
 				$ab_about_show = ot_get_option('about_show_footer');
 				if ('off' !== $ab_about_show) {
@@ -72,8 +72,8 @@ if ( function_exists( 'tara_ui_footer_cols_count' ) ) {
 		<div class="ab-footer__col ab-footer__col--links">
 			<h4 class="ab-footer__title">لینک‌های مفید</h4>
 			<nav class="ab-footer__nav" aria-label="لینک‌های مفید فوتر">
-				<?php /* v3.4.0 — دو پیوند اصلی (همهٔ هنرمندان / تازه‌ترین آهنگ‌ها) به‌جای ستون «دسته‌های پرطرفدار» اینجا می‌آیند: فوتر کوتاه‌تر و لینک‌ها در یک ستون.
-				   v3.4.1 — همان دو پیوند + لینک‌های دستیِ شما، از تنظیمات قالب (ab_footer_pinned / ab_footer_links). */ ?>
+				<?php /* v3.4.0 — دو پیوند اصلی (همه هنرمندان / تازه‌ترین آهنگ‌ها) به‌جای ستون «دسته‌های پرطرفدار» اینجا می‌آیند: فوتر کوتاه‌تر و لینک‌ها در یک ستون.
+				   v3.4.1 — همان دو پیوند + لینک‌های دستی شما، از تنظیمات قالب (ab_footer_pinned / ab_footer_links). */ ?>
 				<?php if (!empty($ab_footer_links)) { ?>
 				<ul class="ab-footer__menu ab-footer__menu--pinned">
 					<?php foreach ($ab_footer_links as $ab_fl) { ?>
@@ -128,7 +128,7 @@ if ( function_exists( 'tara_ui_footer_cols_count' ) ) {
 		<div class="ab-footer__col ab-footer__col--social">
 			<h4 class="ab-footer__title">ما را دنبال کنید</h4>
 			<div class="socials_box ab-footer__socials">
-				<?php /* v3.8.0 — برچسب‌های صفحه‌خوان فارسی شدند (قبلاً «facebook» و
+				<?php /* v3.8.0 — برچسب‌های صفحه‌خوان فارسی شدند (قبلا «facebook» و
 				   «telegram» بود؛ بدتر از آن، لینک تلگرام aria-label="twitter" داشت). */ ?>
 				<?php if(ot_get_option('facebook') !=""){ ?>
 				<a target="_blank" rel="noreferrer noopener nofollow" href="<?php echo esc_url(ot_get_option('facebook')); ?>" aria-label="فیسبوک" class="icofont-facebook"></a><?php } if(ot_get_option('instagram') !=""){ ?>
@@ -191,9 +191,9 @@ if ( function_exists( 'tara_ui_footer_cols_count' ) ) {
 			continue;
 		}
 
-		/* v3.8.0 — در دادهٔ ساختاریافته، «صفحهٔ اصلیِ فیسبوک/یوتیوب/آپارات»
-		   به‌عنوان حسابِ همین سایت ثبت بود (http://facebook.com و…). این
-		   حسابِ کسی نیست و گوگل هم آن را حسابِ سایت نمی‌شناسد؛ آدرس‌های
+		/* v3.8.0 — در داده ساختاریافته، «صفحه اصلی فیسبوک/یوتیوب/آپارات»
+		   به‌عنوان حساب همین سایت ثبت بود (http://facebook.com و…). این
+		   حساب کسی نیست و گوگل هم آن را حساب سایت نمی‌شناسد؛ آدرس‌های
 		   بی‌مسیر کنار گذاشته می‌شوند. */
 		$ab_host = strtolower((string) wp_parse_url($s_val, PHP_URL_HOST));
 		$ab_path = (string) wp_parse_url($s_val, PHP_URL_PATH);
@@ -213,7 +213,7 @@ if ( function_exists( 'tara_ui_footer_cols_count' ) ) {
 	);
 	if (!empty($ab_org_logo)) {
 		/* v3.8.0 — آدرس لوگو در تنظیمات با http ذخیره شده بود و همین‌جا هم
-		   http می‌ماند؛ برای گوگل «لوگوی سایتِ https با آدرس http» ناسازگار
+		   http می‌ماند؛ برای گوگل «لوگوی سایت https با آدرس http» ناسازگار
 		   است. با همان مسیر، فقط پروتکل امن می‌شود. */
 		$ab_schema['logo'] = esc_url(set_url_scheme($ab_org_logo, 'https'));
 	}

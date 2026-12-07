@@ -1,7 +1,7 @@
 <?php
-/* v3.1.4 — «/page/2/» و بقیۀ صفحه‌های شماره‌دار نباید کپیِ این صفحه باشند:
-   لوپِ استانداردِ قالب (index.php) اجرا می‌شود تا فهرستِ واقعیِ نوشته‌ها + صفحه‌بندی بیاید.
-   این بلوک باید اولین سطرِ فایل بماند (خروجیِ قبل از get_header() صفر است). */
+/* v3.1.4 — «/page/2/» و بقیه صفحه‌های شماره‌دار نباید کپی این صفحه باشند:
+   لوپ استاندارد قالب (index.php) اجرا می‌شود تا فهرست واقعی نوشته‌ها + صفحه‌بندی بیاید.
+   این بلوک باید اولین سطر فایل بماند (خروجی قبل از get_header() صفر است). */
 if ( get_query_var( 'paged' ) ) {
 	locate_template( array( 'index.php' ), true, true );
 	return;
@@ -12,10 +12,10 @@ if ( get_query_var( 'paged' ) ) {
 <div class="tarlanweb_center">
 <div id="centers_box">
 
-<!-- نوار زیر هدر — در نسخهٔ 3.1.2 به «اخبار روز» تبدیل شد (منبع: نوشته‌های دستهٔ news) -->
+<!-- نوار زیر هدر — در نسخه 3.1.2 به «اخبار روز» تبدیل شد (منبع: نوشته‌های دسته news) -->
 <?php if ( ! function_exists( 'tara_ui_on' ) || tara_ui_on( 'ab_quickbar', true, 'TARA_QUICKBAR' ) ) { ?>
 <?php
-/* لایهٔ سازگاری: اگر myfunctions.php اعمال نشده باشد، همین‌جا فایل اخبار را بارگذاری می‌کند */
+/* لایه سازگاری: اگر myfunctions.php اعمال نشده باشد، همین‌جا فایل اخبار را بارگذاری می‌کند */
 if ( ! function_exists( 'tara_news_ticker' ) ) {
 	$_ab_news = trailingslashit( get_template_directory() ) . 'inc/ab-news-ticker.php';
 	if ( is_readable( $_ab_news ) ) {
@@ -27,7 +27,7 @@ if ( function_exists( 'tara_news_ticker' ) ) {
 	tara_news_ticker();   // خروجی: <nav class="ab-quickbar ab-news" id="ab-news">
 } else {
 ?>
-<!-- fallback — همان نوار دسترسی سریعِ نسخهٔ 3.0.1 (اگر فایل اخبار روی هاست نبود) -->
+<!-- fallback — همان نوار دسترسی سریع نسخه 3.0.1 (اگر فایل اخبار روی هاست نبود) -->
 <nav class="ab-quickbar" aria-label="دسترسی سریع صفحه اصلی">
 	<ul class="ab-quickbar__list">
 		<li class="ab-quickbar__item">
@@ -39,7 +39,7 @@ if ( function_exists( 'tara_news_ticker' ) ) {
 		<li class="ab-quickbar__item">
 			<a href="<?php echo esc_url( tara_artists_index_url() ); ?>" class="ab-quickbar__link">
 				<i class="icofont-microphone-alt"></i>
-				<span>همهٔ هنرمندان</span>
+				<span>همه هنرمندان</span>
 			</a>
 		</li>
 		<li class="ab-quickbar__item">
@@ -56,10 +56,10 @@ if ( function_exists( 'tara_news_ticker' ) ) {
 <?php get_template_part('inc/vip_slider'); ?>
 <?php get_template_part('inc/tarlanweb_player'); ?>
 <?php
-/* v3.9.0 — «رادیو ترانه یار»: ایستگاهِ همیشه‌روشن با میکسِ خودکار.
+/* v3.9.0 — «رادیو ترانه یار»: ایستگاه همیشه‌روشن با میکس خودکار.
    اگر در تنظیمات روشن باشد و آهنگی برای صف پیدا شود، همین‌جا چاپ می‌شود. */
 if ( function_exists( 'tara_radio_home_section' ) ) {
-	echo tara_radio_home_section(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپِ همین قالب
+	echo tara_radio_home_section(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ همین قالب
 }
 ?>
 <?php if ( function_exists( 'tara_playlists_home' ) ) { echo tara_playlists_home(); } // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -68,9 +68,9 @@ if ( function_exists( 'tara_radio_home_section' ) ) {
 <div id="popular-songs" class="ab-section-anchor"></div>
 <?php get_template_part('inc/mostviews_posts'); ?>
 <?php
-/* v3.16.0 — بخش‌های تازهٔ APEX: موزیک‌ویدیو، آلبوم، حال‌وهوا و اخبار.
+/* v3.16.0 — بخش‌های تازه APEX: موزیک‌ویدیو، آلبوم، حال‌وهوا و اخبار.
    جای‌گیری: بعد از «تازه‌ترین‌ها» و «پربازدیدترین‌ها» تا اولویت فهرست
-   اصلی حفظ شود. هر بخش فقط با دادهٔ واقعی چاپ می‌شود و از تنظیمات قالب
+   اصلی حفظ شود. هر بخش فقط با داده واقعی چاپ می‌شود و از تنظیمات قالب
    (تب «صفحه اصلی») جداگانه خاموش/روشن می‌شود. */
 if ( function_exists( 'tara_home_apex_sections' ) ) {
 	echo tara_home_apex_sections(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارک‌آپ همین قالب

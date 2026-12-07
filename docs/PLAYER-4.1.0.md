@@ -19,7 +19,26 @@
 | Media Session | `js/tara-player.js` | `tools/check-media-session.mjs` · `tests/browser/media-session-v410.mjs` |
 | Waveform | `js/tara-waveform.js` · `css/tara-ui.css` | `tools/check-waveform.mjs` · `tests/browser/waveform-v410.mjs` |
 
-جمع: **۲۲ سوئیت** در `tools/run-all-tests.mjs`، همه پاس.
+جمع: **۲۳ سوئیت** در `tools/run-all-tests.mjs`، همه پاس.
+
+| آزمون | assertion |
+|---|---:|
+| `check-player-modes` | ۴۱ |
+| `check-fullscreen` | ۹۴ |
+| `check-mini` | ۳۹ |
+| `check-media-session` | ۳۸ |
+| `check-waveform` | ۵۲ |
+| `check-lrc` | ۷۸ |
+| **جمعِ ایستا** | **۳۴۲** |
+| `player-modes-v410` | ۳۹ |
+| `fullscreen-v410` | ۶۳ |
+| `mini-player-v410` | ۴۹ |
+| `media-session-v410` | ۳۶ |
+| `waveform-v410` | ۳۶ |
+| `lyrics-v410` | ۳۵ |
+| **جمعِ مرورگر** | **۲۵۸** |
+
+همه با `node tools/run-all-tests.mjs` قابلِ تکرارند.
 
 ---
 

@@ -672,6 +672,86 @@ t('کنترل‌ها سمت چپ', landscape.ctrlLeft < landscape.artRight, `ctr
 t('کنترل‌ها در دید', landscape.ctrlVisible === true);
 
 /* ───────────────────────────────────────────────────────────────────
+ * بخش ۹.۵: فضای مرده — باگِ چیدمانیِ v4.1.0
+ * ───────────────────────────────────────────────────────────────────
+ * ۷۱۹ assert سبز بودند و پنل روی ۳۹۰×۸۴۴ شبیهِ یک جعبهٔ کوچک در
+ * وسطِ صفحه بود: ۱۰۱px بالا + ۱۰۱px پایین فضای مرده. هیچ آزمونی
+ * این را نمی‌سنجید، چون همه «عنصر هست؟» را می‌پرسیدند نه «کجا
+ * هست؟».
+ *
+ * یک پنلِ تمام‌صفحه باید *تمامِ* صفحه را بگیرد. اگر نگرفت، یا
+ * چیدمان غلط است یا ارتفاعِ اشتباهی clamp شده.
+ * ─────────────────────────────────────────────────────────────────── */
+console.log('\n── فضای مرده ───────────────────────────────────────────────');
+
+for (const [w, h, label] of [[390, 844, 'گوشی'], [375, 667, 'گوشیِ کوچک'], [1280, 800, 'دسکتاپ']]) {
+  await page.setViewport({ width: w, height: h });
+  await new Promise((r) => setTimeout(r, 200));
+  await page.evaluate(() => window.TaraPlayer.fullscreen.open());
+  await new Promise((r) => setTimeout(r, 200));
+
+  const box = await page.evaluate(() => {
+    const stage = document.querySelector('.ty-fs__stage');
+    const r = stage.getBoundingClientRect();
+    return {
+      vh: window.innerHeight,
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+      h: Math.round(r.height),
+      scroll: stage.scrollHeight > stage.clientHeight + 1
+    };
+  });
+
+  const dead = box.top + (box.vh - box.bottom);
+  /* اگر محتوا اسکرول می‌خواهد، فضای مرده طبیعی است — مرحله
+     کوچک‌تر از صفحه می‌شود تا اسکرول ممکن باشد. */
+  t(`بدونِ فضای مرده — ${label} (${w}×${h})`, box.scroll || dead <= 60,
+    `dead=${dead} top=${box.top} bottom=${box.bottom} scroll=${box.scroll}`);
+}
+
+/* در حالتِ افقی، چیدمان row است — پس «همپوشانی» را با top
+   نسنجیم (باگِ آزمونِ خودم: مقایسهٔ top در چیدمانِ افقی بی‌معنا
+   است و یک شکستِ کاذب ساخت). به‌جایش مطمئن شویم همه در دیدند. */
+await page.setViewport({ width: 844, height: 390 });
+await new Promise((r) => setTimeout(r, 200));
+await page.evaluate(() => window.TaraPlayer.fullscreen.open());
+await new Promise((r) => setTimeout(r, 200));
+
+const landAll = await page.evaluate(() => {
+  const stage = document.querySelector('.ty-fs__stage');
+  const kids = [...stage.children].filter((k) => k.offsetHeight > 0);
+  return kids.map((k) => {
+    const r = k.getBoundingClientRect();
+    return {
+      cls: String(k.className || k.tagName).split(' ')[0],
+      inView: r.top >= -1 && r.bottom <= window.innerHeight + 1 && r.left >= -1 && r.right <= window.innerWidth + 1
+    };
+  });
+});
+const outOfView = landAll.filter((k) => !k.inView).map((k) => k.cls);
+t('افقی: همهٔ بخش‌ها در دید', outOfView.length === 0, outOfView.join(', '));
+
+/* و هیچ دو بخشی نباید همپوشانی داشته باشد — در هر چیدمانی.
+   این را با مستطیل‌ها می‌سنجیم، نه با top. */
+const overlap = await page.evaluate(() => {
+  const stage = document.querySelector('.ty-fs__stage');
+  const rects = [...stage.children].filter((k) => k.offsetHeight > 0)
+    .map((k) => ({ cls: String(k.className || k.tagName).split(' ')[0], r: k.getBoundingClientRect() }));
+  const bad = [];
+  for (let i = 0; i < rects.length; i++) {
+    for (let j = i + 1; j < rects.length; j++) {
+      const a = rects[i].r;
+      const b = rects[j].r;
+      const ow = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const oh = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ow > 4 && oh > 4) bad.push(rects[i].cls + '×' + rects[j].cls);
+    }
+  }
+  return bad;
+});
+t('افقی: هیچ همپوشانیِ واقعی', overlap.length === 0, overlap.join(', '));
+
+/* ───────────────────────────────────────────────────────────────────
  * بخش ۱۰: خطاهای صفحه
  * ─────────────────────────────────────────────────────────────────── */
 console.log('\n── خطاها ───────────────────────────────────────────────────');

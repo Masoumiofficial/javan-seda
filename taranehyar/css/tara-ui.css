@@ -2045,10 +2045,22 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-dock__vol,
 	.ty-dock__link { display: none; }
 
-	.ty-dock__art { order: 1; }
+	.ty-dock__art { order: 1; flex: 0 0 auto; }
 	.ty-dock__img { width: 40px; height: 40px; border-radius: 10px; }
 
-	.ty-dock__meta { order: 2; flex: 1 1 0; min-width: 0; }
+	/* ⚠ v4.1.0 — `flex: 1 1 0` این‌جا باعثِ یک باگِ چیدمانِ عجیب
+	 * می‌شد: در ۳۹۰px، meta عرضِ ۳۱۶px می‌گرفت (کلِ ردیف) و
+	 * دکمه‌های فهرست/بستن به ردیفِ سوم می‌رفتند — dock می‌شد
+	 * ۱۱۴px و عنوان از کنترل‌ها جدا می‌افتاد. در ۳۶۰px هم
+	 * برعکس: meta به ۶px می‌رسید و عنوان ناپدید می‌شد.
+	 *
+	 * `flex-basis: 0` با `min-width: 0` یعنی «تا جایی که می‌شود
+	 * کوچک شو» — که با flex-wrap یعنی «اول بقیه جا بگیرند».
+	 * نتیجه به ترتیبِ DOM وابسته می‌شد، نه به آنچه می‌خواهیم.
+	 *
+	 * درست: یک پایهٔ کوچک بده و بگذار بزرگ شود، ولی هرگز از
+	 * ۳۰٪ باریک‌تر نشو تا عنوان خوانا بماند. */
+	.ty-dock__meta { order: 2; flex: 1 1 120px; min-width: 90px; max-width: 100%; }
 	.ty-dock__title { font-size: 12.5px; line-height: 1.5; }
 	.ty-dock__artist { font-size: 10.5px; line-height: 1.5; }
 	.ty-dock__rail { margin-top: 3px; height: 3px; }
@@ -2060,14 +2072,59 @@ body.has-tara-dock { padding-bottom: 76px; }
 	.ty-dock [data-tara-dock-toggle] { order: 7; }
 	.ty-dock [data-tara-dock-next] { order: 8; }
 
-	.ty-dock [data-tara-dock-prev],
-	.ty-dock [data-tara-dock-next],
-	.ty-dock [data-tara-dock-list],
-	.ty-dock [data-tara-dock-close] { width: 34px; height: 34px; }
+	.ty-dock__btn--main { width: 48px; height: 48px; }
+}
 
-	.ty-dock__btn--main { width: 46px; height: 46px; }
+/* =========================================================================
+   ۷.۴.۹) هدفِ لمسیِ dock — v4.1.0
+   ---------------------------------------------------------------------
+   باگِ واقعی که فقط اسکرین‌شات و اندازه‌گیری گرفت. سه سال دکمه‌های
+   dock در موبایل ۳۴px و در دسکتاپ ۳۸px بودند. حداقل ۴۴px است
+   (WCAG 2.5.5، Apple HIG، Material).
 
-	body.has-tara-dock { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+   چرا هیچ آزمونی نگرفته بود؟ چون آزمون‌ها فقط دکمه‌های *پنلِ
+   تمام‌صفحه* را می‌سنجیدند — که از اول ۴۴px بود. dock آزمونِ
+   اندازه نداشت.
+
+   این قاعده بعد از `.ty-dock__btn` (خط ~۱۲۰۱) می‌آید تا cascade را
+   ببرد. اگر جایش را عوض کنید، بی‌صدا به ۳۸px برمی‌گردد.
+   ====================================================================== */
+.ty-dock__btn,
+.ty-dock [data-tara-dock-prev],
+.ty-dock [data-tara-dock-next],
+.ty-dock [data-tara-dock-list],
+.ty-dock [data-tara-dock-close],
+.ty-dock__btn--mode {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.ty-dock__btn--main {
+	width: 48px;
+	height: 48px;
+	min-width: 48px;
+	min-height: 48px;
+}
+
+/* ناحیهٔ ۴۴px را می‌دهیم ولی آیکون کوچک‌ترش را نگه می‌داریم —
+   وگرنه آیکون‌ها بی‌قواره بزرگ می‌شوند. خودِ دکمه بزرگ است،
+   چیزی که می‌بینیم نه. */
+.ty-dock__btn > span {
+	transform: scale(0.92);
+}
+
+/* در عرضِ کم، dock دو ردیف است. عرضِ دکمهٔ کاور هم ۴۴px.
+   ستونِ `art` در گرید ۴۴px بود؛ در flex باید صریح باشد. */
+@media (max-width: 782px) {
+	.ty-dock__art,
+	.ty-dock__art .ty-dock__img {
+		width: 44px;
+		height: 44px;
+	}
+
+	body.has-tara-dock { padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
 }
 
 /* =========================================================================
@@ -4615,7 +4672,18 @@ html.tara-nav-busy {
 	inset: 0;
 	z-index: 2147483000;
 	display: flex;
-	align-items: center;
+	/* ⚠ v4.1.0 — `align-items: center` بود.
+	 *
+	 * این یک باگِ چیدمانی بود که فقط با اسکرین‌شات پیدا شد:
+	 * روی ۳۹۰×۸۴۴، محتوا ۵۶۷px بود و مرحله ۶۴۳px، پس
+	 * `center` آن را وسط می‌انداخت و ۱۰۱px بالا + ۱۰۱px پایین
+	 * فضای مرده می‌ماند. پنل شبیهِ یک جعبهٔ کوچک در وسطِ صفحه
+	 * بود، نه یک صفحهٔ تمام‌صفحه.
+	 *
+	 * `stretch` اجازه می‌دهد مرحله کلِ ارتفاع را بگیرد؛ خودش
+	 * با `justify-content: safe center` محتوا را وسط می‌چیند
+	 * و اگر کم بود، از بالا شروع می‌کند. */
+	align-items: stretch;
 	justify-content: center;
 	background: #0b0b0d;
 	color: #f4f4f5;
@@ -4697,6 +4765,17 @@ html.tara-nav-busy {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	/* ⚠ v4.1.0 — `align-items: center` روی والدِ این مرحله، محتوا را
+	 * عمودی وسط می‌انداخت. روی گوشیِ ۸۴۴px، محتوا ۵۶۷px است و
+	 * ۱۰۱px بالا + ۱۰۱px پایین فضای مرده می‌ماند — پنل شبیهِ یک
+	 * جعبهٔ شناور در وسطِ صفحه بود، نه یک صفحهٔ تمام‌عفحه.
+	 *
+	 * `justify-content: center` روی خودِ مرحله این را درست می‌کند
+	 * *بدونِ* از دست دادنِ مرکزیت در صفحه‌های بلند: اگر محتوا کم
+	 * بود، وسط؛ اگر زیاد بود، از بالا شروع می‌شود و اسکرول
+	 * می‌شود. `margin: auto 0` همان کار را برای هر دو حالت
+	 * می‌کند و به `safe` نیاز ندارد. */
+	justify-content: center;
 	gap: 18px;
 	width: min(100%, 560px);
 	max-height: 100dvh;
@@ -4708,6 +4787,15 @@ html.tara-nav-busy {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
+}
+
+/* اگر محتوا بلندتر از دید شد، از بالا شروع کن — نه اینکه بالای
+ * آن بیرون بزند. `justify-content: center` با محتوای سرریز،
+ * بالای محتوا را غیرقابل‌دسترس می‌کند (باگِ شناختهٔ flexbox). */
+@supports (height: 1svh) {
+	.ty-fs__stage {
+		justify-content: safe center;
+	}
 }
 
 /* ── کاور ───────────────────────────────────────────────────────── */
@@ -5091,11 +5179,47 @@ html.tara-nav-busy {
 	flex: 1 1 auto;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 8px 24px 40px;
+	/* ⚠ v4.1.0 — باگِ اسکرولِ شعر.
+	 *
+	 * `scrollTo` خطِ فعال را با فرمولِ
+	 *   scrollTop + (elTop - hostTop) - hostH/2 + elH/2
+	 * وسط می‌آورد. این فرمول درست است، ولی فقط اگر بتوان به آن
+	 * مقدار اسکرول کرد. با پدینگِ ۸px بالا و ۴۰px پایین،
+	 * `scrollHeight` تقریباً برابرِ ارتفاعِ محتوا بود و
+	 * `maxScroll` فقط ۱۳۰px — یعنی خطِ ۱۴ هرگز به وسط نمی‌رسید،
+	 * هرچقدر هم که کد تلاش می‌کرد. آزمون این را گرفت:
+	 *   target=233 scrollTop=130 maxScroll=130
+	 *
+	 * راهِ استاندارد (همان کاری که پلیرهای LRC می‌کنند): فضای
+	 * خالی به اندازهٔ نیمی از ارتفاعِ کادر، بالا و پایین. آن‌وقت
+	 * هر خطی — حتی اولی و آخری — می‌تواند در وسط بنشیند.
+	 *
+	 * از `50%` استفاده می‌کنیم نه یک عددِ ثابت، چون ارتفاعِ کادر
+	 * بین ۵۶۸px و ۹۰۰px (و در افقی ۳۹۰px) تغییر می‌کند.
+	 * `padding-block` درصدی نسبت به *عرض* حساب می‌شود، نه ارتفاع،
+	 * پس نمی‌شود. به‌جایش یک شبه‌عنصرِ خالی با ارتفاعِ ۵۰٪ —
+	 * همان روشِ قابلِ اتکا در همهٔ مرورگرها. */
+	padding: 0 24px;
 	font-size: 17px;
 	line-height: 2;
 	text-align: center;
 	scrollbar-width: thin;
+}
+
+/* ⚠ چرا `height: 45%` این‌جا کار نمی‌کند و `padding-block` با
+ * یک متغیر بهتر است:
+ *
+ * `.ty-fs__lyrics-body` یک کادرِ `overflow: auto` است، نه flex.
+ * شبه‌عنصرهای بلوکی داخلش بخشی از محتوای اسکرول می‌شوند، ولی
+ * `45%` نسبت به ارتفاعِ *خودِ کادر* حل می‌شود — که همان
+ * `clientHeight` است، نه `scrollHeight`. در مرورگرها این
+ * درصد در کادرِ اسکرول‌دار قابلِ اتکا نیست.
+ *
+ * راهِ قابلِ اتکا: `padding-block` که JS با نصفِ
+ * `clientHeight` مقدار می‌دهد. اگر JS نبود (یا متن کوتاه بود)،
+ * یک مقدارِ ثابتِ امن می‌ماند. */
+.ty-fs__lyrics-body {
+	padding-block: var(--ty-lrc-pad, 120px);
 }
 
 /* ── صدا ────────────────────────────────────────────────────────── */
@@ -5318,7 +5442,6 @@ html.ty-fs-locked body {
 	box-shadow:
 		0 18px 40px -16px rgba(0, 0, 0, 0.55),
 		0 2px 8px rgba(0, 0, 0, 0.2);
-	transform: none;
 	/* box-sizing: width شاملِ padding و border است، وگرنه ۳۲۰px
 	   تعریف‌شده + ۲۰px padding + ۲px border = ۳۴۲px واقعی می‌شد.
 	   آزمونِ مرورگر همین را گرفت. */
@@ -5326,8 +5449,18 @@ html.ty-fs-locked body {
 	/* موقعیت با JS از --mini-x/--mini-y می‌آید. */
 	left: var(--mini-x, 50%);
 	top: var(--mini-y, 85%);
-	margin-left: -160px;
-	margin-top: -34px;
+
+	/* ⚠ v4.1.0 — این دو عدد ثابت، نصفِ ابعادِ dock را دستی تکرار
+	 * می‌کردند: -160px برای عرضِ ۳۲۰px و -34px برای ارتفاعِ ۶۸px.
+	 *
+	 * وقتی دکمه‌ها را به ۴۴px رساندم (هدفِ لمسی)، dock در حالتِ
+	 * شناور شد ۱۲۴px. `-34px` دیگر نصفِ ۱۲۴ نبود، پس نوار ۲۸px
+	 * پایین‌تر از نقطهٔ واقعی می‌نشست. روی ۳۹۰px ارتفاع (گوشیِ
+	 * چرخیده) این یعنی بیرون از دید — آزمون گرفت.
+	 *
+	 * حسابِ دستی همیشه از قلم می‌افتد. `translate(-50%, -50%)`
+	 * همان کار را با ابعادِ *واقعی* می‌کند، هر چه باشد. */
+	transform: translate(-50%, -50%);
 	transition: box-shadow 160ms ease, opacity 160ms ease;
 	touch-action: none;
 }
@@ -5338,7 +5471,7 @@ html.ty-fs-locked body {
    چرا: در ۳۰۰px عرض، ۱۲ ناحیهٔ dock جا نمی‌شود. */
 .ty-dock.is-floating {
 	display: grid;
-	grid-template-columns: 48px minmax(0, 1fr) auto auto;
+	grid-template-columns: 48px minmax(0, 1fr) 44px 48px;
 	grid-template-areas:
 		"art meta prev toggle"
 		"art meta next expand"
@@ -5388,14 +5521,29 @@ html.ty-fs-locked body {
 .ty-dock.is-floating [data-tara-dock-next] { grid-area: next; }
 .ty-dock.is-floating [data-tara-dock-expand] { grid-area: expand; }
 
+/* ⚠ v4.1.0 — ۳۲px این‌جا هم یک باگ بود.
+ *
+ * یک قاعدهٔ ۴۴px برایِ `.ty-dock__btn` نوشتم، ولی این قاعده
+ * (که بعدتر می‌آید و specificity بیشتری هم دارد) آن را می‌بُرد.
+ * نتیجه: دکمه‌های dockِ شناور ۳۲px ماندند و آزمونِ لمسی سبز
+ * می‌شد چون روی *fixture*ها اجرا می‌شد، نه روی dock.
+ *
+ * در کارتِ ۳۰۰px، ۳ ردیف داریم: کاور+متن+قبلی/بعدی در دو ردیفِ
+ * بالا و نوار در پایین. با ۴۴px هم جا می‌شود — محاسبه:
+ *   48 (art) + 8 + meta(min 40) + 8 + 44 + 8 + 44 = 200px < 280px
+ */
 .ty-dock.is-floating .ty-dock__btn {
-	width: 32px;
-	height: 32px;
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
 }
 
 .ty-dock.is-floating .ty-dock__btn--main {
-	width: 38px;
-	height: 38px;
+	width: 48px;
+	height: 48px;
+	min-width: 48px;
+	min-height: 48px;
 }
 
 /* هنگامِ کشیدن، هیچ transition ای نباشد — وگرنه انگشت از نوار جدا
@@ -5445,7 +5593,15 @@ html.ty-fs-locked body {
 @media (max-width: 520px) {
 	.ty-dock.is-floating {
 		width: min(300px, calc(100vw - 20px));
-		margin-left: -150px;
+		/* ⚠ v4.1.0 — این‌جا `margin-left: -150px` بود: باقیماندهٔ
+		 * نسخهٔ قدیمی که مرکز کردن را با حاشیهٔ منفی دستی انجام
+		 * می‌داد. وقتی `transform: translate(-50%, -50%)` را
+		 * گذاشتم، این حاشیه دیگر حذف نشد و جابه‌جایی **دوبار**
+		 * اعمال شد: dock در ۳۹۰px، ۶۴px بیرون از لبهٔ چپ.
+		 *
+		 * خودِ آزمون این را گرفت: left=-64 right=236 vw=390.
+		 * علامتش هم عجیب بود — نوار در موبایل «کمی» بیرون بود،
+		 * نه کاملاً. یک جابه‌جاییِ دوبار دقیقاً همین را می‌کند. */
 	}
 
 	/* در موبایل هم شناور کار می‌کند؛ ولی نوارِ چسبیده پیش‌فرض است

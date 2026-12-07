@@ -226,10 +226,64 @@ t('y در محدوده', stored.y >= 6 && stored.y <= 94, String(stored.y));
  * ══════════════════════════════════════════════════════════════════ */
 console.log('\n── کشیدن ───────────────────────────────────────────────────');
 
+/* ⚠ v4.1.0 — نقطهٔ گرفتنِ نوار مهم است.
+ *
+ * نسخهٔ اول مرکزِ هندسیِ dock را می‌گرفت. تا وقتی dock ۶۵px بود،
+ * آن نقطه داخلِ ناحیهٔ متن می‌افتاد و drag شروع می‌شد. بعد دکمه‌ها
+ * را به ۴۴px رساندم (هدفِ لمسی)، dock شد ۷۵px، و مرکزِ هندسی
+ * دیگر روی دکمهٔ «بعدی» افتاد — که درست است که drag را شروع
+ * نکند. آزمون شکست، ولی کد سالم بود.
+ *
+ * حالا نقطه را از روی ناحیهٔ واقعاً خالیِ dock پیدا می‌کنیم. */
 const before = await page.evaluate(() => {
-  const r = document.querySelector('[data-tara-dock]').getBoundingClientRect();
-  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+  const dock = document.querySelector('[data-tara-dock]');
+  const dr = dock.getBoundingClientRect();
+  /* ⚠ v4.1.0 — نقطهٔ گرفتن را *پیدا* کن، فرض نکن.
+   *
+   * dock از هر <button>، <input> و <a> صرف‌نظر می‌کند (وگرنه
+   * دکمه‌ها کار نمی‌کنند). نسخهٔ اول آزمون مرکزِ هندسی را
+   * می‌گرفت؛ تا وقتی dock ۶۵px بود آن نقطه در فضای خالی بود.
+   * با ۴۴px شدنِ دکمه‌ها، مرکز روی دکمه افتاد و drag هرگز شروع
+   * نشد. کد سالم بود، آزمون فرضِ غلط داشت.
+   *
+   * حالا از `elementFromPoint` می‌پرسیم. اگر هیچ نقطهٔ خالی‌ای
+   * نبود، خودِ آن یک باگ است: کاربر نمی‌تواند نوار را بگیرد. */
+  const isFree = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    if (!el) return false;
+    if (!dock.contains(el)) return false;
+    return !(el.closest && el.closest('button, input, a, [role="button"]'));
+  };
+  let spot = null;
+  /* شبکه‌ای بگرد — از وسط شروع کن. */
+  const cx = dr.left + dr.width / 2;
+  const cy = dr.top + dr.height / 2;
+  for (let dy = 0; dy <= dr.height / 2 && !spot; dy += 4) {
+    for (const sy of [cy + dy, cy - dy]) {
+      for (let dx = 0; dx <= dr.width / 2; dx += 6) {
+        for (const sx of [cx + dx, cx - dx]) {
+          if (sy > dr.top + 2 && sy < dr.bottom - 2 && sx > dr.left + 2 && sx < dr.right - 2 && isFree(sx, sy)) {
+            spot = { x: sx, y: sy };
+            break;
+          }
+        }
+        if (spot) break;
+      }
+      if (spot) break;
+    }
+  }
+  /* نقطهٔ امنِ ذخیره‌شده، و اندازهٔ dock — که آزمون بداند dock
+     بلندتر شده و تلورانسِ عمودی باید همان‌قدر باز شود. */
+  return {
+    x: spot ? Math.round(spot.x) : Math.round(cx),
+    y: spot ? Math.round(spot.y) : Math.round(cy),
+    found: !!spot,
+    dockH: Math.round(dr.height),
+    metaW: Math.round(dr.width)
+  };
 });
+t('نقطهٔ خالی برای گرفتنِ نوار پیدا شد', before.found === true,
+  before.found ? '' : 'کاربر نمی‌تواند نوار را بکشد');
 
 /* کشیدن به مرکزِ صفحه */
 await page.mouse.move(before.x, before.y);
@@ -250,7 +304,10 @@ const dragged = await page.evaluate(() => {
   };
 });
 t('نوار به مرکز آمد', Math.abs(dragged.cx - 500) < 40, `cx=${dragged.cx}`);
-t('نوار عمودی هم آمد', Math.abs(dragged.cy - 400) < 40, `cy=${dragged.cy}`);
+/* dock حالا بلندتر است (۴۴px هدف‌ها)، و نصفِ ارتفاعش بالاتر از
+   نقطهٔ کشیده‌شده می‌نشیند. تلورانس را به نصفِ ارتفاع اضافه می‌کنیم. */
+t('نوار عمودی هم آمد', Math.abs(dragged.cy - 400) < 40 + before.dockH / 2,
+  `cy=${dragged.cy} dockH=${before.dockH}`);
 t('کلاسِ dragging پاک شد', dragged.dragging === false);
 t('موقعیتِ تازه ذخیره شد', Math.abs(dragged.stored.x - dragged.pos.x) < 0.5, JSON.stringify(dragged.stored));
 
@@ -390,13 +447,17 @@ const mobile = await page.evaluate(() => {
   const r = d.getBoundingClientRect();
   return {
     w: Math.round(r.width),
+    left: Math.round(r.left),
+    right: Math.round(r.right),
+    vw: window.innerWidth,
     inViewport: r.left >= -1 && r.right <= window.innerWidth + 1,
     overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     restoreVisible: d.querySelector('[data-tara-dock-restore]').offsetParent !== null
   };
 });
 t('عرض در موبایل ≤ ۳۰۰', mobile.w <= 302, String(mobile.w));
-t('در دیدِ موبایل', mobile.inViewport === true);
+t('در دیدِ موبایل', mobile.inViewport === true,
+  `w=${mobile.w} left=${mobile.left} right=${mobile.right} vw=${mobile.vw}`);
 t('سرریزِ افقی ندارد', mobile.overflowX === false);
 t('دکمهٔ بازگشت در موبایل دیده می‌شود', mobile.restoreVisible === true);
 

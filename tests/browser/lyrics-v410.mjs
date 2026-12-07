@@ -330,6 +330,34 @@ t('خطِ فعال در نیمهٔ دوم', Number(scroll.idx) >= 10, String(scr
 t('خطِ فعال در دید است', scroll.inView === true, JSON.stringify(scroll));
 t('نزدیکِ وسط است', scroll.nearCenter === true, `scrollTop=${scroll.scrollTop}`);
 
+/* ⚠ v4.1.0 — «نزدیکِ وسط» کافی نبود.
+ *
+ * یک باگ این‌جا بود که این assert نمی‌گرفت: کادرِ شعر فضای
+ * اسکرولِ کافی نداشت. `scrollTo` درست حساب می‌کرد (target=233)،
+ * ولی `maxScroll` فقط ۱۳۰ بود — پس خط هرگز به وسط نمی‌رسید.
+ * خودِ آزمون هم «نزدیکِ وسط» را با تلورانسِ ۷۰px قبول می‌کرد،
+ * که به‌اندازهٔ کافی سخاوتمندانه بود تا ۱۰۳px را رد کند.
+ *
+ * حالا: فضای اسکرول باید واقعاً اجازهٔ وسط‌آمدن بدهد. اگر
+ * `scrollTop` به سقف چسبیده باشد، یعنی نرسیده. */
+const geom = await page.evaluate(() => {
+  const body = document.querySelector('[data-tara-fs-lyrics-body]');
+  const active = body.querySelector('.is-active');
+  const br = body.getBoundingClientRect();
+  const ar = active ? active.getBoundingClientRect() : null;
+  const padTop = parseFloat(getComputedStyle(body).paddingTop) || 0;
+  return {
+    atCeiling: Math.round(body.scrollTop) >= body.scrollHeight - body.clientHeight - 2,
+    delta: ar ? Math.round((ar.top + ar.height / 2) - (br.top + br.height / 2)) : 999,
+    padTop,
+    halfH: Math.round(body.clientHeight / 2)
+  };
+});
+t('اسکرول به سقف نچسبیده', geom.atCeiling === false, 'فضای اسکرول کافی نیست');
+t('خطِ فعال واقعاً وسط است (±۲۰px)', Math.abs(geom.delta) <= 20, `Δ=${geom.delta}px`);
+t('پدینگِ بالا ≈ نیمی از ارتفاع', Math.abs(geom.padTop - geom.halfH) <= 24,
+  `pad=${geom.padTop} half=${geom.halfH}`);
+
 /* ══════════════════════════════════════════════════════════════════ */
 console.log('\n── اسکرولِ دستی، خودکار را متوقف می‌کند ────────────────────');
 

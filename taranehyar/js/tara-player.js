@@ -3920,6 +3920,20 @@
 		}
 
 		/* در هر timeupdate: جست‌وجوی دودویی + دو تغییرِ کلاس. */
+		/* ارتفاعِ کادرِ شعر عوض شده؟ پدینگِ بالا/پایین را با نصفِ
+		   ارتفاعِ دید به‌روز کن، تا هر خطی بتواند در وسط بنشیند.
+		   بدونِ این، خطِ آخر هرگز به وسط نمی‌رسد — نه اینکه کد
+		   اشتباه حساب کند، بلکه فضای اسکرول وجود ندارد. */
+		function fitLyricsPadding() {
+			if (!lrcHost) {
+				return;
+			}
+			var h = lrcHost.clientHeight || 0;
+			if (h > 0) {
+				lrcHost.style.setProperty('--ty-lrc-pad', Math.round(h / 2) + 'px');
+			}
+		}
+
 		function syncLyrics() {
 			if (!lrcLines || !lrcHost || !window.TaraLrc) {
 				return;
@@ -3935,6 +3949,9 @@
 			lrcActive = idx;
 			var el = window.TaraLrc.setActive(lrcHost, idx);
 			if (el) {
+				/* ارتفاع ثابت نیست: پنل باز/بسته می‌شود، گوشی
+				   می‌چرخد، نوارِ صدا اضافه/کم می‌شود. */
+				fitLyricsPadding();
 				window.TaraLrc.scrollTo(lrcHost, el, true);
 			}
 		}

@@ -1100,7 +1100,10 @@ body.has-tara-dock { padding-bottom: 76px; }
 	appearance: none;
 	width: 84px;
 	min-width: 56px;
-	height: 22px;
+	/* v4.1.0 — ارتفاعِ لمسی: ۴۴px. اسلایدر ۲۲px بود و روی
+	   دسکتاپ با ماوس می‌شد، با انگشت نه. ریلِ دیداری همان ۴px
+	   می‌ماند؛ ۴۴px فقط ناحیهٔ گرفتن است. */
+	height: 44px;
 	background: transparent;
 	cursor: pointer;
 	accent-color: var(--ty-accent);
@@ -5618,18 +5621,43 @@ html.ty-fs-locked body {
 .ty-dock__restore {
 	display: none;
 	position: absolute;
-	top: -12px;
-	inset-inline-start: -8px;
-	width: 24px;
-	height: 24px;
+	/* v4.1.0 — هدفِ لمسی: ۴۴×۴۴ (WCAG 2.5.5 / AAA).
+	   ۲۴×۲۴ بود و روی گوشی عملاً غیرقابلِ‌زدن. دایرهٔ دیداری
+	   ۲۴px می‌ماند (با background)، ولی ناحیهٔ کلیک ۴۴px است:
+	   مرکزِ دکمه روی گوشهٔ نوار می‌نشیند و ۱۰px بیرون می‌زند،
+	   که همان حاشیهٔ ۱۰pxیِ dockِ شناور را پر می‌کند. */
+	top: -22px;
+	inset-inline-start: -18px;
+	width: 44px;
+	height: 44px;
 	padding: 0;
-	border: 1px solid var(--ty-line);
+	border: 0;
 	border-radius: 50%;
-	background: var(--ty-surface);
+	background: transparent;
 	color: var(--ty-muted);
 	cursor: pointer;
 	/* بالای دکمه‌های نوار، ولی پایین‌تر از مودال‌ها. */
 	z-index: 1;
+}
+
+/* در ۳۲۰px بیرون‌زدنِ ۱۰px از لبهٔ viewport می‌زند. دکمه را
+   به داخلِ نوار می‌آوریم: همان ۴۴px، بدونِ سرریز. */
+@media (max-width: 360px) {
+	.ty-dock__restore {
+		inset-inline-start: 2px;
+		top: -24px;
+	}
+}
+
+/* دایرهٔ دیداریِ ۲۴px وسطِ ناحیهٔ ۴۴px. */
+.ty-dock__restore::before {
+	content: "";
+	position: absolute;
+	inset: 10px;
+	border: 1px solid var(--ty-line);
+	border-radius: 50%;
+	background: var(--ty-surface);
+	z-index: -1;
 }
 
 .ty-dock.is-floating .ty-dock__restore {

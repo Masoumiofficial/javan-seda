@@ -282,6 +282,32 @@ const results = [];
   await shot(page, '06-fullscreen-mobile');
 }
 
+/* ── ۶.۵) dockِ شناور — دکمهٔ «بازگرداندن» فقط این‌جا دیده می‌شود ──
+ * چرا صحنهٔ جدا؟ چون `ty-dock__restore` با `display: none` شروع
+ * می‌شود و تنها در `is-floating` ظاهر می‌شود. تا این صحنه اضافه
+ * نشده بود، هیچ تصویری از آن نداشتم — و همان دکمه ۲۴×۲۴ بود. */
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+  await page.goto(BASE + '/', { waitUntil: 'load' });
+  await wait(400);
+  await page.evaluate(async () => {
+    const card = document.getElementById('card-a');
+    const tracks = JSON.parse(card.getAttribute('data-tara-tracks'));
+    window.TaraPlayer.load(tracks, 0, card, false, true);
+    await new Promise((r) => setTimeout(r, 80));
+    window.TaraPlayer.play();
+  });
+  await wait(900);
+  await page.evaluate(() => {
+    const d = document.querySelector('[data-tara-dock]');
+    if (d) d.classList.add('is-floating');
+  });
+  await wait(400);
+  await shot(page, '08-dock-floating');
+  await page.close();
+}
+
 /* ── ۷) صفحهٔ باریک — آیا چیزی سرریز می‌کند؟ ───────────────────── */
 {
   const page = await browser.newPage();

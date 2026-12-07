@@ -138,6 +138,7 @@ const SUITES = [
   { name: 'media-session-v410', file: 'media-session-v410.mjs', label: 'Media Session (۴.۱.۰)' },
   { name: 'waveform-v410', file: 'waveform-v410.mjs', label: 'Waveform (۴.۱.۰)' },
   { name: 'codec-audio', file: 'codec-audio.mjs', label: 'کدکِ صدا (WAV/MP3/M4A)' },
+  { name: 'double-player', file: 'double-player.mjs', label: 'دو پلیر در یک صفحه' },
   { name: 'lyrics-v410', file: 'lyrics-v410.mjs', label: 'شعرِ هم‌گام LRC (۴.۱.۰)' },
   { name: 'integration-v410', file: 'integration-v410.mjs', label: 'یکپارچگیِ همه با هم (۴.۱.۰)' },
   { name: 'responsive-audit', file: 'responsive-audit.mjs', label: 'سرریزِ افقی در ۹ صفحه' },

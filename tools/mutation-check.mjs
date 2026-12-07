@@ -82,6 +82,17 @@ const MUTATIONS = [
     expectFail: 'از کادر بیرون نمی‌زند',
   },
   {
+    id: 'engine-ignores-index',
+    file: path.join(ROOT, 'taranehyar/js/tara-player.js'),
+    desc: 'Engine همیشه آهنگِ اولِ صف را بردارد (اندیس را نادیده بگیرد)',
+    /* لنگرِ بلندتر — `el.src = item.src;` دو بار در فایل هست
+       (یکی در load، یکی در next/prev). ابزار همین را گرفت. */
+    before: '\t\t\tvar el = ensure();\n\t\t\tvar item = track();\n\n\t\t\tel.src = item.src;',
+    after: '\t\t\tvar el = ensure();\n\t\t\tvar item = track();\n\n\t\t\tel.src = queue[0] ? queue[0].src : item.src;',
+    test: 'tests/browser/double-player.mjs',
+    expectFail: 'ب-۲',
+  },
+  {
     id: 'dock-shuffle-removed',
     file: PHP_UI,
     desc: 'دکمهٔ Shuffle از dock حذف شود',

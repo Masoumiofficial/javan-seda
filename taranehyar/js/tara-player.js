@@ -71,6 +71,17 @@
 		var started = false;
 		var lastVolume = 1;
 
+		/* v4.1.0 — Shuffle و Repeat.
+		   shuffleOrder یک جایگشتِ کامل است (نه انتخابِ تصادفیِ هر بار):
+		   با random-per-step یک آهنگ می‌تواند دو بار بیاید و آهنگِ
+		   دیگر هرگز. کاربر این را «گیر کردن» حس می‌کند.
+		   shufflePos موقعیتِ ما در آن جایگشت است. */
+		var shuffle = false;
+		var shuffleOrder = [];
+		var shufflePos = -1;
+		var repeat = 'off';    /* off | all | one */
+		var lastTrack = null;  /* برای تشخیصِ تغییرِ آهنگ در syncMediaSession */
+
 		function emit(type, data) {
 			for (var i = 0; i < listeners.length; i++) {
 				try {
@@ -103,6 +114,16 @@
 			audio.addEventListener('canplay', function () {
 				emit('ready');
 			});
+			/* v4.1.0 — buffering.
+			   `waiting` وقتی است که پخش شروع شده ولی داده نرسیده
+			   (شبکه عقب افتاده). `playing` دوباره که بیاید، پایانش.
+			   فقط وقتی پخش شروع شده اعلام می‌کنیم — وگرنه در لحظهٔ
+			   انتخابِ آهنگ، کاربر دو پیامِ متفاوت پشتِ سر می‌بیند. */
+			audio.addEventListener('waiting', function () {
+				if (started) {
+					emit('buffering');
+				}
+			});
 			audio.addEventListener('playing', function () {
 				started = true;
 				emit('playing');
@@ -125,11 +146,34 @@
 				emit('buffer', { percent: buffered });
 			});
 			audio.addEventListener('ended', function () {
-				if (queue.length > 1) {
-					next();
-				} else {
-					emit('paused');
+				var st = { index: index, shuffle: shuffle, repeat: repeat,
+				           shuffleOrder: shuffleOrder, shufflePos: shufflePos };
+				var target = handleEnded(st, queue.length);
+
+				/* repeat-one: همان آهنگ از اول */
+				if (target === index && repeat === 'one') {
+					try {
+						audio.currentTime = 0;
+						play();
+					} catch (error) {
+						emit('paused');
+					}
+					emit('loop', { track: track() });
+					return;
 				}
+
+				if (target < 0) {
+					emit('paused');
+					emit('queueend');
+					return;
+				}
+
+				if (shuffle) {
+					var p = shuffleOrder.indexOf(target);
+					shufflePos = p >= 0 ? p : 0;
+				}
+				index = target;
+				load(queue, index, owner, true);
 			});
 			audio.addEventListener('error', function () {
 				emit('error', { src: audio && audio.src ? audio.src : '' });
@@ -142,6 +186,200 @@
 			return queue[index] || null;
 		}
 
+		/* ── Shuffle ──────────────────────────────────────────────
+		 * Fisher-Yates روی یک آرایهٔ اندیس. یک جایگشتِ کامل می‌سازد،
+		 * پس در یک دور هیچ آهنگی دوبار نمی‌آید — چیزی که «random
+		 * index در هر قدم» تضمین نمی‌کند.
+		 *
+		 * @param {number} n            تعدادِ آهنگ‌ها.
+		 * @param {number} excludeIndex اندیسی که نباید اول بیاید.
+		 * @return {number[]}
+		 */
+		function buildShuffle(n, excludeIndex) {
+			var order = [];
+			var i;
+			for (i = 0; i < n; i++) {
+				order.push(i);
+			}
+			for (i = n - 1; i > 0; i--) {
+				var j = Math.floor(Math.random() * (i + 1));
+				var tmp = order[i];
+				order[i] = order[j];
+				order[j] = tmp;
+			}
+			/* آهنگِ در حالِ پخش نباید بلافاصله دوباره بیاید —
+			   مگر اینکه فقط یک آهنگ باشد. */
+			if (typeof excludeIndex === 'number' && excludeIndex >= 0 && n > 1 && order[0] === excludeIndex) {
+				var swapAt = 1 + Math.floor(Math.random() * (n - 1));
+				order[0] = order[swapAt];
+				order[swapAt] = excludeIndex;
+			}
+			return order;
+		}
+
+		/**
+		 * روشن/خاموش کردنِ Shuffle.
+		 *
+		 * @param {boolean} on
+		 * @return {boolean}
+		 */
+		function setShuffle(on) {
+			shuffle = !!on;
+			if (shuffle) {
+				shuffleOrder = buildShuffle(queue.length, index);
+				shufflePos = 0;
+				/* آهنگِ جاری هم باید در جایگشت باشد؛ آن را از هر جای
+				   دیگری برداشته و اول می‌گذاریم تا «بعدی» دقیقاً
+				   آهنگِ بعد از جاری در جایگشت باشد. */
+				var at = shuffleOrder.indexOf(index);
+				if (at > 0) {
+					shuffleOrder.splice(at, 1);
+					shuffleOrder.unshift(index);
+				}
+				shufflePos = 0;
+			} else {
+				shuffleOrder = [];
+				shufflePos = -1;
+			}
+			emit('mode', { shuffle: shuffle, repeat: repeat });
+			return shuffle;
+		}
+
+		/**
+		 * تعیینِ حالتِ تکرار.
+		 *
+		 * @param {string} mode off | all | one
+		 * @return {string}
+		 */
+		function setRepeat(mode) {
+			if (mode === 'off' || mode === 'all' || mode === 'one') {
+				repeat = mode;
+			}
+			emit('mode', { shuffle: shuffle, repeat: repeat });
+			return repeat;
+		}
+
+		/**
+		 * اندیسِ آهنگِ بعدی — بدونِ تغییرِ حالت.
+		 *
+		 * چرا جدا از `next()`:
+		 *   `next()` صدا را بار می‌کند. `nextIndex()` فقط حساب می‌کند.
+		 *   همین جدایی اجازه می‌دهد آزمون منطق را بسنجد بدونِ DOM.
+		 *
+		 * @param {object}  st     {index, shuffle, repeat, shuffleOrder, shufflePos}
+		 * @param {number}  n      تعدادِ آهنگ‌ها.
+		 * @param {boolean} manual آیا کاربر دکمه را زد؟
+		 * @return {number} اندیسِ بعدی، یا -1 یعنی «چیزی بعدی نیست».
+		 */
+		function nextIndex(st, n, manual) {
+			if (!n) {
+				return -1;
+			}
+
+			if (st.shuffle) {
+				var pos = typeof st.shufflePos === 'number' ? st.shufflePos : -1;
+				if (pos + 1 < st.shuffleOrder.length) {
+					return st.shuffleOrder[pos + 1];
+				}
+				/* آخرِ جایگشت */
+				if (st.repeat === 'all' || manual) {
+					return st.shuffleOrder[0];
+				}
+				return -1;
+			}
+
+			var i = typeof st.index === 'number' ? st.index : 0;
+			if (i + 1 < n) {
+				return i + 1;
+			}
+			/* آخرِ صف */
+			if (st.repeat === 'all') {
+				return 0;
+			}
+			/* repeat-one: «بعدیِ دستی» باید جلو برود، وگرنه کاربر
+			   در همان آهنگ گیر می‌کند. ولی `ended` نباید جلو برود. */
+			if (st.repeat === 'one' && manual) {
+				return 0;
+			}
+			return -1;
+		}
+
+		/**
+		 * تصمیمِ پایانِ آهنگ.
+		 *
+		 * @param {object} st حالت.
+		 * @param {number} n  تعداد.
+		 * @return {number} اندیسِ بعدی، یا -1 یعنی متوقف کن.
+		 */
+		function handleEnded(st, n) {
+			if (st.repeat === 'one') {
+				return st.index;
+			}
+			return nextIndex(st, n, false);
+		}
+
+		/**
+		 * جابه‌جایی/حذف/افزودن در صف.
+		 *
+		 * @param {object} st  {queue, index}
+		 * @param {object} op  {op, index|from|to|item}
+		 * @return {object} همان st
+		 */
+		function queueOp(st, op) {
+			var q = st.queue || [];
+			var cur = st.index || 0;
+
+			if (op.op === 'remove') {
+				var r = Number(op.index);
+				if (r < 0 || r >= q.length) { return st; }
+				if (q.length === 1) { return st; }   /* آخرین آهنگ حذف نمی‌شود */
+				q.splice(r, 1);
+				if (r < cur) { st.index = cur - 1; }
+				else if (r === cur && st.index > q.length - 1) { st.index = q.length - 1; }
+			} else if (op.op === 'move') {
+				var from = Number(op.from);
+				var to = Number(op.to);
+				if (from < 0 || from >= q.length || to < 0 || to >= q.length || from === to) { return st; }
+				var moved = q.splice(from, 1)[0];
+				q.splice(to, 0, moved);
+				/* اگر آهنگِ جاری جابه‌جا شد، index هم دنبالش برود.
+				   وگرنه کاربر بعد از drag، آهنگِ دیگری می‌شنود. */
+				if (from === cur) { st.index = to; }
+				else if (from < cur && to >= cur) { st.index = cur - 1; }
+				else if (from > cur && to <= cur) { st.index = cur + 1; }
+			} else if (op.op === 'add') {
+				var item = op.item;
+				if (!item) { return st; }
+				/* جلوگیری از تکرار: همان src دوبار در صف نباشد. */
+				/* جلوگیری از تکرار. اول src (شناسهٔ واقعیِ فایل)،
+				   و اگر نبود id — آهنگِ بدونِ src هم نباید دوبار بیاید. */
+				var src = item.src || '';
+				var itemId = item.id !== undefined ? String(item.id) : '';
+				var dup = false;
+				for (var k = 0; k < q.length; k++) {
+					if (!q[k]) { continue; }
+					if (src && q[k].src === src) { dup = true; break; }
+					if (!src && itemId && String(q[k].id) === itemId) { dup = true; break; }
+				}
+				if (dup) { return st; }
+				if (op.next && cur >= 0 && cur < q.length) {
+					q.splice(cur + 1, 0, item);
+				} else {
+					q.push(item);
+				}
+			} else if (op.op === 'clear') {
+				/* آهنگِ جاری بماند — پاک‌کردنِ صف نباید پخش را بکشد. */
+				if (q[cur]) {
+					st.queue = [q[cur]];
+					st.index = 0;
+				} else {
+					st.queue = [];
+					st.index = 0;
+				}
+			}
+			return st;
+		}
+
 		function load(list, start, ownerNode, autoplay, initialDock) {
 			queue = (list || []).slice();
 			if (!queue.length) {
@@ -150,6 +388,18 @@
 
 			index = clamp(Number(start) || 0, 0, queue.length - 1);
 			owner = ownerNode || null;
+
+			/* v4.1.0 — صف عوض شد، جایگشتِ قبلی بی‌معناست. اگر Shuffle
+			   روشن است، برای صفِ تازه یکی بساز که با آهنگِ جاری شروع شود. */
+			if (shuffle) {
+				shuffleOrder = buildShuffle(queue.length, index);
+				var at = shuffleOrder.indexOf(index);
+				if (at > 0) {
+					shuffleOrder.splice(at, 1);
+					shuffleOrder.unshift(index);
+				}
+				shufflePos = 0;
+			}
 
 			var el = ensure();
 			var item = track();
@@ -196,24 +446,55 @@
 			}
 		}
 
-		function next() {
+		/**
+		 * رفتن به آهنگِ بعدی.
+		 *
+		 * @param {boolean} manual آیا کاربر زد؟ (نه پایانِ خودکار)
+		 */
+		function next(manual) {
 			if (!queue.length) {
 				return;
 			}
-			index = (index + 1) % queue.length;
+			var st = { index: index, shuffle: shuffle, repeat: repeat,
+			           shuffleOrder: shuffleOrder, shufflePos: shufflePos };
+			var target = nextIndex(st, queue.length, !!manual);
+
+			/* -1 یعنی آخرِ صف در حالتِ off — نباید بپرد. */
+			if (target < 0) {
+				if (audio) { audio.pause(); }
+				return;
+			}
+
+			if (shuffle) {
+				var p = shuffleOrder.indexOf(target);
+				shufflePos = p >= 0 ? p : 0;
+			}
+			index = target;
 			load(queue, index, owner, true);
 		}
 
-		function prev() {
+		function prev(manual) {
 			if (!queue.length) {
 				return;
 			}
-			/* رفتار استاندارد: اگر بیش از ۳ ثانیه گذشته، برگرد به اول همین قطعه */
-			if (audio && audio.currentTime > 3) {
+			/* رفتار استاندارد: اگر بیش از ۳ ثانیه گذشته، برگرد به اولِ همین قطعه.
+			   ولی اگر کاربر دکمه را زد، همیشه عقب برو — این انتظارِ اوست. */
+			if (!manual && audio && audio.currentTime > 3) {
 				audio.currentTime = 0;
 				return;
 			}
-			index = (index - 1 + queue.length) % queue.length;
+			if (manual && audio && audio.currentTime > 3) {
+				audio.currentTime = 0;
+				return;
+			}
+
+			if (shuffle && shufflePos > 0) {
+				shufflePos -= 1;
+				index = shuffleOrder[shufflePos];
+			} else {
+				index = (index - 1 + queue.length) % queue.length;
+				if (shuffle) { shufflePos = 0; }
+			}
 			load(queue, index, owner, true);
 		}
 
@@ -279,6 +560,44 @@
 			}
 		}
 
+		/**
+		 * عملیاتِ صف روی صفِ همین Engine.
+		 *
+		 * چرا اینجا و نه در UI:
+		 *   اگر UI خودش splice کند، `index` و `audio.src` از صف جدا
+		 *   می‌شوند و کاربر آهنگِ دیگری می‌شنود. صف مالِ Engine است.
+		 *
+		 * @param {object} op {op:'remove'|'move'|'add'|'clear', ...}
+		 * @return {object} state
+		 */
+		function queueApply(op) {
+			var before = index;
+			/* queueOp روی یک شیءِ نگه‌دارنده کار می‌کند، بعد نتیجه
+			   برگردانده می‌شود. ⚠ این‌جا قبلاً دوبار صدا زده می‌شد و
+			   هر حذف، دو آهنگ را برمی‌داشت — آزمونِ مرورگر گرفت
+			   (۴ آهنگ → ۲ به‌جای ۳). */
+			var holder = { queue: queue, index: index };
+			queueOp(holder, op);
+			queue = holder.queue;
+
+			var changedTrack = holder.index !== before;
+			index = clamp(holder.index, 0, Math.max(0, queue.length - 1));
+
+			if (changedTrack && queue.length) {
+				/* آهنگِ جاری حذف/جابه‌جا شد — همان‌جا که هستی بمان. */
+				var el = ensure();
+				var item = track();
+				if (item && el.src !== item.src) {
+					var wasPlaying = !el.paused;
+					el.src = item.src;
+					el.load();
+					if (wasPlaying) { play(); }
+				}
+			}
+			emit('queue', { queue: queue, index: index });
+			return { queue: queue, index: index };
+		}
+
 		return {
 			subscribe: function (fn) {
 				listeners.push(fn);
@@ -294,6 +613,9 @@
 			mute: mute,
 			stop: stop,
 			on: ensure,
+			setShuffle: setShuffle,
+			setRepeat: setRepeat,
+			queueOp: queueApply,
 			state: function () {
 				return {
 					queue: queue,
@@ -301,6 +623,9 @@
 					owner: owner,
 					track: track(),
 					playing: !!(audio && !audio.paused && started),
+					shuffle: shuffle,
+					repeat: repeat,
+					shuffleOrder: shuffleOrder,
 					audio: audio
 				};
 			}
@@ -631,11 +956,38 @@
 
 			if (type === 'playing') {
 				dock.classList.add('is-playing');
+				dock.classList.remove('is-loading', 'is-buffering');
+				dock.removeAttribute('aria-busy');
 				show();
 			}
 
 			if (type === 'paused') {
-				dock.classList.remove('is-playing');
+				dock.classList.remove('is-playing', 'is-loading', 'is-buffering');
+				dock.removeAttribute('aria-busy');
+			}
+
+			/* ── v4.1.0: Loading / Buffering ──
+			 * دو حالتِ متفاوت، دو پیامِ متفاوت:
+			 *   loading  = فایل تازه انتخاب شد، هنوز داده نیامده.
+			 *   buffering= پخش شروع شده ولی شبکه عقب افتاده.
+			 * کاربر باید بداند «گیر نکرده، منتظر است». بدونِ این،
+			 * روی اینترنتِ کند دکمه را چندبار می‌زند.
+			 * aria-busy اعلامِ وضعیت به صفحه‌خوان است. */
+			if (type === 'loading') {
+				dock.classList.add('is-loading');
+				dock.classList.remove('is-buffering');
+				dock.setAttribute('aria-busy', 'true');
+				show();
+			}
+
+			if (type === 'buffering') {
+				dock.classList.add('is-buffering');
+				dock.setAttribute('aria-busy', 'true');
+			}
+
+			if (type === 'ready') {
+				dock.classList.remove('is-loading', 'is-buffering');
+				dock.removeAttribute('aria-busy');
 			}
 
 			if (type === 'time' && refs.fill && data.duration > 0) {
@@ -656,7 +1008,7 @@
 			if (event.target.closest && event.target.closest('[data-tara-dock-mute]')) {
 				return; /* هندلر اختصاصی بالا */
 			}
-			var target = event.target.closest ? event.target.closest('[data-tara-dock-toggle], [data-tara-dock-prev], [data-tara-dock-next], [data-tara-dock-close], [data-tara-dock-list]') : null;
+			var target = event.target.closest ? event.target.closest('[data-tara-dock-toggle], [data-tara-dock-prev], [data-tara-dock-next], [data-tara-dock-close], [data-tara-dock-list], [data-tara-dock-shuffle], [data-tara-dock-repeat]') : null;
 			if (!target) {
 				return;
 			}
@@ -664,15 +1016,51 @@
 			if (target.hasAttribute('data-tara-dock-toggle')) {
 				Engine.toggle();
 			} else if (target.hasAttribute('data-tara-dock-prev')) {
-				Engine.prev();
+				/* v4.1.0 — manual=true تا repeat-one دکمه را قفل نکند. */
+				Engine.prev(true);
 			} else if (target.hasAttribute('data-tara-dock-next')) {
-				Engine.next();
+				Engine.next(true);
 			} else if (target.hasAttribute('data-tara-dock-list')) {
 				Modal.open();
+			} else if (target.hasAttribute('data-tara-dock-shuffle')) {
+				Engine.setShuffle(!Engine.state().shuffle);
+			} else if (target.hasAttribute('data-tara-dock-repeat')) {
+				/* چرخهٔ سه‌حالته: off → all → one → off */
+				var cur = Engine.state().repeat;
+				Engine.setRepeat(cur === 'off' ? 'all' : (cur === 'all' ? 'one' : 'off'));
 			} else if (target.hasAttribute('data-tara-dock-close')) {
 				Engine.stop();
 			}
 		});
+
+		/* v4.1.0 — نقاشیِ وضعیتِ Shuffle/Repeat.
+		   از رویدادِ 'mode' استفاده می‌کنیم، نه از کلیک: اگر جایی
+		   دیگر (پلیرِ کارت یا Media Session) حالت را عوض کند، دکمه‌ها
+		   باید همان لحظه درست شوند. */
+		function paintModes() {
+			var st = Engine.state();
+			var sh = dock.querySelector('[data-tara-dock-shuffle]');
+			var rp = dock.querySelector('[data-tara-dock-repeat]');
+			if (sh) {
+				sh.classList.toggle('is-on', !!st.shuffle);
+				sh.setAttribute('aria-pressed', st.shuffle ? 'true' : 'false');
+			}
+			if (rp) {
+				rp.classList.toggle('is-on', st.repeat !== 'off');
+				rp.classList.toggle('is-one', st.repeat === 'one');
+				rp.setAttribute('aria-pressed', st.repeat !== 'off' ? 'true' : 'false');
+				rp.setAttribute('aria-label',
+					st.repeat === 'one' ? 'تکرار: همین قطعه'
+						: (st.repeat === 'all' ? 'تکرار: همه' : 'تکرار: خاموش'));
+				rp.setAttribute('title', rp.getAttribute('aria-label'));
+			}
+		}
+		Engine.subscribe(function (type) {
+			if (type === 'mode' || type === 'load' || type === 'stop') {
+				paintModes();
+			}
+		});
+		paintModes();
 	}
 
 	/* ==================================================================
@@ -780,6 +1168,47 @@
 				btn.appendChild(dur);
 
 				li.appendChild(btn);
+
+				/* ── v4.1.0: عملیاتِ صف ──────────────────────────
+				 * سه کار: «بعدی بپخش»، «حذف»، و جابه‌جایی با drag.
+				 * دکمه‌ها بیرونِ <button> ردیف می‌نشینند — دکمهٔ
+				 * تودرتو در HTML نامعتبر است و صفحه‌خوان گیج می‌شود. */
+				var tools = document.createElement('span');
+				tools.className = 'ty-modal__row-tools';
+
+				if (!row.current) {
+					var playNext = document.createElement('button');
+					playNext.type = 'button';
+					playNext.className = 'ty-modal__tool';
+					playNext.setAttribute('data-tara-modal-next', String(row.index));
+					playNext.setAttribute('aria-label', 'پخش بعدی');
+					playNext.title = 'بعدی بپخش';
+					playNext.textContent = '↑';
+					tools.appendChild(playNext);
+				}
+
+				/* حذف — آهنگِ جاری حذف نمی‌شود.
+				   دلیل: اگر جاری حذف شود، باید آهنگِ دیگری پخش شود و
+				   کاربر ناگهان چیزِ دیگری می‌شنود. اول باید «بعدی»
+				   برود، بعد حذف کند. */
+				if (!row.current && data.total > 1) {
+					var del = document.createElement('button');
+					del.type = 'button';
+					del.className = 'ty-modal__tool ty-modal__tool--del';
+					del.setAttribute('data-tara-modal-remove', String(row.index));
+					del.setAttribute('aria-label', 'حذف از فهرست');
+					del.title = 'حذف';
+					del.textContent = '×';
+					tools.appendChild(del);
+				}
+
+				li.appendChild(tools);
+
+				/* drag&drop — فقط با ماوس/لمسِ طولانی. در RTL باید
+				   جهت را حساب کنیم؛ مرورگر خودش نمی‌داند. */
+				li.setAttribute('draggable', 'true');
+				li.setAttribute('data-tara-queue-index', String(row.index));
+
 				listNode.appendChild(li);
 			}
 
@@ -803,6 +1232,23 @@
 					}
 				}, 40);
 			}
+		}
+
+		/**
+		 * همگام‌سازیِ صفِ کارت با صفِ Engine.
+		 *
+		 * چرا لازم است:
+		 *   `open()` صف را از `owner.__taraTracks` می‌خواند. اگر Engine
+		 *   صف را ویرایش کند و این آرایه به‌روز نشود، بستن و باز‌کردنِ
+		 *   مودال نسخهٔ قدیمی را نشان می‌دهد — کاربر فکر می‌کند حذفش
+		 *   کار نکرده.
+		 */
+		function syncOwnerQueue() {
+			var card = owner || Engine.state().owner;
+			if (card && Object.prototype.hasOwnProperty.call(card, '__taraTracks')) {
+				card.__taraTracks = Engine.state().queue.slice();
+			}
+			queue = Engine.state().queue.slice();
 		}
 
 		function open(card) {
@@ -903,6 +1349,34 @@
 					return;
 				}
 
+				/* ── v4.1.0: «بعدی بپخش» ──
+				 * آهنگ را بعد از جاری می‌گذارد (نه در انتها). */
+				var nextBtn = event.target.closest ? event.target.closest('[data-tara-modal-next]') : null;
+				if (nextBtn) {
+					var ni = Number(nextBtn.getAttribute('data-tara-modal-next'));
+					var st0 = Engine.state();
+					var item0 = st0.queue[ni];
+					if (item0) {
+						/* اول از صف بردار، بعد بعد از جاری بگذار —
+						   وگرنه queueOp به‌خاطرِ تکرار ردش می‌کند. */
+						Engine.queueOp({ op: 'remove', index: ni });
+						Engine.queueOp({ op: 'add', item: item0, next: true });
+						syncOwnerQueue();
+						render(searchNode ? searchNode.value : '');
+					}
+					return;
+				}
+
+				/* ── v4.1.0: حذف از صف ── */
+				var delBtn = event.target.closest ? event.target.closest('[data-tara-modal-remove]') : null;
+				if (delBtn) {
+					var di = Number(delBtn.getAttribute('data-tara-modal-remove'));
+					Engine.queueOp({ op: 'remove', index: di });
+					syncOwnerQueue();
+					render(searchNode ? searchNode.value : '');
+					return;
+				}
+
 				var playBtn = event.target.closest ? event.target.closest('[data-tara-modal-play]') : null;
 				if (playBtn) {
 					var index = Number(playBtn.getAttribute('data-tara-modal-play'));
@@ -913,6 +1387,60 @@
 						render(searchNode ? searchNode.value : '');
 					}, 80);
 				}
+			});
+
+			/* ── v4.1.0: drag&drop ──
+			 * چرا `dragend` هم گوش می‌دهیم:
+			 *   اگر رها کردن بیرونِ فهرست باشد، `drop` نمی‌رسد و
+			 *   ردیف در حالتِ نیمه‌کشیده می‌ماند. `dragend` همیشه
+			 *   می‌رسد و پاک‌سازی را تضمین می‌کند. */
+			var dragFrom = -1;
+
+			node.addEventListener('dragstart', function (event) {
+				var row = event.target.closest ? event.target.closest('[data-tara-queue-index]') : null;
+				if (!row) { return; }
+				dragFrom = Number(row.getAttribute('data-tara-queue-index'));
+				row.classList.add('is-dragging');
+				if (event.dataTransfer) {
+					try {
+						event.dataTransfer.effectAllowed = 'move';
+						event.dataTransfer.setData('text/plain', String(dragFrom));
+					} catch (error) { /* مرورگرهای قدیمی */ }
+				}
+			});
+
+			node.addEventListener('dragover', function (event) {
+				var row = event.target.closest ? event.target.closest('[data-tara-queue-index]') : null;
+				if (!row || dragFrom < 0) { return; }
+				event.preventDefault();
+				if (event.dataTransfer) {
+					event.dataTransfer.dropEffect = 'move';
+				}
+				var prev = node.querySelector('.is-drop-target');
+				if (prev && prev !== row) { prev.classList.remove('is-drop-target'); }
+				row.classList.add('is-drop-target');
+			});
+
+			node.addEventListener('drop', function (event) {
+				var row = event.target.closest ? event.target.closest('[data-tara-queue-index]') : null;
+				if (!row || dragFrom < 0) { return; }
+				event.preventDefault();
+				var to = Number(row.getAttribute('data-tara-queue-index'));
+				row.classList.remove('is-drop-target');
+				if (to !== dragFrom) {
+					Engine.queueOp({ op: 'move', from: dragFrom, to: to });
+					syncOwnerQueue();
+					render(searchNode ? searchNode.value : '');
+				}
+				dragFrom = -1;
+			});
+
+			node.addEventListener('dragend', function () {
+				dragFrom = -1;
+				var d = node.querySelector('.is-dragging');
+				if (d) { d.classList.remove('is-dragging'); }
+				var t = node.querySelector('.is-drop-target');
+				if (t) { t.classList.remove('is-drop-target'); }
 			});
 
 			if (searchNode) {
@@ -2473,6 +3001,36 @@
 
 	/* هم‌چنین اگر کدی بیرونی DOM را عوض کرد */
 	window.TaraPlayerReload = rebindAfterNav;
+
+	/* v4.1.0 — API عمومیِ Engine.
+	 *
+	 * چرا حالا لازم شد:
+	 *   تا ۴.۰.۱، پلیر فقط از دکمه‌های خودش کنترل می‌شد و هیچ‌کس
+	 *   بیرون از این فایل به Engine دست نمی‌زد. با آمدنِ Shuffle/Repeat
+	 *   و صفِ قابلِ ویرایش، آزمون و قابلیت‌های آینده (شعر همگام،
+	 *   Fullscreen) به یک نقطهٔ ورودِ پایدار نیاز دارند.
+	 *
+	 * فقط‌خواندنی‌ها + کنترل‌ها. هیچ چیزِ درونی (queue، audio) مستقیم
+	 * لو نمی‌رود — همه از طریقِ state() و متدها.
+	 */
+	window.TaraPlayer = {
+		__v: '4.1.0',
+		load: Engine.load,
+		play: Engine.play,
+		pause: Engine.pause,
+		toggle: Engine.toggle,
+		next: Engine.next,
+		prev: Engine.prev,
+		seekPercent: Engine.seekPercent,
+		volume: Engine.volume,
+		mute: Engine.mute,
+		stop: Engine.stop,
+		setShuffle: Engine.setShuffle,
+		setRepeat: Engine.setRepeat,
+		queueOp: Engine.queueOp,
+		subscribe: Engine.subscribe,
+		state: Engine.state
+	};
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);

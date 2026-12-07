@@ -34,6 +34,7 @@ const SUITES = [
   { name: 'album-js',             kind: 'node', file: 'tools/check-album-js.mjs' },
   { name: 'album-responsive',     kind: 'node', file: 'tools/check-album-responsive.mjs' },
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
+  { name: 'player-modes',         kind: 'node', file: 'tools/check-player-modes.mjs' },
   { name: '3190-fixes',           kind: 'node', file: 'tools/check-3190-fixes.mjs' },
   { name: 'input-hardening',      kind: 'node', file: 'tools/check-input.mjs' },
   { name: 'night-reload',         kind: 'node', file: 'tools/check-night-reload.mjs' },

@@ -976,6 +976,13 @@ if ( ! function_exists( 'tara_dock_markup' ) ) {
 				<span class="ty-dock__artist" data-tara-dock-artist><?php echo esc_html( $first['artist'] ); ?></span>
 				<div class="ty-dock__rail"><span class="ty-dock__fill" data-tara-dock-fill></span></div>
 			</div>
+			<button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-shuffle aria-label="پخش تصادفی" aria-pressed="false" title="پخش تصادفی">
+				<span class="ty-icon-shuffle" aria-hidden="true"></span>
+			</button>
+			<button type="button" class="ty-dock__btn ty-dock__btn--mode" data-tara-dock-repeat aria-label="تکرار" aria-pressed="false" title="تکرار: خاموش">
+				<span class="ty-icon-repeat" aria-hidden="true"></span>
+				<span class="ty-icon-repeat1" aria-hidden="true"></span>
+			</button>
 			<button type="button" class="ty-dock__btn" data-tara-dock-prev aria-label="قطعه قبل"><span class="ty-icon-prev" aria-hidden="true"></span></button>
 			<button type="button" class="ty-dock__btn ty-dock__btn--main" data-tara-dock-toggle aria-label="پخش / توقف">
 				<span class="ty-icon-play" aria-hidden="true"></span><span class="ty-icon-pause" aria-hidden="true"></span>

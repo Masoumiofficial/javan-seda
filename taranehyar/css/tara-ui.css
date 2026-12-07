@@ -355,7 +355,10 @@
 .ty-icon-caret,
 .ty-icon-expand,
 .ty-icon-pip,
-.ty-icon-muted {
+.ty-icon-muted,
+.ty-icon-shuffle,
+.ty-icon-repeat,
+.ty-icon-repeat1 {
 	display: inline-block;
 	position: relative;
 	width: 18px;
@@ -412,6 +415,52 @@
 
 .ty-icon-prev::after { inset-inline-start: 2px; }
 .ty-icon-next::after { inset-inline-end: 2px; }
+
+/* v4.1.0 — Shuffle و Repeat.
+   با SVGِ درون‌خطی کشیده می‌شوند، نه با فونت آیکون: قالب نباید
+   برای دو آیکون به یک وابستگیِ بیرونی تکیه کند. هر دو از currentColor
+   رنگ می‌گیرند تا با تمِ شب و هاور خودکار هماهنگ شوند. */
+.ty-icon-shuffle::before,
+.ty-icon-repeat::before,
+.ty-icon-repeat1::before {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	background: currentColor;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+.ty-icon-shuffle::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3h5v5'/%3E%3Cpath d='M4 20 21 3'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M15 15l6 6'/%3E%3Cpath d='M4 4l5 5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3h5v5'/%3E%3Cpath d='M4 20 21 3'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M15 15l6 6'/%3E%3Cpath d='M4 4l5 5'/%3E%3C/svg%3E");
+}
+
+.ty-icon-repeat::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+}
+
+/* Repeat One — همان فلش‌ها + «۱» */
+.ty-icon-repeat1::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+}
+
+.ty-icon-repeat1::after {
+	content: "۱";
+	position: absolute;
+	inset-inline-end: 1px;
+	bottom: -1px;
+	font-size: 9px;
+	font-weight: 800;
+	line-height: 1;
+	color: currentColor;
+}
 
 /* v3.7.8 — آیکون صدا، بازطراحی‌شده.
    قبلا «مستطیل + مثلث» بود و لبه‌هایش با آیکون‌های همسایه هم‌تراز نبود.
@@ -836,8 +885,9 @@
 	/* v3.7.7 — یک ستون برای هر فرزند (نوار اکولایزر، کاور، متن، قبلی،
 	   پخش، بعدی، صدا، فهرست، بستن). قبلا هشت ستون بود و با اضافه‌شدن
 	   کنترل صدا، اسلایدر به بیرون شبکه می‌افتاد. */
-	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto;
-	grid-template-areas: "bars art meta prev toggle next vol list close";
+	/* v4.1.0 — دو ستون برای Shuffle و Repeat اضافه شد. */
+	grid-template-columns: auto 44px minmax(0, 1fr) auto auto auto auto auto auto auto auto;
+	grid-template-areas: "bars art meta shuf rep prev toggle next vol list close";
 	align-items: center;
 	gap: 10px;
 	padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
@@ -862,8 +912,57 @@
 .ty-dock__vol { grid-area: vol; }
 .ty-dock [data-tara-dock-list] { grid-area: list; }
 .ty-dock [data-tara-dock-close] { grid-area: close; }
+.ty-dock [data-tara-dock-shuffle] { grid-area: shuf; }
+.ty-dock [data-tara-dock-repeat] { grid-area: rep; }
+
+/* v4.1.0 — در موبایل، Shuffle/Repeat پنهان می‌شوند.
+   دلیل: عرضِ ۳۹۰px جا برای ۱۱ کنترل ندارد و دکمه‌ها زیر ۳۲px
+   می‌روند که هدفِ لمس را از حداقلِ ۴۴px دور می‌کند. این دو
+   حالت از طریقِ پلیرِ کارت (که تمامِ عرض را دارد) تنظیم می‌شوند. */
+@media (max-width: 640px) {
+	.ty-dock [data-tara-dock-shuffle],
+	.ty-dock [data-tara-dock-repeat] { display: none; }
+}
 
 body.has-tara-dock { padding-bottom: 76px; }
+
+/* ── v4.1.0: نشانگرِ Loading / Buffering ──
+   همان میله‌های اکولایزر، ولی ساکن و کم‌رنگ — «منتظریم، گیر نکرده».
+   انیمیشنِ نوارِ پیشرفت برای loading استفاده می‌شود تا کاربر بفهمد
+   داده در راه است. هیچ‌کدام layout را عوض نمی‌کنند (بدونِ CLS). */
+.ty-dock.is-loading .ty-dock__bars i,
+.ty-dock.is-buffering .ty-dock__bars i {
+	animation-play-state: paused;
+	opacity: .45;
+}
+
+.ty-dock.is-loading .ty-dock__bars,
+.ty-dock.is-buffering .ty-dock__bars {
+	position: relative;
+	overflow: hidden;
+}
+
+.ty-dock.is-loading .ty-dock__rail::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	top: 0;
+	bottom: 0;
+	width: 40%;
+	background: linear-gradient(90deg, transparent, var(--ty-accent), transparent);
+	animation: ty-loading-sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes ty-loading-sweep {
+	from { transform: translateX(-120%); }
+	to   { transform: translateX(320%); }
+}
+
+/* احترام به prefers-reduced-motion — کاربری که انیمیشن نمی‌خواهد
+   باید نشانگرِ ساکن ببیند، نه هیچ. */
+@media (prefers-reduced-motion: reduce) {
+	.ty-dock.is-loading .ty-dock__rail::after { animation: none; opacity: .5; width: 100%; }
+}
 
 /* کنترل صدا داخل نوار چسبان ----------------------------------------- */
 .ty-dock__vol {
@@ -974,6 +1073,9 @@ body.has-tara-dock { padding-bottom: 76px; }
 	border-radius: 999px;
 	background: var(--ty-line);
 	overflow: hidden;
+	/* v4.1.0 — نشانگرِ loading با ::after مطلق کشیده می‌شود و به
+	   این نقطهٔ مرجع نیاز دارد. بدونش، نوار روی کلِ صفحه می‌افتد. */
+	position: relative;
 }
 
 .ty-dock__fill {
@@ -1051,7 +1153,37 @@ body.has-tara-dock { padding-bottom: 76px; }
 .ty-dock__art { display: block; line-height: 0; }
 
 .ty-dock__btn--list,
+.ty-dock__btn--mode,
 .ty-dock__btn--close { width: 34px; height: 34px; color: var(--ty-muted); }
+
+/* v4.1.0 — دکمهٔ حالتِ روشن.
+   فقط رنگ عوض نمی‌شود: یک نقطهٔ کوچک هم زیرِ آیکون می‌آید تا در
+   تمِ شب و برای کاربرِ کم‌بینا هم «روشن است» بدونِ تکیه بر رنگ
+   فهمیده شود (WCAG 1.4.1: رنگ تنها حاملِ معنا نباشد). */
+.ty-dock__btn--mode { position: relative; }
+
+.ty-dock__btn--mode.is-on {
+	color: var(--ty-accent);
+	background: var(--ty-accent-soft);
+}
+
+.ty-dock__btn--mode.is-on::after {
+	content: "";
+	position: absolute;
+	bottom: 3px;
+	left: 50%;
+	width: 3px;
+	height: 3px;
+	margin-left: -1.5px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+/* Repeat One: آیکونِ «۱» را نشان بده، آیکونِ ساده را پنهان کن */
+.ty-icon-repeat1 { display: none; }
+
+.ty-dock__btn--mode.is-one .ty-icon-repeat { display: none; }
+.ty-dock__btn--mode.is-one .ty-icon-repeat1 { display: inline-block; }
 
 .ty-dock__btn--close:hover { background: #fdeef3; color: #8b1e3f; }
 
@@ -2116,7 +2248,77 @@ body.tara-lb-open { overflow: hidden; }
 	scrollbar-width: thin;
 }
 
-.ty-modal__row { margin: 0; }
+.ty-modal__row {
+	margin: 0;
+	/* v4.1.0 — ردیف سه‌ستونه: خودِ آهنگ + ابزارها.
+	   ابزارها در ستونِ باریکِ سمتِ چپ (در RTL: چپ) می‌نشینند تا
+	   دکمهٔ پخشِ آهنگ تمامِ عرض را بگیرد و لمسش آسان بماند. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 2px;
+	border-radius: 12px;
+}
+
+/* ── ابزارهای ردیف: بعدی / حذف ── */
+.ty-modal__row-tools {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-inline-end: 4px;
+}
+
+.ty-modal__tool {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ty-muted);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	/* هدفِ لمس: ۳۰px کمی کوچک است، ولی padding محیطیِ ردیف
+	   (۸px بالا/پایین) آن را به ۴۶px می‌رساند. */
+}
+
+.ty-modal__tool:hover,
+.ty-modal__tool:focus-visible {
+	background: var(--ty-accent-soft);
+	color: var(--ty-accent);
+}
+
+.ty-modal__tool:focus-visible {
+	outline: 2px solid var(--ty-accent);
+	outline-offset: 1px;
+}
+
+.ty-modal__tool--del:hover,
+.ty-modal__tool--del:focus-visible {
+	background: #fdeef3;
+	color: #8b1e3f;
+}
+
+/* ── drag&drop ── */
+.ty-modal__row.is-dragging { opacity: .45; }
+
+.ty-modal__row.is-drop-target {
+	box-shadow: inset 0 2px 0 var(--ty-accent);
+}
+
+.ty-modal__row.is-drop-target .ty-modal__row-btn {
+	background: var(--ty-accent-soft);
+}
+
+/* در حینِ کشیدن، متنِ ردیف نباید انتخاب شود — وگرنه کاربر
+   ناخواسته متن را هایلایت می‌کند و drag را از دست می‌دهد. */
+.ty-modal__row.is-dragging .ty-modal__row-btn { user-select: none; }
 
 .ty-modal__row-btn {
 	appearance: none;

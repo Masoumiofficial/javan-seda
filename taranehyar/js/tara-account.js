@@ -473,6 +473,7 @@
 			return;
 		}
 
+
 		var share = closest(t, '[data-tara-pl-share]');
 		if (share) {
 			event.preventDefault();
@@ -1083,6 +1084,22 @@
 			var input = event.target;
 			if (input && input.matches && input.matches('[data-tara-avatar-file]')) {
 				uploadAvatar(input.files && input.files[0]);
+			}
+
+			/* v4.1.1 — سه حالتِ نمایشِ پلی‌لیست.
+			 *
+			 * این کد اول داخلِ شنوندهٔ `click` رفت و کار نمی‌کرد:
+			 * `<select>` رویدادِ `change` می‌دهد، نه `click`. اگر
+			 * فقط `click` را می‌گرفتم، کاربر گزینه را عوض می‌کرد و
+			 * هیچ اتفاقی نمی‌افتاد — بدترین نوعِ باگ، چون UI خودش
+			 * را به‌روز نشان می‌داد. */
+			var sel = closest(event.target, '[data-tara-pl-vis]');
+			if (sel) {
+				playlistOp(
+					'visibility',
+					{ key: sel.getAttribute('data-tara-pl-vis'), v: sel.value },
+					sel
+				);
 			}
 		});
 

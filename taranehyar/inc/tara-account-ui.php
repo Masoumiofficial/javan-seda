@@ -1027,10 +1027,41 @@ if ( ! function_exists( 'tara_acc_playlist_cards' ) ) {
 			$out .= '</a>';
 			$out .= '<div class="ty-acct-pl__body">';
 			$out .= '<a class="ty-acct-pl__name" href="' . esc_url( $url ) . '">' . esc_html( $pl['n'] ) . '</a>';
-			$out .= '<p class="ty-acct-pl__meta">' . esc_html( tara_acc_fa( $count ) ) . ' آهنگ' . ( $pl['p'] ? ' · عمومی' : ' · خصوصی' ) . '</p>';
+			/* v4.1.1 — سه حالتِ نمایش، نه دو.
+			 *
+			 * بک‌اند از ۴.۱.۰ `op=visibility` را با سه مقدار می‌پذیرفت
+			 * (public / unlisted / private) ولی **هیچ دکمه‌ای آن را
+			 * نمی‌فرستاد**. کاربر فقط می‌توانست کلیدِ عمومی/خصوصی را
+			 * بزند — و `unlisted` عملاً وجود نداشت.
+			 *
+			 * چرا «فقط با لینک» لازم است؟ چون کاربر می‌خواهد پلی‌لیستی
+			 * را برای دوستش بفرستد بدونِ اینکه در فهرستِ عمومی بیاید.
+			 * با دو حالت مجبور بود عمومی کند — یعنی بیشتر از آنچه
+			 * می‌خواست افشا کند.
+			 *
+			 * و «میتوانم باطل کنم؟» — با `private` کردن، لینکِ قبلی
+			 * ۴۰۴ می‌دهد. پس کوتهشت لازم نیست؛ باطل‌کردن هست. */
+			$vis     = isset( $pl['v'] ) && in_array( $pl['v'], array( 'public', 'unlisted', 'private' ), true )
+				? $pl['v']
+				: ( $pl['p'] ? 'public' : 'private' );
+			$vis_txt = array(
+				'public'   => 'عمومی',
+				'unlisted' => 'فقط با لینک',
+				'private'  => 'خصوصی',
+			);
+			$out .= '<p class="ty-acct-pl__meta">' . esc_html( tara_acc_fa( $count ) ) . ' آهنگ · ' . esc_html( $vis_txt[ $vis ] ) . '</p>';
 			$out .= '<div class="ty-acct-pl__tools">';
 			$out .= '<button type="button" class="ty-acct-mini" data-tara-pl-share="' . esc_url( $share ) . '" aria-label="کپی لینک اشتراک">' . tara_acc_icon( 'link' ) . '</button>';
-			$out .= '<button type="button" class="ty-acct-mini' . ( $pl['p'] ? ' is-on' : '' ) . '" data-tara-pl-public="' . esc_attr( $pl['k'] ) . '" data-tara-on="' . ( $pl['p'] ? '1' : '0' ) . '" aria-label="عمومی‌کردن پلی‌لیست">' . tara_acc_icon( 'share' ) . '</button>';
+			/* انتخابگرِ سه‌حالته. `<select>` عمدی است: سه دکمهٔ قطعه‌ای
+			   در عرضِ کارت جا نمی‌شد و وضعیتِ فعلی را نمی‌شد یک‌نگاه
+			   فهمید. */
+			$out .= '<label class="ty-acct-pl__vis">';
+			$out .= '<span class="screen-reader-text">وضعیتِ نمایش</span>';
+			$out .= '<select class="ty-acct-select ty-acct-pl__vis-sel" data-tara-pl-vis="' . esc_attr( $pl['k'] ) . '" aria-label="وضعیتِ نمایشِ پلی‌لیست">';
+			foreach ( $vis_txt as $vv => $vl ) {
+				$out .= '<option value="' . esc_attr( $vv ) . '"' . ( $vis === $vv ? ' selected' : '' ) . '>' . esc_html( $vl ) . '</option>';
+			}
+			$out .= '</select></label>';
 			$out .= '<button type="button" class="ty-acct-mini" data-tara-pl-rename="' . esc_attr( $pl['k'] ) . '" aria-label="تغییر نام">' . tara_acc_icon( 'edit' ) . '</button>';
 			$out .= '<button type="button" class="ty-acct-mini ty-acct-mini--danger" data-tara-pl-delete="' . esc_attr( $pl['k'] ) . '" aria-label="حذف پلی‌لیست">' . tara_acc_icon( 'trash' ) . '</button>';
 			$out .= '</div></div></article>';

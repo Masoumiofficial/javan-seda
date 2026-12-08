@@ -858,6 +858,38 @@ html.ty-acct-lock { overflow: hidden; }
 	transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 
+/* v4.1.1 — انتخابگرِ سه‌حالتهٔ نمایشِ پلی‌لیست.
+   چرا `select` و نه سه دکمه؟ در عرضِ کارت، سه دکمهٔ قطعه‌ای جا
+   نمی‌شد؛ و وضعیتِ فعلی در `select` یک‌نگاه دیده می‌شود.
+   ارتفاعِ لمسی ۳۲px است (نه ۴۴) چون کنارِ دکمه‌های ۳۰pxیِ دیگر
+   می‌نشیند — بالا بردنِ فقط یکی، ردیف را نامتقارن می‌کرد. */
+.ty-acct-pl__vis { display: inline-flex; align-items: center; }
+
+.ty-acct-pl__vis-sel {
+	height: 32px;
+	max-width: 130px;
+	padding: 0 8px;
+	border: 1px solid var(--ty-line, #e5e8ee);
+	border-radius: 9px;
+	background: transparent;
+	color: var(--ty-muted, #5b6472);
+	font-size: 12px;
+	cursor: pointer;
+	transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.ty-acct-pl__vis-sel:hover,
+.ty-acct-pl__vis-sel:focus-visible {
+	color: var(--ty-accent, #185adb);
+	border-color: var(--ty-accent, #185adb);
+	outline: none;
+}
+
+/* در موبایل، فهرست باریک است — انتخابگر کوچک‌تر. */
+@media (max-width: 520px) {
+	.ty-acct-pl__vis-sel { max-width: 104px; font-size: 11px; padding: 0 4px; }
+}
+
 .ty-acct-mini .ty-acct__svg { width: 15px; height: 15px; }
 .ty-acct-mini:hover { color: var(--ty-accent, #185adb); border-color: var(--ty-accent, #185adb); }
 .ty-acct-mini.is-on { color: #e11d48; border-color: rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.08); }
@@ -1302,7 +1334,10 @@ html.ty-acct-lock { overflow: hidden; }
 .ty-acct-pl__name { font-size: 12.5px; font-weight: 700; color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ty-acct-pl__name:hover { color: var(--ty-accent, #185adb); }
 .ty-acct-pl__meta { margin: 0; font-size: 10.5px; color: var(--ty-muted, #5b6472); }
-.ty-acct-pl__tools { display: flex; gap: 4px; margin-top: auto; padding-top: 6px; }
+/* v4.1.1 — `align-items` نداشت، پس پیش‌فرضِ flex یعنی `stretch`:
+   `label`ِ انتخابگر تا ارتفاعِ ردیف کش می‌آمد و `select`ِ ۳۲px
+   بلندتر از دکمه‌های ۳۰pxi دیده می‌شد. در تصویر پیدا شد. */
+.ty-acct-pl__tools { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; }
 
 .ty-acct-plview { display: flex; flex-direction: column; gap: 10px; }
 

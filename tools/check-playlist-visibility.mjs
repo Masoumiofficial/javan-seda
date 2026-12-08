@@ -65,6 +65,14 @@ t('برچسبِ فارسیِ «فقط با لینک» هست', uiPhp.includes('�
 t('دکمهٔ دوسطحیِ قدیمی حذف شد', !uiPhp.includes('data-tara-pl-public="'));
 t('استایلِ انتخابگر در CSS هست', acctCss.includes('.ty-acct-pl__vis-sel'));
 
+/* ⚠ `select` ارتفاعِ ۳۲px داشت ولی `label`ِ والدش با پیش‌فرضِ
+ * `align-items: stretch` تا ارتفاعِ ردیف (۳۸px) کش می‌آمد. پس
+ * عنصرِ *درست* را بسنج: `label` هم باید ۳۲px بماند.
+ * این باگ در تصویر پیدا شد، نه در آزمونِ اولم. */
+const toolsRule = (acctCss.match(/\.ty-acct-pl__tools\s*\{[^}]*\}/) || [''])[0];
+t('ردیفِ ابزارها align-items دارد', /align-items\s*:/.test(toolsRule), toolsRule.trim().slice(0, 60));
+t('align-items برابرِ center است', /align-items\s*:\s*center/.test(toolsRule));
+
 /* ── ۲) JS: رویدادِ درست ────────────────────────────────────────── */
 console.log('\n── JS ──');
 t('JS انتخابگر را می‌شناسد', acctJs.includes('data-tara-pl-vis'));

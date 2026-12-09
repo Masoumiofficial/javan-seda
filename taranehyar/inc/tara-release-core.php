@@ -26,7 +26,14 @@ function tara_release_catalog( $include_disabled = false ) {
 		'international' => array( 'label' => 'بررسی انتشار بین‌المللی', 'amount' => 0 ),
 	);
 	foreach ( $services as $key => &$service ) {
-		if ( 'international' === $key ) { continue; }
+		/* بین‌المللی قیمتِ ثابت ندارد؛ «شروع از» است و در UI با پیشوند می‌آید. */
+		if ( 'international' === $key ) {
+			$from = function_exists( 'ot_get_option' ) ? ot_get_option( 'release_int_single_price', '' ) : '';
+			if ( is_scalar( $from ) && preg_match( '/^[0-9]{1,10}$/D', (string) $from ) && (float) $from <= 2000000000 ) {
+				$service['from'] = (int) $from;
+			}
+			continue;
+		}
 		$price = function_exists( 'ot_get_option' ) ? ot_get_option( 'release_price_' . $key, $service['amount'] ) : $service['amount'];
 		if ( is_scalar( $price ) && preg_match( '/^[0-9]{1,10}$/D', (string) $price ) && (float) $price <= 2000000000 ) { $service['amount'] = (int) $price; }
 	}

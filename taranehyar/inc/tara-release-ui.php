@@ -6,6 +6,10 @@ function tara_release_render_wizard( $user_id = 0, $view = 'all' ) {
 	$catalog = tara_release_catalog();
 	$opt = function ( $key, $default ) { $value = function_exists( 'ot_get_option' ) ? ot_get_option( $key, $default ) : $default; return is_string( $value ) ? wp_strip_all_tags( html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) : $default; };
 	$allow_new = 'on' === $opt( 'release_enabled', 'off' );
+	/* برچسبِ قیمتِ بین‌المللی: اگر عدد نبود، متنِ «توافقی/استعلامی» از پنل. */
+	$int_label = $opt( 'release_int_label_text', 'توافقی' );
+	$int_text  = $opt( 'release_international_text', '' );
+	$int_plats = $opt( 'release_international_platforms', '' );
 	if ( ! $allow_new ) {
 		$has_release = false;
 		if ( $user_id > 0 && function_exists( 'tara_hub_requests' ) ) { foreach ( tara_hub_requests( $user_id ) as $request ) { if ( isset( $request['type'] ) && 'release' === $request['type'] ) { $has_release = true; break; } } }
@@ -19,10 +23,25 @@ function tara_release_render_wizard( $user_id = 0, $view = 'all' ) {
 		<header><h2><?php echo esc_html( $opt( 'release_title', 'آثارت را به مخاطبان بیشتری معرفی کن' ) ); ?></h2><p><?php echo esc_html( $opt( 'release_subtitle', 'نوع اثر و پلن را انتخاب کن، فایل‌ها را بفرست و همان‌جا پرداخت کن.' ) ); ?></p></header>
 		<div class="tara-release__notice"><p>پیش از ثبت، قوانین و جزئیات پلن‌ها را از <a href="<?php echo $rules_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url above ?>" target="_blank" rel="noopener noreferrer">صفحه انتشار و تعرفه‌ها</a> با دقت مطالعه کنید.</p></div>
 		<div class="tara-release__prices" aria-label="تعرفه‌های ثابت">
-			<?php foreach ( $catalog as $key => $service ) : if ( 'international' === $key ) { continue; } ?>
-				<div><strong><?php echo esc_html( $service['label'] ); ?></strong><span><?php echo esc_html( number_format_i18n( $service['amount'] ) ); ?> تومان</span></div>
+			<?php foreach ( $catalog as $key => $service ) : ?>
+				<?php if ( 'international' === $key ) : ?>
+					<?php if ( ! empty( $service['from'] ) ) : ?>
+						<?php $int_album = $opt( 'release_int_album_price', '' ); ?>
+						<div><strong><?php echo esc_html( $service['label'] ); ?></strong><span>تک‌آهنگ از <?php echo esc_html( number_format_i18n( $service['from'] ) ); ?> تومان<?php if ( is_scalar( $int_album ) && preg_match( '/^[0-9]{1,10}$/D', (string) $int_album ) && (int) $int_album > 0 ) : ?> · آلبوم از <?php echo esc_html( number_format_i18n( (int) $int_album ) ); ?> تومان<?php endif; ?></span></div>
+					<?php else : ?>
+						<div><strong><?php echo esc_html( $service['label'] ); ?></strong><span><?php echo esc_html( $int_label ); ?><?php $int_video = $opt( 'release_int_video_text', '' ); if ( '' !== $int_video ) : ?> · ویدیو: <?php echo esc_html( $int_video ); ?><?php endif; ?></span></div>
+					<?php endif; ?>
+				<?php else : ?>
+					<div><strong><?php echo esc_html( $service['label'] ); ?></strong><span><?php echo esc_html( number_format_i18n( $service['amount'] ) ); ?> تومان</span></div>
+				<?php endif; ?>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( '' !== $int_text || '' !== $int_plats ) : ?>
+			<?php $extra_text = $opt( 'release_extra_text', '' ); if ( '' !== $extra_text ) : ?>
+			<p class="tara-release__extra-note"><?php echo esc_html( $extra_text ); ?></p>
+		<?php endif; ?>
+		<p class="tara-release__int-note"><?php echo esc_html( $int_text ); ?><?php if ( '' !== $int_plats ) : ?> <strong>پلتفرم‌ها:</strong> <?php echo esc_html( $int_plats ); ?><?php endif; ?></p>
+		<?php endif; ?>
 		<form class="tara-release__form" data-release-wizard method="post" enctype="multipart/form-data" data-max-audio="31457280" data-max-cover="5242880">
 			<input type="hidden" name="submission_token" value="<?php echo esc_attr( str_replace( '-', '', wp_generate_uuid4() ) ); ?>">
 			<input type="hidden" name="wizard_version" value="2">

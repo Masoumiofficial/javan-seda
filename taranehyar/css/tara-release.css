@@ -33,3 +33,4 @@
 .tara-release__hint{color:#c9d8f2;font-size:14px}
 .tara-release__prices>div span{color:#9cc0ff}
 @media(max-width:600px){.tara-release__notice,.tara-release__review{padding:12px}}
+.tara-release__int-note,.tara-release__extra-note{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#0a1626;border:1px solid #253d60;color:#c5d6f0;font-size:14px;line-height:1.9}.tara-release__extra-note{background:#0d1a12;border-color:#2a4a33;color:#c7e3cf}.tara-release__int-note strong{color:#f5f7fb}

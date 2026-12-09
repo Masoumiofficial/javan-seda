@@ -54,6 +54,7 @@ const SUITES = [
   { name: 'follow-notify',        kind: 'node', file: 'tools/check-follow-notify.mjs' },
   { name: 'version',              kind: 'node', file: 'tools/check-version.mjs' },
   { name: 'playlist-visibility',   kind: 'node', file: 'tools/check-playlist-visibility.mjs' },
+  { name: 'release-prices',      kind: 'node', file: 'tools/check-release-prices.mjs' },
 ];
 
 /* فقط با `--mutation`. کدِ production را موقتاً می‌شکند تا ببیند

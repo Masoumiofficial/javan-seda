@@ -4600,31 +4600,19 @@ html[data-tara-night="1"] .dl_linksv_box a::after {
    خود JS می‌گذارد.
    ========================================================================== */
 
-/* نوار نازک بالای صفحه هنگام آوردن صفحه تازه.
-   ارتفاع ۳px و رنگ اصلی سایت؛ به هیچ چیدمانی دست نمی‌زند. */
-html.tara-nav-busy::before {
-	content: "";
-	position: fixed;
-	inset-block-start: 0;
-	inset-inline: 0;
-	height: 3px;
-	z-index: 99998;
-	background: linear-gradient(
-		90deg,
-		transparent 0%,
-		var(--ty-accent, var(--ab-blue, #185adb)) 40%,
-		var(--tara-brand-2, #6d28d9) 60%,
-		transparent 100%
-	);
-	background-size: 220% 100%;
-	animation: tara-nav-sweep 0.9s linear infinite;
-	pointer-events: none;
-}
+/* ⚠ v4.3.0 — نوارِ ۳px حذف شد.
+   ---------------------------------------------------------------------
+   از ۳.۱۷.۱۷ این‌جا یک نوارِ گرادیانیِ ۳px بود که با کلاسِ
+   `tara-nav-busy` بالا می‌آمد. در ۴.۳.۰ جای آن یک پنلِ شیشه‌ای آمد
+   (`inc/ab-loader.php` + `js/ab-loader.js`) که تاخیرِ ۲۵۰ms دارد و
+   روی شبکهٔ سریع اصلاً دیده نمی‌شود.
 
-@keyframes tara-nav-sweep {
-	from { background-position: 200% 0; }
-	to   { background-position: -100% 0; }
-}
+   **چرا هر دو نه:** دو نشانگرِ هم‌زمان برای یک رویداد، هم شلوغ است
+   و هم پیامِ متناقض می‌دهد («هم نوار، هم پنل»). نوار حذف شد، نه
+   اینکه پنهان شود.
+
+   کلاسِ `tara-nav-busy` هنوز توسط TaraNav گذاشته می‌شود و این‌جا
+   فقط نشانگرِ ماوس را عوض می‌کند — رفتارِ مفیدی که می‌ماند. */
 
 /* ورود نرم محتوای تازه — ۲۰۰ms، فقط شفافیت و ۴px جابه‌جایی.
    کوتاه است که «کند» حس نشود؛ بلندتر از این آزاردهنده می‌شود. */
@@ -4638,7 +4626,6 @@ html.tara-nav-ready #tara-main {
 
 /* اگر کاربر «کاهش حرکت» خواسته بود، همه‌چیز خاموش. */
 @media (prefers-reduced-motion: reduce) {
-	html.tara-nav-busy::before { animation: none; }
 	html.tara-nav-ready #tara-main { transition: none; }
 }
 

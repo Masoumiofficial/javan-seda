@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.2.0' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.3.0' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -782,6 +782,16 @@ unset( $taranehyar_memguard );
    نرمال‌سازی اول (هیچ وابستگی‌ای ندارد)، بعد ایندکس (به نرمال‌سازی
    تکیه می‌کند)، بعد کوئری (به هر دو). هر سه خودشان را با
    function_exists محافظت می‌کنند. */
+/* ۶-الف-۳-۳-۱-ب) تجربهٔ بارگذاریِ شیشه‌ای (۴.۳.۰)
+   ----------------------------------------------------------------------
+   فقط CSS + یک اسکریپتِ deferred، بدونِ وابستگی. خودش را با
+   function_exists محافظت می‌کند. */
+$taranehyar_loader = TARANEHYAR_DIR . '/inc/ab-loader.php';
+if ( is_readable( $taranehyar_loader ) ) {
+	require_once $taranehyar_loader;
+}
+unset( $taranehyar_loader );
+
 foreach ( array( 'ab-search-normalize.php', 'ab-search-index.php', 'ab-search-query.php', 'ab-search-ui.php', 'ab-search-admin.php' ) as $taranehyar_search_file ) {
 	$taranehyar_search_path = TARANEHYAR_DIR . '/inc/' . $taranehyar_search_file;
 	if ( is_readable( $taranehyar_search_path ) ) {

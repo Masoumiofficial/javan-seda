@@ -60,16 +60,37 @@ if ( ! function_exists( 'tara_artists_chars' ) ) {
 }
 
 if ( ! function_exists( 'tara_artists_normalize' ) ) {
-	/** شکل‌های عربی حروف، حرکات، کشیده و نیم‌فاصله را یکسان می‌کند */
+	/**
+	 * یکسان‌سازیِ نامِ هنرمند برای مقایسه، مرتب‌سازی و جست‌وجو.
+	 *
+	 * ⚠ v4.2.0 — پیاده‌سازیِ قبلی **بی‌اثر** بود:
+	 *    'ی' → 'ی' و 'ک' → 'ک'  (خودش به خودش)
+	 *    'ه' → 'ه' ×۳، 'ا' → 'ا' ×۳  (تکرارِ بی‌مصرف در آرایه)
+	 * و مهم‌تر: **U+064A (yeh عربی) و U+0643 (kaf عربی) در هیچ‌کدام از
+	 * دو آرایه نبودند.** کاربری که با کیبوردِ عربی یا موبایل
+	 * نامی با U+064A می‌نوشت، شکلِ فارسی‌اش را پیدا نمی‌کرد. هیچ تستی هم نداشت.
+	 *
+	 * حالا به `tara_search_normalize()` واگذار می‌شود تا **یک**
+	 * پیاده‌سازی در کلِ قالب وجود داشته باشد. اگر آن موجود نبود
+	 * (مثلاً فایلِ جست‌وجو حذف شد)، پیاده‌سازیِ جایگزینِ درست
+	 * این‌جا می‌ماند تا هنرمندان از کار نیفتند.
+	 *
+	 * @param string $text نامِ خام.
+	 * @return string
+	 */
 	function tara_artists_normalize( $text ) {
-		$text = (string) $text;
+		if ( function_exists( 'tara_search_normalize' ) ) {
+			return tara_search_normalize( $text );
+		}
+		/* جایگزینِ اضطراری — همان قواعد، بدونِ وابستگی. */
 		$text = str_replace(
-			array( "\xE2\x80\x8C", "\xE2\x80\x8D", 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'آ', 'ا', 'ئ', 'ى', 'ک' ),
-			array( ' ', ' ', 'ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'ا', 'ا', 'ی', 'ی', 'ک' ),
-			$text
+			array( "\xD9\x8A", "\xD9\x89", "\xD9\x83", "\xD8\xA9", "\xD8\xA3", "\xD8\xA5", "\xD8\xA4", "\xD8\xA6" ),
+			array( 'ی', 'ی', 'ک', 'ه', 'ا', 'ا', 'و', 'ی' ),
+			(string) $text
 		);
-		$text = preg_replace( '/[\x{064B}-\x{0652}\x{0640}\x{0670}]/u', '', $text ); // حرکات + کشیده
-		$text = preg_replace( '/\s+/u', ' ', $text );
+		$text = preg_replace( '/\x{200B}|\x{200C}|\x{200D}|\x{2060}|\x{00A0}|\x{2000}-\x{200A}|\x{3000}/u', ' ', $text );
+		$text = preg_replace( '/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u', '', (string) $text );
+		$text = preg_replace( '/\s+/u', ' ', (string) $text );
 		return trim( (string) $text );
 	}
 }
@@ -327,9 +348,55 @@ if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 				'number'     => 0,
 			)
 		);
+		/* ⚠ v4.2.0 — کشِ سبک، نه شیءِ WP_Term.
+		   ---------------------------------------------------------------
+		   WP_Term یک `__get` دارد که برای هر دسترسی به متا (مثل
+		   `aimg2`) به `get_metadata()` می‌رود. شیءِ سریال‌شده در
+		   transient **متا را همراه ندارد** — فقط پوسته‌ای است که
+		   کلیدهای ناشناخته‌اش را از دیتابیس می‌خواند.
+
+		   پس کشِ قبلی عملاً فقط SELECTِ ترم‌ها را نگه می‌داشت و
+		   بقیهٔ هزینه سرِ جایش بود. حالا فقط شناسه/نام/نامک/شمارش
+		   سریال می‌شود (حدود ۱۰۰ بایت در هر ترم، نه چند کیلوبایت). */
 		if ( ! is_wp_error( $ab_terms ) ) {
-			set_transient( $ab_cache_key, $ab_terms, 10 * MINUTE_IN_SECONDS );
+			$ab_light = array();
+			foreach ( $ab_terms as $ab_t ) {
+				if ( $ab_t instanceof WP_Term ) {
+					$ab_light[] = array( (int) $ab_t->term_id, (string) $ab_t->name, (string) $ab_t->slug, (int) $ab_t->count );
+				}
+			}
+			set_transient(
+				$ab_cache_key,
+				array( 'light' => $ab_light, 'n' => count( $ab_light ) ),
+				10 * MINUTE_IN_SECONDS
+			);
+			unset( $ab_light, $ab_t );
 		}
+	} elseif ( is_array( $ab_terms ) && isset( $ab_terms['light'] ) ) {
+		/* بازسازیِ WP_Term از کشِ سبک. `count` لازم است چون
+		   مرتب‌سازیِ «بیشترین آهنگ» از آن می‌خواند. */
+		$ab_restored = array();
+		foreach ( (array) $ab_terms['light'] as $ab_row ) {
+			if ( ! is_array( $ab_row ) || count( $ab_row ) < 4 ) {
+				continue;
+			}
+			$ab_restored[] = new WP_Term(
+				(object) array(
+					'term_id'          => (int) $ab_row[0],
+					'name'             => (string) $ab_row[1],
+					'slug'             => (string) $ab_row[2],
+					'term_group'       => 0,
+					'term_taxonomy_id' => 0,
+					'taxonomy'         => $ab_taxonomy,
+					'description'      => '',
+					'parent'           => 0,
+					'count'            => (int) $ab_row[3],
+					'filter'           => 'raw',
+				)
+			);
+		}
+		$ab_terms = $ab_restored;
+		unset( $ab_restored, $ab_row );
 	}
 	unset( $ab_cache_key, $ab_cache_ver );
 
@@ -341,7 +408,16 @@ if ( ! taxonomy_exists( $ab_taxonomy ) ) {
 
 if ( ! $ab_error && $ab_terms ) {
 	/* همه متای ترم‌ها یک‌جا خوانده شود (جلوگیری از صدها کوئری برای تصویرها) */
-	update_termmeta_cache( wp_list_pluck( $ab_terms, 'term_id' ) );
+	/* ⚠ v4.2.0 — متا **همهٔ** ترم‌ها خوانده نمی‌شود.
+	   -----------------------------------------------------------------
+	   قبلاً `update_termmeta_cache(wp_list_pluck($ab_terms,'term_id'))`
+	   بود: یک `SELECT ... WHERE term_id IN (همهٔ شناسه‌ها)`. برای
+	   ۷٬۰۰۰ هنرمند یعنی ده‌ها هزار ردیف در حافظه، در **هر** بارگذاریِ
+	   کش‌شده — فقط برای ۶۰ کارتی که نمایش داده می‌شوند.
+
+	   حالا بعد از فیلتر/برش، فقط متای ترم‌های همان صفحه خوانده
+	   می‌شود. ACF خودش `get_metadata` را صدا می‌زند و همان کشِ
+	   مشترکِ termmeta را می‌بیند، پس تعدادِ کوئری یکی می‌ماند. */
 
 	foreach ( $ab_terms as $ab_term ) {
 		if ( ! $ab_term instanceof WP_Term ) {
@@ -491,6 +567,20 @@ foreach ( $ab_items as $ab_song_row ) {
 
 if ( $ab_use_pagination ) {
 	$ab_items  = array_slice( $ab_items, ( $ab_paged - 1 ) * $ab_per_page, $ab_per_page );
+	/* v4.2.0 — متای فقط همین صفحه، یک‌جا. `$ab_items` حالا حداکثر
+	   `per_page` (پیش‌فرض ۶۰) عضو دارد، نه هزاران. */
+	if ( function_exists( 'update_termmeta_cache' ) && $ab_items ) {
+		$ab_page_term_ids = array();
+		foreach ( $ab_items as $ab_pi ) {
+			if ( isset( $ab_pi['term'], $ab_pi['term']->term_id ) ) {
+				$ab_page_term_ids[] = (int) $ab_pi['term']->term_id;
+			}
+		}
+		if ( $ab_page_term_ids ) {
+			update_termmeta_cache( $ab_page_term_ids );
+		}
+		unset( $ab_page_term_ids, $ab_pi );
+	}
 	$ab_groups = array();
 	foreach ( $ab_items as $ab_item ) {
 		$ab_groups[ $ab_item['letter'] ][] = $ab_item;

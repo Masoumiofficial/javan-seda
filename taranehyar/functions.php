@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.1.6' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.2.0' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -775,6 +775,20 @@ if ( is_readable( $taranehyar_memguard ) ) {
 	require_once $taranehyar_memguard;
 }
 unset( $taranehyar_memguard );
+
+/* ۶-الف-۳-۳-۱-الف) موتورِ جست‌وجوی آهنگ بان (۴.۲.۰)
+   ----------------------------------------------------------------------
+   جست‌وجوی ترانه، هنرمند و عنوانِ لاتین. ترتیبِ بارگذاری مهم است:
+   نرمال‌سازی اول (هیچ وابستگی‌ای ندارد)، بعد ایندکس (به نرمال‌سازی
+   تکیه می‌کند)، بعد کوئری (به هر دو). هر سه خودشان را با
+   function_exists محافظت می‌کنند. */
+foreach ( array( 'ab-search-normalize.php', 'ab-search-index.php', 'ab-search-query.php', 'ab-search-ui.php', 'ab-search-admin.php' ) as $taranehyar_search_file ) {
+	$taranehyar_search_path = TARANEHYAR_DIR . '/inc/' . $taranehyar_search_file;
+	if ( is_readable( $taranehyar_search_path ) ) {
+		require_once $taranehyar_search_path;
+	}
+}
+unset( $taranehyar_search_file, $taranehyar_search_path );
 
 /* ۶-الف-۳-۳-۲) لایه APEX (۳.۱۶.۰) — تاریخ صادقانه، «سایر آهنگ‌های هنرمند»ی
    یکپارچه و بخش‌های تازه صفحه اصلی. فقط‌خواندنی؛ هیچ داده‌ای نمی‌نویسد. */

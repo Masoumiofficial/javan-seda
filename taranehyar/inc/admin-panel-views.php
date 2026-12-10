@@ -356,7 +356,7 @@ function taranehyar_render_tools() {
 				<p class="ty-note">
 					<strong>چطور بخوانیم؟</strong>
 					اگر <code>wp_postmeta</code> یا <code>wp_options</code> حجمش زیاد است، کوئری بدون <code>LIMIT</code> که همه ردیف‌ها را می‌خواند مقصر است.
-					برای شناسایی دقیق همان کوئری، <code>taranehyar/tara-query-hunter.php</code> را در <code>wp-content/mu-plugins/</code> بگذارید و
+					برای شناسایی دقیق همان کوئری، <code>tools/diagnostics/tara-query-hunter.php</code> را در <code>wp-content/mu-plugins/</code> بگذارید و
 					<code style="direction:ltr;display:inline-block">define( 'TARA_QUERY_WATCH', true );</code>
 					را در <code>wp-config.php</code> اضافه کنید.
 				</p>

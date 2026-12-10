@@ -340,8 +340,24 @@ if ( ! function_exists( 'tara_seo_canonical_backstop' ) ) {
 			return;
 		}
 		/* وردپرس با rel_canonical آن را چاپ می‌کند؛ این فقط یک تور نجات است:
-		   اگر افزونه سئوی شما canonical را برداشته، لینک جفت‌وشوردها بسته می‌شود. */
+		   اگر افزونهٔ سئوی شما canonical را برداشته، لینک جفت‌وشوردها بسته می‌شود.
+
+		   ⚠ v4.2.0 — شرطِ قبلی فقط `has_action( 'wp_head', 'rel_canonical' )`
+		   را می‌دید. Rank Math (و Yoast/SEOPress) اول همان اکشن را
+		   برمی‌دارند و بعد canonical خودشان را با فیلترِ دیگری چاپ
+		   می‌کنند. نتیجه: شرط «هیچ» می‌شد و این تابع یک canonical
+		   **دوم** چاپ می‌کرد — دقیقاً همان چیزی که در بند ۸ ممنوع است.
+		   با دو canonical، گوگل ممکن است هرکدام را انتخاب کند.
+
+		   حالا حضورِ افزونهٔ سئو هم بررسی می‌شود، و علاوه بر آن اگر
+		   خودِ وردپرس در حالِ چاپِ canonical باشد (wp_get_canonical_url
+		   مقدار دارد) هم دست نمی‌زنیم. */
 		if ( has_action( 'wp_head', 'rel_canonical' ) ) {
+			return;
+		}
+		if ( defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath' )
+			|| defined( 'WPSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' )
+			|| function_exists( 'the_seo_framework' ) ) {
 			return;
 		}
 		$u = '';

@@ -47,6 +47,17 @@ SKIP_DIRS = {
     'tests', '.idea', '.vscode', '.sass-cache', 'coverage', 'dist', 'build',
 }
 SKIP_FILES = {'.DS_Store', 'Thumbs.db', '.gitignore', '.gitkeep'}
+
+# v4.2.0 — هیچ فایلِ تشخیصیِ توسعه نباید در توزیع برود.
+# این‌ها با کلید و capability محافظت می‌شدند، ولی ۱) حضورشان در قالبِ
+# نصب‌شده یعنی سطحِ حملهٔ اضافی، ۲) هرگز برای کاربرِ نهایی لازم نیستند.
+# منبعِ حقیقت: tools/diagnostics/
+SKIP_PATTERNS_EXTRA = (
+    re.compile(r'^tara-(apex|memory)-probe\.php$', re.I),
+    re.compile(r'^tara-(plugin-blame|query-hunter)\.php$', re.I),
+    re.compile(r'^DEBOG\.txt$', re.I),
+    re.compile(r'^debug.*\.log$', re.I),
+)
 SKIP_PATTERNS = [
     re.compile(r'\.(log|tmp|temp|bak|swp|swo|orig|rej)$', re.I),
     re.compile(r'~$'),
@@ -68,6 +79,10 @@ def read_version():
 
 
 def should_skip(rel_path, name, is_dir):
+    # v4.2.0 — فایلِ تشخیصی هرگز در توزیع نباشد (هر جای درخت)
+    if not is_dir and any(p.match(name) for p in SKIP_PATTERNS_EXTRA):
+        return True
+
     if is_dir:
         return name in SKIP_DIRS
     if name in SKIP_FILES:

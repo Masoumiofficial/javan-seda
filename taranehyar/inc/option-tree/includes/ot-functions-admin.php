@@ -5231,9 +5231,22 @@ function ot_fetch_google_fonts( $normalize = true, $force_rebuild = false ) {
 
     $ot_google_fonts = array();
 
-    /* API url and key */
+    /* API url and key
+     *
+     * v4.2.0 — کلیدِ سخت‌کدشده حذف شد.
+     * -----------------------------------------------------------------
+     * این کلید در هر نصبِ قالب تکثیر می‌شد و در مخزنِ عمومی هم بود.
+     * دو ایراد: ۱) سهمیهٔ پروژه روی هر نصبِ دیگر هم خرج می‌شد،
+     * ۲) کلید را نمی‌شد بدونِ انتشارِ نسخهٔ تازه بچرخاند.
+     *
+     * حالا از ثابت (wp-config.php) یا فیلتر خوانده می‌شود. اگر هیچ‌کدام
+     * نبود، فهرستِ فونت از کش/دادهٔ همراهِ OptionTree می‌آید — نه از API.
+     */
     $ot_google_fonts_api_url = apply_filters( 'ot_google_fonts_api_url', 'https://www.googleapis.com/webfonts/v1/webfonts' );
-    $ot_google_fonts_api_key = apply_filters( 'ot_google_fonts_api_key', 'AIzaSyB8G-4UtQr9fhDYTiNrDP40Y5GYQQKrNWI' );
+    $ot_google_fonts_api_key = apply_filters(
+      'ot_google_fonts_api_key',
+      defined( 'TARA_GOOGLE_FONTS_API_KEY' ) ? (string) TARA_GOOGLE_FONTS_API_KEY : ''
+    );
 
     /* API arguments */
     $ot_google_fonts_fields = apply_filters( 'ot_google_fonts_fields', array( 'family', 'variants', 'subsets' ) );
@@ -5246,12 +5259,18 @@ function ot_fetch_google_fonts( $normalize = true, $force_rebuild = false ) {
       'sort'   => $ot_google_fonts_sort
     );
 
-    /* Build and make the request */
-    $ot_google_fonts_query = esc_url_raw( add_query_arg( $ot_google_fonts_query_args, $ot_google_fonts_api_url ) );
-    $ot_google_fonts_response = wp_safe_remote_get( $ot_google_fonts_query, array( 'sslverify' => false, 'timeout' => 15 ) );
+    /* Build and make the request.
+       v4.2.0 — بدونِ کلید درخواست نمی‌فرستیم. قبلاً کلید خالی هم به
+       گوگل می‌رفت و درخواستِ شکست‌خورده ۱۵ ثانیه از صفحهٔ ادمین را
+       می‌گرفت (و روی هر بارِ rebuild تکرار می‌شد). */
+    $ot_google_fonts_response = null;
+    if ( '' !== trim( (string) $ot_google_fonts_api_key ) ) {
+      $ot_google_fonts_query = esc_url_raw( add_query_arg( $ot_google_fonts_query_args, $ot_google_fonts_api_url ) );
+      $ot_google_fonts_response = wp_safe_remote_get( $ot_google_fonts_query, array( 'sslverify' => false, 'timeout' => 15 ) );
+    }
 
     /* continue if we got a valid response */
-    if ( 200 == wp_remote_retrieve_response_code( $ot_google_fonts_response ) ) {
+    if ( $ot_google_fonts_response && 200 == wp_remote_retrieve_response_code( $ot_google_fonts_response ) ) {
 
       if ( $response_body = wp_remote_retrieve_body( $ot_google_fonts_response ) ) {
 

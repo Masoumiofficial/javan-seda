@@ -26,7 +26,7 @@ const files = incFiles.map((name) => ({
   url: 'file://' + path.join(theme, 'inc', name),
 }));
 /* فایل‌های ریشهٔ قالب (آزمونِ سرچشمه: اینکه <title> دستی برنگشته باشد) */
-for (const name of ['functions.php', 'header.php', 'myfunctions.php', 'style.css', 'comments.php', 'tara-memory-probe.php']) {
+for (const name of ['functions.php', 'header.php', 'myfunctions.php', 'style.css', 'comments.php']) {
   files.push({ parent: '/tmp/theme', name, url: 'file://' + path.join(theme, name) });
 }
 files.push({ parent: '/tmp/theme/inc', name: 'theme-options.php', url: 'file://' + path.join(theme, 'inc', 'theme-options.php') });
@@ -75,6 +75,11 @@ for (const name of ['inc/tara-p1.php', 'inc/tara-release-date.php', 'inc/tara-ar
   const base = name.includes('/') ? name.split('/')[1] : name;
   if (files.some((f) => f.parent === parent && f.name === base)) continue;
   files.push({ parent, name: base, url: 'file://' + path.join(theme, name) });
+}
+/* v4.2.0 — موتورِ جست‌وجو */
+for (const name of ['ab-search-normalize.php', 'ab-search-index.php', 'ab-search-query.php', 'ab-search-ui.php', 'ab-search-admin.php']) {
+  const p = path.join(theme, 'inc', name);
+  if (fs.existsSync(p)) files.push({ parent: '/tmp/theme/inc', name, url: 'file://' + p });
 }
 files.push({ parent: '/preload/tests', name: 'stubs-wp.php', url: 'file://' + path.join(root, 'tests', 'stubs-wp.php') });
 files.push({ parent: '/preload/tests', name: path.basename(file), url: 'file://' + path.resolve(file) });

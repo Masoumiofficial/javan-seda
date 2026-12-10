@@ -156,8 +156,19 @@ class FakeWpdb {
 		/* فقط وقتی کوئریِ صفحه است، ردیفِ ساختگی برگردان تا مسیرِ
 		   ORDER BY / LIMIT / OFFSET واقعاً اجرا شود. */
 		if ( false !== stripos( $q, 'LIMIT' ) ) {
-			$out = array();
-			foreach ( array_slice( $this->rows, 0, 3 ) as $id => $r ) {
+			/* LIMIT را واقعاً احترام بگذار، وگرنه آزمونِ صفحه‌بندی
+			   بی‌معنا می‌شود (همان اشتباهی که در نسخهٔ اول کردم). */
+			$limit = 20;
+			if ( preg_match( '/LIMIT\s+(\d+)/i', $q, $m ) ) {
+				$limit = (int) $m[1];
+			}
+			$off = 0;
+			if ( preg_match( '/OFFSET\s+(\d+)/i', $q, $m2 ) ) {
+				$off = (int) $m2[1];
+			}
+			$slice = array_slice( $this->rows, $off, $limit, true );
+			$out   = array();
+			foreach ( $slice as $id => $r ) {
 				$out[] = array( 'post_id' => $id, 'score' => 1000, 'is_lyrics' => 1, 'ta_hit' => 0 );
 			}
 			return $out;
@@ -511,7 +522,10 @@ function is_admin() { return false; }
 function wp_doing_ajax() { return false; }
 function get_option_ppp() { return 10; }
 
-$GLOBALS['wpdb']->rows = array( 201 => array(), 202 => array() );
+/* ۱۲ ردیفِ ساختگی تا صفحهٔ ۲ (offset 10) هم داده داشته باشد —
+   وگرنه آزمونِ صفحه‌بندی چیزی را ثابت نمی‌کند. */
+$GLOBALS['wpdb']->rows = array();
+for ( $fid = 201; $fid <= 212; $fid++ ) { $GLOBALS['wpdb']->rows[ $fid ] = array(); }
 $GLOBALS['wpdb']->queries = array();
 $GLOBALS['tara_search_result'] = null;
 $q = new FakeQuery();
@@ -525,7 +539,22 @@ t_ok( 'orderby = post__in (ترتیبِ رتبه)', 'post__in' === $q->get( 'ord
 t_ok( 'post_type محدود شد', array( 'post', 'page' ) === $q->get( 'post_type' ) );
 t_ok( 'sticky خاموش شد', true === $q->get( 'ignore_sticky_posts' ) );
 t_ok( 'نتیجه برای قالب ذخیره شد', isset( $GLOBALS['tara_search_result']['total'] ) );
-t_ok( 'OFFSET صفحهٔ ۲ اعمال شد', false !== strpos( implode( "\n", $GLOBALS['wpdb']->queries ), 'OFFSET 10' ), 'offset = (2-1)*10' );
+t_ok( 'OFFSET صفحهٔ ۲ در موتور اعمال شد', false !== strpos( implode( "\n", $GLOBALS['wpdb']->queries ), 'OFFSET 10' ), 'offset = (2-1)*10' );
+
+/* ★ رگرسیونِ آفستِ دوگانه.
+   موتور خودش OFFSET می‌زند. اگر وردپرس هم دوباره آفست بزند، صفحهٔ ۲
+   خالی می‌شود. پس `offset` باید صفر و `posts_per_page` باید دقیقاً
+   اندازهٔ همین صفحه باشد. */
+t_ok(
+	'آفستِ وردپرس صفر شد (آفستِ دوگانه نباشد)',
+	0 === $q->get( 'offset' ),
+	'offset=' . var_export( $q->get( 'offset' ), true )
+);
+t_ok(
+	'posts_per_page = اندازهٔ همین صفحه',
+	2 === $q->get( 'posts_per_page' ),
+	'offset ۱۰ از ۱۲ ردیف ⇒ ۲ شناسه'
+);
 
 /* بی‌معنا ⇒ به وردپرس دست نزن */
 $q2 = new FakeQuery();

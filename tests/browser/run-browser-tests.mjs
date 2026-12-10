@@ -147,6 +147,8 @@ const SUITES = [
   { name: 'night-toggle', file: 'night-toggle.mjs', label: 'مود شب بدونِ رفرش' },
   { name: 'lyrics-more', file: 'lyrics-more.mjs', label: '«بیشتر بخوانید» در بارگذاریِ اول' },
   { name: 'fouc-v415', file: 'fouc-v415.mjs', label: 'FOUC — جهشِ چیدمانِ بارگذاریِ اول (۴.۱.۵)' },
+  { name: 'artist-grid', file: 'artist-grid.mjs', label: 'فهرستِ هنرمندان: کارت‌ها کنارِ هم (۴.۱.۶)' },
+  { name: 'player-size', file: 'player-size-audit.mjs', label: 'سایزِ پلیر و آیکون در ۱۰ دستگاه (۴.۱.۶)' },
 ];
 
 const results = [];

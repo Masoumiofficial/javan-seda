@@ -722,7 +722,7 @@ get_template_part( 'inc/breadcrumbs' );
 								<span class="ab-artists__letter-count"><?php echo esc_html( sprintf( '%s هنرمند', number_format_i18n( count( $ab_group_items ) ) ) ); ?></span>
 							</h2>
 							<div class="song_boxs_posts">
-								<ul>
+								<ul class="ab-artists__list">
 									<?php
 									foreach ( $ab_group_items as $ab_item ) :
 										$ab_term = $ab_item['term'];

@@ -162,6 +162,22 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		@media (prefers-reduced-motion: reduce) {
 			#tara-search-results .tara-sr__sk { animation: none !important; }
 		}
+		/* ---------- متنِ ترانه: تا رسیدنِ CSS کامل باز نماند ----------
+		   ⚠ v4.1.6 — این تنها قاعده‌ای است که از دورِ ۴.۱.۵ می‌ماند،
+		   و دلیلش هنوز معتبر است: اگر `max-height` تا رسیدنِ
+		   `style.css` نباشد، جعبه **کامل باز** است، پس
+		   `scrollHeight == clientHeight` می‌شود. اسکریپت نتیجه می‌گیرد
+		   «متن کوتاه است» و دکمهٔ «بیشتر بخوانید» را پنهان می‌کند. بعد
+		   CSS می‌رسد و متن جمع می‌شود، ولی دیگر اندازه‌گیری نمی‌شود.
+
+		   بقیهٔ قاعده‌های آن دور (چیپ/شبکه/نوار) حذف شدند — آن‌ها بر
+		   پایهٔ تشخیصِ غلطِ FOUC نوشته شده بودند و خودشان چیدمان را
+		   خراب می‌کردند. چیدمانِ فهرستِ هنرمندان حالا در style.css
+		   است و با `check-artist-grid.mjs` سنجیده می‌شود. */
+		.music_lyrics_text.is-folded {
+			max-height: calc(4em * 2.15 + 18px); overflow: hidden;
+		}
+
 		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
 		.ab-credits.ab-credits { border: 0 !important; border-radius: 0 !important;
 			background: transparent !important; box-shadow: none !important; padding: 0 !important; }
@@ -258,49 +274,102 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		html[data-tara-night="1"] #tara-search-results .tara-sr__sk {
 			background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.08) 80%);
 			background-size: 220% 100%; }
-		/* ---------- ضدِ FOUC: چیدمانِ کلیدیِ صفحه‌های آرشیو ----------
-		   مشکلِ گزارش‌شده: صفحهٔ آرشیوِ هنرمند یا دسته‌بندی در بارگذاریِ
-		   اول «ساده و به‌هم‌ریخته» بالا می‌آمد و با یک رفرش درست می‌شد.
-
-		   ریشه: tara-artist.css و tara-tax.css جدا و **بعد** از
-		   tara-ui.css می‌رسند. تا آن لحظه مرورگر مارک‌آپ را با عرضِ
-		   پیش‌فرضِ بلوکی رندر می‌کند: چیپِ حروف ۴px پهنا و ۱۹px
-		   ارتفاع (ستونِ عمودی) و بعد ناگهان ۲۹×۲۹. اندازه‌گیریِ
-		   واقعی (Chromium، ۳۹۰px):
-		     قبل از CSS: chip 4×19، grid 834px
-		     بعد از CSS: chip 29×29، grid 1002px  ⇒ جهشِ ۱۶۸px
-
-		   راه‌حل: فقط قاعده‌هایی که **چیدمان** می‌سازند. رنگ و سایه
-		   دست‌نخورده می‌ماند تا فایلِ اصلی برسد. هدف «کامل‌بودن»
-		   نیست، «جهش‌نکردن» است. */
-
-		.ab-artists__toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
-		.ab-artists__chip {
-			display: inline-flex; align-items: center; justify-content: center;
-			flex: 0 0 auto; min-width: 29px; height: 29px; padding: 0 8px;
-			line-height: 1; white-space: nowrap; box-sizing: border-box;
+		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
+		.ab-credits.ab-credits { border: 0 !important; border-radius: 0 !important;
+			background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+		.ab-credits.ab-credits .ab-credit { background: transparent !important; }
+		.ab-credits.ab-credits .ab-credit__k { color: #6b7280; font-size: 11px; }
+		.ab-credits.ab-credits .ab-credit__v { color: #16121f; }
+		/* ---------- چیپ‌های ژانر/حال‌وهوا و ردیف شناسه ---------- */
+		.ty-single-meta { display: flex !important; flex-wrap: wrap; gap: 10px 18px;
+			align-items: center; margin: 10px 0 2px; padding: 0 !important;
+			border: 0 !important; background: transparent !important; }
+		.ty-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+		.ty-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+			border-radius: 999px; border: 1px solid #e3dcf7; background: #f7f5ff;
+			color: #4c1d95 !important; font-size: 11.5px; font-weight: 700;
+			line-height: 1.7; text-decoration: none !important; }
+		.ty-chip:hover { background: #efe9ff; }
+		.ty-single-meta .ty-chip { font-size: 12px; padding: 5px 13px; }
+		.tarlanweb_post_ft { float: none !important; display: inline-flex; align-items: center;
+			gap: 5px; height: auto; line-height: 1.9; margin: 0 0 0 16px; font-size: 12px; }
+		header .tarlanweb_post_ft i { font-size: 14px; color: #6d28d9; }
+		/* ---------- دکمه «بالا» ---------- */
+		.top_page { display: flex !important; align-items: center; justify-content: center;
+			opacity: 0; visibility: hidden; transform: translateY(6px);
+			transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+		.top_page.is-shown { opacity: 1; visibility: visible; transform: none; }
+		/* ---------- پلیر: پیام خطای خوانا ---------- */
+		.ty-player__error { color: #b91c1c; font-size: 12px; }
+		/* ---------- مود شب (مستقل از متغیرهای پوسته) ----------
+		   v4.0.1 — همیشه چاپ می‌شود، نه فقط با کوکی.
+		   دلیل: نسخهٔ ۴.۰.۰ این بلوک را شرطی کرده بود و برای هم‌گام‌کردنِ
+		   رندر با انتخابِ کاربر، در wp_head یک location.reload() گذاشته
+		   بود. اگر کوکی ذخیره نمی‌شد، هر بارگذاری یک رفرشِ اضافه می‌شد.
+		   کاربر: «باید یک‌بار رفرش کنی تا کامل بیاید» + «سایت کند شده».
+		   حالا CSS همیشه هست و فقط attribute روی <html> تعیین می‌کند
+		   کدام قاعده فعال باشد. هیچ رفرشی لازم نیست.
+		   هزینه: ~۴٬۵۹۵ B خام · ~۷۰۰ B با gzip — در برابر یک رفرشِ
+		   ~۲۰۰KB. معامله سود دارد. */
+		body.night, html[data-tara-night="1"] body { background: #101014 !important; color: #ecebf3 !important; }
+		body.night #header, html[data-tara-night="1"] #header { background: #17171d !important; }
+		body.night #footer, html[data-tara-night="1"] #footer { background: #0b0b0e !important; }
+		body.night a, html[data-tara-night="1"] a { color: #d9d6ee; }
+		body.night .single_posts, body.night .songs_post, body.night .artist_box_tarlanweb,
+		body.night .related_posts, body.night .single_content_box, body.night .music_box_player,
+		body.night .tarlanweb_side_box, body.night .song_boxs,
+		html[data-tara-night="1"] .single_posts, html[data-tara-night="1"] .songs_post,
+		html[data-tara-night="1"] .artist_box_tarlanweb, html[data-tara-night="1"] .single_content_box,
+		html[data-tara-night="1"] .tarlanweb_side_box, html[data-tara-night="1"] .song_boxs {
+			background: #191920 !important; color: #ecebf3 !important; box-shadow: none !important;
 		}
-		.ab-artists__grid {
-			display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-			gap: 12px; list-style: none; margin: 0; padding: 0;
+		body.night .liner, html[data-tara-night="1"] .liner { border-color: rgba(255, 255, 255, .12) !important; }
+		body.night h1, body.night h2, body.night h3, body.night .songs_title_box a,
+		html[data-tara-night="1"] h1, html[data-tara-night="1"] h2, html[data-tara-night="1"] h3 {
+			color: #f4f2ff !important;
 		}
-		.ab-artists__grid > li { margin: 0; min-width: 0; }
-		.ab-artist__thumb { display: block; aspect-ratio: 1 / 1; overflow: hidden; }
-		.ab-artist__img { display: block; width: 100%; height: 100%; object-fit: cover; }
-		.ty-archive__head { display: block; }
-		.ty-archive__desc { max-width: 70ch; }
-
-		/* متنِ ترانه: تا رسیدنِ CSS کامل باز نماند.
-		   ⚠ تنها جایی که مقدار تکرار می‌شود، و دلیلش باگِ اندازه‌گیری
-		   است: اگر max-height نباشد، scrollHeight برابرِ clientHeight
-		   می‌شود، اسکریپت نتیجه می‌گیرد «متن کوتاه است» و دکمهٔ
-		   «بیشتر بخوانید» را پنهان می‌کند. بعد CSS می‌رسد، متن جمع
-		   می‌شود، ولی دیگر اندازه‌گیری نمی‌شود ⇒ دکمه هرگز نمی‌آید.
-		   با این قاعده، از اولین رنگ‌آمیزی جعبه بسته است. */
-		.music_lyrics_text.is-folded {
-			max-height: calc(4em * 2.15 + 18px); overflow: hidden;
-		}
-
+		/* ---------- کادر جست‌وجوی سربرگ + نتایج زنده ---------- */
+		/* مود شب: شیشه نیمه‌شفاف روی سربرگ تیره */
+		body.night #searches, html[data-tara-night="1"] #searches {
+			border-color: rgba(255, 255, 255, .14) !important;
+			background: rgba(255, 255, 255, .07) !important;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+		body.night #searches:focus-within, html[data-tara-night="1"] #searches:focus-within {
+			background: rgba(255, 255, 255, .12) !important;
+			border-color: rgba(196, 181, 253, .6) !important;
+			box-shadow: 0 0 0 3px rgba(167, 139, 250, .16); }
+		body.night #searches #lsds, body.night #searches .searchfield,
+		html[data-tara-night="1"] #searches #lsds, html[data-tara-night="1"] #searches .searchfield {
+			background: transparent !important; color: #f4f2ff !important; }
+		body.night #searches #lsds::placeholder, body.night #searches .searchfield::placeholder,
+		html[data-tara-night="1"] #searches #lsds::placeholder,
+		html[data-tara-night="1"] #searches .searchfield::placeholder {
+			color: rgba(255, 255, 255, .55) !important; }
+		body.night #tara-search-results, html[data-tara-night="1"] #tara-search-results {
+			border-color: rgba(255, 255, 255, .12); background: #1c1b24;
+			box-shadow: 0 24px 44px -22px rgba(0, 0, 0, .8); }
+		body.night #tara-search-results .tara-sr__head,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__head {
+			border-color: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .6); }
+		body.night #tara-search-results a.tara-sr__row,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row { color: #eee9ff; }
+		body.night #tara-search-results a.tara-sr__row:hover,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row:hover {
+			background: rgba(255, 255, 255, .06); }
+		body.night #tara-search-results .tara-sr__type,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__type { background: rgba(25,90,219,.28); color: #c9d8ff; }
+		body.night #tara-search-results .tara-sr__empty--err,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__empty--err { color: #ffbdbd; }
+		body.night #tara-search-results a.tara-sr__row.is-active,
+		html[data-tara-night="1"] #tara-search-results a.tara-sr__row.is-active { background: rgba(255, 255, 255, .10); }
+		body.night #tara-search-results .tara-sr__a,
+		body.night #tara-search-results .tara-sr__empty,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__a,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__empty { color: #b9b6cd; }
+		body.night #tara-search-results .tara-sr__sk,
+		html[data-tara-night="1"] #tara-search-results .tara-sr__sk {
+			background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.08) 80%);
+			background-size: 220% 100%; }
 		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
 		body.night .ab-credits.ab-credits .ab-credit__v { color: #f2f0ff; }
 		body.night .ab-credits.ab-credits .ab-credit__k { color: rgba(255, 255, 255, .62); }

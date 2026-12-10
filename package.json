@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "cssstyle": "^4.6.0",
-    "php-wasm": "^0.2.0"
+    "php-wasm": "^0.2.0",
+    "puppeteer-core": "^26.1.0"
   },
   "devDependencies": {
     "jsdom": "^31.0.1"

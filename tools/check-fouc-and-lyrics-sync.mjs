@@ -50,22 +50,26 @@ const lsync = read('inc/tara-lyrics-sync.php');
 
 t('فایلِ بحرانی در wp_head چاپ می‌شود', /add_action\(\s*'wp_head',\s*'tara_critical_css'/.test(crit));
 
-/* چیپ‌ها: دلیلِ اصلیِ «بهم‌ریختگی». قبل از CSS، inline است ⇒ ۴px عرض. */
-const chipRule = /\.ab-artists__chip\s*\{[^}]*display:\s*inline-flex[^}]*min-width:\s*29px[^}]*height:\s*29px/s.test(crit);
-t('چیپِ الفبا از اول inline-flex با ارتفاع ۲۹px است', chipRule);
-
-const toolRule = /\.ab-artists__toolbar\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap/s.test(crit);
-t('نوارِ ابزار از اول flex-wrap دارد', toolRule);
-
-const gridRule = /\.ab-artists__grid\s*\{[^}]*display:\s*grid/s.test(crit);
-t('شبکهٔ هنرمندان از اول grid است', gridRule);
-
-/* ⚠ قاعدهٔ ترانه باید **همان** مقدارِ style.css را داشته باشد، وگرنه
-   جهشِ دیگری می‌سازد. این را عددی مقایسه می‌کنیم، نه با includes. */
+/* ⚠ v4.1.6 — تصحیحِ مهم.
+ *
+ * در ۴.۱.۵ این‌جا سه assert گذاشتم که می‌گفتند چیپ/نوار/شبکه باید در
+ * CSS بحرانی قاعده داشته باشند. **هر سه غلط بودند.** تشخیصِ من این
+ * بود که مشکل FOUC است؛ نبود. قاعده‌ام `display:grid` را به کلاسی
+ * داد که در `style.css` هرگز grid نبود و خودش چیدمان را خراب‌تر کرد.
+ *
+ * قاعده‌ها حذف شدند. حالا این‌جا فقط **یک** چیز سنجیده می‌شود که
+ * واقعاً لازم است: قاعدهٔ متنِ ترانه. دلیلش هنوز معتبر است —
+ * اگر `max-height` تا رسیدنِ `style.css` نباشد، اسکریپت
+ * «متن کوتاه است» نتیجه می‌گیرد و دکمهٔ «بیشتر بخوانید» هرگز نمی‌آید.
+ *
+ * چیدمانِ فهرستِ هنرمندان جای دیگری سنجیده می‌شود:
+ * `check-artist-grid.mjs` و `tests/browser/artist-grid.mjs`.
+ */
 const critFold = /\.music_lyrics_text\.is-folded\s*\{[^}]*max-height:\s*calc\(4em\s*\*\s*2\.15\s*\+\s*18px\)/s.test(crit);
 const mainFold = /\.music_lyrics_text\.is-folded\{max-height:\s*calc\(4em \* 2\.15 \+ 18px\)/s.test(style);
 t('بحرانی: متنِ ترانه از اول بسته است', critFold);
 t('style.css همان مقدار را دارد (ناهم‌خوانی نباشد)', mainFold);
+t('CSS بحرانی قاعدهٔ چیدمانِ هنرمندان ندارد', !/ab-artists__/.test(crit));
 
 /* ═══════════ ۲) فول‌اسکرین: دکمه‌ها فشرده نمی‌شوند ═══════════ */
 

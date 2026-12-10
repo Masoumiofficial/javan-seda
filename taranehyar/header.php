@@ -9,6 +9,10 @@ if ( function_exists( 'wp_get_document_title' ) && ! ( function_exists( 'current
 <title><?php echo esc_html( wp_get_document_title() ); ?></title>
 <?php endif; ?>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<?php /* v4.1.6 — نشانگرِ نسخه در HTML. بدونِ این، «نصب شد ولی کار نکرد»
+   و «نصب نشد» از بیرون یکسان به‌نظر می‌رسند. حالا با View Source
+   می‌شود قطعی فهمید کدام نسخه سرو می‌شود. */ ?>
+<meta name="generator" content="Taranehyar <?php echo esc_attr( defined( 'TARANEHYAR_VERSION' ) ? TARANEHYAR_VERSION : '?' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <?php /* v3.8.0 — متای بی‌معنای «dc:creator» با مقدار «Design Group - call by»
    (بدون مقدار واقعی) حذف شد؛ چیزی جز یک برچسب خالی برای خزنده‌ها نبود. */ ?>

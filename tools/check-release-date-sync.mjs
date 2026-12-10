@@ -60,6 +60,17 @@ t('ابزار: nonce دارد', /check_admin_referer\(\s*'tara_date_sync'\s*\)/.
 const confirmGuard = /if \(\s*empty\(\s*\$_POST\['tara_date_sync_confirm'\]\s*\)\s*\)\s*\{\s*\n?\s*wp_safe_redirect/.test(toolsSrc);
 t('ابزار: تیکِ تأیید واقعاً جلوی نوشتن را می‌گیرد', confirmGuard);
 
+/* ⚠ باگِ ۴.۱.۳: کارت را با `replace(..., 1)` روی اولین «ty-columns»
+   گذاشتم — که در صفحهٔ **پیشخوان** بود، نه ابزارها. کاربر کارت را
+   پیدا نکرد. هیچ‌یک از ۲۹ assert نمی‌پرسید «این کارت کجا رندر
+   می‌شود؟». حالا می‌پرسند. */
+const viewsSrc = read('inc/admin-panel-views.php');
+const callAt = viewsSrc.indexOf('tara_date_sync_render');
+const toolsAt = viewsSrc.indexOf('function taranehyar_render_tools');
+const dashAt = viewsSrc.indexOf('function taranehyar_render_dashboard');
+t('کارت در تابعِ «ابزارها» رندر می‌شود', toolsAt > 0 && callAt > toolsAt);
+t('کارت در «پیشخوان» نیست', !(dashAt >= 0 && callAt > dashAt && callAt < toolsAt));
+
 /* ترتیب */
 t('هوکِ pre_get_posts', /add_action\(\s*'pre_get_posts'/.test(toolsSrc));
 t('فقط کوئریِ اصلی', /\$q->is_main_query\(\)/.test(toolsSrc));

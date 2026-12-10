@@ -4585,7 +4585,7 @@
 	 * لو نمی‌رود — همه از طریقِ state() و متدها.
 	 */
 	window.TaraPlayer = {
-		__v: '4.1.2',
+		__v: '4.1.3',
 		mini: {
 			toggle: function () { Mini.init(); Mini.toggle(); },
 			float: function () { Mini.init(); Mini.float(); },

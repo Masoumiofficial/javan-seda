@@ -162,6 +162,8 @@ function taranehyar_render_dashboard() {
 			</div>
 		<?php endif; ?>
 
+		<?php if ( function_exists( 'tara_date_sync_render' ) ) { tara_date_sync_render(); } ?>
+
 		<div class="ty-columns">
 			<section class="ty-card ty-card--wide">
 				<h3>

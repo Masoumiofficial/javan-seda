@@ -55,6 +55,7 @@ const SUITES = [
   { name: 'version',              kind: 'node', file: 'tools/check-version.mjs' },
   { name: 'playlist-visibility',   kind: 'node', file: 'tools/check-playlist-visibility.mjs' },
   { name: 'release-prices',      kind: 'node', file: 'tools/check-release-prices.mjs' },
+  { name: 'release-date-sync',   kind: 'node', file: 'tools/check-release-date-sync.mjs' },
 ];
 
 /* فقط با `--mutation`. کدِ production را موقتاً می‌شکند تا ببیند

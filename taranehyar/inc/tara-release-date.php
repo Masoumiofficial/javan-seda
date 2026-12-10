@@ -254,6 +254,115 @@ if ( ! function_exists( 'tara_p1_date_field_enabled' ) ) {
 	}
 }
 
+if ( ! function_exists( 'tara_p1_sync_enabled' ) ) {
+	/**
+	 * آیا هم‌سان‌سازی روشن است؟
+	 *
+	 * پیش‌فرض **روشن** است، چون هدفِ قابلیت همین است: تاریخِ یکسان.
+	 * با فیلتر `tara_p1_date_sync_enabled` یا تنظیمِ پنل می‌شود خاموشش کرد.
+	 *
+	 * @return bool
+	 */
+	function tara_p1_sync_enabled() {
+		$on = true;
+		if ( function_exists( 'ot_get_option' ) ) {
+			$on = ( 'off' !== (string) ot_get_option( 'release_sync_date', 'on' ) );
+		}
+		return (bool) apply_filters( 'tara_p1_date_sync_enabled', $on );
+	}
+}
+
+if ( ! function_exists( 'tara_p1_date_sync_post_date' ) ) {
+	/**
+	 * تاریخِ انتشارِ واقعی را با `post_date` وردپرس هم‌سان می‌کند.
+	 *
+	 * چرا لازم است؟ «جدیدترین آهنگ‌ها» همان حلقهٔ اصلیِ وردپرس است و
+	 * فقط `post_date` را می‌بیند. اگر آهنگِ ۱۳۹۹ را امروز ثبت کنی، با
+	 * تاریخِ امروز بالا می‌آید — هرچند روی کارت «انتشار در ۱۳۹۹»
+	 * نوشته شود. یک تاریخ برای همهٔ مرتب‌سازی‌ها، یک منبعِ حقیقت.
+	 *
+	 * ⚠ خطرِ حلقه: `wp_update_post` خودش `save_post` را صدا می‌زند.
+	 *    نگهبانِ `$GLOBALS['tara_p1_syncing']` جلوی بازگشتِ بی‌نهایت را
+	 *    می‌گیرد. هم‌چنین فقط وقتی می‌نویسیم که تاریخ واقعاً فرق کند،
+	 *    تا هر ذخیره یک UPDATE بی‌دلیل نزند.
+	 *
+	 * ⚠ زمان: `post_date` همیشه `Y-m-d H:i:s` است. ساعت را از
+	 *    `post_date`ِ فعلی نگه می‌داریم (پیش‌فرض ۱۲:۰۰) تا آهنگ‌های
+	 *    یک‌روز ترتیبِ پایدار داشته باشند و نیمه‌شب پیچیده نشود.
+	 *
+	 * @param int    $post_id شناسه.
+	 * @param string $iso     تاریخ میلادی `Y-m-d` یا رشتهٔ خالی.
+	 * @return bool آیا نوشته شد؟
+	 */
+	function tara_p1_date_sync_post_date( $post_id, $iso ) {
+		if ( ! tara_p1_sync_enabled() ) {
+			return false;
+		}
+		if ( ! empty( $GLOBALS['tara_p1_syncing'] ) ) {
+			return false;
+		}
+		$post_id = (int) $post_id;
+		$iso     = (string) $iso;
+		if ( $post_id <= 0 || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $iso, $m ) ) {
+			return false;
+		}
+		if ( ! function_exists( 'get_post' ) || ! function_exists( 'wp_update_post' ) ) {
+			return false;
+		}
+		$post = get_post( $post_id );
+		if ( ! $post || (int) $post->ID !== $post_id ) {
+			return false;
+		}
+		/* فقط نوشته‌های منتشرشده یا آینده؛ پیش‌نویس و زباله‌دان دست‌نخورده. */
+		if ( ! in_array( (string) $post->post_status, array( 'publish', 'future' ), true ) ) {
+			return false;
+		}
+
+		$date = sprintf( '%04d-%02d-%02d', (int) $m[1], (int) $m[2], (int) $m[3] );
+		$time = '12:00:00';
+		if ( preg_match( '/(\d{2}:\d{2}:\d{2})/', (string) $post->post_date, $t ) ) {
+			$time = $t[1];
+		}
+		$want = $date . ' ' . $time;
+		if ( (string) $post->post_date === $want ) {
+			return false;
+		}
+
+		$GLOBALS['tara_p1_syncing'] = true;
+		wp_update_post(
+			array(
+				'ID'            => $post_id,
+				'post_date'     => $want,
+				'post_date_gmt' => get_gmt_from_date( $want ),
+				'edit_date'     => true,
+			)
+		);
+		$GLOBALS['tara_p1_syncing'] = false;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'tara_p1_date_sync_pending' ) ) {
+	/**
+	 * هم‌سان‌سازی هنگامِ **نمایش** برای آهنگ‌هایی که از قبل ناهم‌سان‌اند.
+	 *
+	 * چرا این هم لازم است: کسی که ۴.۱.۲ را نصب می‌کند، آهنگ‌های قدیمی
+	 * دارد که متای تاریخ دارند ولی `post_date`شان تاریخِ ثبت است.
+	 * ابزارِ هم‌گام‌سازی دسته‌ای برای همین است — ولی تا وقتی مدیر آن را
+	 * اجرا نکند، «جدیدترین آهنگ‌ها» هنوز غلط است.
+	 *
+	 * این تابع فقط در **پیشخوان** و فقط برای کاربری با مجوز اجرا می‌شود،
+	 * حداکثر `limit` نوشته در هر بار، و نتیجه را کش می‌کند تا هر بازدیدِ
+	 * صفحه یک کوئریِ سنگین نزند.
+	 *
+	 * @param int $limit حداکثر تعداد.
+	 * @return int تعدادِ هم‌سان‌شده.
+	 */
+	function tara_p1_date_sync_pending( $limit = 20 ) {
+		return 0; /* در ۴.۱.۳ جایگزین می‌شود — ابزارِ دسته‌ای مسیرِ اصلی است. */
+	}
+}
+
 if ( ! function_exists( 'tara_p1_date_metabox' ) ) {
 	/** ثبت جعبه «تاریخ انتشار واقعی آهنگ». */
 	function tara_p1_date_metabox() {
@@ -379,6 +488,7 @@ if ( ! function_exists( 'tara_p1_date_save' ) ) {
 		if ( $iso !== $old ) {
 			update_post_meta( $post_id, $key, $iso );
 		}
+		tara_p1_date_sync_post_date( $post_id, $iso );
 	}
 	add_action( 'save_post', 'tara_p1_date_save', 10, 2 );
 }

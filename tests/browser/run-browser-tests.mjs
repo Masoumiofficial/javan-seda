@@ -149,6 +149,7 @@ const SUITES = [
   { name: 'fouc-v415', file: 'fouc-v415.mjs', label: 'FOUC — جهشِ چیدمانِ بارگذاریِ اول (۴.۱.۵)' },
   { name: 'artist-grid', file: 'artist-grid.mjs', label: 'فهرستِ هنرمندان: کارت‌ها کنارِ هم (۴.۱.۶)' },
   { name: 'player-size', file: 'player-size-audit.mjs', label: 'سایزِ پلیر و آیکون در ۱۰ دستگاه (۴.۱.۶)' },
+  { name: 'loader-glass', file: 'loader-glass.mjs', label: 'پنلِ بارگذاریِ شیشه‌ای — تأخیر، سقف، BFCache (۴.۳.۰)' },
 ];
 
 const results = [];

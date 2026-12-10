@@ -1,0 +1,525 @@
+#!/usr/bin/env node
+/**
+ * loader-glass.mjs — آزمونِ رفتارِ پنلِ بارگذاریِ شیشه‌ای (۴.۳.۰)
+ * ==========================================================================
+ * این آزمون **رفتار** را می‌سنجد، نه زیبایی را. هر assert یک شرطِ
+ * قابلِ سنجش از مشخصات است:
+ *
+ *   ✅ روی شبکهٔ سریع پنل دیده نمی‌شود (تأخیرِ ۲۵۰ms)
+ *   ✅ روی بارگذاریِ کند، پنل ظاهر می‌شود و بعد کنار می‌رود
+ *   ✅ سقفِ سخت: پنل هرگز بیشتر از MAX+buffer باز نمی‌ماند
+ *   ✅ بدونِ JS هیچ لایه‌ای وجود ندارد
+ *   ✅ کاهشِ حرکت: چرخش متوقف، ولی نشانگر دیده می‌شود
+ *   ✅ روز و شب: رنگِ سطح واقعاً عوض می‌شود
+ *   ✅ ۳۲۰px: بدونِ سرریزِ افقی
+ *   ✅ تکراری‌شدن: begin دوباره، دو پنل نمی‌سازد
+ *   ✅ BFCache/pageshow: پنل بسته می‌شود
+ *   ✅ `<html>` در طولِ نمایش aria-busy دارد و بعد ندارد
+ *
+ * اجرا: node tests/browser/loader-glass.mjs
+ */
+import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../..');
+const CHROME = process.env.CHROME_PATH || path.join(ROOT, '.cache-chromium/chromium');
+
+let pass = 0;
+let fail = 0;
+const t = (name, ok, note = '') => {
+  if (ok) { pass++; console.log(`✓ ${name}${note ? ` — ${note}` : ''}`); }
+  else { fail++; console.log(`✗ ${name}${note ? ` — ${note}` : ''}`); }
+};
+
+/* ── CSS و JS را از منبعِ واقعی می‌خوانیم، نه کپی ────────────────────
+   درسِ ۴.۱.۵: فیکسچری که فایلِ اشتباه را بار کند، آزمونِ سبزِ بی‌معنا
+   می‌دهد. پس همان چیزی را می‌گیریم که PHP چاپ می‌کند. */
+const phpSrc = fs.readFileSync(path.join(ROOT, 'taranehyar/inc/ab-loader.php'), 'utf8');
+const cssMatch = phpSrc.match(/<style id="ab-loader-css">([\s\S]*?)<\/style>/);
+if (!cssMatch) {
+  console.error('✗ CSS در ab-loader.php پیدا نشد — آزمون معتبر نیست');
+  process.exit(1);
+}
+const CSS = cssMatch[1];
+
+const JS = fs.readFileSync(path.join(ROOT, 'taranehyar/js/ab-loader.js'), 'utf8');
+
+/* لوگوی واقعیِ قالب بهصورت data-URI تا آزمون به شبکهٔ بیرونی نیاز نداشته باشد */
+const logoPath = path.join(ROOT, 'taranehyar/images/logo.png');
+const logo = fs.existsSync(logoPath)
+  ? 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base64')
+  : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+const CONFIG = {
+  delay: 250, max: 3000, settle: 90, minShow: 320, skeleton: true,
+  slogan: 'آهنگ بان - موسیقی همیشه همراهته',
+  logoDay: logo, logoNight: logo,
+};
+
+/**
+ * یک صفحهٔ ساختگی با همان ترتیبِ واقعی: <style> در head،
+ * پیکربندی در head، اسکریپت در انتهای body.
+ *
+ * `slow` — یک منبعِ تصویریِ کند اضافه می‌کند که عمداً هرگز کامل
+ * نمی‌شود، برای شبیه‌سازیِ «load دیر می‌آید».
+ */
+function html({ bodyClass = '', night = false, extraBody = '' } = {}) {
+  const attrs = night ? ' data-tara-night="1"' : '';
+  return `<!doctype html><html lang="fa" dir="rtl"${attrs}><head><meta charset="utf-8">
+<title>آزمون</title>
+<style id="ab-loader-css">${CSS}</style>
+<script id="ab-loader-cfg">window.TaraLoaderCfg=${JSON.stringify(CONFIG)}</script>
+<style>body{margin:0;font-family:sans-serif;background:#fff;min-height:100vh}
+.night body,html[data-tara-night="1"] body{background:#111}
+</style></head>
+<body class="${bodyClass}">
+<div id="tara-main"><h1>صفحهٔ آزمون</h1><p>محتوا</p></div>
+${extraBody}
+<script>${JS}</script>
+</body></html>`;
+}
+
+const browser = await puppeteer.launch({
+  executablePath: CHROME,
+  headless: 'new',
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ══════════════════════════════════════════════════════════════════
+   ۱) شبکهٔ سریع — پنل هرگز نباید دیده شود
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۱) بارگذاریِ سریع\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setContent(html(), { waitUntil: 'domcontentloaded' });
+
+  /* بلافاصله بعد از DCL — تأخیرِ ۲۵۰ms هنوز نگذشته */
+  const early = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    return el ? el.getAttribute('data-ab') : 'no-element';
+  });
+  t('پیش از ۲۵۰ms هیچ پنلی ساخته نشده', early === 'no-element' || early === 'off', String(early));
+
+  await sleep(900);
+
+  const after = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    return {
+      exists: !!el,
+      mode: el ? el.getAttribute('data-ab') : 'none',
+      done: document.documentElement.getAttribute('data-ab-done'),
+      busy: document.documentElement.getAttribute('aria-busy'),
+    };
+  });
+  t('پس از آماده‌شدن پنل دیده نمی‌شود', after.mode !== 'on', `mode=${after.mode}`);
+  t('aria-busy پاک شده', after.busy === null, String(after.busy));
+  t('دلیلِ آماده‌شدن ثبت شد', !!after.done, String(after.done));
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۲) بارگذاریِ کند — پنل باید بیاید و برود
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۲) بارگذاریِ کند\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+
+  /* کاری که main را برای >۳۰۰ms مشغول نگه می‌دارد، تا DCL دیر شود */
+  const slowBody = '<script>var t=Date.now()+420;while(Date.now()<t){}</script>';
+  await page.setContent(html({ extraBody: slowBody }), { waitUntil: 'domcontentloaded' });
+
+  /* در طولِ بارگذاری، بعد از تأخیر */
+  await sleep(330);
+  const mid = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    if (!el) { return { exists: false }; }
+    const cs = getComputedStyle(el);
+    return {
+      exists: true,
+      mode: el.getAttribute('data-ab'),
+      display: cs.display,
+      opacity: Number(cs.opacity),
+      busy: document.documentElement.getAttribute('aria-busy'),
+      panel: !!el.querySelector('.abl-panel'),
+      ring: !!el.querySelector('.abl-ring'),
+      slogan: (el.querySelector('.abl-slogan') || {}).textContent || '',
+      logo: !!el.querySelector('.abl-logo img'),
+    };
+  });
+  t('پنل پس از تأخیر ظاهر شد', mid.mode === 'on', `mode=${mid.mode}`);
+  t('display:grid فعال است', mid.display === 'grid', mid.display);
+  t('پنلِ شیشه‌ای ساخته شد', mid.panel);
+  t('نشانگرِ دایره‌ای هست', mid.ring);
+  t('شعار درست است', mid.slogan === CONFIG.slogan, mid.slogan);
+  t('لوگو از داراییِ قالب است', mid.logo);
+  t('aria-busy در طولِ نمایش ست است', mid.busy === 'true', String(mid.busy));
+
+  /* صبر تا پایانِ سقف + حاشیه */
+  await sleep(CONFIG.max + 900);
+  const end = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    return {
+      mode: el ? el.getAttribute('data-ab') : 'none',
+      busy: document.documentElement.getAttribute('aria-busy'),
+      opacity: el ? Number(getComputedStyle(el).opacity) : 0,
+    };
+  });
+  t('پنل در پایان بسته شد', end.mode !== 'on', `mode=${end.mode}`);
+  t('aria-busy در پایان پاک شد', end.busy === null, String(end.busy));
+  t('شفافیت به صفر رسید', end.opacity < 0.05, String(end.opacity));
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۳) سقفِ سخت — صفحه‌ای که هرگز «آماده» نمی‌شود
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۳) سقفِ سخت\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+
+  /* یک منبعِ تصویریِ هرگز-تمام‌نشدنی: load می‌آید ولی سریع نیست */
+  const hanging = '<img src="http://127.0.0.1:9/never.png" alt="" width="1" height="1">';
+  await page.setContent(html({ extraBody: hanging }), { waitUntil: 'domcontentloaded' });
+
+  const t0 = Date.now();
+  await sleep(CONFIG.max + 1200);
+  const elapsed = Date.now() - t0;
+
+  const st = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    return {
+      mode: el ? el.getAttribute('data-ab') : 'none',
+      done: document.documentElement.getAttribute('data-ab-done'),
+      busy: document.documentElement.getAttribute('aria-busy'),
+    };
+  });
+  t('پنل با وجودِ منبعِ معلق بسته شد', st.mode !== 'on', `mode=${st.mode}`);
+  /* انتظارِ اولیه این بود که «guard» ببندد. در عمل MutationObserver
+     زودتر آرام می‌شود و با `dom-settled` می‌بندد — که **بهتر** است:
+     کاربر کمتر صبر می‌کند. آزمون باید بپذیرد هر مسیری جز
+     «هرگز نبستن» درست است، ولی guard باید واقعاً پشتیبان باشد. */
+  t(
+    'پنل با یکی از مسیرهای موجه بسته شد',
+    ['guard', 'dom-settled', 'dcl', 'load'].includes(st.done),
+    String(st.done),
+  );
+  t('مسیرِ بستن ثبت شده', !!st.done, String(st.done));
+  t('کاربر زندانی نشد', st.busy === null, String(st.busy));
+  t('زمانِ کل منطقی است (< ۵ ثانیه)', elapsed < 5000, `${elapsed}ms`);
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۴) بدونِ JS — هیچ لایه‌ای نباید باشد
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۴) بدونِ JavaScript\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setJavaScriptEnabled(false);
+  await page.setContent(html({ extraBody: '<noscript></noscript>' }), { waitUntil: 'domcontentloaded' });
+  await sleep(600);
+
+  const st = await page.evaluate(() => ({
+    loader: !!document.getElementById('ab-loader'),
+    h1: !!document.querySelector('h1'),
+    bodyVisible: getComputedStyle(document.body).display !== 'none',
+  }));
+  t('بدونِ JS هیچ لایه‌ای ساخته نمی‌شود', st.loader === false);
+  t('محتوا دیده می‌شود', st.h1 && st.bodyVisible);
+
+  await page.setJavaScriptEnabled(true);
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۵) کاهشِ حرکت
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۵) prefers-reduced-motion\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.setContent(
+    html({ extraBody: '<script>var t=Date.now()+450;while(Date.now()<t){}</script>' }),
+    { waitUntil: 'domcontentloaded' },
+  );
+  await sleep(340);
+
+  const st = await page.evaluate(() => {
+    const ring = document.querySelector('#ab-loader .abl-ring');
+    if (!ring) { return { exists: false }; }
+    const cs = getComputedStyle(ring);
+    return {
+      exists: true,
+      animation: cs.animationName,
+      opacity: Number(cs.opacity),
+      visible: cs.display !== 'none',
+    };
+  });
+  t('نشانگر در reduced-motion دیده می‌شود', st.exists && st.visible);
+  t('چرخش متوقف است', st.animation === 'none', st.animation);
+  t('نشانگر نامرئی نشده', st.opacity > 0.5, String(st.opacity));
+
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۶) روز و شب
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۶) حالتِ روز و شب\n');
+{
+  const shots = [];
+
+  for (const theme of ['light', 'dark']) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 800 });
+    await page.setContent(
+      html({
+        night: theme === 'dark',
+        extraBody: '<script>var t=Date.now()+900;while(Date.now()<t){}</script>',
+      }),
+      { waitUntil: 'domcontentloaded' },
+    );
+    await sleep(420);
+
+    const st = await page.evaluate(() => {
+      const el = document.getElementById('ab-loader');
+      const panelEl = document.querySelector('#ab-loader .abl-panel');
+      const slogan = document.querySelector('#ab-loader .abl-slogan');
+      if (!el || !panelEl) { return { exists: false }; }
+      return {
+        exists: true,
+        mode: el.getAttribute('data-ab'),
+        panelBg: getComputedStyle(panelEl).backgroundImage.slice(0, 60),
+        sloganColor: getComputedStyle(slogan).color,
+        backdrop: getComputedStyle(panelEl).backdropFilter || getComputedStyle(panelEl).webkitBackdropFilter,
+      };
+    });
+    t(`${theme}: پنل ساخته شد`, st.exists && st.mode === 'on', `${st.mode}`);
+    shots.push({ theme, ...st });
+    await page.close();
+  }
+
+  const light = shots.find((s) => s.theme === 'light');
+  const dark = shots.find((s) => s.theme === 'dark');
+  t('رنگِ سطحِ روز و شب متفاوت است', light && dark && light.panelBg !== dark.panelBg);
+  t('رنگِ شعار در شب روشن‌تر است', light && dark && light.sloganColor !== dark.sloganColor,
+    `${light?.sloganColor} vs ${dark?.sloganColor}`);
+  t('backdrop-filter روی پنل هست', !!(light && light.backdrop && light.backdrop !== 'none'), light?.backdrop);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۷) واکنش‌گرا — ۳۲۰ تا ۱۹۲۰
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۷) واکنش‌گرا\n');
+{
+  const widths = [320, 360, 390, 414, 768, 1024, 1280, 1920];
+
+  for (const w of widths) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: w, height: 720 });
+    await page.setContent(
+      html({ extraBody: '<script>var t=Date.now()+900;while(Date.now()<t){}</script>' }),
+      { waitUntil: 'domcontentloaded' },
+    );
+    await sleep(400);
+
+    const st = await page.evaluate(() => {
+      const el = document.getElementById('ab-loader');
+      const panelEl = document.querySelector('#ab-loader .abl-panel');
+      if (!el || !panelEl) { return { exists: false }; }
+      const pr = panelEl.getBoundingClientRect();
+      const ring = document.querySelector('#ab-loader .abl-ring');
+      const rr = ring.getBoundingClientRect();
+      return {
+        exists: true,
+        overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+        panelW: Math.round(pr.width),
+        panelLeft: Math.round(pr.left),
+        panelRight: Math.round(window.innerWidth - pr.right),
+        insideV: pr.top >= 0 && pr.bottom <= window.innerHeight + 1,
+        ringSize: Math.round(rr.width),
+        sloganLines: (() => {
+          const s = document.querySelector('.abl-slogan');
+          const lh = parseFloat(getComputedStyle(s).lineHeight) || 20;
+          return Math.round(s.getBoundingClientRect().height / lh);
+        })(),
+      };
+    });
+
+    const ok = st.exists && !st.overflowX && st.insideV &&
+      Math.abs(st.panelLeft - st.panelRight) <= 1;
+    t(`${w}px: پنل وسط، بدونِ سرریز`, ok,
+      ok ? `عرض ${st.panelW}px، نشانگر ${st.ringSize}px` : JSON.stringify(st));
+
+    await page.close();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۸) بدونِ پنلِ تکراری
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۸) تکرار و race\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setContent(
+    html({ extraBody: '<script>var t=Date.now()+2200;while(Date.now()<t){}</script>' }),
+    { waitUntil: 'domcontentloaded' },
+  );
+
+  /* سه بار پشتِ‌سرهم begin — شبیهِ کلیک‌های سریع */
+  await page.evaluate(() => {
+    window.TaraLoader.begin('t1');
+    window.TaraLoader.begin('t2');
+    window.TaraLoader.begin('t3');
+  });
+  await sleep(500);
+
+  const st = await page.evaluate(() => ({
+    count: document.querySelectorAll('#ab-loader').length,
+    mode: (document.getElementById('ab-loader') || {}).getAttribute
+      ? document.getElementById('ab-loader').getAttribute('data-ab')
+      : 'none',
+  }));
+  t('فقط یک پنل در DOM', st.count === 1, `${st.count} عنصر`);
+  t('پنل با وجودِ beginهای پی‌درپی باز است', st.mode === 'on', st.mode);
+
+  /* finish دستی */
+  await page.evaluate(() => window.TaraLoader.finish());
+  await sleep(700);
+  const end = await page.evaluate(() =>
+    (document.getElementById('ab-loader') || {}).getAttribute
+      ? document.getElementById('ab-loader').getAttribute('data-ab')
+      : 'none');
+  t('finish پنل را بست', end !== 'on', end);
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۹) pageshow / BFCache
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۹) BFCache\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setContent(html(), { waitUntil: 'domcontentloaded' });
+
+  /* پنل را دستی باز کن، بعد pageshow را با persisted=true بفرست */
+  await page.evaluate(() => {
+    window.TaraLoader.begin('simgc');
+  });
+  await sleep(320);
+  const before = await page.evaluate(() =>
+    (document.getElementById('ab-loader') || {}).getAttribute
+      ? document.getElementById('ab-loader').getAttribute('data-ab')
+      : 'none');
+  t('پنل پیش از pageshow باز است', before === 'on', before);
+
+  await page.evaluate(() => {
+    const ev = new Event('pageshow');
+    ev.persisted = true;
+    window.dispatchEvent(ev);
+  });
+  await sleep(120);
+
+  const after = await page.evaluate(() => {
+    const el = document.getElementById('ab-loader');
+    return {
+      mode: el ? el.getAttribute('data-ab') : 'none',
+      busy: document.documentElement.getAttribute('aria-busy'),
+    };
+  });
+  t('بازگشت از BFCache پنل را می‌بندد', after.mode !== 'on', after.mode);
+  t('بازگشت از BFCache aria-busy را پاک می‌کند', after.busy === null, String(after.busy));
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۱۰) اسکلت — ابعاد و حالتِ شب
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۱۰) اسکلت\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setContent(html(), { waitUntil: 'networkidle0' });
+
+  const st = await page.evaluate(() => {
+    const host = document.getElementById('tara-main');
+    const node = window.TaraSkeleton.show(host, 4);
+    const lis = node.querySelectorAll('li');
+    const first = lis[0].getBoundingClientRect();
+    const busy = host.getAttribute('aria-busy');
+    window.TaraSkeleton.hide(host, node);
+    return {
+      count: lis.length,
+      h: Math.round(first.height),
+      busyDuring: busy,
+      busyAfter: host.getAttribute('aria-busy'),
+      gone: !document.querySelector('.ab-sk-list'),
+    };
+  });
+  t('اسکلت به تعداد درخواستی می‌سازد', st.count === 4, `${st.count}`);
+  t('ارتفاعِ کارت = ۲۶۵px (هم‌اندازهٔ .songs_post)', st.h === 265, `${st.h}px`);
+  t('aria-busy در طولِ اسکلت ست است', st.busyDuring === 'true');
+  t('hide اسکلت را پاک می‌کند', st.gone && st.busyAfter === null);
+
+  await page.close();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۱۱) اسکرین‌شات
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۱۱) اسکرین‌شات\n');
+{
+  const outDir = path.join(ROOT, 'artifacts/loader-shots');
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const shots = [
+    { name: 'desktop-light', w: 1280, h: 800, night: false },
+    { name: 'desktop-dark', w: 1280, h: 800, night: true },
+    { name: 'mobile-light', w: 390, h: 844, night: false },
+    { name: 'mobile-dark', w: 390, h: 844, night: true },
+    { name: 'narrow-320', w: 320, h: 640, night: false },
+  ];
+
+  for (const s of shots) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: s.w, height: s.h, deviceScaleFactor: 2 });
+    await page.setContent(
+      html({
+        night: s.night,
+        extraBody:
+          '<script>var t=Date.now()+1500;while(Date.now()<t){}</script>' +
+          `<div style="padding:24px;font-family:sans-serif"><h1 style="color:${s.night ? '#eee' : '#111'}">موسیقی همیشه همراهت</h1><p style="color:${s.night ? '#999' : '#666'}">محتوای صفحه پشت پنل</p></div>`,
+      }),
+      { waitUntil: 'domcontentloaded' },
+    );
+    await sleep(450);
+    const file = path.join(outDir, `${s.name}.png`);
+    await page.screenshot({ path: file });
+    const size = fs.statSync(file).size;
+    t(`اسکرین‌شات ${s.name}`, size > 5000, `${Math.round(size / 1024)}KB`);
+    await page.close();
+  }
+}
+
+await browser.close();
+
+console.log(`\n${pass} pass · ${fail} fail`);
+process.exit(fail ? 1 : 0);

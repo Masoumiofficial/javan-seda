@@ -1,29 +1,18 @@
+#!/usr/bin/env node
 /**
- * بررسیِ ساختاریِ قفلِ ابزارهای تشخیصی (v3.18.1)
- * =================================================================
- * این سه فایل در ریشهٔ قالبِ منتشرشده هستند و روی سایتِ زنده از راهِ
- * وب قابلِ اجرا:
+ * check-probe-guard.mjs — ابزارِ تشخیصی نباید در توزیع باشد
+ * ==========================================================================
+ * ⚠ v4.2.0 — این آزمون **معکوس** شد.
  *
- *     tara-apex-probe.php
- *     tara-memory-probe.php
- *     tara-plugin-blame.php
+ * تا ۴.۱.۶ این‌جا سنجیده می‌شد که فایل‌های probe «کلید و capability
+ * دارند». درست بود، ولی سؤالِ غلطی بود: کاربرِ نهایی هیچ‌وقت به
+ * `tara-apex-probe.php` در پوشهٔ قالب نیاز ندارد. حضورشان یعنی:
+ *   • یک سطحِ حملهٔ اضافی روی هر نصب (هر باگِ آیندهٔ گارد = اجرای کد)،
+ *   • فایل‌های ۲۰–۲۴ کیلوبایتی در زیپِ توزیع،
+ *   • و در ۴.۱.۶ واقعاً در زیپ بودند (بررسی شد).
  *
- * تا ۳.۱۸.۰ تنها محافظشان یک کلیدِ هاردکدشده بود:
- *
- *     $SECRET = 'taranehyar';
- *
- * و آن کلید در مخزنِ عمومیِ گیت‌هاب است. یعنی هر کسی با دیدنِ فهرستِ
- * فایل‌های زیپ می‌توانست `?key=taranehyar` بزند. برای
- * `tara-plugin-blame.php` این یعنی **خاموش/روشن‌کردنِ افزونه‌های سایت
- * از راهِ یک درخواستِ GET**.
- *
- * این ابزار بررسی می‌کند که:
- *   ۱) هیچ کلیدِ هاردکدشده‌ای نمانده باشد.
- *   ۲) کلید از TARA_PROBE_KEY یا فایلِ بیرونی خوانده شود.
- *   ۳) بررسیِ مجوزِ مدیر وجود داشته باشد.
- *   ۴) مقایسه با hash_equals باشد (مقاوم به timing attack).
- *   ۵) با نبودِ کلید، ابزار کامل خاموش باشد.
- *   ۶) هیچ فایلِ PHPِ دیگری در قالب $SECRET هاردکدشده نداشته باشد.
+ * حالا سنجیده می‌شود که **نباشند**، و اگر کسی دوباره اضافه‌شان کرد
+ * آزمون قرمز شود.
  *
  * اجرا: node tools/check-probe-guard.mjs
  */
@@ -33,86 +22,91 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const THEME = path.join(ROOT, 'taranehyar');
 
-const PROBES = [
+/* این‌ها هرگز نباید در قالبِ نصب‌شده باشند. */
+const FORBIDDEN = [
   'tara-apex-probe.php',
   'tara-memory-probe.php',
   'tara-plugin-blame.php',
+  'tara-query-hunter.php',
+  'DEBOG.txt',
+];
+
+const FORBIDDEN_PATTERNS = [
+  { re: /^debug.*\.log$/i, label: 'لاگِ دیباگ' },
+  { re: /^debug.*\.txt$/i, label: 'متنِ دیباگ' },
+  { re: /\.log$/i, label: 'فایلِ log' },
 ];
 
 let pass = 0;
 let fail = 0;
 const t = (name, cond, note = '') => {
-  if (cond) { pass++; console.log('PASS ' + name); }
-  else { fail++; console.log('FAIL ' + name + (note ? ' — ' + note : '')); }
+  if (cond) { pass++; console.log('✓ ' + name); }
+  else { fail++; console.log('✗ ' + name + (note ? ' — ' + note : '')); }
 };
 
-/** کامنت‌های PHP را حذف می‌کند تا متنِ توضیحات آزمون را فریب ندهد. */
-const stripComments = (src) =>
-  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+console.log('═══ قالب ═══');
 
-console.log('═══ هر فایلِ تشخیصی ═══');
-
-for (const probe of PROBES) {
-  const file = path.join(THEME, probe);
-  if (!fs.existsSync(file)) {
-    t(`${probe}: وجود دارد`, false);
-    continue;
-  }
-
-  const src = fs.readFileSync(file, 'utf8');
-  const code = stripComments(src);
-
-  t(`${probe}: کلیدِ هاردکدشدهٔ قدیمی حذف شد`,
-    !code.includes("$SECRET = 'taranehyar'"));
-
-  t(`${probe}: از TARA_PROBE_KEY می‌خواند`,
-    code.includes('TARA_PROBE_KEY'));
-
-  t(`${probe}: بررسیِ مجوزِ مدیر دارد`,
-    code.includes("current_user_can( 'manage_options' )"));
-
-  t(`${probe}: مقایسهٔ کلید با hash_equals`,
-    code.includes('hash_equals'));
-
-  t(`${probe}: کلیدِ خالی ⇒ خاموش`,
-    /''\s*===\s*\$SECRET/.test(code));
-
-  t(`${probe}: هیچ پیش‌فرضِ حدس‌زدنی ندارد`,
-    !/\$SECRET\s*=\s*['"][^'"]{3,}['"]/.test(code));
-
-  /* مهم‌ترین شرط: مسیرِ خروج پیش از هر کارِ مخرب */
-  const denyIdx = code.indexOf('function tara_probe_deny');
-  const guardIdx = code.indexOf('if ( ! isset( $_GET[\'key\'] )');
-  const workIdx = Math.max(
-    code.indexOf('wp-load.php'),
-    code.indexOf('update_option'),
-    code.indexOf('require_once')
-  );
-
-  t(`${probe}: گارد پیش از هر کارِ واقعی قرار دارد`,
-    denyIdx > -1 && guardIdx > -1 && workIdx > denyIdx,
-    `deny=${denyIdx} guard=${guardIdx} work=${workIdx}`);
+for (const f of FORBIDDEN) {
+  t(`${f} در قالب نیست`, !fs.existsSync(path.join(THEME, f)));
 }
 
-console.log('\n═══ اسکنِ کلِ قالب ═══');
-
-const hits = [];
-const walk = (dir) => {
+/* کلِ درختِ قالب — هیچ لاگی در هیچ زیرپوشه‌ای */
+const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, e.name);
-    if (e.isDirectory()) { walk(full); continue; }
-    if (!/\.php$/i.test(e.name)) continue;
-
-    const code = stripComments(fs.readFileSync(full, 'utf8'));
-    if (/\$SECRET\s*=\s*['"][^'"]+['"]/.test(code)) {
-      hits.push(path.relative(THEME, full));
-    }
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out);
+    else out.push(p);
   }
+  return out;
 };
-walk(THEME);
+let files = [];
+try { files = walk(THEME); } catch { /* درخت نبود ⇒ آزمون بعدی می‌شکند */ }
+t('درختِ قالب خوانده شد', files.length > 50, `${files.length} فایل`);
 
-t('هیچ $SECRET هاردکدشده‌ای در کلِ قالب نیست',
-  hits.length === 0, hits.slice(0, 8).join(', '));
+const offenders = [];
+for (const f of files) {
+  const base = path.basename(f);
+  for (const { re, label } of FORBIDDEN_PATTERNS) {
+    if (re.test(base)) offenders.push(`${path.relative(THEME, f)} (${label})`);
+  }
+}
 
-console.log(`\nRESULT pass=${pass} fail=${fail}`);
-process.exit(fail > 0 ? 1 : 0);
+/* استثنا: فایل‌های CSS/JS با نامِ debug در مسیرِ assets مجاز نیست، ولی
+   نامِ متغیرِ JS مثل `debug` در فایلِ .js مجاز است — فقط نامِ فایل. */
+t('هیچ فایلِ لاگ در قالب نیست', offenders.length === 0, offenders.slice(0, 5).join(', '));
+
+console.log('\n═══ مخزن ═══');
+
+for (const f of ['DEBOG.txt', 'debug (1).log', 'debug (2).log', 'debug (3).log']) {
+  t(`${f} در ریشه نیست`, !fs.existsSync(path.join(ROOT, f)));
+}
+
+/* .gitignore باید جلوی برگشتنشان را بگیرد */
+const gi = fs.existsSync(path.join(ROOT, '.gitignore'))
+  ? fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8')
+  : '';
+t('.gitignore لاگ را نادیده می‌گیرد', /debug\*\.log|\*\.log/.test(gi));
+
+console.log('\n═══ ساخت ═══');
+
+const build = fs.readFileSync(path.join(ROOT, 'tools', 'build-zip.py'), 'utf8');
+t('build-zip.php فایل‌های تشخیصی را رد می‌کند', /SKIP_PATTERNS_EXTRA/.test(build), '');
+t(
+  'الگوی probe در build هست',
+  /tara-\(apex\|memory\)-probe/.test(build) || /apex\|memory/.test(build),
+);
+
+/* هیچ فایلِ PHPِ قالب نباید به یک probe حذف‌شده ارجاع بدهد */
+const refs = [];
+for (const f of files.filter((x) => x.endsWith('.php'))) {
+  const src = fs.readFileSync(f, 'utf8');
+  /* `tools/diagnostics/...` مسیرِ درستِ مستندسازی است، نه ارجاعِ اجرایی. */
+  const exe = src.replace(/tools\/diagnostics\/[a-z0-9-]+\.php/gi, '');
+  if (/tara-(apex-probe|memory-probe|plugin-blame|query-hunter)\.php/.test(exe)) {
+    refs.push(path.relative(THEME, f));
+  }
+}
+t('هیچ ارجاعی به probe حذف‌شده نمانده', refs.length === 0, refs.slice(0, 5).join(', '));
+
+console.log(`\n${pass} pass · ${fail} fail`);
+process.exit(fail ? 1 : 0);

@@ -30,3 +30,8 @@ tests/fixtures/browser-*.json
 
 # ابزارهای محلیِ آزمون
 .cache-bin/
+
+# v4.2.0 — لاگِ دیباگ هرگز کامیت نشود
+debug*.log
+DEBOG.txt
+*.log

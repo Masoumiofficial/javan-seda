@@ -146,6 +146,7 @@ const SUITES = [
   { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },
   { name: 'night-toggle', file: 'night-toggle.mjs', label: 'مود شب بدونِ رفرش' },
   { name: 'lyrics-more', file: 'lyrics-more.mjs', label: '«بیشتر بخوانید» در بارگذاریِ اول' },
+  { name: 'fouc-v415', file: 'fouc-v415.mjs', label: 'FOUC — جهشِ چیدمانِ بارگذاریِ اول (۴.۱.۵)' },
 ];
 
 const results = [];

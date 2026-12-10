@@ -258,6 +258,49 @@ if ( ! function_exists( 'tara_critical_css' ) ) {
 		html[data-tara-night="1"] #tara-search-results .tara-sr__sk {
 			background: linear-gradient(90deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.16) 40%, rgba(255,255,255,.08) 80%);
 			background-size: 220% 100%; }
+		/* ---------- ضدِ FOUC: چیدمانِ کلیدیِ صفحه‌های آرشیو ----------
+		   مشکلِ گزارش‌شده: صفحهٔ آرشیوِ هنرمند یا دسته‌بندی در بارگذاریِ
+		   اول «ساده و به‌هم‌ریخته» بالا می‌آمد و با یک رفرش درست می‌شد.
+
+		   ریشه: tara-artist.css و tara-tax.css جدا و **بعد** از
+		   tara-ui.css می‌رسند. تا آن لحظه مرورگر مارک‌آپ را با عرضِ
+		   پیش‌فرضِ بلوکی رندر می‌کند: چیپِ حروف ۴px پهنا و ۱۹px
+		   ارتفاع (ستونِ عمودی) و بعد ناگهان ۲۹×۲۹. اندازه‌گیریِ
+		   واقعی (Chromium، ۳۹۰px):
+		     قبل از CSS: chip 4×19، grid 834px
+		     بعد از CSS: chip 29×29، grid 1002px  ⇒ جهشِ ۱۶۸px
+
+		   راه‌حل: فقط قاعده‌هایی که **چیدمان** می‌سازند. رنگ و سایه
+		   دست‌نخورده می‌ماند تا فایلِ اصلی برسد. هدف «کامل‌بودن»
+		   نیست، «جهش‌نکردن» است. */
+
+		.ab-artists__toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+		.ab-artists__chip {
+			display: inline-flex; align-items: center; justify-content: center;
+			flex: 0 0 auto; min-width: 29px; height: 29px; padding: 0 8px;
+			line-height: 1; white-space: nowrap; box-sizing: border-box;
+		}
+		.ab-artists__grid {
+			display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+			gap: 12px; list-style: none; margin: 0; padding: 0;
+		}
+		.ab-artists__grid > li { margin: 0; min-width: 0; }
+		.ab-artist__thumb { display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+		.ab-artist__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+		.ty-archive__head { display: block; }
+		.ty-archive__desc { max-width: 70ch; }
+
+		/* متنِ ترانه: تا رسیدنِ CSS کامل باز نماند.
+		   ⚠ تنها جایی که مقدار تکرار می‌شود، و دلیلش باگِ اندازه‌گیری
+		   است: اگر max-height نباشد، scrollHeight برابرِ clientHeight
+		   می‌شود، اسکریپت نتیجه می‌گیرد «متن کوتاه است» و دکمهٔ
+		   «بیشتر بخوانید» را پنهان می‌کند. بعد CSS می‌رسد، متن جمع
+		   می‌شود، ولی دیگر اندازه‌گیری نمی‌شود ⇒ دکمه هرگز نمی‌آید.
+		   با این قاعده، از اولین رنگ‌آمیزی جعبه بسته است. */
+		.music_lyrics_text.is-folded {
+			max-height: calc(4em * 2.15 + 18px); overflow: hidden;
+		}
+
 		/* ---------- شناسنامه آهنگ: بدون کادر سفید ---------- */
 		body.night .ab-credits.ab-credits .ab-credit__v { color: #f2f0ff; }
 		body.night .ab-credits.ab-credits .ab-credit__k { color: rgba(255, 255, 255, .62); }

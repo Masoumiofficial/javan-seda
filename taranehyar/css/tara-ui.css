@@ -5020,7 +5020,12 @@ html.tara-nav-busy {
 	background: transparent;
 	color: inherit;
 	cursor: pointer;
-	/* هدفِ لمسیِ ۴۴px در هر اندازه. */
+	/* هدفِ لمسیِ ۴۴px در هر اندازه.
+	   ⚠ v4.1.5 — `flex: 0 0 auto` اجباری است. در چیدمانِ افقیِ گوشیِ
+	   چرخیده، والدها `flex: 1 1 0` می‌شوند و `flex-shrink`ِ پیش‌فرضِ
+	   دکمه‌ها (۱) آن‌ها را می‌فشرد: دکمهٔ پخش ۶۴px به ۴۳px و
+	   «بعدی» ۴۴px به ۳۰px می‌رسید. آیکون‌ها روی هم می‌افتادند. */
+	flex: 0 0 auto;
 	width: 44px;
 	height: 44px;
 	transition: background-color 140ms ease, transform 120ms ease;
@@ -5414,12 +5419,19 @@ html.ty-fs-locked body {
 		flex: 0 0 auto;
 	}
 
+	/* v4.1.5 — `flex: 1 1 0` روی کنترل‌ها یعنی دکمه‌ها فشرده می‌شوند.
+	   کنترل‌ها اندازهٔ محتوای خود را می‌گیرند؛ فقط meta/progress
+	   کشسان می‌مانند. */
 	.ty-fs__meta,
 	.ty-fs__progress,
-	.ty-fs__controls,
-	.ty-fs__tools,
 	.ty-fs__volume {
 		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.ty-fs__controls,
+	.ty-fs__tools {
+		flex: 0 0 auto;
 		min-width: 0;
 	}
 

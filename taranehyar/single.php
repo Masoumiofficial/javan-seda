@@ -411,7 +411,7 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 		<div class="music_lyrics_head">
 			<h2 class="music_lyrics_title" id="taranehyar_lyrics_title">
 				<i class="icofont-quote-right" aria-hidden="true"></i>
-				متن آهنگ <span class="music_lyrics_song"><?php echo esc_html( $taranehyar_song ); ?></span><?php if ( '' !== $taranehyar_artist ) { ?> از <span class="music_lyrics_artist"><?php echo esc_html( $taranehyar_artist ); ?></span><?php } ?>
+				متن آهنگ <span class="music_lyrics_song"><?php echo esc_html( $taranehyar_song ); ?></span><?php if ( '' !== $taranehyar_artist ) { ?> از <span class="music_lyrics_artist"><?php echo esc_html( $taranehyar_artist ); ?><?php echo function_exists( 'tara_artist_marks_for_track' ) ? tara_artist_marks_for_track( get_the_ID(), $taranehyar_artist, array( 'size' => 'sm' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escape در تابع ?></span><?php } ?>
 			</h2>
 			<div class="music_lyrics_actions">
 				<?php if ( '' !== $taranehyar_artist_url ) { ?>
@@ -703,7 +703,7 @@ foreach ( $tara_dl_video_meta as $tara_dl_key => $tara_dl_label ) {
 if ( $taranehyar_download_title && ( $tara_dl_audio || $tara_dl_video ) ) {
 	?>
 	<h2 class="dl_title">
-		<i class="icofont-download" aria-hidden="true"></i>دانلود <span class="dl_title_type"><?php echo esc_html( $taranehyar_type ); ?></span> <span class="dl_title_song"><?php echo esc_html( $taranehyar_song ); ?></span><?php if ( '' !== $taranehyar_artist ) { ?> از <span class="dl_title_artist"><?php echo esc_html( $taranehyar_artist ); ?></span><?php } ?>
+		<i class="icofont-download" aria-hidden="true"></i>دانلود <span class="dl_title_type"><?php echo esc_html( $taranehyar_type ); ?></span> <span class="dl_title_song"><?php echo esc_html( $taranehyar_song ); ?></span><?php if ( '' !== $taranehyar_artist ) { ?> از <span class="dl_title_artist"><?php echo esc_html( $taranehyar_artist ); ?><?php echo function_exists( 'tara_artist_marks_for_track' ) ? tara_artist_marks_for_track( get_the_ID(), $taranehyar_artist, array( 'size' => 'sm' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escape در تابع ?></span><?php } ?>
 	</h2>
 	<?php
 }

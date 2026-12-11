@@ -59,7 +59,9 @@ const SUITES = [
   { name: 'fouc-lyrics-sync',    kind: 'node', file: 'tools/check-fouc-and-lyrics-sync.mjs' },
   { name: 'artist-grid-static',  kind: 'node', file: 'tools/check-artist-grid.mjs' },
   { name: 'search-420',           kind: 'php',  file: 'tests/run-420-search.php' },
+  { name: 'verified-431',         kind: 'php',  file: 'tests/run-431-verified.php' },
   { name: 'loader-static',        kind: 'node', file: 'tools/check-loader.mjs' },
+  { name: 'artist-marks',        kind: 'node', file: 'tools/check-artist-marks.mjs' },
   { name: 'artist-cache-420',     kind: 'php',  file: 'tests/run-420-artist-cache.php' },
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
 ];

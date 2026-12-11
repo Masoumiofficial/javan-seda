@@ -5932,3 +5932,129 @@ html.ty-fs-locked body {
 		padding: 4px 6px;
 	}
 }
+
+/* ==========================================================================
+   نشان تایید (تیک آبی) — ۴.۳.۱
+   --------------------------------------------------------------------------
+   این قواعد پیش‌تر فقط در `css/tara-hub.css` بودند و آن فایل تنها برای
+   کاربرانِ واردشده بار می‌شد (`tara_hub_assets`). نتیجه برای مهمان:
+
+     • SVG بی‌رنگ بود ⇒ `currentColor` ⇒ `a{color:#333}` ⇒ **تیک مشکی**؛
+     • `.ty-verified--lg` تعریف‌نشده می‌ماند؛ `<svg width="24">` داخلِ
+       `h1` با فونتِ clamp(26px, 4.4vw, 42px) هم‌خط می‌شد و از بالای خط
+       بیرون می‌زد ⇒ «در صفحه هنرمند نمی‌آید بالا».
+
+   `tara-ui.css` در همهٔ صفحات بار می‌شود، پس نشان همیشه رنگ و اندازهٔ
+   درست دارد. قاعده‌های صفحه‌های دیگر (`ab-352.css` کارت هنرمند و
+   `tara-hub.css` پنل) دست‌نخورده‌اند و همان‌جا می‌مانند.
+   ========================================================================== */
+
+:root {
+	--ty-verified-ink: #198be6;
+}
+
+/* شب: #198be6 روی #222 کنتراستِ ۴.۴۵:۱ دارد — نیم‌پله کم برای AA.
+   روشن‌ترش می‌کنیم تا 5.96:1 شود. متغیر است تا قاعده‌های `!important`
+   پایین‌تر آن را از کار نیندازند. */
+.night,
+html[data-tara-night="1"] {
+	--ty-verified-ink: #5aa2f0;
+}
+
+.ty-verified {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	line-height: 1;
+	vertical-align: middle;
+	color: var(--ty-verified-ink);
+}
+
+.ty-verified svg {
+	display: block;
+	flex: none;
+	width: 19px;
+	height: 19px;
+	max-width: none;
+	overflow: visible;
+}
+
+.ty-verified--sm svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ty-verified--md svg {
+	width: 19px;
+	height: 19px;
+}
+
+.ty-verified--lg svg {
+	width: 23px;
+	height: 23px;
+}
+
+/* فاصله پس از نام. `margin-inline-start` در RTL سمتِ چپِ نام می‌افتد. */
+.ty-artist-mark {
+	display: inline-flex;
+	align-items: center;
+	line-height: 1;
+	margin-inline-start: 4px;
+}
+
+/* h1 صفحهٔ هنرمند — نشان با فونت بزرگ می‌شود ولی هرگز هم‌قدِ cap-height
+   نام نمی‌شود، وگرنه خطِ اول را بالا می‌کشد. */
+.ty-artist__name .ty-verified svg {
+	width: clamp(18px, 2.2vw, 26px);
+	height: clamp(18px, 2.2vw, 26px);
+}
+
+.ty-artist__name .ty-artist-mark {
+	margin-inline-start: 8px;
+}
+
+/* روی کاورِ گردِ هنرمند، پلاکِ روشن تا روی هر تصویری خوانا بماند. */
+.ty-artist__portrait-verified .ty-verified {
+	padding: 3px;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.ty-artist__portrait-verified .ty-verified svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* کارت آهنگ و ردیف پخش — هم‌تراز با متنِ کوچک، بدونِ شکستنِ خط.
+   ---------------------------------------------------------------------
+   ⚠ چرا `display:inline-flex !important` لازم است
+   `.songs_post header h2 a span{display:block}` در `style.css` (خط ۲۶۹،
+   از قالبِ مبنا) همهٔ spanهای داخلِ لینکِ تیتر را بلوک می‌کند — از جمله
+   spanِ نشان. نتیجه: نشان می‌رود خطِ بعد و **عرضِ کامل** می‌گیرد، و چون
+   `display` تغییر می‌کند رنگِ لینک را هم به ارث نمی‌برد (color روی
+   عنصرِ inline ارث می‌رسد، بعد از block شدن currentColor از والدِ
+   بلوکِ تازه resolve می‌شود). آزمونِ ۴.۳.۱ این را با `rgb(85,85,85)`
+   گرفت — همان «تیک مشکی» که در صفحهٔ اصلی دیده شد.
+   `!important` این‌جا گریز ندارد: قاعدهٔ رقیب در فایلِ دیگری و با
+   انتخابگرِ ریشه‌ای‌ست و تنها راهِ بردِ قطعی همین است. دامنه‌اش فقط
+   نشان است، نه هیچ span دیگری. */
+.songs_post h2 a > .ty-artist-mark,
+.songs_post h2 a > .ty-verified,
+.ty-track__artist .ty-artist-mark,
+.ty-track__artist .ty-verified {
+	display: inline-flex !important;
+	width: auto !important;
+	max-width: none !important;
+	margin-block: 0 !important;
+	margin-inline-start: 5px !important;
+	vertical-align: -2px;
+	color: var(--ty-verified-ink) !important;
+}
+
+.songs_post h2 .ty-verified svg,
+.ty-track__artist .ty-verified svg {
+	display: block;
+	width: 15px;
+	height: 15px;
+}

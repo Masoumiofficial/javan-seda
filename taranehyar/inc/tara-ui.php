@@ -679,7 +679,7 @@ if ( ! function_exists( 'tara_track_row' ) ) {
 
 			<div class="ty-track__body">
 				<a class="ty-track__title" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $title ); ?><?php echo tara_video_badge( $post_id, 'row' ); // خروجی escape شده در تابع ?></a>
-				<span class="ty-track__artist"><?php echo esc_html( $artist ); ?></span>
+				<span class="ty-track__artist"><?php echo esc_html( $artist ); ?><?php echo ( '' !== $artist && function_exists( 'tara_artist_marks_for_track' ) ) ? tara_artist_marks_for_track( $post_id, $artist, array( 'size' => 'sm' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escape در تابع ?></span>
 			</div>
 
 			<?php if ( '' !== (string) $args['badge'] ) : ?>

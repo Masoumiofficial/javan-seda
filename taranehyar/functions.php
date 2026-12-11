@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.3.0' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.3.1' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -703,7 +703,7 @@ if ( is_readable( $taranehyar_account_ui ) ) {
 unset( $taranehyar_account_ui );
 
 /* ۶-الف-۳-۱-۴) اعتماد هنرمند، دایرکت و پنل هنرمند (۳.۱۲.۰) */
-foreach ( array( 'tara-trust.php', 'tara-dm.php', 'tara-artisthub.php' ) as $taranehyar_hub_file ) {
+foreach ( array( 'tara-trust.php', 'tara-artist-marks.php', 'tara-dm.php', 'tara-artisthub.php' ) as $taranehyar_hub_file ) {
 	$taranehyar_hub_path = TARANEHYAR_DIR . '/inc/' . $taranehyar_hub_file;
 	if ( is_readable( $taranehyar_hub_path ) ) {
 		require_once $taranehyar_hub_path;

@@ -90,7 +90,11 @@ if ( ! function_exists( 'tara_post_card' ) ) {
 		$song   = function_exists( 'tara_music_field' ) ? tara_music_field( 'song', $post_id ) : (string) get_post_meta( $post_id, 'song', true );
 
 		if ( '' !== $artist || '' !== $song ) {
-			$inner = esc_html( $artist ) . ( '' !== $song ? '<span>' . esc_html( $song ) . '</span>' : '' );
+			/* v4.3.1 — نشانِ تاییدِ خواننده کنارِ نامش. اگر نام به هیچ ترمِ
+			   تاییدشده‌ای جور نشود، رشتهٔ خالی برمی‌گردد و هیچ بایتی اضافه
+			   نمی‌شود. پیش از این نام فقط متن بود و جایی برای نشان نداشت. */
+			$mark  = ( '' !== $artist && function_exists( 'tara_artist_marks_for_track' ) ) ? tara_artist_marks_for_track( $post_id, $artist, array( 'size' => 'sm' ) ) : '';
+			$inner = esc_html( $artist ) . $mark . ( '' !== $song ? '<span>' . esc_html( $song ) . '</span>' : '' );
 		} else {
 			$inner = esc_html( $title );
 		}
@@ -130,7 +134,10 @@ if ( function_exists( 'tara_media_badge' ) ) { echo tara_media_badge( get_the_ID
 $ab_card_artist = function_exists( 'tara_music_field' ) ? tara_music_field( 'artist' ) : '';
 $ab_card_song   = function_exists( 'tara_music_field' ) ? tara_music_field( 'song' ) : '';
 ?>
-<h2><a href="<?php echo esc_url( get_permalink() ); ?>"><?php if ( '' !== $ab_card_artist || '' !== $ab_card_song ) { ?> <?php echo esc_html( $ab_card_artist ); ?><?php if ( '' !== $ab_card_song ) { ?><span><?php echo esc_html( $ab_card_song ); ?></span><?php } ?><?php } else { the_title( '' ); } ?></a></h2>
+<h2><a href="<?php echo esc_url( get_permalink() ); ?>"><?php if ( '' !== $ab_card_artist || '' !== $ab_card_song ) { ?> <?php echo esc_html( $ab_card_artist ); ?><?php
+/* v4.3.1 — نشانِ تایید فقط اگر نام واقعاً به یک ترمِ تاییدشده برسد. */
+echo ( '' !== $ab_card_artist && function_exists( 'tara_artist_marks_for_track' ) ) ? tara_artist_marks_for_track( get_the_ID(), $ab_card_artist, array( 'size' => 'sm' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escape در تابع
+?><?php if ( '' !== $ab_card_song ) { ?><span><?php echo esc_html( $ab_card_song ); ?></span><?php } ?><?php } else { the_title( '' ); } ?></a></h2>
 <?php
 /* v3.16.0 — تاریخ روی کارت (درخواست APEX): فقط اگر داده واقعی باشد.
    برای آثار عادی همان تاریخ انتشار در سایت با آیکون و بدون برچسب چاپ

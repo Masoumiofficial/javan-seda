@@ -10,7 +10,7 @@
  *   ✅ جداکننده‌ها: «, »، «،»، « و »
  *   ✅ فقط ترمِ تاییدشده نشان می‌گیرد
  *   ✅ نامِ ناشناس ⇒ رشتهٔ خالی (هیچ نشانِ اشتباهی)
- *   ✅ لایهٔ تاکسونومی مقدم است بر لایهٔ متای متنی
+ *   ✅ رابطهٔ تاکسونومی مقدم است؛ termِ غیرتأییدشده fallback متنیِ نامرتبط نمی‌سازد
  *   ✅ کش: پرس‌وجوی تکراری به دیتابیس نمی‌رود
  *   ✅ escapeِ نام در tara_artist_name_html
  *
@@ -819,9 +819,8 @@ if ( ! function_exists( 'tara_artist_marks_for_track' ) ) {
 							$html .= tara_artist_verified_badge( $term, $args );
 						}
 					}
-					if ( '' !== $html ) {
-						return $html;
-					}
+					/* رابطهٔ معتبر مرجع است؛ متای متنی نباید نشانِ نامرتبط بسازد. */
+					return $html;
 				}
 			}
 		}
@@ -921,8 +920,8 @@ t_ok( false !== strpos( $out, 'ty-verified' ), 'لایهٔ ۱: رابطهٔ تا
 
 $GLOBALS['__postterms'][101]['artist'] = array( $T_ARTIST2 );
 $out = tara_artist_marks_for_track( 101, 'محسن یگانه' );
-t_ok( substr_count( $out, 'role="img"' ) === 1,
-	'لایهٔ ۱ تاییدنشده ⇒ به لایهٔ ۲ می‌افتد', 'پست به ترمِ تاییدنشده وصل است، ولی متا تاییدشده است' );
+t_ok( '' === $out,
+	'رابطهٔ غیرتأییدشده fallback متنی را متوقف می‌کند', 'متای قدیمی نباید نشانِ هنرمندِ دیگری بسازد' );
 
 $GLOBALS['__postterms'][102]['artist'] = array();
 $out = tara_artist_marks_for_track( 102, 'محسن یگانه' );

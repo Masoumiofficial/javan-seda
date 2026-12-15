@@ -150,9 +150,9 @@ if ( ! function_exists( 'tara_artist_marks_for_track' ) ) {
 							$html .= tara_artist_verified_badge( $term, $args );
 						}
 					}
-					if ( '' !== $html ) {
-						return $html;
-					}
+					/* وجودِ رابطه مرجع است؛ خالی‌بودن خروجی یعنی هیچ termِ مرتبطی تایید نشده.
+					   به متای متنی fall back نکن تا نامِ کهنه نشانِ هنرمندِ دیگری نسازد. */
+					return $html;
 				}
 			}
 		}

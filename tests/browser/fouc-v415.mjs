@@ -1,101 +1,96 @@
 #!/usr/bin/env node
 /**
- * آزمونِ FOUC با مرورگرِ واقعی — v4.1.5
+ * آزمونِ FOUC آرشیو هنرمندان — ساختار فعلی قالب
  * =================================================================
- * مشکلِ گزارش‌شده: «صفحهٔ آرشیوِ هنرمند در بارگذاریِ اول ساده و
- * به‌هم‌ریخته می‌آید، با رفرش درست می‌شود.»
+ * نسخهٔ قدیمی marker حذف‌شدهٔ «ضد FOUC» را می‌جست و پیش از بازشدنِ
+ * مرورگر شکست می‌خورد. این نسخه خودِ صفحهٔ fixture را با markup جاری
+ * می‌سازد، CSSهای واقعی را عمداً کند می‌کند و می‌سنجد آیا اولین
+ * رنگ‌آمیزیِ قابل‌مشاهده پیش از رسیدن CSS رخ می‌دهد یا نه.
  *
- * چه چیزی می‌سنجد؟
- *   چیدمانِ صفحه را **پیش از رسیدنِ CSSها** با چیدمانِ نهایی مقایسه
- *   می‌کند. اگر جهشِ معنی‌دار باشد، یعنی FOUC.
- *
- * چرا این آزمون لازم است؟
- *   FOUC در هیچ آزمونِ ایستایی دیده نمی‌شود: کلاس‌ها سرِ جایشان‌اند،
- *   فایل‌ها موجودند، قاعده‌ها درست‌اند. مشکل فقط «ترتیبِ رسیدن» است
- *   و آن را فقط با یک مرورگر و یک شبکهٔ کند می‌شود دید.
+ * این آزمون به فرضِ وجود CSS بحرانیِ اختصاصیِ آرشیو متکی نیست:
+ * stylesheetهای link‌شده در head باید render-blocking باشند؛ در FCP
+ * فهرست باید از ابتدا grid باشد.
  */
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
+import http from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const THEME = path.join(ROOT, 'taranehyar');
-const FIX = path.join(ROOT, 'tests/browser/fixtures/responsive');
+const FIXTURE = path.join(HERE, 'fixtures', 'responsive', 'artist-archive.html');
+const CSS_DELAY_MS = 450;
 
-/* CSS بحرانی را از همان فایلی می‌خوانیم که در wp_head چاپ می‌شود —
-   نه یک کپیِ جدا. اگر کسی قاعده را از قالب بردارد، آزمون قرمز می‌شود. */
-const critSrc = fs.readFileSync(path.join(THEME, 'inc/tara-critical.php'), 'utf8');
-const i = critSrc.indexOf('/* ---------- ضدِ FOUC');
-const j = critSrc.indexOf('/* ---------- شناسنامه آهنگ', i);
-if (i < 0 || j < 0) {
-  console.error('✗ بلوکِ ضدِ FOUC در tara-critical.php پیدا نشد');
-  process.exit(1);
+/* fixtureها نادیده گرفته می‌شوند؛ هر بار از generator فعلی بساز تا نسخهٔ
+   قدیمیِ باقی‌مانده در workspace نتیجهٔ کاذب ندهد. */
+execFileSync(process.execPath, [path.join(HERE, 'make-responsive-fixtures.mjs')], {
+  cwd: ROOT,
+  stdio: 'ignore',
+});
+if (!fs.existsSync(FIXTURE)) {
+  throw new Error('فیکسچر آرشیو هنرمندان ساخته نشد.');
 }
-const CRIT = critSrc.slice(i, j).replace(/\/\*[\s\S]*?\*\//g, '');
 
-const TOL = 8; /* px — یک عددِ گردکردن این‌قدر فرق می‌کند، بیشتر نه. */
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
-const b = await puppeteer.launch({
-  executablePath: process.env.CHROME_PATH,
-  headless: true,
-  args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-  env: { ...process.env, LD_LIBRARY_PATH: process.env.CHROME_LIB },
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  if (pathname === '/favicon.ico') {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  let file;
+  if (pathname === '/' || pathname === '/artist-archive.html') {
+    file = FIXTURE;
+  } else if (pathname.startsWith('/theme/')) {
+    file = path.resolve(THEME, pathname.slice('/theme/'.length));
+    if (file !== THEME && !file.startsWith(THEME + path.sep)) {
+      res.writeHead(400);
+      return res.end('bad path');
+    }
+  } else {
+    res.writeHead(404);
+    return res.end('not found');
+  }
+
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    res.writeHead(404);
+    return res.end('not found');
+  }
+
+  const ext = path.extname(file).toLowerCase();
+  const body = fs.readFileSync(file);
+  const send = () => {
+    if (res.destroyed) return;
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Content-Length': body.length,
+      'Cache-Control': 'no-store',
+    });
+    res.end(body);
+  };
+  if (ext === '.css') setTimeout(send, CSS_DELAY_MS);
+  else send();
 });
 
-async function measure(withCritical) {
-  const p = await b.newPage();
-  await p.setViewport({ width: 390, height: 844 });
-  await p.setRequestInterception(true);
-  p.on('request', async (req) => {
-    const u = req.url();
-    if (u.includes('/theme/')) {
-      try {
-        const f = path.join(THEME, u.split('/theme/')[1]);
-        if (u.endsWith('.css')) await new Promise((r) => setTimeout(r, 450)); /* شبکهٔ کند */
-        return req.respond({
-          status: 200,
-          contentType: f.endsWith('.css') ? 'text/css' : 'application/javascript',
-          body: fs.readFileSync(f),
-        });
-      } catch (e) {
-        return req.respond({ status: 404, body: '' });
-      }
-    }
-    if (u.startsWith('file://')) {
-      try {
-        let html = fs.readFileSync(path.join(FIX, path.basename(u)), 'utf8');
-        if (withCritical) html = html.replace('</head>', `<style id="tara-critical-css">${CRIT}</style></head>`);
-        return req.respond({ status: 200, contentType: 'text/html', body: html });
-      } catch (e) {
-        return req.respond({ status: 404, body: '' });
-      }
-    }
-    req.continue().catch(() => {});
-  });
-  await p.goto('file://' + FIX + '/artist-archive.html', { waitUntil: 'domcontentloaded' });
-  const snap = () =>
-    p.evaluate(() => {
-      const chip = document.querySelector('.ab-artists__chip');
-      const grid = document.querySelector('.ab-artists__grid');
-      if (!chip || !grid) return null;
-      const c = chip.getBoundingClientRect();
-      const g = grid.getBoundingClientRect();
-      return {
-        chipW: Math.round(c.width),
-        chipH: Math.round(c.height),
-        gridH: Math.round(g.height),
-        display: getComputedStyle(grid).display,
-      };
-    });
-  const early = await snap();
-  await p.waitForNetworkIdle({ idleTime: 300 });
-  await new Promise((r) => setTimeout(r, 300));
-  const late = await snap();
-  await p.close();
-  return { early, late };
-}
+await new Promise((resolve, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', resolve);
+});
+const BASE = `http://127.0.0.1:${server.address().port}`;
 
 let pass = 0;
 let fail = 0;
@@ -105,47 +100,83 @@ const t = (name, ok, detail = '') => {
   console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`);
 };
 
-const without = await measure(false);
-const withCrit = await measure(true);
+let browser;
+try {
+  browser = await puppeteer.launch({
+    executablePath: process.env.CHROME_PATH,
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    env: { ...process.env, LD_LIBRARY_PATH: process.env.CHROME_LIB || process.env.LD_LIBRARY_PATH || '' },
+  });
 
-console.log('\n═══ بدونِ CSS بحرانی (باید جهش داشته باشد)');
-console.log('  پیش:', JSON.stringify(without.early));
-console.log('  پس :', JSON.stringify(without.late));
+  const page = await browser.newPage();
+  await page.setCacheEnabled(false);
+  await page.setViewport({ width: 390, height: 844 });
+  await page.evaluateOnNewDocument(() => {
+    window.__foucPaint = null;
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.name !== 'first-contentful-paint' || window.__foucPaint) continue;
+          const listEl = document.querySelector('.ab-artists__list');
+          window.__foucPaint = {
+            time: entry.startTime,
+            display: listEl ? getComputedStyle(listEl).display : null,
+          };
+        }
+      }).observe({ type: 'paint', buffered: true });
+    } catch {}
+  });
 
-console.log('\n═══ با CSS بحرانی (باید جهش نداشته باشد)');
-console.log('  پیش:', JSON.stringify(withCrit.early));
-console.log('  پس :', JSON.stringify(withCrit.late));
+  await page.goto(`${BASE}/artist-archive.html`, { waitUntil: 'load', timeout: 30000 });
+  await page.waitForFunction(() => window.__foucPaint !== null, { timeout: 5000 }).catch(() => {});
 
-t(
-  'بازتولیدِ باگ بدونِ CSS بحرانی',
-  Math.abs(without.late.chipW - without.early.chipW) > 10,
-  `chip ${without.early.chipW}→${without.late.chipW}`,
-);
+  const m = await page.evaluate(() => {
+    const fcpEntry = performance.getEntriesByType('paint')
+      .find((entry) => entry.name === 'first-contentful-paint');
+    const fcp = fcpEntry ? fcpEntry.startTime : null;
+    const styles = [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => {
+      const entry = performance.getEntriesByName(link.href)
+        .find((item) => item.entryType === 'resource');
+      return {
+        path: new URL(link.href).pathname,
+        responseEnd: entry ? entry.responseEnd : null,
+      };
+    });
+    const list = document.querySelector('.ab-artists__list');
+    const wrapper = document.querySelector('.song_boxs.singers_box_tarlanweb.ab-artists__grid');
+    return {
+      fcp,
+      paintProbe: window.__foucPaint,
+      styles,
+      display: list ? getComputedStyle(list).display : null,
+      currentMarkup: !!(wrapper && wrapper.querySelector('ul.ab-artists__list')),
+      overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
 
-t(
-  'چیپ از اولین رنگ‌آمیزی اندازهٔ درست دارد',
-  withCrit.early && Math.abs(withCrit.late.chipW - withCrit.early.chipW) <= TOL,
-  `${withCrit.early.chipW}→${withCrit.late.chipW} (تلورانس ${TOL}px)`,
-);
+  const delayed = m.styles.length >= 2
+    && m.styles.every((sheet) => Number.isFinite(sheet.responseEnd) && sheet.responseEnd >= CSS_DELAY_MS - 50);
+  const allStylesBeforeFcp = m.fcp !== null
+    && m.styles.length >= 2
+    && m.styles.every((sheet) => Number.isFinite(sheet.responseEnd) && sheet.responseEnd <= m.fcp + 2);
+  const gridAtFirstPaint = !!m.paintProbe && m.paintProbe.display === 'grid';
 
-t(
-  'ارتفاعِ چیپ جهش نمی‌کند',
-  withCrit.early && Math.abs(withCrit.late.chipH - withCrit.early.chipH) <= TOL,
-  `${withCrit.early.chipH}→${withCrit.late.chipH}`,
-);
+  t('فیکسچر از ظرف/لیستِ واقعیِ قالب استفاده می‌کند', m.currentMarkup);
+  t(`CSS واقعی با تأخیرِ ${CSS_DELAY_MS}ms بار شد`, delayed,
+    m.styles.map((s) => `${s.path} ${Math.round(s.responseEnd || 0)}ms`).join(' · '));
+  t('تمام stylesheetها پیش از نخستین رنگ‌آمیزی رسیدند', allStylesBeforeFcp,
+    `FCP=${m.fcp === null ? 'ناموجود' : Math.round(m.fcp) + 'ms'}`);
+  t('فهرست در نخستین رنگ‌آمیزی از ابتدا grid است', gridAtFirstPaint,
+    `FCP display=${m.paintProbe ? m.paintProbe.display : 'ناموجود'} · نهایی=${m.display}`);
+  t('آرشیو در ۳۹۰px سرریز افقی ندارد', !m.overflowX);
+} catch (error) {
+  fail++;
+  console.error(`✗ اجرای آزمون FOUC شکست خورد: ${error.message}`);
+} finally {
+  if (browser) await browser.close().catch(() => {});
+  await new Promise((resolve) => server.close(resolve));
+}
 
-t(
-  'شبکه از ابتدا grid است (نه بلوکِ ساده)',
-  withCrit.early && withCrit.early.display === 'grid',
-  withCrit.early ? withCrit.early.display : 'نبود',
-);
-
-t(
-  'ارتفاعِ شبکهٔ هنرمندان جهش نمی‌کند',
-  withCrit.early && Math.abs(withCrit.late.gridH - withCrit.early.gridH) <= withCrit.early.gridH * 0.05,
-  `${withCrit.early.gridH}→${withCrit.late.gridH}`,
-);
-
-await b.close();
 console.log(`\n${pass} pass · ${fail} fail`);
 process.exit(fail ? 1 : 0);

@@ -17,6 +17,7 @@
  *   npm install
  *   npm install puppeteer-core @sparticuz/chromium
  *   pip install imageio-ffmpeg brotli
+ *   FFMPEG_PATH="$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" node tests/browser/run-browser-tests.mjs
  *
  * اجرا:
  *   node tests/browser/run-browser-tests.mjs
@@ -146,7 +147,7 @@ const SUITES = [
   { name: 'touch-audit', file: 'touch-audit.mjs', label: 'هدفِ لمسیِ WCAG 2.5.8' },
   { name: 'night-toggle', file: 'night-toggle.mjs', label: 'مود شب بدونِ رفرش' },
   { name: 'lyrics-more', file: 'lyrics-more.mjs', label: '«بیشتر بخوانید» در بارگذاریِ اول' },
-  { name: 'fouc-v415', file: 'fouc-v415.mjs', label: 'FOUC — جهشِ چیدمانِ بارگذاریِ اول (۴.۱.۵)' },
+  { name: 'fouc-v415', file: 'fouc-v415.mjs', label: 'FOUC — CSS تأخیری و نخستین رنگ‌آمیزیِ آرشیو هنرمندان' },
   { name: 'artist-grid', file: 'artist-grid.mjs', label: 'فهرستِ هنرمندان: کارت‌ها کنارِ هم (۴.۱.۶)' },
   { name: 'player-size', file: 'player-size-audit.mjs', label: 'سایزِ پلیر و آیکون در ۱۰ دستگاه (۴.۱.۶)' },
   { name: 'loader-glass', file: 'loader-glass.mjs', label: 'پنلِ بارگذاریِ شیشه‌ای — تأخیر، سقف، BFCache (۴.۳.۰)' },

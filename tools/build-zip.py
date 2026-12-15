@@ -13,6 +13,7 @@
   `0o100644`.
 
 قواعد:
+  • پیش از بسته‌بندی، برابریِ محتوای CSSهای فشرده با منبع بررسی می‌شود.
   • فقط و فقط پوشهٔ `taranehyar/` وارد زیپ می‌شود (ریشهٔ قالب).
   • فایل‌های موقت، log، .DS_Store، node_modules و پوشه‌های آزمون
     هرگز وارد نمی‌شوند.
@@ -29,6 +30,7 @@ import argparse
 import hashlib
 import os
 import re
+import subprocess
 import sys
 import time
 import zipfile
@@ -111,6 +113,24 @@ def collect(theme_dir):
     dirs = sorted([e for e in entries if e[2]], key=lambda e: (e[0].count('/'), e[0]))
     files = sorted([e for e in entries if not e[2]], key=lambda e: e[0])
     return dirs + files
+
+
+def verify_minified_css():
+    """بسته‌بندی را از CSS فشردهٔ قدیمی/ناهم‌خوان بازمی‌دارد."""
+    script = os.path.join(ROOT, 'tools', 'minify-css.py')
+    result = subprocess.run(
+        [sys.executable, script, '--check'],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.stdout:
+        print(result.stdout, end='' if result.stdout.endswith('\n') else '\n')
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end='' if result.stderr.endswith('\n') else '\n')
+    if result.returncode != 0:
+        sys.exit('CSS فشرده با منبع منطبق نیست؛ ابتدا `python3 tools/minify-css.py` را اجرا کنید.')
 
 
 def build(out_path, version, epoch=None):
@@ -235,6 +255,7 @@ def main():
     if not os.path.isdir(THEME):
         sys.exit('پوشهٔ taranehyar پیدا نشد.')
 
+    verify_minified_css()
     r = build(out, version)
 
     if not args.no_verify:

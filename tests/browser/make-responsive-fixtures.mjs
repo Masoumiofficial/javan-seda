@@ -1,5 +1,5 @@
 /**
- * ساختِ ۸ صفحهٔ آزمونِ Responsive — Phase 3
+ * ساختِ ۹ صفحهٔ آزمونِ Responsive — Phase 3
  * =================================================================
  * چرا این‌جا و نه در tests/fixtures؟
  *   صفحه‌ها از CSSِ **واقعیِ** قالب ساخته می‌شوند، پس اگر CSS عوض
@@ -51,7 +51,7 @@ const link = (rel) => {
   return `/theme/${rel}`;
 };
 
-const head = (title, sheets) => `<!doctype html>
+const head = (title, sheets, bodyClass = 'home') => `<!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
@@ -64,7 +64,7 @@ ${sheets.map((s) => `<link rel="stylesheet" href="${link(s)}">`).join('\n')}
   img{max-width:100%;height:auto}
   .probe-img{background:linear-gradient(135deg,#195ADB,#07111F);display:block}
 </style>
-</head><body class="home">`;
+</head><body class="${bodyClass}">`;
 
 const foot = `</body></html>`;
 
@@ -115,34 +115,49 @@ const home = `${head('خانه', [...CSS.base, ...CSS.ui, ...CSS.home])}
 ${foot}`;
 
 /* ── ۲) آرشیوِ هنرمندان ─────────────────────────────────────── */
-/* ساختار از artist-template.php استخراج شد: .ab-artists / .ab-artist
-   (نه .ty-artist که مالِ صفحهٔ تکِ هنرمند در taxonomy-artist.php است).
-   نسخهٔ اولِ هارنس این را اشتباه گرفته بود و «سفید روی سفید» می‌ساخت. */
-const artist = `${head('هنرمندان', [...CSS.base, ...CSS.ui])}
-<main class="tarlanweb_center">
-  <div class="ab-artists">
-    <div class="ab-artists__top">
-      <h1 class="ab-artists__intro">همهٔ هنرمندان</h1>
-      <div class="ab-artists__stats"><span>۲۴۷ هنرمند</span></div>
-    </div>
-    <div class="ab-artists__toolbar">
-      ${'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'.split('').map((c, i) => `<a class="ab-artists__chip${i === 0 ? ' is-active' : ''}" href="#">${c}</a>`).join('')}
-    </div>
-    <div class="ab-artists__group">
-      <div class="ab-artists__letter"><span class="ab-artists__letter-char">آ</span></div>
-      <ul class="song_boxs singers_box_tarlanweb ab-artists__grid">
-        ${Array.from({ length: 6 }, (_, i) => `
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb">${img('ab-artist__img', 120, 120)}</span>
-            <span class="ab-artist__name">نامِ هنرمند ${i + 1}</span>
-            <span class="ab-artist__latin">Artist ${i + 1}</span>
-          </a>
-        </li>`).join('')}
-      </ul>
+/* ساختار از artist-template.php استخراج شد: ظرفِ `.ab-artists__grid` و
+   فهرستِ واقعیِ کارت‌ها `.ab-artists__list` است. این تفکیک برای آزمونِ
+   CSS مهم است؛ نسخهٔ قبلی کلاسِ ظرف را اشتباهاً روی `<ul>` می‌گذاشت. */
+const artist = `${head('هنرمندان', [...CSS.base, ...CSS.ui], 'page-template')}
+<div class="tarlanweb_center">
+  <div id="centers_box">
+    <div class="clear2"></div>
+    <div class="song_boxs singers_box_tarlanweb ab-artists__grid">
+      <div class="songs_title_box"><h1>همهٔ هنرمندان</h1><div class="clear"></div></div>
+      <div id="ab-artists" class="ab-artists" data-ab-artists>
+        <p class="ab-artists__intro">فهرست کامل هنرمندان به ترتیب حروف الفبا؛ برای دیدن آهنگ‌ها روی نام هنرمند بزنید.</p>
+        <div class="ab-artists__toolbar">
+          <form class="ab-artists__search" role="search" data-ab-searchbox>
+            <span class="ab-artists__search-icon" aria-hidden="true">⌕</span>
+            <input type="search" placeholder="جست‌وجوی نام هنرمند…" aria-label="جست‌وجوی نام هنرمند">
+            <button class="ab-artists__search-btn" type="submit">جست‌وجو</button>
+          </form>
+          <p class="ab-artists__stats" data-ab-stats>۲۴۷ هنرمند · ۱٬۲۰۰ آهنگ</p>
+        </div>
+        <nav class="ab-artists__az" data-ab-az aria-label="حروف الفبای فارسی">
+          ${'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'.split('').map((c, i) => `<a class="ab-artists__chip${i === 0 ? ' is-active' : ''}" data-ab-chip="${c}" href="#letter-${c}">${c}</a>`).join('')}
+        </nav>
+        <p class="ab-artists__empty" data-ab-empty hidden>هنرمندی با این نام پیدا نشد.</p>
+        <section class="ab-artists__group" id="letter-آ" data-ab-group data-ab-letter="آ">
+          <h2 class="ab-artists__letter"><span class="ab-artists__letter-char">آ</span><span class="ab-artists__letter-count">۶ هنرمند</span></h2>
+          <div class="song_boxs_posts">
+            <ul class="ab-artists__list">
+              ${Array.from({ length: 6 }, (_, i) => `
+              <li class="ab-artist" data-ab-name="نام هنرمند ${i + 1}" data-ab-latin="Artist ${i + 1}">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb">${img('ab-artist__img', 120, 120)}</span>
+                  <span class="ab-artist__name">نامِ هنرمند ${i + 1}</span>
+                  <span class="ab-artist__latin">Artist ${i + 1}</span>
+                </a>
+              </li>`).join('').trim()}
+            </ul>
+            <div class="clear"></div>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
-</main>
+</div>
 ${foot}`;
 
 /* ── ۳) صفحهٔ هنرمند ────────────────────────────────────────── */

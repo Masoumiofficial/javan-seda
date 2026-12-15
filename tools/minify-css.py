@@ -20,7 +20,7 @@
 
 استفاده:
     python3 tools/minify-css.py            # همه
-    python3 tools/minify-css.py --check    # فقط بررسیِ تازه‌بودن
+    python3 tools/minify-css.py --check    # برابریِ محتوای خروجی + گزارشِ timestamp
 """
 
 import argparse
@@ -173,37 +173,73 @@ def rebase_urls(css, src, dst):
     return re.sub(r"url\((['\"]?)([^)'\"]+)\1\)", fix, css)
 
 
+def minified_output(src, dst):
+    """خروجیِ دقیقِ موردانتظار را بدونِ نوشتن برمی‌گرداند."""
+    css = io.open(src, encoding='utf-8').read()
+    rebased = rebase_urls(css, src, dst)
+    mini = minify(rebased)
+    if counts(rebased) != counts(mini):
+        raise ValueError(
+            'ساختار عوض شد: %s  %s != %s' %
+            (os.path.relpath(src, ROOT), counts(rebased), counts(mini))
+        )
+    return mini + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--check', action='store_true', help='فقط گزارشِ تازه‌بودن')
+    ap.add_argument('--check', action='store_true', help='بررسیِ برابریِ محتوا؛ timestamp هم گزارش می‌شود')
     args = ap.parse_args()
 
-    ok = stale = 0
-    for src in targets():
+    sources = targets()
+    ok = stale = old_timestamp = 0
+    for src in sources:
         dst = out_path(src)
         src_m = os.path.getmtime(src)
+
         if args.check:
-            if os.path.isfile(dst) and os.path.getmtime(dst) >= src_m:
+            try:
+                expected = minified_output(src, dst)
+            except ValueError as exc:
+                stale += 1
+                print('رد شد: %s' % exc)
+                continue
+
+            if not os.path.isfile(dst):
+                stale += 1
+                old_timestamp += 1
+                print('خروجی نیست: %s' % os.path.relpath(dst, ROOT))
+                continue
+
+            actual = io.open(dst, encoding='utf-8').read()
+            if actual == expected:
                 ok += 1
             else:
                 stale += 1
-                print('کهنه/نبود: %s' % os.path.relpath(dst, ROOT))
+                print('محتوا متفاوت است: %s' % os.path.relpath(dst, ROOT))
+
+            if os.path.getmtime(dst) < src_m:
+                old_timestamp += 1
+                print('timestamp قدیمی؛ در checkout عادی فایلِ منبع سرو می‌شود: %s' % os.path.relpath(dst, ROOT))
             continue
 
-        css = io.open(src, encoding='utf-8').read()
-        mini = minify(rebase_urls(css, src, dst))
-        if counts(rebase_urls(css, src, dst)) != counts(mini):
-            print('رد شد (ساختار عوض شد): %s  %s != %s' % (os.path.relpath(src, ROOT), counts(css), counts(mini)))
+        try:
+            output = minified_output(src, dst)
+        except ValueError as exc:
+            print('رد شد: %s' % exc)
             return 1
-        io.open(dst, 'w', encoding='utf-8', newline='').write(mini + '\n')
+        io.open(dst, 'w', encoding='utf-8', newline='').write(output)
         ok += 1
 
     if args.check:
-        print('check: %d تازه، %d کهنه' % (ok, stale))
+        print(
+            'check: %d محتوا برابر، %d متفاوت/نبود؛ timestamp: %d تازه، %d قدیمی' %
+            (ok, stale, len(sources) - old_timestamp, old_timestamp)
+        )
         return 0 if stale == 0 else 1
 
     total_src = total_dst = 0
-    for src in targets():
+    for src in sources:
         dst = out_path(src)
         if os.path.isfile(dst):
             total_src += os.path.getsize(src)

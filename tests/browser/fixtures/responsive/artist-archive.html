@@ -12,64 +12,78 @@
   img{max-width:100%;height:auto}
   .probe-img{background:linear-gradient(135deg,#195ADB,#07111F);display:block}
 </style>
-</head><body class="home">
-<main class="tarlanweb_center">
-  <div class="ab-artists">
-    <div class="ab-artists__top">
-      <h1 class="ab-artists__intro">همهٔ هنرمندان</h1>
-      <div class="ab-artists__stats"><span>۲۴۷ هنرمند</span></div>
-    </div>
-    <div class="ab-artists__toolbar">
-      <a class="ab-artists__chip is-active" href="#">ا</a><a class="ab-artists__chip" href="#">ب</a><a class="ab-artists__chip" href="#">پ</a><a class="ab-artists__chip" href="#">ت</a><a class="ab-artists__chip" href="#">ث</a><a class="ab-artists__chip" href="#">ج</a><a class="ab-artists__chip" href="#">چ</a><a class="ab-artists__chip" href="#">ح</a><a class="ab-artists__chip" href="#">خ</a><a class="ab-artists__chip" href="#">د</a><a class="ab-artists__chip" href="#">ذ</a><a class="ab-artists__chip" href="#">ر</a><a class="ab-artists__chip" href="#">ز</a><a class="ab-artists__chip" href="#">ژ</a><a class="ab-artists__chip" href="#">س</a><a class="ab-artists__chip" href="#">ش</a><a class="ab-artists__chip" href="#">ص</a><a class="ab-artists__chip" href="#">ض</a><a class="ab-artists__chip" href="#">ط</a><a class="ab-artists__chip" href="#">ظ</a><a class="ab-artists__chip" href="#">ع</a><a class="ab-artists__chip" href="#">غ</a><a class="ab-artists__chip" href="#">ف</a><a class="ab-artists__chip" href="#">ق</a><a class="ab-artists__chip" href="#">ک</a><a class="ab-artists__chip" href="#">گ</a><a class="ab-artists__chip" href="#">ل</a><a class="ab-artists__chip" href="#">م</a><a class="ab-artists__chip" href="#">ن</a><a class="ab-artists__chip" href="#">و</a><a class="ab-artists__chip" href="#">ه</a><a class="ab-artists__chip" href="#">ی</a>
-    </div>
-    <div class="ab-artists__group">
-      <div class="ab-artists__letter"><span class="ab-artists__letter-char">آ</span></div>
-      <ul class="song_boxs singers_box_tarlanweb ab-artists__grid">
-        
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 1</span>
-            <span class="ab-artist__latin">Artist 1</span>
-          </a>
-        </li>
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 2</span>
-            <span class="ab-artist__latin">Artist 2</span>
-          </a>
-        </li>
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 3</span>
-            <span class="ab-artist__latin">Artist 3</span>
-          </a>
-        </li>
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 4</span>
-            <span class="ab-artist__latin">Artist 4</span>
-          </a>
-        </li>
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 5</span>
-            <span class="ab-artist__latin">Artist 5</span>
-          </a>
-        </li>
-        <li class="ab-artist">
-          <a class="ab-artist__link" href="#">
-            <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
-            <span class="ab-artist__name">نامِ هنرمند 6</span>
-            <span class="ab-artist__latin">Artist 6</span>
-          </a>
-        </li>
-      </ul>
+</head><body class="page-template">
+<div class="tarlanweb_center">
+  <div id="centers_box">
+    <div class="clear2"></div>
+    <div class="song_boxs singers_box_tarlanweb ab-artists__grid">
+      <div class="songs_title_box"><h1>همهٔ هنرمندان</h1><div class="clear"></div></div>
+      <div id="ab-artists" class="ab-artists" data-ab-artists>
+        <p class="ab-artists__intro">فهرست کامل هنرمندان به ترتیب حروف الفبا؛ برای دیدن آهنگ‌ها روی نام هنرمند بزنید.</p>
+        <div class="ab-artists__toolbar">
+          <form class="ab-artists__search" role="search" data-ab-searchbox>
+            <span class="ab-artists__search-icon" aria-hidden="true">⌕</span>
+            <input type="search" placeholder="جست‌وجوی نام هنرمند…" aria-label="جست‌وجوی نام هنرمند">
+            <button class="ab-artists__search-btn" type="submit">جست‌وجو</button>
+          </form>
+          <p class="ab-artists__stats" data-ab-stats>۲۴۷ هنرمند · ۱٬۲۰۰ آهنگ</p>
+        </div>
+        <nav class="ab-artists__az" data-ab-az aria-label="حروف الفبای فارسی">
+          <a class="ab-artists__chip is-active" data-ab-chip="ا" href="#letter-ا">ا</a><a class="ab-artists__chip" data-ab-chip="ب" href="#letter-ب">ب</a><a class="ab-artists__chip" data-ab-chip="پ" href="#letter-پ">پ</a><a class="ab-artists__chip" data-ab-chip="ت" href="#letter-ت">ت</a><a class="ab-artists__chip" data-ab-chip="ث" href="#letter-ث">ث</a><a class="ab-artists__chip" data-ab-chip="ج" href="#letter-ج">ج</a><a class="ab-artists__chip" data-ab-chip="چ" href="#letter-چ">چ</a><a class="ab-artists__chip" data-ab-chip="ح" href="#letter-ح">ح</a><a class="ab-artists__chip" data-ab-chip="خ" href="#letter-خ">خ</a><a class="ab-artists__chip" data-ab-chip="د" href="#letter-د">د</a><a class="ab-artists__chip" data-ab-chip="ذ" href="#letter-ذ">ذ</a><a class="ab-artists__chip" data-ab-chip="ر" href="#letter-ر">ر</a><a class="ab-artists__chip" data-ab-chip="ز" href="#letter-ز">ز</a><a class="ab-artists__chip" data-ab-chip="ژ" href="#letter-ژ">ژ</a><a class="ab-artists__chip" data-ab-chip="س" href="#letter-س">س</a><a class="ab-artists__chip" data-ab-chip="ش" href="#letter-ش">ش</a><a class="ab-artists__chip" data-ab-chip="ص" href="#letter-ص">ص</a><a class="ab-artists__chip" data-ab-chip="ض" href="#letter-ض">ض</a><a class="ab-artists__chip" data-ab-chip="ط" href="#letter-ط">ط</a><a class="ab-artists__chip" data-ab-chip="ظ" href="#letter-ظ">ظ</a><a class="ab-artists__chip" data-ab-chip="ع" href="#letter-ع">ع</a><a class="ab-artists__chip" data-ab-chip="غ" href="#letter-غ">غ</a><a class="ab-artists__chip" data-ab-chip="ف" href="#letter-ف">ف</a><a class="ab-artists__chip" data-ab-chip="ق" href="#letter-ق">ق</a><a class="ab-artists__chip" data-ab-chip="ک" href="#letter-ک">ک</a><a class="ab-artists__chip" data-ab-chip="گ" href="#letter-گ">گ</a><a class="ab-artists__chip" data-ab-chip="ل" href="#letter-ل">ل</a><a class="ab-artists__chip" data-ab-chip="م" href="#letter-م">م</a><a class="ab-artists__chip" data-ab-chip="ن" href="#letter-ن">ن</a><a class="ab-artists__chip" data-ab-chip="و" href="#letter-و">و</a><a class="ab-artists__chip" data-ab-chip="ه" href="#letter-ه">ه</a><a class="ab-artists__chip" data-ab-chip="ی" href="#letter-ی">ی</a>
+        </nav>
+        <p class="ab-artists__empty" data-ab-empty hidden>هنرمندی با این نام پیدا نشد.</p>
+        <section class="ab-artists__group" id="letter-آ" data-ab-group data-ab-letter="آ">
+          <h2 class="ab-artists__letter"><span class="ab-artists__letter-char">آ</span><span class="ab-artists__letter-count">۶ هنرمند</span></h2>
+          <div class="song_boxs_posts">
+            <ul class="ab-artists__list">
+              <li class="ab-artist" data-ab-name="نام هنرمند 1" data-ab-latin="Artist 1">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 1</span>
+                  <span class="ab-artist__latin">Artist 1</span>
+                </a>
+              </li>
+              <li class="ab-artist" data-ab-name="نام هنرمند 2" data-ab-latin="Artist 2">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 2</span>
+                  <span class="ab-artist__latin">Artist 2</span>
+                </a>
+              </li>
+              <li class="ab-artist" data-ab-name="نام هنرمند 3" data-ab-latin="Artist 3">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 3</span>
+                  <span class="ab-artist__latin">Artist 3</span>
+                </a>
+              </li>
+              <li class="ab-artist" data-ab-name="نام هنرمند 4" data-ab-latin="Artist 4">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 4</span>
+                  <span class="ab-artist__latin">Artist 4</span>
+                </a>
+              </li>
+              <li class="ab-artist" data-ab-name="نام هنرمند 5" data-ab-latin="Artist 5">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 5</span>
+                  <span class="ab-artist__latin">Artist 5</span>
+                </a>
+              </li>
+              <li class="ab-artist" data-ab-name="نام هنرمند 6" data-ab-latin="Artist 6">
+                <a class="ab-artist__link" href="#">
+                  <span class="ab-artist__thumb"><div class="ab-artist__img probe-img" style="width:100%;height:120px" role="img" aria-label="نمونه"></div></span>
+                  <span class="ab-artist__name">نامِ هنرمند 6</span>
+                  <span class="ab-artist__latin">Artist 6</span>
+                </a>
+              </li>
+            </ul>
+            <div class="clear"></div>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
-</main>
+</div>
 </body></html>

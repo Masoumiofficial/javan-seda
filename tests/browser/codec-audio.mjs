@@ -28,7 +28,8 @@
  * است، نه چیزی که پنهان شود.
  *
  * اجرا:
- *   CHROME_PATH=... CHROME_LIB=... node tests/browser/codec-audio.mjs
+ *   FFMPEG_PATH=/مسیر/ffmpeg CHROME_PATH=... CHROME_LIB=... node tests/browser/codec-audio.mjs
+ *   پیش‌فرض: .cache-bin/ffmpeg (در صورت وجود)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,9 @@ import puppeteer from 'puppeteer-core';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const FFMPEG = path.join(ROOT, '.cache-bin', 'ffmpeg');
+const FFMPEG = process.env.FFMPEG_PATH
+  ? path.resolve(process.env.FFMPEG_PATH)
+  : path.join(ROOT, '.cache-bin', 'ffmpeg');
 const TMP = path.join(ROOT, '.arena-codec-tmp');
 
 let pass = 0;
@@ -57,7 +60,8 @@ const DURATION = 2.0; // ۴ پله × ۰٫۵
 
 function buildSamples() {
   if (!fs.existsSync(FFMPEG)) {
-    console.log('⚠ ffmpeg نیست — این آزمون اجرا نمی‌شود (نه اینکه سبز شود).');
+    console.log(`⚠ ffmpeg پیدا نشد: ${FFMPEG} — این آزمون اجرا نمی‌شود (نه اینکه سبز شود).`);
+    console.log('  مسیرِ executable را با FFMPEG_PATH=/path/to/ffmpeg تنظیم کنید.');
     process.exit(2);
   }
   fs.mkdirSync(TMP, { recursive: true });

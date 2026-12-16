@@ -421,6 +421,18 @@ if ( is_string( $taranehyar_lyrics_raw ) && '' !== trim( $taranehyar_lyrics_raw 
 			</div>
 		</div>
 		<div class="music_lyrics_fold" data-tara-lyrics-fold>
+			<div class="music_lyrics_live" data-tara-lyrics-live hidden aria-hidden="true" aria-label="متن همگام با پخش" dir="rtl">
+				<div class="music_lyrics_live__head">
+					<span class="music_lyrics_live__title">همگام با پخش</span>
+					<small class="music_lyrics_live__status" data-tara-lyrics-live-status></small>
+					<small class="music_lyrics_live__note" data-tara-lyrics-live-note hidden>زمان‌بندی این متن تخمینی است</small>
+				</div>
+				<div class="music_lyrics_live__lines" data-tara-lyrics-live-body>
+					<p class="music_lyrics_live__line music_lyrics_live__line--previous" data-tara-lyrics-live-previous hidden></p>
+					<p class="music_lyrics_live__line music_lyrics_live__line--current" data-tara-lyrics-live-current></p>
+					<p class="music_lyrics_live__line music_lyrics_live__line--next" data-tara-lyrics-live-next hidden></p>
+				</div>
+			</div>
 			<div class="music_lyrics_text is-folded" id="taranehyar_lyrics_text"><?php echo $taranehyar_lyrics_html; // خروجی با wp_kses_post یا esc_html پاک‌سازی شده است. ?></div>
 			<?php /* v3.11.0 — ترانه‌های بلند فقط ۱–۲ خط دیده می‌شوند و با دکمه «بیشتر بخوانید» باز می‌شوند. */ ?>
 			<button type="button" class="music_lyrics_more" id="taranehyar_lyrics_more" aria-expanded="false" aria-controls="taranehyar_lyrics_text" hidden>

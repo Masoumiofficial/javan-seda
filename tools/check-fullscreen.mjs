@@ -185,9 +185,17 @@ t('دکمه‌های ۴۴px', /\.ty-fs__btn\s*\{[^}]*width:\s*44px[^}]*height:\s
 t('پیشرفت با var(--p) روی track', /ty-fs__seek::-webkit-slider-runnable-track[\s\S]{0,300}?var\(--p/.test(css));
 t('نوارِ صدا با --p', /ty-fs__vol::-webkit-slider-runnable-track[\s\S]{0,300}?var\(--p/.test(css));
 
-/* حالت‌ها */
+/* حالت‌ها و همگامیِ آیکونِ پخش */
 t('شطرنجی: is-on برای shuffle/repeat', /\.ty-fs__btn--mode\.is-on/.test(css));
 t('repeat-one آیکون SVG جدا', /\.ty-fs__btn--mode\.is-one\s+\.ty-fs__svg--repeat1/.test(css));
+t('Play پیش‌فرض و Pause فقط در data-state=playing',
+  /\.ty-fs__btn--main\[data-playback-state="playing"\] \.ty-fs__svg--pause\s*\{\s*display:\s*block/.test(css) &&
+  /\.ty-fs__btn--main \.ty-fs__svg--play\s*\{\s*display:\s*block/.test(css));
+
+/* ظاهرِ شیشه‌ای با blur محدود، نه روی viewport */
+t('سطحِ stage قاب و گرادیانتِ شیشه‌ای دارد', /\.ty-fs__stage\s*\{[^}]*border:\s*1px solid[^}]*background:\s*linear-gradient/.test(css));
+t('blur تمام‌صفحه روی ریشه نیست', !/\.ty-fs\s*\{[^}]*backdrop-filter\s*:/.test(css));
+t('blur روی دکمه‌های کوچک محدود شده', /-webkit-backdrop-filter:\s*blur\(8px\) saturate\(120%\)/.test(css) && /@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/.test(css));
 
 /* نشانگرِ غیررنگی — WCAG 1.4.1 */
 t('نشانگرِ غیررنگی (نقطه)', /\.ty-fs__btn--mode\.is-on::after/.test(css));
@@ -202,6 +210,8 @@ for (const icon of ['close', 'shuffle', 'prev', 'play', 'pause', 'next', 'repeat
   t(`SVGِ ${icon}`, php.includes(`ty-fs__svg--${icon}`));
 }
 t('اشتراک از پنلِ تمام‌صفحه حذف شده', !/data-tara-fs-share|ty-fs__svg--share/.test(php));
+t('دکمهٔ اصلی با حالتِ Play و aria-label درست شروع می‌شود',
+  /data-tara-fs-toggle data-playback-state="paused" aria-label="پخش"/.test(php));
 
 /* بدونِ فونت‌آیکون */
 t('هیچ @font-face آیکونی', !/@font-face[^}]*icon/i.test(css));
@@ -224,6 +234,9 @@ t('پنل از wrapper خارج و زیر body قرار می‌گیرد', /docum
 t('ماژولِ FS', /var FS = \(function\s*\(\)/.test(js));
 t('FS.init', /init:\s*function\s*\(\)/.test(js));
 t('در بوت صدا زده می‌شود', /FS\.init\(\);/.test(js));
+t('paintState از وضعیتِ Engine کلاس و data-state می‌سازد', /panel\.classList\.toggle\('is-playing', playing\)[\s\S]{0,120}?setAttribute\('data-playback-state', playing \? 'playing' : 'paused'\)/.test(js));
+t('aria-label مکث/پخش از همان state می‌آید', /setAttribute\('aria-label', playing \? 'مکث' : 'پخش'\)/.test(js));
+t('رویدادهای واقعیِ playing و paused شنیده می‌شوند', /type === 'playing'[\s\S]{0,100}?type === 'paused'/.test(js));
 
 /* API عمومی */
 t('TaraPlayer.fullscreen', /fullscreen:\s*\{/.test(js));

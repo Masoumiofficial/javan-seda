@@ -6,7 +6,8 @@
  * قابلِ سنجش از مشخصات است:
  *
  *   ✅ روی شبکهٔ سریع پنل دیده نمی‌شود (تأخیرِ ۲۵۰ms)
- *   ✅ روی بارگذاریِ کند، پنل ظاهر می‌شود و بعد کنار می‌رود
+ *   ✅ یک تصویرِ دیررس، لایه را تا window.load نگه می‌دارد
+ *   ✅ هیچ MutationObserverای روی DOM نصب نمی‌شود (هزینهٔ کمتر)
  *   ✅ سقفِ سخت: پنل هرگز بیشتر از MAX+buffer باز نمی‌ماند
  *   ✅ بدونِ JS هیچ لایه‌ای وجود ندارد
  *   ✅ کاهشِ حرکت: چرخش متوقف، ولی نشانگر دیده می‌شود
@@ -78,6 +79,16 @@ function html({ bodyClass = '', night = false, extraBody = '' } = {}) {
 <body class="${bodyClass}">
 <div id="tara-main"><h1>صفحهٔ آزمون</h1><p>محتوا</p></div>
 ${extraBody}
+<script>
+window.__abMutationObserverCount = 0;
+var __abNativeMutationObserver = window.MutationObserver;
+if (__abNativeMutationObserver) {
+  window.MutationObserver = function (callback) {
+    window.__abMutationObserverCount++;
+    return new __abNativeMutationObserver(callback);
+  };
+}
+</script>
 <script>${JS}</script>
 </body></html>`;
 }
@@ -89,6 +100,33 @@ const browser = await puppeteer.launch({
 });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WQ0AAAAASUVORK5CYII=', 'base64');
+
+/* منبعِ تصویر را نگه می‌داریم تا load تا زمانِ respond عمداً معلق بماند. */
+async function holdLoadResource(page, name) {
+  await page.setRequestInterception(true);
+  let request = null;
+  let resolveRequest;
+  const requested = new Promise((resolve) => { resolveRequest = resolve; });
+  page.on('request', (req) => {
+    if (req.url().endsWith('/' + name)) {
+      request = req;
+      resolveRequest(req);
+    } else {
+      req.continue().catch(() => {});
+    }
+  });
+  return {
+    requested,
+    get request() { return request; },
+    markup: `<img src="https://loader.test/${name}" alt="" width="1" height="1">`,
+    respond: async () => {
+      if (request) {
+        await request.respond({ status: 200, contentType: 'image/png', body: tinyPng });
+      }
+    },
+  };
+}
 
 /* ══════════════════════════════════════════════════════════════════
    ۱) شبکهٔ سریع — پنل هرگز نباید دیده شود
@@ -97,9 +135,9 @@ console.log('\n═══ ۱) بارگذاریِ سریع\n');
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
-  await page.setContent(html(), { waitUntil: 'domcontentloaded' });
+  await page.setContent(html(), { waitUntil: 'load' });
 
-  /* بلافاصله بعد از DCL — تأخیرِ ۲۵۰ms هنوز نگذشته */
+  /* حتی اگر load زود برسد، تأخیرِ نمایش نباید یک پنلِ چشمک‌زن بسازد. */
   const early = await page.evaluate(() => {
     const el = document.getElementById('ab-loader');
     return el ? el.getAttribute('data-ab') : 'no-element';
@@ -115,29 +153,42 @@ console.log('\n═══ ۱) بارگذاریِ سریع\n');
       mode: el ? el.getAttribute('data-ab') : 'none',
       done: document.documentElement.getAttribute('data-ab-done'),
       busy: document.documentElement.getAttribute('aria-busy'),
+      observers: window.__abMutationObserverCount,
     };
   });
   t('پس از آماده‌شدن پنل دیده نمی‌شود', after.mode !== 'on', `mode=${after.mode}`);
   t('aria-busy پاک شده', after.busy === null, String(after.busy));
-  t('دلیلِ آماده‌شدن ثبت شد', !!after.done, String(after.done));
+  t('window.load دلیلِ پایان است', after.done === 'load', String(after.done));
+  t('MutationObserver نصب نشده', after.observers === 0, String(after.observers));
 
   await page.close();
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   ۲) بارگذاریِ کند — پنل باید بیاید و برود
+   ۲) بارگذاریِ کند — منبعِ دیررس تا load لایه را نگه می‌دارد
    ══════════════════════════════════════════════════════════════════ */
-console.log('\n═══ ۲) بارگذاریِ کند\n');
+console.log('\n═══ ۲) منبعِ دیررس تا window.load\n');
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
+  await page.setRequestInterception(true);
+  let slowRequest = null;
+  let resolveSlow;
+  const slowRequested = new Promise((resolve) => { resolveSlow = resolve; });
+  page.on('request', (request) => {
+    if (request.url().endsWith('/slow.png')) {
+      slowRequest = request;
+      resolveSlow();
+    } else {
+      request.continue().catch(() => {});
+    }
+  });
 
-  /* کاری که main را برای >۳۰۰ms مشغول نگه می‌دارد، تا DCL دیر شود */
-  const slowBody = '<script>var t=Date.now()+420;while(Date.now()<t){}</script>';
-  await page.setContent(html({ extraBody: slowBody }), { waitUntil: 'domcontentloaded' });
+  const slowImage = '<img src="https://loader.test/slow.png" alt="" width="1" height="1">';
+  await page.setContent(html({ extraBody: slowImage }), { waitUntil: 'domcontentloaded' });
+  await Promise.race([slowRequested, sleep(1000)]);
+  await sleep(350);
 
-  /* در طولِ بارگذاری، بعد از تأخیر */
-  await sleep(330);
   const mid = await page.evaluate(() => {
     const el = document.getElementById('ab-loader');
     if (!el) { return { exists: false }; }
@@ -148,6 +199,8 @@ console.log('\n═══ ۲) بارگذاریِ کند\n');
       display: cs.display,
       opacity: Number(cs.opacity),
       busy: document.documentElement.getAttribute('aria-busy'),
+      done: document.documentElement.getAttribute('data-ab-done'),
+      observers: window.__abMutationObserverCount,
       panel: !!el.querySelector('.abl-panel'),
       ring: !!el.querySelector('.abl-ring'),
       slogan: (el.querySelector('.abl-slogan') || {}).textContent || '',
@@ -155,6 +208,8 @@ console.log('\n═══ ۲) بارگذاریِ کند\n');
     };
   });
   t('پنل پس از تأخیر ظاهر شد', mid.mode === 'on', `mode=${mid.mode}`);
+  t('DCL پیش از اتمامِ منبع لایه را نمی‌بندد', mid.done === null, String(mid.done));
+  t('MutationObserver نصب نشده', mid.observers === 0, String(mid.observers));
   t('display:grid فعال است', mid.display === 'grid', mid.display);
   t('پنلِ شیشه‌ای ساخته شد', mid.panel);
   t('نشانگرِ دایره‌ای هست', mid.ring);
@@ -162,16 +217,26 @@ console.log('\n═══ ۲) بارگذاریِ کند\n');
   t('لوگو از داراییِ قالب است', mid.logo);
   t('aria-busy در طولِ نمایش ست است', mid.busy === 'true', String(mid.busy));
 
-  /* صبر تا پایانِ سقف + حاشیه */
-  await sleep(CONFIG.max + 900);
+  if (slowRequest) {
+    await slowRequest.respond({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WQ0AAAAASUVORK5CYII=', 'base64'),
+    });
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-ab-done') === 'load', { timeout: 3000 });
+  }
+  await sleep(850);
   const end = await page.evaluate(() => {
     const el = document.getElementById('ab-loader');
     return {
       mode: el ? el.getAttribute('data-ab') : 'none',
+      done: document.documentElement.getAttribute('data-ab-done'),
       busy: document.documentElement.getAttribute('aria-busy'),
       opacity: el ? Number(getComputedStyle(el).opacity) : 0,
     };
   });
+  t('تصویرِ دیررس درخواست شد', !!slowRequest);
+  t('پس از پاسخِ تصویر، load لایه را بست', end.done === 'load', String(end.done));
   t('پنل در پایان بسته شد', end.mode !== 'on', `mode=${end.mode}`);
   t('aria-busy در پایان پاک شد', end.busy === null, String(end.busy));
   t('شفافیت به صفر رسید', end.opacity < 0.05, String(end.opacity));
@@ -180,16 +245,25 @@ console.log('\n═══ ۲) بارگذاریِ کند\n');
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   ۳) سقفِ سخت — صفحه‌ای که هرگز «آماده» نمی‌شود
+   ۳) fail-safe — منبعِ معلق نباید کاربر را زندانی کند
    ══════════════════════════════════════════════════════════════════ */
-console.log('\n═══ ۳) سقفِ سخت\n');
+console.log('\n═══ ۳) fail-safe\n');
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
+  await page.setRequestInterception(true);
+  let hangingRequest = null;
+  page.on('request', (request) => {
+    if (request.url().endsWith('/hang.png')) {
+      hangingRequest = request; // عمداً نه continue و نه respond
+    } else {
+      request.continue().catch(() => {});
+    }
+  });
 
-  /* یک منبعِ تصویریِ هرگز-تمام‌نشدنی: load می‌آید ولی سریع نیست */
-  const hanging = '<img src="http://127.0.0.1:9/never.png" alt="" width="1" height="1">';
+  const hanging = '<img src="https://loader.test/hang.png" alt="" width="1" height="1">';
   await page.setContent(html({ extraBody: hanging }), { waitUntil: 'domcontentloaded' });
+  await sleep(100);
 
   const t0 = Date.now();
   await sleep(CONFIG.max + 1200);
@@ -201,21 +275,15 @@ console.log('\n═══ ۳) سقفِ سخت\n');
       mode: el ? el.getAttribute('data-ab') : 'none',
       done: document.documentElement.getAttribute('data-ab-done'),
       busy: document.documentElement.getAttribute('aria-busy'),
+      observers: window.__abMutationObserverCount,
     };
   });
-  t('پنل با وجودِ منبعِ معلق بسته شد', st.mode !== 'on', `mode=${st.mode}`);
-  /* انتظارِ اولیه این بود که «guard» ببندد. در عمل MutationObserver
-     زودتر آرام می‌شود و با `dom-settled` می‌بندد — که **بهتر** است:
-     کاربر کمتر صبر می‌کند. آزمون باید بپذیرد هر مسیری جز
-     «هرگز نبستن» درست است، ولی guard باید واقعاً پشتیبان باشد. */
-  t(
-    'پنل با یکی از مسیرهای موجه بسته شد',
-    ['guard', 'dom-settled', 'dcl', 'load'].includes(st.done),
-    String(st.done),
-  );
-  t('مسیرِ بستن ثبت شده', !!st.done, String(st.done));
+  t('منبعِ تصویری واقعاً معلق است', !!hangingRequest);
+  t('پنل با fail-safe بسته شد', st.mode !== 'on', `mode=${st.mode}`);
+  t('مسیرِ بسته‌شدن guard/timeout است', ['guard', 'timeout'].includes(st.done), String(st.done));
+  t('MutationObserver نصب نشده', st.observers === 0, String(st.observers));
   t('کاربر زندانی نشد', st.busy === null, String(st.busy));
-  t('زمانِ کل منطقی است (< ۵ ثانیه)', elapsed < 5000, `${elapsed}ms`);
+  t('زمانِ fail-safe محدود است (< ۵ ثانیه)', elapsed < 5000, `${elapsed}ms`);
 
   await page.close();
 }
@@ -251,10 +319,9 @@ console.log('\n═══ ۵) prefers-reduced-motion\n');
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await page.setContent(
-    html({ extraBody: '<script>var t=Date.now()+450;while(Date.now()<t){}</script>' }),
-    { waitUntil: 'domcontentloaded' },
-  );
+  const gate = await holdLoadResource(page, 'reduced.png');
+  await page.setContent(html({ extraBody: gate.markup }), { waitUntil: 'domcontentloaded' });
+  await Promise.race([gate.requested, sleep(1000)]);
   await sleep(340);
 
   const st = await page.evaluate(() => {
@@ -286,13 +353,12 @@ console.log('\n═══ ۶) حالتِ روز و شب\n');
   for (const theme of ['light', 'dark']) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 800 });
+    const gate = await holdLoadResource(page, `${theme}.png`);
     await page.setContent(
-      html({
-        night: theme === 'dark',
-        extraBody: '<script>var t=Date.now()+900;while(Date.now()<t){}</script>',
-      }),
+      html({ night: theme === 'dark', extraBody: gate.markup }),
       { waitUntil: 'domcontentloaded' },
     );
+    await Promise.race([gate.requested, sleep(1000)]);
     await sleep(420);
 
     const st = await page.evaluate(() => {
@@ -331,10 +397,9 @@ console.log('\n═══ ۷) واکنش‌گرا\n');
   for (const w of widths) {
     const page = await browser.newPage();
     await page.setViewport({ width: w, height: 720 });
-    await page.setContent(
-      html({ extraBody: '<script>var t=Date.now()+900;while(Date.now()<t){}</script>' }),
-      { waitUntil: 'domcontentloaded' },
-    );
+    const gate = await holdLoadResource(page, `responsive-${w}.png`);
+    await page.setContent(html({ extraBody: gate.markup }), { waitUntil: 'domcontentloaded' });
+    await Promise.race([gate.requested, sleep(1000)]);
     await sleep(400);
 
     const st = await page.evaluate(() => {
@@ -376,10 +441,7 @@ console.log('\n═══ ۸) تکرار و race\n');
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
-  await page.setContent(
-    html({ extraBody: '<script>var t=Date.now()+2200;while(Date.now()<t){}</script>' }),
-    { waitUntil: 'domcontentloaded' },
-  );
+  await page.setContent(html(), { waitUntil: 'load' });
 
   /* سه بار پشتِ‌سرهم begin — شبیهِ کلیک‌های سریع */
   await page.evaluate(() => {
@@ -417,7 +479,7 @@ console.log('\n═══ ۹) BFCache\n');
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
-  await page.setContent(html(), { waitUntil: 'domcontentloaded' });
+  await page.setContent(html(), { waitUntil: 'load' });
 
   /* پنل را دستی باز کن، بعد pageshow را با persisted=true بفرست */
   await page.evaluate(() => {
@@ -501,15 +563,17 @@ console.log('\n═══ ۱۱) اسکرین‌شات\n');
   for (const s of shots) {
     const page = await browser.newPage();
     await page.setViewport({ width: s.w, height: s.h, deviceScaleFactor: 2 });
+    const gate = await holdLoadResource(page, `shot-${s.name}.png`);
     await page.setContent(
       html({
         night: s.night,
         extraBody:
-          '<script>var t=Date.now()+1500;while(Date.now()<t){}</script>' +
+          gate.markup +
           `<div style="padding:24px;font-family:sans-serif"><h1 style="color:${s.night ? '#eee' : '#111'}">موسیقی همیشه همراهت</h1><p style="color:${s.night ? '#999' : '#666'}">محتوای صفحه پشت پنل</p></div>`,
       }),
       { waitUntil: 'domcontentloaded' },
     );
+    await Promise.race([gate.requested, sleep(1000)]);
     await sleep(450);
     const file = path.join(outDir, `${s.name}.png`);
     await page.screenshot({ path: file });

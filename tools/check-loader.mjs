@@ -101,8 +101,14 @@ t('prefers-reduced-motion پشتیبانی می‌شود', /prefers-reduced-moti
 t('هیچ focus() اجباری', !/\.focus\(/.test(js));
 t('هیچ تله‌ی فوکوس (tabindex=-1 روی لایه)', !/ab-loader[\s\S]{0,200}tabindex/.test(js));
 
-console.log('\n═══ ایمنی ═══');
-t('سقفِ سخت وجود دارد', /MAX\s*=\s*num\(CFG\.max,\s*3000\)/.test(js));
+console.log('\n═══ چرخهٔ بارگذاری و ایمنی ═══');
+t('معیارِ آماده‌شدن window.load است', /function onLoad\(\)[\s\S]{0,120}?finish\('load'\)/.test(js));
+t('اگر load قبلاً گذشته باشد، آماده‌شدن جا نمی‌ماند', /doc\.readyState === 'complete'[\s\S]{0,100}?onLoad/.test(js));
+t('DCL زودهنگام پایان‌دهنده نیست', !/addEventListener\('DOMContentLoaded'/.test(js));
+const executableJs = js.replace(/\/\*[\s\S]*?\*\//g, '');
+t('MutationObserver روی DOM حذف شده', !/MutationObserver|watchDom|dom-settled/.test(executableJs));
+t('سقفِ پشتیبانِ ۱۵ ثانیه در JS', /MAX\s*=\s*num\(CFG\.max,\s*15000\)/.test(js));
+t('پیش‌فرضِ fail-safe در PHP برابر ۱۵ ثانیه است', /'max'\s*=>\s*15000/.test(php));
 t('تایمرِ guard هست', /timers\.guard/.test(js));
 t('pagehide تایمرها را پاک نمی‌کند', (() => {
   const m = js.match(/addEventListener\('pagehide',[\s\S]*?\}\);/);

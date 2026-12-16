@@ -5,7 +5,7 @@ Theme URI: https://ahangban.ir/
 Author: Taranehyar
 Author URI: https://ahangban.ir/
 Description: ترانه یار — قالب اختصاصی موسیقی با پنل مدیریت یکپارچه، آمار بازدید هنرمندان، صفحه‌بندی دیدگاه‌ها و پشتیبانی کامل راست‌به‌چپ.
-Version: 4.4.1
+Version: 4.4.2
 Requires at least: 5.5
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -1325,6 +1325,32 @@ text-align: center;word-wrap: break-word;overflow-wrap: anywhere;}
 .music_lyrics_text p{margin: 0 0 14px 0;}
 .music_lyrics_text p:last-child{margin-bottom: 0;}
 .music_lyrics_text strong,.music_lyrics_text b{color: var(--ab-blue-accent);}
+/* v4.4.2 — پیش‌نمایشِ زندهٔ LRC در خودِ باکسِ متن ترانه.
+   این سطح فقط سه خطِ پیرامونِ مصرعِ جاری را نشان می‌دهد؛ متنِ
+   اصلیِ سروررندرشده دست‌نخورده می‌ماند و برای کپی/سئو در دسترس است. */
+.music_lyrics_live{position:relative;display:grid;gap:8px;margin:0 14px 14px;padding:13px 16px;border:1px solid rgba(24,90,219,.18);border-radius:16px;
+background:radial-gradient(120% 150% at 100% 0%,rgba(24,90,219,.10),transparent 62%),linear-gradient(135deg,rgba(255,255,255,.82),rgba(242,246,255,.66));
+box-shadow:0 12px 30px -26px rgba(15,23,42,.68),inset 0 1px 0 rgba(255,255,255,.78);}
+.music_lyrics_live[hidden]{display:none;}
+.music_lyrics_live__head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+.music_lyrics_live__title{font-size:11px;font-weight:800;color:var(--ab-blue-accent,#185adb);}
+.music_lyrics_live__status,.music_lyrics_live__note{font-size:10px;line-height:1.6;color:var(--ab-muted,#687386);}
+.music_lyrics_live__note{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:rgba(24,90,219,.08);}
+.music_lyrics_live__lines{display:grid;gap:1px;min-width:0;text-align:center;}
+.music_lyrics_live__line{margin:0;min-width:0;line-height:1.8;overflow-wrap:anywhere;transition:opacity .18s ease,color .18s ease,transform .18s ease;}
+.music_lyrics_live__line--previous,.music_lyrics_live__line--next{font-size:12px;color:var(--ab-muted,#687386);opacity:.72;}
+.music_lyrics_live__line--current{font-size:clamp(15px,3.5vw,19px);font-weight:800;line-height:1.9;color:var(--ab-ink,#111827);}
+.music_lyrics_live__line--current[aria-current="true"]{color:var(--ab-blue-accent,#185adb);}
+.music_lyrics_live[data-before-start="true"] .music_lyrics_live__line--current{opacity:.72;}
+.night .music_lyrics_live,html[data-tara-night="1"] .music_lyrics_live{border-color:rgba(255,255,255,.13);background:radial-gradient(120% 150% at 100% 0%,rgba(37,99,235,.20),transparent 62%),linear-gradient(135deg,rgba(30,37,53,.92),rgba(24,29,42,.78));
+box-shadow:0 14px 32px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);}
+.night .music_lyrics_live__title,html[data-tara-night="1"] .music_lyrics_live__title,
+.night .music_lyrics_live__line--current[aria-current="true"],html[data-tara-night="1"] .music_lyrics_live__line--current[aria-current="true"]{color:#a9c7ff;}
+.night .music_lyrics_live__status,.night .music_lyrics_live__note,.night .music_lyrics_live__line--previous,.night .music_lyrics_live__line--next,
+html[data-tara-night="1"] .music_lyrics_live__status,html[data-tara-night="1"] .music_lyrics_live__note,
+html[data-tara-night="1"] .music_lyrics_live__line--previous,html[data-tara-night="1"] .music_lyrics_live__line--next{color:#b6bfd0;}
+@media (max-width:767px){.music_lyrics_live{margin:0 10px 12px;padding:11px 12px;border-radius:14px;}}
+@media (prefers-reduced-motion:reduce){.music_lyrics_live__line{transition:none;}}
 /* v3.11.0 — ترانه بلند: در حالت بسته چهار خط، با محو نرم در پایین و
    دکمه «بیشتر بخوانید / کمتر بخوانید». متن در HTML کامل است (SEO). */
 .music_lyrics_fold{position: relative;}

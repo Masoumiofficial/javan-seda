@@ -5,17 +5,18 @@
  * ناوبریِ AJAXِ TaraNav، و Back/Forward. برای AJAXهای کوچک هرگز —
  * آن‌ها اسکلتِ محلی دارند (window.TaraSkeleton).
  *
- * «آماده» = DOMContentLoaded + آرام‌شدنِ DOM + سقفِ سخت. عمداً نه
- * `load`، چون منابعِ بیرونی می‌توانند آن را ثانیه‌ها عقب بیندازند.
+ * برای بارگذاریِ آغازین، «آماده» یعنی window.load؛ DCL و تغییرهای DOM
+ * پیش از تمام‌شدنِ تصویرها/فونت‌ها لایه را نمی‌بندند. سقفِ ۱۵ ثانیه فقط
+ * fail-safeِ منبعِ گیرکرده است. ناوبریِ AJAX همان رویدادِ خودش را دارد.
  *
- * وابستگی: هیچ. تاخیر: ۲۵۰ms. سقف: ۳s.
+ * وابستگی: هیچ. تاخیرِ نمایش: ۲۵۰ms. fail-safe: ۱۵s.
  */
 (function () {
 	'use strict';
 
 	var CFG = window.TaraLoaderCfg || {};
 	var DELAY = num(CFG.delay, 250);
-	var MAX = num(CFG.max, 3000);
+	var MAX = num(CFG.max, 15000);
 	var SETTLE = num(CFG.settle, 90);
 	var MIN_SHOW = num(CFG.minShow, 320);
 	var SKELETON = CFG.skeleton !== false;
@@ -161,6 +162,11 @@
 		clearTimers();
 		settled = true;
 
+		/* ثبتِ علتِ پایان حتی وقتی پنل آن‌قدر زود تمام شد که ساخته نشد. */
+		try {
+			root.setAttribute('data-ab-done', String(reason || 'ready'));
+		} catch (e) {}
+
 		root.removeAttribute('aria-busy');
 
 		if (!shown || !panel) {
@@ -197,10 +203,6 @@
 			}, 240);
 		}, wait + SETTLE);
 
-		/* یادداشتِ تشخیصی — در تست‌ها خوانده می‌شود، در تولید بی‌اثر. */
-		try {
-			root.setAttribute('data-ab-done', String(reason || 'ready'));
-		} catch (e) {}
 	}
 
 	/** شروعِ دورهٔ تازه (بارگذاریِ صفحه). */
@@ -231,79 +233,29 @@
 	}
 
 	/* ===================================================================
-	 * ۳) «آماده» یعنی چه؟
+	 * ۳) چرخهٔ عمرِ بارگذاریِ کامل
 	 * ===================================================================
-	 * برای ناوبریِ AJAX: لحظهٔ `tara:navigated`.
-	 * برای بارداشتِ کامل: DOMContentLoaded + آرام‌شدنِ DOM.
+	 * DCL و سکونِ DOM فقط می‌گویند HTML پارس شده است؛ عکس‌ها، فونت‌ها و
+	 * stylesheetها ممکن است هنوز در راه باشند. به همین دلیل، مسیرِ عادی
+	 * فقط با window.load تمام می‌شود. عمداً هیچ MutationObserver روی
+	 * کلِ body نداریم: هم زودتر از load تصمیم نمی‌گیرد، هم تغییرهای DOM
+	 * در مسیرِ داغِ رندر، callback اضافه تولید نمی‌کنند.
 	 */
-	var settleTimer = 0;
-	var observer = null;
-
-	function watchDom() {
-		if (observer || !window.MutationObserver || !doc.body) { return; }
-		observer = new MutationObserver(function () {
-			if (settled) { return; }
-			/* هر تغییرِ DOM «آماده» را عقب می‌اندازد — ولی نه بیشتر از
-			   MAX. این همان کاری است که «تکمیلِ استخوان‌بندی» را
-			   تشخیص می‌دهد بدونِ تکیه بر load. */
-			clearTimeout(settleTimer);
-			settleTimer = setTimeout(function () {
-				if (!settled) { finish('dom-settled'); }
-			}, 160);
-		});
-		try {
-			observer.observe(doc.body, { childList: true, subtree: true, attributes: false });
-		} catch (e) {}
-	}
-
-	function stopWatching() {
-		if (observer) {
-			try { observer.disconnect(); } catch (e) {}
-			observer = null;
-		}
-		clearTimeout(settleTimer);
-	}
-
-	/* ===================================================================
-	 * ۴) چرخهٔ عمرِ صفحه
-	 * ================================================================= */
-
-	/* بارداشتِ اول: پنل را نمایش نده مگر واقعاً کند شود. */
 	begin('first-paint');
 	settled = false;
 
-	/* صفحهٔ از-قبل-پارس‌شده: بدونِ این کف، finish('dcl') پیش از تایمرِ
-	   تاخیر اجرا می‌شد و پنل هرگز نمی‌آمد. */
-	var READY_FLOOR = DELAY + 160;
-
-	function onReady() {
-		if (settled) { return; }
-		watchDom();
-		clearTimeout(settleTimer);
-		var wait = Math.max(160, READY_FLOOR);
-		settleTimer = setTimeout(function () {
-			stopWatching();
-			if (!settled) { finish('dcl'); }
-		}, wait);
-	}
-
-	if (doc.readyState === 'loading') {
-		doc.addEventListener('DOMContentLoaded', onReady, { once: true });
-	} else {
-		/* صفحه از قبل پارس شده — ولی قاعدهٔ حداقل زمان پابرجاست. */
-		onReady();
-	}
-
-	/* `load` فقط وقتی می‌بندد که پنل واقعاً دیده شده باشد — وگرنه
-	   پنجرهٔ تاخیر را از بین می‌برد. */
-	window.addEventListener('load', function () {
-		if (!shown) {
-			/* هنوز پنلی نیست؛ کاری نکن. مسیرِ DOM-settled تصمیم می‌گیرد. */
-			return;
+	function onLoad() {
+		if (!settled) {
+			finish('load');
 		}
-		stopWatching();
-		if (!settled) { finish('load'); }
-	}, { once: true });
+	}
+
+	/* اسکریپت ممکن است دیر/پویا وارد شود و load را از دست داده باشد. */
+	if (doc.readyState === 'complete') {
+		window.setTimeout(onLoad, 0);
+	} else {
+		window.addEventListener('load', onLoad, { once: true });
+	}
 
 	/* pagehide فقط ظاهر را جمع می‌کند، تایمرها را نگه می‌دارد: در بعضی
 	   چرخه‌های عمر بدونِ رفتنِ واقعیِ صفحه هم شلیک می‌شود و اگر تایمرها

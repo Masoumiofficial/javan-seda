@@ -4650,13 +4650,15 @@ html.tara-nav-busy {
 	 * و اگر کم بود، از بالا شروع می‌کند. */
 	align-items: stretch;
 	justify-content: center;
-	background: #0b0b0d;
+	background: rgba(7, 10, 18, 0.94);
 	color: #f4f4f5;
 	overflow: hidden;
 	overscroll-behavior: none;
-	/* رنگِ کاور با --tint می‌آید؛ اگر نبود، همین سیاهِ خنثی. */
+	/* رنگِ کاور روی لایهٔ تیره می‌نشیند؛ از blur تمام‌صفحه پرهیز
+	   می‌کنیم تا پنل در موبایل هزینهٔ کامپوزیتِ بی‌دلیل نداشته باشد. */
 	background-image:
-		radial-gradient(120% 90% at 50% 0%, var(--tint, #1a1a20) 0%, transparent 65%);
+		linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 44%),
+		radial-gradient(120% 90% at 50% 0%, var(--ty-cover-1, rgba(45, 58, 92, 0.32)) 0%, transparent 65%);
 	opacity: 1;
 }
 
@@ -4785,6 +4787,10 @@ html.tara-nav-busy {
 		20px
 		max(20px, env(safe-area-inset-bottom));
 	box-sizing: border-box;
+	border: 1px solid rgba(255, 255, 255, 0.13);
+	border-radius: 28px;
+	background: linear-gradient(150deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0.035));
+	box-shadow: 0 30px 90px -54px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
@@ -5013,9 +5019,9 @@ html.tara-nav-busy {
 	align-items: center;
 	justify-content: center;
 	padding: 0;
-	border: 0;
+	border: 1px solid rgba(255, 255, 255, 0.10);
 	border-radius: 50%;
-	background: transparent;
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.035));
 	color: inherit;
 	cursor: pointer;
 	/* هدفِ لمسیِ ۴۴px در هر اندازه.
@@ -5030,7 +5036,16 @@ html.tara-nav-busy {
 }
 
 .ty-fs__btn:hover {
-	background: rgba(255, 255, 255, 0.08);
+	border-color: rgba(255, 255, 255, 0.20);
+	background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.065));
+}
+
+/* بلور فقط روی دکمه‌های کوچکِ کنترل است، نه روی سطحِ تمام‌صفحه. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+	.ty-fs__btn {
+		-webkit-backdrop-filter: blur(8px) saturate(120%);
+		backdrop-filter: blur(8px) saturate(120%);
+	}
 }
 
 .ty-fs__btn:active {
@@ -5045,13 +5060,15 @@ html.tara-nav-busy {
 .ty-fs__btn--main {
 	width: 64px;
 	height: 64px;
-	background: #fff;
-	color: #111;
-	box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+	border-color: rgba(255, 255, 255, 0.88);
+	background: linear-gradient(145deg, #ffffff, #dce6ff);
+	color: #111827;
+	box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.72), 0 0 0 6px rgba(255, 255, 255, 0.055);
 }
 
 .ty-fs__btn--main:hover {
-	background: #fff;
+	border-color: #fff;
+	background: linear-gradient(145deg, #ffffff, #eaf0ff);
 	transform: scale(1.04);
 }
 
@@ -5061,10 +5078,11 @@ html.tara-nav-busy {
 	height: 28px;
 }
 
-/* وضعیتِ پخش/توقف: در حالتِ پخش، مثلث و در توقف، دو میله. */
+/* وضعیتِ آیکون مستقیماً از همان data-state می‌آید که JS و aria-label می‌نویسند. */
+.ty-fs__btn--main .ty-fs__svg--play { display: block; }
 .ty-fs__btn--main .ty-fs__svg--pause { display: none; }
-.ty-fs.is-playing .ty-fs__btn--main .ty-fs__svg--play { display: none; }
-.ty-fs.is-playing .ty-fs__btn--main .ty-fs__svg--pause { display: block; }
+.ty-fs__btn--main[data-playback-state="playing"] .ty-fs__svg--play { display: none; }
+.ty-fs__btn--main[data-playback-state="playing"] .ty-fs__svg--pause { display: block; }
 
 /* حالت‌های shuffle/repeat:
    نشانگرِ غیررنگی — یک نقطه زیرِ آیکون. طبقِ WCAG 1.4.1، «رنگ تنها

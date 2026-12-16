@@ -92,11 +92,25 @@ const PAGE = `<!DOCTYPE html>
 <body>
 <div style="height:300px">x</div>
 
-<section data-tara-player><button type="button" data-tara-save aria-pressed="false">ذخیره</button></section>
+<section data-tara-player="single"><button type="button" data-tara-save aria-pressed="false">ذخیره</button></section>
 
-<!-- باکسِ متنِ صفحه؛ منبعِ LRC -->
+<!-- باکسِ متنِ صفحه؛ همان منبعِ LRC که خروجیِ زنده هم از آن می‌خواند -->
 <section class="music_lyrics_box">
-  <div class="music_lyrics_text" id="taranehyar_lyrics_text">${LRC_TEXT.replace(/\n/g, '<br>')}</div>
+  <div class="music_lyrics_fold">
+    <div class="music_lyrics_live" data-tara-lyrics-live hidden aria-hidden="true">
+      <div class="music_lyrics_live__head">
+        <span class="music_lyrics_live__title">همگام با پخش</span>
+        <small data-tara-lyrics-live-status></small>
+        <small data-tara-lyrics-live-note hidden>زمان‌بندی این متن تخمینی است</small>
+      </div>
+      <div data-tara-lyrics-live-body>
+        <p data-tara-lyrics-live-previous hidden></p>
+        <p data-tara-lyrics-live-current></p>
+        <p data-tara-lyrics-live-next hidden></p>
+      </div>
+    </div>
+    <div class="music_lyrics_text" id="taranehyar_lyrics_text">${LRC_TEXT.replace(/\n/g, '<br>')}</div>
+  </div>
 </section>
 
 ${dockHtml}
@@ -177,6 +191,30 @@ await page.evaluate(() => {
 await new Promise((r) => setTimeout(r, 300));
 await page.click('[data-tara-dock-toggle]');
 await new Promise((r) => setTimeout(r, 600));
+
+/* متنِ زنده باید در خودِ سکشنِ صفحه کار کند، حتی وقتی full-screen بسته است. */
+await page.evaluate(() => window.TaraPlayer.seekPercent(7)); // حدودِ ۲٫۱ ثانیه
+await new Promise((r) => setTimeout(r, 180));
+const inlineLive = await page.evaluate(() => {
+  const live = document.querySelector('[data-tara-lyrics-live]');
+  const current = live.querySelector('[data-tara-lyrics-live-current]');
+  const next = live.querySelector('[data-tara-lyrics-live-next]');
+  return {
+    visible: !live.hidden,
+    current: current.textContent,
+    active: current.getAttribute('aria-current'),
+    next: next.textContent,
+    staticSourceKept: document.getElementById('taranehyar_lyrics_text').textContent.includes('[00:01.00]'),
+    fullscreenClosed: document.querySelector('[data-tara-fs]').hidden,
+  };
+});
+t('پیش‌نمایشِ زنده در باکسِ متنِ صفحه دیده می‌شود', inlineLive.visible === true);
+t('مصرعِ زنده با زمانِ LRC هم‌گام است', inlineLive.current === 'خطِ اولِ متن' && inlineLive.active === 'true', JSON.stringify(inlineLive));
+t('مصرعِ بعدی هم برای زمینه دیده می‌شود', inlineLive.next === 'خطِ دوم', inlineLive.next);
+t('منبعِ اصلیِ ترانه دست‌نخورده می‌ماند', inlineLive.staticSourceKept === true);
+t('این آزمون پیش از بازکردنِ تمام‌صفحه است', inlineLive.fullscreenClosed === true);
+await page.evaluate(() => window.TaraPlayer.seekPercent(0));
+await new Promise((r) => setTimeout(r, 100));
 
 await page.evaluate(() => window.TaraPlayer.fullscreen.open());
 await new Promise((r) => setTimeout(r, 400));
@@ -268,6 +306,7 @@ const LONG_LRC = Array.from({ length: 20 }, (_, i) => {
 
 await page.evaluate((html) => {
   document.getElementById('taranehyar_lyrics_text').innerHTML = html;
+  window.TaraPlayerReload();
 }, LONG_LRC);
 await page.keyboard.press('Escape');
 await new Promise((r) => setTimeout(r, 200));
@@ -294,6 +333,13 @@ const scroll = await page.evaluate(() => {
   };
 });
 t('متنِ بلند بار شد', scroll.total === 20, String(scroll.total));
+const inlineLong = await page.evaluate(() => {
+  const live = document.querySelector('[data-tara-lyrics-live]');
+  const current = live.querySelector('[data-tara-lyrics-live-current]');
+  return { visible: !live.hidden, text: current.textContent, active: current.getAttribute('aria-current') };
+});
+t('پیش‌نمایشِ صفحه پس از تغییرِ منبع دوباره هم‌گام شد',
+  inlineLong.visible && inlineLong.text === 'خطِ 15' && inlineLong.active === 'true', JSON.stringify(inlineLong));
 if (scroll.none) {
   console.log('  DEBUG:', JSON.stringify(await page.evaluate(() => {
     const b = document.querySelector('[data-tara-fs-lyrics-body]');
@@ -458,6 +504,7 @@ await page.evaluate(() => {
      textarea وردپرس تولید می‌کند: \n خام، بدونِ <br>. */
   document.getElementById('taranehyar_lyrics_text').textContent =
     'بندِ اولِ ترانه\nخطِ دومِ آن\nبندِ دومِ ترانه\nخطِ دومِ آن';
+  window.TaraPlayerReload();
 });
 await page.keyboard.press('Escape');
 await new Promise((r) => setTimeout(r, 250));
@@ -512,12 +559,22 @@ if (plainSync.active !== '0') {
     };
   })));
 }
+const inlinePlain = await page.evaluate(() => {
+  const live = document.querySelector('[data-tara-lyrics-live]');
+  const current = live.querySelector('[data-tara-lyrics-live-current]');
+  const note = live.querySelector('[data-tara-lyrics-live-note]');
+  return { visible: !live.hidden, current: current.textContent, active: current.getAttribute('aria-current'), estimated: !note.hidden };
+});
+t('متن ساده در سکشنِ صفحه هم تخمینی/هم‌گام است',
+  inlinePlain.visible && inlinePlain.estimated && inlinePlain.active === 'true' && inlinePlain.current === 'بندِ اولِ ترانه',
+  JSON.stringify(inlinePlain));
 
 /* ══════════════════════════════════════════════════════════════════ */
 console.log('\n── بدونِ متن ──────────────────────────────────────────────');
 
 await page.evaluate(() => {
   document.getElementById('taranehyar_lyrics_text').textContent = '';
+  window.TaraPlayerReload();
 });
 await page.keyboard.press('Escape');
 await new Promise((r) => setTimeout(r, 200));
@@ -530,12 +587,14 @@ const empty = await page.evaluate(() => {
   return {
     text: body.textContent,
     lines: body.querySelectorAll('.ty-lrc__line').length,
-    noteHidden: note ? note.hidden : null
+    noteHidden: note ? note.hidden : null,
+    inlineHidden: document.querySelector('[data-tara-lyrics-live]').hidden
   };
 });
 t('پیامِ «ثبت نشده»', /ثبت نشده/.test(empty.text), JSON.stringify(empty.text.slice(0, 40)));
 t('هیچ خطی ساخته نشد', empty.lines === 0, String(empty.lines));
 t('هشدار پنهان است', empty.noteHidden === true);
+t('پیش‌نمایشِ زنده بدونِ منبع پنهان می‌شود', empty.inlineHidden === true);
 
 /* ══════════════════════════════════════════════════════════════════ */
 console.log('\n── خطاها ───────────────────────────────────────────────────');

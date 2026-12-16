@@ -327,6 +327,20 @@ t('اسکرولِ صفحه قفل شد', opened.locked === true);
 t('فوکوس روی «بستن» است', opened.focus === true);
 t('isOpen() درست است', opened.open === true);
 t('عنوان از state پر شد', opened.title === 'آهنگِ یک', JSON.stringify(opened.title));
+const glass = await page.evaluate(() => {
+  const root = document.querySelector('[data-tara-fs]');
+  const stage = root.querySelector('.ty-fs__stage');
+  const control = root.querySelector('.ty-fs__btn');
+  return {
+    rootFilter: getComputedStyle(root).backdropFilter || getComputedStyle(root).webkitBackdropFilter,
+    stageBg: getComputedStyle(stage).backgroundImage,
+    stageBorder: getComputedStyle(stage).borderTopWidth,
+    controlFilter: getComputedStyle(control).backdropFilter || getComputedStyle(control).webkitBackdropFilter,
+  };
+});
+t('سطحِ پلیر شیشه‌ای و لایه‌دار است', glass.stageBorder === '1px' && glass.stageBg.includes('linear-gradient'));
+t('blur روی کلِ viewport اعمال نشده', !glass.rootFilter || glass.rootFilter === 'none', String(glass.rootFilter));
+t('blur فقط به کنترل‌های کوچک محدود است', !!glass.controlFilter && glass.controlFilter !== 'none', String(glass.controlFilter));
 
 /* ───────────────────────────────────────────────────────────────────
  * بخش ۳: focus trap
@@ -387,22 +401,55 @@ console.log('\n── کنترل‌ها ─────────────�
  * دکمهٔ پنل را دو بار می‌زنیم تا مسیرِ toggle هم آزموده شود. */
 const preState = await page.evaluate(() => window.TaraPlayer.state().playing);
 t('پخش از قبل در جریان است', preState === true);
+const preUi = await page.evaluate(() => {
+  const btn = document.querySelector('[data-tara-fs-toggle]');
+  return {
+    state: btn.getAttribute('data-playback-state'),
+    label: btn.getAttribute('aria-label'),
+    play: getComputedStyle(btn.querySelector('.ty-fs__svg--play')).display !== 'none',
+    pause: getComputedStyle(btn.querySelector('.ty-fs__svg--pause')).display !== 'none',
+  };
+});
+t('هنگام پخش، آیکونِ مکث و برچسب همگام‌اند',
+  preUi.state === 'playing' && preUi.label === 'مکث' && !preUi.play && preUi.pause, JSON.stringify(preUi));
 
 await page.evaluate(() => { document.querySelector('[data-tara-fs-toggle]').click(); });
 await new Promise((r) => setTimeout(r, 200));
-const afterPause = await page.evaluate(() => window.TaraPlayer.state().playing);
-t('دکمهٔ پنل متوقف کرد', afterPause === false);
+const afterPause = await page.evaluate(() => {
+  const root = document.querySelector('[data-tara-fs]');
+  const btn = root.querySelector('[data-tara-fs-toggle]');
+  return {
+    playing: window.TaraPlayer.state().playing,
+    cls: root.classList.contains('is-playing'),
+    state: btn.getAttribute('data-playback-state'),
+    label: btn.getAttribute('aria-label'),
+    play: getComputedStyle(btn.querySelector('.ty-fs__svg--play')).display !== 'none',
+    pause: getComputedStyle(btn.querySelector('.ty-fs__svg--pause')).display !== 'none',
+  };
+});
+t('دکمهٔ پنل واقعاً مکث کرد', afterPause.playing === false);
+t('پس از مکث، کلاس/دیتا/ARIA و آیکون Play هم‌زمان‌اند',
+  !afterPause.cls && afterPause.state === 'paused' && afterPause.label === 'پخش' && afterPause.play && !afterPause.pause,
+  JSON.stringify(afterPause));
 
 await page.evaluate(() => { document.querySelector('[data-tara-fs-toggle]').click(); });
 await new Promise((r) => setTimeout(r, 400));
-const playing = await page.evaluate(() => ({
-  state: window.TaraPlayer.state(),
-  cls: document.querySelector('[data-tara-fs]').classList.contains('is-playing'),
-  label: document.querySelector('[data-tara-fs-toggle]').getAttribute('aria-label')
-}));
+const playing = await page.evaluate(() => {
+  const root = document.querySelector('[data-tara-fs]');
+  const btn = root.querySelector('[data-tara-fs-toggle]');
+  return {
+    state: window.TaraPlayer.state(),
+    cls: root.classList.contains('is-playing'),
+    playback: btn.getAttribute('data-playback-state'),
+    label: btn.getAttribute('aria-label'),
+    play: getComputedStyle(btn.querySelector('.ty-fs__svg--play')).display !== 'none',
+    pause: getComputedStyle(btn.querySelector('.ty-fs__svg--pause')).display !== 'none',
+  };
+});
 t('پخش شروع شد', playing.state.playing === true);
 t('کلاسِ is-playing روی پنل', playing.cls === true);
-t('برچسبِ دکمه «توقف» شد', playing.label === 'توقف', JSON.stringify(playing.label));
+t('پس از پخش، آیکون مکث و ARIA همگام‌اند',
+  playing.playback === 'playing' && playing.label === 'مکث' && !playing.play && playing.pause, JSON.stringify(playing));
 
 /* پیشرفت دنبالِ صدا */
 await new Promise((r) => setTimeout(r, 500));

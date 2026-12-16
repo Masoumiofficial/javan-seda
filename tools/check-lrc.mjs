@@ -13,6 +13,9 @@ import vm from 'node:vm';
 
 const ROOT = process.cwd();
 const src = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-lrc.js'), 'utf8');
+const player = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-player.js'), 'utf8');
+const single = fs.readFileSync(path.join(ROOT, 'taranehyar/single.php'), 'utf8');
+const style = fs.readFileSync(path.join(ROOT, 'taranehyar/style.css'), 'utf8');
 
 let pass = 0;
 let fail = 0;
@@ -77,6 +80,15 @@ t('indexAt صادر', typeof L.indexAt === 'function');
 t('looksLikeLrc صادر', typeof L.looksLikeLrc === 'function');
 t('render صادر', typeof L.render === 'function');
 t('setActive صادر', typeof L.setActive === 'function');
+
+console.log('\n── پیش‌نمایشِ زنده در سکشنِ صفحه ─────────────────────────');
+t('markup زنده در single.php', /data-tara-lyrics-live/.test(single) && /data-tara-lyrics-live-current/.test(single));
+t('منبع همان #taranehyar_lyrics_text است', /querySelector\('#taranehyar_lyrics_text'\)/.test(player));
+t('از parse/fromPlain/indexAt همان TaraLrc استفاده می‌شود',
+  /TaraLrc\.parse\(raw\)/.test(player) && /TaraLrc\.fromPlain\(view\.raw, duration\)/.test(player) && /TaraLrc\.indexAt\(view\.lrc\.lines/.test(player));
+t('مالکِ پخش باید پلیرِ همین صفحه باشد', /st\.owner !== view\.player/.test(player));
+t('متنِ اصلی برای کپی و SEO دست‌نخورده می‌ماند', /سروررندرشده برای کپی، دسترس‌پذیری و SEO دست‌نخورده می‌ماند/.test(player));
+t('ظاهرِ روز/شب برای پیش‌نمایش زنده هست', /\.music_lyrics_live/.test(style) && /data-tara-night/.test(style));
 
 console.log('\n── پارسِ LRC ───────────────────────────────────────────────');
 

@@ -161,7 +161,7 @@ if ( ! function_exists( 'tara_fullscreen_markup' ) ) {
 						<svg class="ty-fs__svg ty-fs__svg--prev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5v14"/><path d="M19 6 9 12l10 6z" fill="currentColor" stroke="none"/></svg>
 					</button>
 
-					<button type="button" class="ty-fs__btn ty-fs__btn--main" data-tara-fs-toggle aria-label="پخش / توقف">
+					<button type="button" class="ty-fs__btn ty-fs__btn--main" data-tara-fs-toggle data-playback-state="paused" aria-label="پخش">
 						<svg class="ty-fs__svg ty-fs__svg--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13L19 12z"/></svg>
 						<svg class="ty-fs__svg ty-fs__svg--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
 					</button>

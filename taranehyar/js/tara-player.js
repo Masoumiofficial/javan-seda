@@ -44,6 +44,26 @@
 		return Math.min(max, Math.max(min, n));
 	}
 
+	/* یک برداشتِ امن و خط‌به‌خط از متنِ HTML ترانه؛ برای پنلِ تمام‌صفحه
+	   و پیش‌نمایشِ زندهٔ همان منبع مشترک استفاده می‌شود. */
+	function lyricsHtmlToText(el) {
+		if (!el) {
+			return '';
+		}
+		var html = el.innerHTML || '';
+		var hasBreak = /<br\s*\/?>/i.test(html) || /<\/(p|div|li|h[1-6])>/i.test(html);
+		if (!hasBreak) {
+			return el.textContent || '';
+		}
+		var flat = html
+			.replace(/<br\s*\/?>/gi, '\n')
+			.replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
+			.replace(/<[^>]+>/g, '');
+		var holder = document.createElement('textarea');
+		holder.innerHTML = flat;
+		return holder.value;
+	}
+
 	function readJSON(node, attr) {
 		if (!node) {
 			return null;
@@ -814,6 +834,169 @@
 				};
 			}
 		};
+	})();
+
+	/* ==================================================================
+	 * ۱.۵) پیش‌نمایشِ زندهٔ ترانه در صفحهٔ آهنگ
+	 * ------------------------------------------------------------------
+	 * منبع همان #taranehyar_lyrics_text است و زمان‌بندی را همان TaraLrc
+	 * می‌سازد. فقط سه خطِ اطرافِ مصرعِ جاری رندر می‌شود؛ متنِ اصلیِ
+	 * سروررندرشده برای کپی، دسترس‌پذیری و SEO دست‌نخورده می‌ماند.
+	 * ================================================================== */
+	var LyricsLive = (function () {
+		var view = null;
+
+		function hide(target) {
+			if (!target || !target.container) {
+				return;
+			}
+			if (!target.container.hidden) {
+				target.container.hidden = true;
+				target.container.setAttribute('aria-hidden', 'true');
+				target.container.removeAttribute('data-before-start');
+			}
+			target.lastIndex = null;
+		}
+
+		function setLine(node, line, current) {
+			if (!node) {
+				return;
+			}
+			node.hidden = !line;
+			node.textContent = line ? (line.text || '\u00a0') : '';
+			if (current) {
+				node.setAttribute('aria-current', 'true');
+			} else {
+				node.removeAttribute('aria-current');
+			}
+		}
+
+		function sync(type) {
+			if (!view || !window.TaraLrc) {
+				return;
+			}
+
+			var st = Engine.state();
+			if (!st.current || st.owner !== view.player || !view.player.isConnected || !view.source.isConnected) {
+				hide(view);
+				return;
+			}
+
+			/* مدتِ آهنگِ قبلی را برای متنِ ساده به آهنگِ تازه نچسبان. */
+			if (type === 'load' && !view.exact) {
+				view.lrc = null;
+				view.duration = 0;
+				view.awaitingDuration = true;
+				view.lastIndex = null;
+				hide(view);
+				return;
+			}
+
+			if (!view.lrc) {
+				if (view.awaitingDuration && type !== 'time') {
+					hide(view);
+					return;
+				}
+				var duration = Number(st.duration) || 0;
+				if (duration <= 0) {
+					hide(view);
+					return;
+				}
+				view.duration = duration;
+				view.lrc = window.TaraLrc.fromPlain(view.raw, duration);
+				view.approx = true;
+				view.awaitingDuration = false;
+			}
+
+			if (!view.lrc || !view.lrc.lines || !view.lrc.lines.length) {
+				hide(view);
+				return;
+			}
+
+			var index = window.TaraLrc.indexAt(view.lrc.lines, st.currentTime || 0);
+			if (view.lastIndex === index && !view.container.hidden) {
+				return;
+			}
+
+			var currentIndex = index >= 0 ? index : 0;
+			var previous = view.lrc.lines[currentIndex - 1] || null;
+			var current = view.lrc.lines[currentIndex] || null;
+			var next = view.lrc.lines[currentIndex + 1] || null;
+			setLine(view.previous, previous, false);
+			setLine(view.current, current, index >= 0);
+			setLine(view.next, next, false);
+
+			if (view.status) {
+				view.status.textContent = index < 0 ? 'در انتظارِ شروع' : 'مصرعِ جاری';
+			}
+			if (view.note) {
+				view.note.hidden = !view.approx;
+			}
+			if (index < 0) {
+				view.container.setAttribute('data-before-start', 'true');
+			} else {
+				view.container.removeAttribute('data-before-start');
+			}
+			view.container.hidden = false;
+			view.container.setAttribute('aria-hidden', 'false');
+			view.lastIndex = index;
+		}
+
+		function init() {
+			var box = document.querySelector('.music_lyrics_box');
+			var player = document.querySelector('[data-tara-player="single"]');
+			var source = box && box.querySelector('#taranehyar_lyrics_text');
+			var container = box && box.querySelector('[data-tara-lyrics-live]');
+			var body = container && container.querySelector('[data-tara-lyrics-live-body]');
+			if (!player || !source || !container || !body || !window.TaraLrc) {
+				hide(view);
+				view = null;
+				return;
+			}
+
+			var raw = lyricsHtmlToText(source).replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+			if (!raw) {
+				hide(view);
+				view = null;
+				return;
+			}
+
+			if (view && view.player === player && view.source === source && view.container === container && view.raw === raw) {
+				sync();
+				return;
+			}
+			hide(view);
+
+			var exact = window.TaraLrc.looksLikeLrc(raw);
+			view = {
+				player: player,
+				source: source,
+				container: container,
+				previous: container.querySelector('[data-tara-lyrics-live-previous]'),
+				current: container.querySelector('[data-tara-lyrics-live-current]'),
+				next: container.querySelector('[data-tara-lyrics-live-next]'),
+				status: container.querySelector('[data-tara-lyrics-live-status]'),
+				note: container.querySelector('[data-tara-lyrics-live-note]'),
+				raw: raw,
+				exact: exact,
+				approx: false,
+				lrc: exact ? window.TaraLrc.parse(raw) : null,
+				duration: 0,
+				awaitingDuration: false,
+				lastIndex: null
+			};
+			container.hidden = true;
+			container.setAttribute('aria-hidden', 'true');
+			sync();
+		}
+
+		Engine.subscribe(function (type) {
+			if (type === 'load' || type === 'time' || type === 'playing' || type === 'paused' || type === 'stop') {
+				sync(type);
+			}
+		});
+
+		return { init: init };
 	})();
 
 	/* ==================================================================
@@ -2911,6 +3094,7 @@
 		Modal.init();
 		bindGlobalClicks();
 		Engine.on();
+		LyricsLive.init();
 		Resume();
 		bindZoom();
 
@@ -3057,6 +3241,7 @@
 		}
 
 		bindZoom();
+		LyricsLive.init();
 
 		/* کارت اصلی (single) در صفحه تازه: صفش را فقط اگر پلیر خالی
 		   است بار کن — هرگز روی پخش جاری ننویس. */
@@ -3721,12 +3906,15 @@
 			if (!panel) {
 				return;
 			}
-			panel.classList.toggle('is-playing', !!st.playing);
+			var playing = !!st.playing;
+			panel.classList.toggle('is-playing', playing);
+			panel.setAttribute('data-playback-state', playing ? 'playing' : 'paused');
 			panel.classList.toggle('is-muted', !!st.muted);
 
 			var main = q('[data-tara-fs-toggle]');
 			if (main) {
-				main.setAttribute('aria-label', st.playing ? 'توقف' : 'پخش');
+				main.setAttribute('data-playback-state', playing ? 'playing' : 'paused');
+				main.setAttribute('aria-label', playing ? 'مکث' : 'پخش');
 			}
 
 			var sh = q('[data-tara-fs-shuffle]');
@@ -3850,19 +4038,7 @@
 		 * @return {string}
 		 */
 		function htmlToText(el) {
-			var html = el.innerHTML || '';
-			var hasBreak = /<br\s*\/?>/i.test(html) || /<\/(p|div|li|h[1-6])>/i.test(html);
-			if (!hasBreak) {
-				/* متنِ ساده — `\n`ها همان‌جا هستند. */
-				return el.textContent || '';
-			}
-			var flat = html
-				.replace(/<br\s*\/?>/gi, '\n')
-				.replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
-				.replace(/<[^>]+>/g, '');
-			var holder = document.createElement('textarea');
-			holder.innerHTML = flat;
-			return holder.value;
+			return lyricsHtmlToText(el);
 		}
 
 		function plainLyricsText() {
@@ -4282,6 +4458,9 @@
 				}
 				if (t.closest('[data-tara-fs-toggle]')) {
 					Engine.toggle();
+					/* مکث در وضعیتِ رسانه‌ای همان لحظه ثبت می‌شود؛ play موفق
+					   نیز با رویدادِ playing تایید و دوباره از Engine خوانده می‌شود. */
+					paintState();
 					return;
 				}
 				if (t.closest('[data-tara-fs-prev]')) {
@@ -4475,7 +4654,9 @@
 					paintWave();
 					return;
 				}
-				if (type === 'mode' || type === 'play' || type === 'pause' || type === 'stop' || type === 'volume' || type === 'mute') {
+				/* Engine رویدادهای واقعیِ رسانه را با «playing/paused» می‌فرستد؛
+				   گوش‌دادن به play/pause باعث می‌شد آیکون و aria-label کهنه بمانند. */
+				if (type === 'mode' || type === 'playing' || type === 'paused' || type === 'stop' || type === 'volume') {
 					paintState();
 				}
 			});
@@ -4586,7 +4767,7 @@
 	 * لو نمی‌رود — همه از طریقِ state() و متدها.
 	 */
 	window.TaraPlayer = {
-		__v: '4.4.1',
+		__v: '4.4.2',
 		mini: {
 			toggle: function () { Mini.init(); Mini.toggle(); },
 			float: function () { Mini.init(); Mini.float(); },

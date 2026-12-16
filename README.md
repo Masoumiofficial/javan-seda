@@ -2,7 +2,7 @@
 
 ## نسخهٔ آمادهٔ دریافت: ۴.۴.۲
 
-**[⬇ دانلود مستقیم taranehyar-4.4.2.zip](https://github.com/Masoumiofficial/javan-seda/releases/download/v4.4.2/taranehyar-4.4.2.zip)**
+**[⬇ دانلود مستقیم taranehyar-4.4.2.zip](https://github.com/Masoumiofficial/javan-seda/raw/refs/tags/v4.4.2/artifacts/taranehyar-4.4.2.zip)**
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@
 | فایل | ۲۴۹ فایل |
 | SHA-256 | `93794b5609ef2efee7a2e5c7d4d54a133ff86d741b0e9446a332618294cae225` |
 
-> بستهٔ ۴.۴.۲ از طریق GitHub Release در دسترس است. نصب روی WordPress واقعی/staging تأیید نشده؛ پیش از نصب روی سایت زنده بکاپ بگیرید و ابتدا در staging آزمایش کنید.
+> فایل ZIP از tag نسخهٔ ۴.۴.۲ در GitHub مستقیم قابل دریافت است. نصب روی WordPress واقعی/staging تأیید نشده؛ پیش از نصب روی سایت زنده بکاپ بگیرید و ابتدا در staging آزمایش کنید.
 
 ### نصب
 

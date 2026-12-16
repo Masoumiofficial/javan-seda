@@ -3807,10 +3807,6 @@
 				fav.setAttribute('aria-pressed', on2 ? 'true' : 'false');
 				fav.hidden = !src2;
 			}
-			var share = q('[data-tara-fs-share]');
-			if (share) {
-				share.hidden = !findCardButton('[data-tara-share]', st);
-			}
 			var queue = q('[data-tara-fs-queue]');
 			if (queue) {
 				queue.hidden = !document.querySelector('[data-tara-dock-list], .ty-modal__row');
@@ -4343,8 +4339,7 @@
 				/* ابزارهای پروکسی: دکمهٔ متناظرِ کارت را کلیک کن. */
 				var proxyMap = [
 					['[data-tara-fs-like]', '[data-tara-save], [data-tara-like]'],
-					['[data-tara-fs-fav]', '[data-tara-fav]'],
-					['[data-tara-fs-share]', '[data-tara-share]']
+					['[data-tara-fs-fav]', '[data-tara-fav]']
 				];
 				for (var i = 0; i < proxyMap.length; i++) {
 					if (t.closest(proxyMap[i][0])) {
@@ -4491,6 +4486,12 @@
 				/* ⚠ اگر پنل بازسازی شد، اشاره‌گرِ کهنه را رها کن. */
 				var wasOpen = isOpen;
 				var fresh = document.getElementById('tara-fullscreen') || document.querySelector('[data-tara-fs]');
+				/* wp_footer بعضی وقت‌ها داخلِ یک wrapperِ transform/overflow می‌آید؛
+				   در آن صورت position:fixed دیگر نسبت به viewport نیست و صفحه بزرگ/بریده
+				   دیده می‌شود. پنل را مستقیم زیر body بگذار تا واقعاً تمام viewport را بگیرد. */
+				if (fresh && document.body && fresh.parentNode !== document.body) {
+					document.body.appendChild(fresh);
+				}
 				if (panel && fresh && fresh !== panel) {
 					bound = false;
 					panel = fresh;
@@ -4585,7 +4586,7 @@
 	 * لو نمی‌رود — همه از طریقِ state() و متدها.
 	 */
 	window.TaraPlayer = {
-		__v: '4.4.0',
+		__v: '4.4.1',
 		mini: {
 			toggle: function () { Mini.init(); Mini.toggle(); },
 			float: function () { Mini.init(); Mini.float(); },

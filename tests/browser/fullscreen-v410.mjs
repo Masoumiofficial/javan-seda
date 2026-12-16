@@ -622,15 +622,117 @@ t('همهٔ کنترل‌ها در دید', Object.values(inView).every(Boolean)
 
 /* هدفِ لمسی */
 const targets = await page.evaluate(() => {
-  var btns = Array.prototype.slice.call(document.querySelectorAll('.ty-fs__btn, .ty-fs__close, .ty-fs__tool'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll(
+    '.ty-fs__btn, .ty-fs__close, .ty-fs__tool, .ty-fs__vol-btn, .ty-fs__lyrics-close'
+  ));
   var small = btns.filter(function (b) {
     var r = b.getBoundingClientRect();
-    /* دکمه‌های کوچک‌تر از ۴۰px — با اجازهٔ ۴px برای گردکردن */
-    return r.width > 0 && (r.width < 40 || r.height < 40);
+    /* کنترل‌های نمایان حداقل ۴۴px هستند؛ هدف استاندارد لمسی */
+    return r.width > 0 && (r.width < 44 || r.height < 44);
   });
   return { total: btns.length, small: small.length, names: small.map(function (b) { return b.className; }) };
 });
-t('هیچ هدفِ لمسی زیر ۴۰px', targets.small === 0, `${targets.small}/${targets.total} — ${JSON.stringify(targets.names)}`);
+t('هیچ هدفِ لمسی زیر ۴۴px', targets.small === 0, `${targets.small}/${targets.total} — ${JSON.stringify(targets.names)}`);
+
+/* SVGهای کامل با viewBox و اندازهٔ یکسان؛ share عمداً حذف شده است. */
+const vectors = await page.evaluate(() => {
+  const p = document.querySelector('[data-tara-fs]');
+  const all = [...p.querySelectorAll('svg.ty-fs__svg')];
+  const visible = all.filter((svg) => getComputedStyle(svg).display !== 'none' && svg.getBoundingClientRect().width > 0);
+  const missing = all.filter((svg) => svg.getAttribute('viewBox') !== '0 0 24 24' || !svg.querySelector('path'));
+  const badBox = visible.filter((svg) => {
+    const box = svg.getBBox();
+    return box.width <= 0 || box.height <= 0 || box.x < -0.5 || box.y < -0.5 || box.x + box.width > 24.5 || box.y + box.height > 24.5;
+  });
+  const badSize = visible.filter((svg) => {
+    const r = svg.getBoundingClientRect();
+    return r.width < 18 || r.height < 18 || r.width > 32 || r.height > 32;
+  });
+  return {
+    all: all.length,
+    missing: missing.length,
+    badBox: badBox.length,
+    badSize: badSize.length,
+    share: !!p.querySelector('[data-tara-fs-share]')
+  };
+});
+t('همهٔ آیکون‌ها SVG با viewBox استانداردند', vectors.all >= 14 && vectors.missing === 0, `${vectors.all} SVG · ${vectors.missing} ناقص`);
+t('مسیرهای برداری بریده یا صفر نیستند', vectors.badBox === 0, `${vectors.badBox} مسیر مشکل‌دار`);
+t('اندازهٔ SVGها استاندارد است', vectors.badSize === 0, `${vectors.badSize} آیکون خارج از بازه`);
+t('دکمهٔ اشتراک در پلیر نیست', vectors.share === false);
+
+console.log('\n── ابزارهای واکنش‌گرا ───────────────────────────────────────');
+for (const width of [320, 360, 390, 768, 1280]) {
+  await page.setViewport({ width, height: width < 400 ? 720 : 800, isMobile: width < 500, hasTouch: width < 500 });
+  await new Promise((r) => setTimeout(r, 100));
+  const layout = await page.evaluate(() => {
+    const p = document.querySelector('[data-tara-fs]');
+    const tools = p.querySelector('.ty-fs__tools');
+    const box = tools.getBoundingClientRect();
+    const buttons = [...tools.querySelectorAll('button')].filter((button) => button.getBoundingClientRect().width > 0);
+    const outside = buttons.filter((button) => {
+      const r = button.getBoundingClientRect();
+      return r.left < box.left - 1 || r.right > box.right + 1;
+    });
+    return {
+      toolsWidth: tools.clientWidth,
+      toolsScrollWidth: tools.scrollWidth,
+      outside: outside.length,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth
+    };
+  });
+  t(`ابزارها در عرض ${width}px بریده نمی‌شوند`, layout.toolsScrollWidth <= layout.toolsWidth + 1 && layout.outside === 0,
+    `tools=${layout.toolsWidth}/${layout.toolsScrollWidth} · خارج=${layout.outside}`);
+  t(`صفحه در عرض ${width}px افقی بزرگ نمی‌شود`, layout.pageWidth <= layout.viewportWidth + 1,
+    `page=${layout.pageWidth} viewport=${layout.viewportWidth}`);
+}
+
+/* روی دسکتاپِ دارای scrollbar، قفل پنل نباید عرض صفحه را دو بار جبران کند. */
+await page.setViewport({ width: 1280, height: 800 });
+await page.evaluate(() => {
+  window.TaraPlayer.fullscreen.close();
+  document.body.style.minHeight = '160vh';
+  /* Headless Chromium نوارِ اسکرولِ overlay دارد؛ یک gutter دسکتاپی
+     را فقط برای ورودیِ اندازه‌گیریِ پنل شبیه‌سازی می‌کنیم. */
+  Object.defineProperty(document.documentElement, 'clientWidth', {
+    configurable: true,
+    value: window.innerWidth - 15
+  });
+  window.scrollTo(0, 160);
+});
+await new Promise((r) => setTimeout(r, 100));
+const beforeLock = await page.evaluate(() => ({
+  width: window.innerWidth,
+  client: document.documentElement.clientWidth,
+  scrollHeight: document.documentElement.scrollHeight,
+  viewportHeight: window.innerHeight,
+  gutter: window.innerWidth - document.documentElement.clientWidth,
+  y: window.scrollY
+}));
+t('فیکسچرِ دسکتاپ سرریزِ عمودی و gutter ۱۵px دارد',
+  beforeLock.scrollHeight > beforeLock.viewportHeight && beforeLock.gutter === 15,
+  `${beforeLock.scrollHeight}/${beforeLock.viewportHeight}px · gutter=${beforeLock.gutter}px`);
+await page.evaluate(() => window.TaraPlayer.fullscreen.open());
+await new Promise((r) => setTimeout(r, 150));
+const locked = await page.evaluate(() => ({
+  panelInBody: document.querySelector('[data-tara-fs]').parentElement === document.body,
+  htmlPadding: parseFloat(getComputedStyle(document.documentElement).paddingInlineEnd) || 0,
+  bodyPadding: parseFloat(getComputedStyle(document.body).paddingInlineEnd) || 0,
+  pageWidth: document.documentElement.scrollWidth,
+  viewportWidth: window.innerWidth
+}));
+t('پنل از wrapper خارج است و viewport را می‌پوشاند', locked.panelInBody);
+t('padding جبرانِ scrollbar فقط روی body و یک‌بار است', locked.htmlPadding === 0
+  && Math.round(locked.bodyPadding) === Math.round(beforeLock.gutter)
+  && locked.pageWidth <= locked.viewportWidth + 1,
+  `html=${locked.htmlPadding}px body=${locked.bodyPadding}px gutter=${beforeLock.gutter}px page=${locked.pageWidth}/${locked.viewportWidth}`);
+await page.evaluate(() => {
+  window.TaraPlayer.fullscreen.close();
+  delete document.documentElement.clientWidth;
+  document.body.style.minHeight = '';
+  window.scrollTo(0, 0);
+});
 
 /* ───────────────────────────────────────────────────────────────────
  * بخش ۹: تلفنِ افقی
@@ -638,6 +740,7 @@ t('هیچ هدفِ لمسی زیر ۴۰px', targets.small === 0, `${targets.smal
 console.log('\n── افقی ────────────────────────────────────────────────────');
 
 await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });
+await page.evaluate(() => window.TaraPlayer.fullscreen.open());
 await new Promise((r) => setTimeout(r, 300));
 
 const landscape = await page.evaluate(() => {

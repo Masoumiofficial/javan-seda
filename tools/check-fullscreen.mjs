@@ -174,8 +174,9 @@ t('safe-area-inset-bottom', /env\(safe-area-inset-bottom\)/.test(css));
 /* prefers-reduced-motion */
 t('احترام به prefers-reduced-motion', /prefers-reduced-motion/.test(css));
 
-/* اسکرولِ قفل */
-t('قفلِ اسکرولِ صفحه', /ty-fs-locked/.test(css));
+/* اسکرولِ قفل: scrollbar compensation فقط یک بار روی body */
+t('قفلِ اسکرولِ صفحه', /html\.ty-fs-locked\s*\{[^}]*overflow:\s*hidden/.test(css));
+t('جبرانِ عرض فقط روی body است', /html\.ty-fs-locked body\s*\{[^}]*padding-inline-end:\s*var\(--ty-fs-scrollbar/.test(css));
 
 /* هدفِ لمسی ۴۴px */
 t('دکمه‌های ۴۴px', /\.ty-fs__btn\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/.test(css));
@@ -186,18 +187,21 @@ t('نوارِ صدا با --p', /ty-fs__vol::-webkit-slider-runnable-track[\s\S]
 
 /* حالت‌ها */
 t('شطرنجی: is-on برای shuffle/repeat', /\.ty-fs__btn--mode\.is-on/.test(css));
-t('repeat-one آیکون جدا', /\.ty-fs__btn--mode\.is-one\s+\.ty-icon-repeat1/.test(css));
+t('repeat-one آیکون SVG جدا', /\.ty-fs__btn--mode\.is-one\s+\.ty-fs__svg--repeat1/.test(css));
 
 /* نشانگرِ غیررنگی — WCAG 1.4.1 */
 t('نشانگرِ غیررنگی (نقطه)', /\.ty-fs__btn--mode\.is-on::after/.test(css));
 
 /* تلفنِ افقی */
 t('چیدمانِ افقی برای ارتفاعِ کم', /orientation:\s*landscape[\s\S]{0,200}?max-height:\s*520px/.test(css));
+t('ابزارها در عرض کم wrap می‌شوند', /\.ty-fs__tools\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
+t('آیکون‌های SVG اندازهٔ مشترک و responsive دارند', /\.ty-fs__svg\s*\{[^}]*width:\s*clamp\(20px,\s*5\.5vw,\s*24px\)/.test(css));
 
-/* آیکون‌های تازه */
-for (const icon of ['heart', 'star', 'share']) {
-  t(`آیکونِ ${icon}`, css.includes(`.ty-icon-${icon}::before`) || css.includes(`.ty-icon-${icon}::after`));
+/* آیکون‌های inline SVG در مارک‌آپِ پلیر */
+for (const icon of ['close', 'shuffle', 'prev', 'play', 'pause', 'next', 'repeat', 'repeat1', 'heart', 'star', 'list', 'note', 'minimize', 'volume', 'muted']) {
+  t(`SVGِ ${icon}`, php.includes(`ty-fs__svg--${icon}`));
 }
+t('اشتراک از پنلِ تمام‌صفحه حذف شده', !/data-tara-fs-share|ty-fs__svg--share/.test(php));
 
 /* بدونِ فونت‌آیکون */
 t('هیچ @font-face آیکونی', !/@font-face[^}]*icon/i.test(css));
@@ -206,12 +210,16 @@ t('هیچ @font-face آیکونی', !/@font-face[^}]*icon/i.test(css));
 const min = read('taranehyar/css/tara-ui.min.css');
 t('min.css شاملِ .ty-fs است', min.includes('.ty-fs'));
 t('min.css شاملِ پنلِ شعر است', min.includes('ty-fs__lyrics'));
+t('min.css شاملِ SVGهای پلیر است', min.includes('ty-fs__svg--play'));
+t('min.css share icon ندارد', !min.includes('ty-icon-share'));
 
 /* ───────────────────────────────────────────────────────────────────
  * ۳) JavaScript
  * ─────────────────────────────────────────────────────────────────── */
 console.log('\n── JavaScript ───────────────────────────────────────────────');
 const js = read('taranehyar/js/tara-player.js');
+t('پروکسی share از پنل حذف شده', !/data-tara-fs-share|data-tara-share/.test(js));
+t('پنل از wrapper خارج و زیر body قرار می‌گیرد', /document\.body\.appendChild\(fresh\)/.test(js));
 
 t('ماژولِ FS', /var FS = \(function\s*\(\)/.test(js));
 t('FS.init', /init:\s*function\s*\(\)/.test(js));

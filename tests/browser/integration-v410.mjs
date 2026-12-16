@@ -14,9 +14,10 @@
  *      داشته باشد (منوی موبایل، آیکونِ تزئینی، پنلِ جست‌وجو)،
  *      دسترس‌پذیری‌اش می‌شکند. ← این آزمون آن را می‌گیرد.
  *
- *   ۲) اگر پنل داخلِ یک لفاف باشد (قالب‌هایی که wp_footer را در
- *      `<div id="page">` می‌گذارند)، inert کردنِ لفاف خودِ پنل را
- *      هم از کار می‌انداخت. ← این آزمون آن را می‌گیرد.
+ *   ۲) اگر پنل ابتدا داخلِ لفاف باشد (قالب‌هایی که wp_footer را در
+ *      `<div id="page">` می‌گذارند)، FS.init باید آن را به body ببرد؛
+ *      وگرنه والدِ transform/overflow جایگاه fixed را خراب می‌کند.
+ *      سپس لفاف باید inert شود، اما خودِ پنل زنده بماند.
  *
  *   ۳) چند کارت در یک صفحه. Waveform، Media Session و صف همه
  *      به «کارتِ جاری» وابسته‌اند. اگر کارتِ غلط انتخاب شود،
@@ -89,7 +90,7 @@ const TRACKS_B = [
 ];
 
 /* ── صفحهٔ واقع‌گرایانه ────────────────────────────────────────────
- * • پنلِ تمام‌صفحه داخلِ <div id="page"> است — یعنی لفاف.
+ * • پنل ابتدا داخلِ <div id="page"> است؛ FS.init باید آن را زیرِ body ببرد.
  * • قالب aria-hidden خودش دارد روی آیکونِ تزئینی و منوی بسته.
  * • دو کارتِ پلیر مستقل.
  * • باکسِ متنِ صفحه (برای LRC).
@@ -225,6 +226,7 @@ const inWrap = await page.evaluate(() => {
     hidden: panel.hidden,
     panelInerted: panel.hasAttribute('inert'),
     panelAria: panel.getAttribute('aria-hidden'),
+    panelInBody: panel.parentElement === document.body,
     wrapperInerted: page_.hasAttribute('inert'),
     /* آیا دکمه‌های پنل واقعاً کلیک‌پذیرند؟ inert فوراً آن‌ها را مرده می‌کند. */
     toggleClickable: (() => {
@@ -238,8 +240,9 @@ const inWrap = await page.evaluate(() => {
 t('پنل باز شد', inWrap.open === true && inWrap.hidden === false);
 t('پنل خودش inert نیست', inWrap.panelInerted === false);
 t('پنل aria-hidden ندارد', inWrap.panelAria === null, String(inWrap.panelAria));
-t('لفافِ پنل inert نشد (مهم)', inWrap.wrapperInerted === false,
-  'اگر inert شود، پنل داخلش هم مرده است');
+t('پنل برای position:fixed مستقیم زیر body است', inWrap.panelInBody === true);
+t('لفافِ صفحه پشت پنل inert شد', inWrap.wrapperInerted === true,
+  'پنل از لفاف خارج شده و خودِ محتوا باید غیرفعال بماند');
 t('دکمهٔ پخشِ پنل کلیک‌پذیر است', inWrap.toggleClickable === true);
 
 /* دکمه‌های پنل واقعاً کار می‌کنند؟ */
@@ -430,7 +433,7 @@ const reopen = await page.evaluate(() => ({
 }));
 t('از نوارِ شناور هم پنل باز می‌شود', reopen.open === true);
 t('پنل و نوار هم‌زمان کار می‌کنند', reopen.floating === true);
-t('لفاف هنوز inert نشده', reopen.pageInert === false);
+t('لفاف هنگامِ بازبودنِ پنل inert است', reopen.pageInert === true);
 
 /* Escape */
 await page.keyboard.press('Escape');

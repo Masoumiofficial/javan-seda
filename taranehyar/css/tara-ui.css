@@ -360,10 +360,13 @@
 .ty-icon-repeat,
 .ty-icon-repeat1,
 .ty-icon-heart,
-.ty-icon-star,
-.ty-icon-share {
+.ty-icon-star {
 	display: inline-block;
 	position: relative;
+	flex: 0 0 auto;
+	box-sizing: content-box;
+	vertical-align: middle;
+	line-height: 0;
 	width: 18px;
 	height: 18px;
 	color: currentColor;
@@ -613,33 +616,6 @@
 	);
 }
 
-/* اشتراک — سه نقطه + دو خط. */
-.ty-icon-share::before {
-	content: "";
-	position: absolute;
-	inset-inline-start: 2px;
-	top: 1px;
-	width: 4px;
-	height: 4px;
-	border-radius: 50%;
-	background: currentColor;
-	box-shadow: 10px 5px 0 currentColor, 0 10px 0 currentColor;
-}
-
-.ty-icon-share::after {
-	content: "";
-	position: absolute;
-	inset-inline-start: 5px;
-	top: 4px;
-	width: 6px;
-	height: 2px;
-	background: currentColor;
-	transform: rotate(28deg);
-	transform-origin: left center;
-	box-shadow: 0 6px 0 currentColor;
-}
-
-
 /* آیکون‌های تازه ۳.۸.۰ ------------------------------------------------ */
 /* v3.7.4 — آیکون «فهرست پخش»: دو خط فهرست + مثلث پخش (به‌جای سه خط ساده) */
 .ty-icon-list::before {
@@ -716,17 +692,18 @@
 
 /* v3.8.3 — آیکون تمام‌صفحه حالا SVG درون‌خطی است (استاندارد چهار گوشه).
    این قاعده فقط برای سازگاری با مارک‌آپ قدیمی مانده است؛ دیگر استفاده نمی‌شود. */
-.ty-icon-expand::before,
-.ty-icon-expand::after {
+.ty-icon-expand::before {
 	content: "";
 	position: absolute;
-	width: 8px;
-	height: 8px;
-	border: 2px solid currentColor;
+	inset: 1px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.ty-icon-expand::before { inset-inline-start: 1px; top: 1px; border-width: 2px 0 0 2px; }
-.ty-icon-expand::after { inset-inline-end: 1px; bottom: 1px; border-width: 0 2px 2px 0; }
+.ty-icon-expand::after {
+	content: none;
+}
 
 /* ---- آیکون تازه تمام‌صفحه: چهار گوشه رو‌به‌بیرون / رو‌به‌داخل ---- */
 .ty-video__ico {
@@ -4098,12 +4075,6 @@ html[data-tara-night="1"] .rel_sing_bbt .artist_songs_page {
 	transition: transform .18s ease;
 }
 
-.ty-video__btn[data-tara-video-fs] .ty-icon-expand::before,
-.ty-video__btn[data-tara-video-fs] .ty-icon-expand::after {
-	width: 7px;
-	height: 7px;
-}
-
 .ty-video.is-fullscreen .ty-video__btn[data-tara-video-fs] .ty-icon-expand,
 .ty-video.is-pseudofs .ty-video__btn[data-tara-video-fs] .ty-icon-expand {
 	transform: rotate(180deg);
@@ -4660,6 +4631,10 @@ html.tara-nav-busy {
 .ty-fs {
 	position: fixed;
 	inset: 0;
+	height: 100vh;
+	height: 100dvh;
+	box-sizing: border-box;
+	min-width: 0;
 	z-index: 2147483000;
 	display: flex;
 	/* ⚠ v4.1.0 — `align-items: center` بود.
@@ -4678,6 +4653,7 @@ html.tara-nav-busy {
 	background: #0b0b0d;
 	color: #f4f4f5;
 	overflow: hidden;
+	overscroll-behavior: none;
 	/* رنگِ کاور با --tint می‌آید؛ اگر نبود، همین سیاهِ خنثی. */
 	background-image:
 		radial-gradient(120% 90% at 50% 0%, var(--tint, #1a1a20) 0%, transparent 65%);
@@ -4718,7 +4694,7 @@ html.tara-nav-busy {
 .ty-fs__close {
 	position: absolute;
 	top: max(12px, env(safe-area-inset-top));
-	inset-inline-start: max(12px, env(safe-area-inset-left));
+	inset-inline-start: max(12px, env(safe-area-inset-right));
 	z-index: 3;
 	display: inline-flex;
 	align-items: center;
@@ -4744,9 +4720,41 @@ html.tara-nav-busy {
 	outline-offset: 2px;
 }
 
-.ty-fs__close .ty-modal__close,
-.ty-fs__close .ty-icon-close {
-	color: inherit;
+.ty-fs__close .ty-fs__svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* آیکون‌های inline SVG پلیر: یک viewBox و stroke واحد، بدون فونت یا mask.
+   اندازه در صفحه‌های باریک کمی جمع می‌شود؛ دکمه‌ها هدف لمسی ۴۴px می‌مانند. */
+.ty-fs__svg {
+	display: block;
+	flex: 0 0 auto;
+	width: clamp(20px, 5.5vw, 24px);
+	height: clamp(20px, 5.5vw, 24px);
+	overflow: visible;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+
+.ty-fs__svg--play,
+.ty-fs__svg--pause {
+	fill: currentColor;
+	stroke: none;
+}
+
+.ty-fs__svg--pause,
+.ty-fs__svg--repeat1 {
+	display: none;
+}
+
+.ty-fs__svg--list circle {
+	fill: currentColor;
+	stroke: none;
 }
 
 /* ── صحنه ───────────────────────────────────────────────────────── */
@@ -4755,6 +4763,9 @@ html.tara-nav-busy {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	min-width: 0;
+	min-height: 0;
+	margin-inline: auto;
 	/* ⚠ v4.1.0 — `align-items: center` روی والدِ این مرحله، محتوا را
 	 * عمودی وسط می‌انداخت. روی گوشیِ ۸۴۴px، محتوا ۵۶۷px است و
 	 * ۱۰۱px بالا + ۱۰۱px پایین فضای مرده می‌ماند — پنل شبیهِ یک
@@ -5044,16 +5055,16 @@ html.tara-nav-busy {
 	transform: scale(1.04);
 }
 
-.ty-fs__btn--main .ty-icon-play,
-.ty-fs__btn--main .ty-icon-pause {
-	width: 24px;
-	height: 24px;
+.ty-fs__btn--main .ty-fs__svg--play,
+.ty-fs__btn--main .ty-fs__svg--pause {
+	width: 28px;
+	height: 28px;
 }
 
 /* وضعیتِ پخش/توقف: در حالتِ پخش، مثلث و در توقف، دو میله. */
-.ty-fs__btn--main .ty-icon-pause { display: none; }
-.ty-fs.is-playing .ty-fs__btn--main .ty-icon-play { display: none; }
-.ty-fs.is-playing .ty-fs__btn--main .ty-icon-pause { display: inline-block; }
+.ty-fs__btn--main .ty-fs__svg--pause { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-fs__svg--play { display: none; }
+.ty-fs.is-playing .ty-fs__btn--main .ty-fs__svg--pause { display: block; }
 
 /* حالت‌های shuffle/repeat:
    نشانگرِ غیررنگی — یک نقطه زیرِ آیکون. طبقِ WCAG 1.4.1، «رنگ تنها
@@ -5085,34 +5096,47 @@ html.tara-nav-busy {
 }
 
 /* repeat-one: آیکونِ repeat1 به‌جای repeat، و نقطه پررنگ‌تر. */
-.ty-fs__btn--mode .ty-icon-repeat1 { display: none; }
-.ty-fs__btn--mode.is-one .ty-icon-repeat { display: none; }
-.ty-fs__btn--mode.is-one .ty-icon-repeat1 { display: inline-block; }
+.ty-fs__btn--mode .ty-fs__svg--repeat1 { display: none; }
+.ty-fs__btn--mode.is-one .ty-fs__svg--repeat { display: none; }
+.ty-fs__btn--mode.is-one .ty-fs__svg--repeat1 { display: block; }
 
 /* ── ابزارها ────────────────────────────────────────────────────── */
 .ty-fs__tools {
 	display: flex;
-	align-items: flex-start;
+	flex-wrap: wrap;
+	align-items: stretch;
 	justify-content: center;
-	gap: clamp(4px, 2.5vw, 14px);
+	gap: 4px clamp(4px, 1.8vw, 10px);
 	width: 100%;
+	max-width: 100%;
+	min-width: 0;
 	padding-block: 2px;
+	box-sizing: border-box;
 }
 
 .ty-fs__tool {
 	display: inline-flex;
+	flex: 0 1 72px;
 	flex-direction: column;
 	align-items: center;
-	gap: 4px;
-	min-width: 52px;
-	padding: 8px 6px;
+	justify-content: center;
+	gap: 5px;
+	min-width: 44px;
+	min-height: 44px;
+	max-width: 100%;
+	padding: 6px 4px;
 	border: 0;
 	border-radius: 10px;
 	background: transparent;
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
+	box-sizing: border-box;
 	transition: background-color 140ms ease;
+}
+
+.ty-fs__tool[hidden] {
+	display: none;
 }
 
 .ty-fs__tool:hover {
@@ -5124,20 +5148,19 @@ html.tara-nav-busy {
 	outline-offset: 2px;
 }
 
-.ty-fs__tool .ty-icon-heart,
-.ty-fs__tool .ty-icon-star,
-.ty-fs__tool .ty-icon-share,
-.ty-fs__tool .ty-icon-list,
-.ty-fs__tool .ty-icon-note {
+.ty-fs__tool .ty-fs__svg {
 	width: 20px;
 	height: 20px;
-	opacity: 0.8;
+	opacity: 0.9;
 }
 
 .ty-fs__tool-label {
+	max-width: 100%;
 	font-size: 11px;
-	line-height: 1;
-	opacity: 0.7;
+	line-height: 1.25;
+	text-align: center;
+	overflow-wrap: anywhere;
+	opacity: 0.72;
 }
 
 /* وضعیتِ روشن (ذخیره‌شده / علاقه‌مندی): قلب و ستاره پر می‌شوند.
@@ -5150,9 +5173,10 @@ html.tara-nav-busy {
 	opacity: 1;
 }
 
-.ty-fs__tool[aria-pressed="true"] .ty-icon-heart,
-.ty-fs__tool[aria-pressed="true"] .ty-icon-star {
+.ty-fs__tool[aria-pressed="true"] .ty-fs__svg--heart,
+.ty-fs__tool[aria-pressed="true"] .ty-fs__svg--star {
 	opacity: 1;
+	fill: currentColor;
 }
 
 /* ── پنلِ شعر ───────────────────────────────────────────────────── */
@@ -5211,8 +5235,8 @@ html.tara-nav-busy {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
+	width: 44px;
+	height: 44px;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
@@ -5286,8 +5310,8 @@ html.tara-nav-busy {
 	align-items: center;
 	justify-content: center;
 	flex: 0 0 auto;
-	width: 40px;
-	height: 40px;
+	width: 44px;
+	height: 44px;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
@@ -5301,9 +5325,11 @@ html.tara-nav-busy {
 	outline-offset: 2px;
 }
 
-.ty-fs__vol-btn .ty-icon-muted { display: none; }
-.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-vol { display: none; }
-.ty-fs.is-muted .ty-fs__vol-btn .ty-icon-muted { display: inline-block; }
+.ty-fs__vol-btn .ty-fs__svg--muted { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-fs__svg--volume { display: none; }
+.ty-fs.is-muted .ty-fs__vol-btn .ty-fs__svg--muted { display: block; }
+
+.ty-fs__vol-btn .ty-fs__svg { width: 20px; height: 20px; }
 
 .ty-fs__vol {
 	flex: 1 1 auto;
@@ -5379,10 +5405,13 @@ html.tara-nav-busy {
 }
 
 /* ── قفلِ اسکرولِ صفحه وقتی پنل باز است ─────────────────────────── */
-html.ty-fs-locked,
+html.ty-fs-locked {
+	overflow: hidden;
+}
+
 html.ty-fs-locked body {
 	overflow: hidden;
-	/* جبرانِ نوارِ اسکرول حذف‌شده تا محتوا نپرد. JS مقدارش را می‌دهد. */
+	/* padding روی body کافی است؛ روی html هم بگذاریم عرض صفحه دو بار جبران می‌شود. */
 	padding-inline-end: var(--ty-fs-scrollbar, 0px);
 }
 
@@ -5442,8 +5471,8 @@ html.ty-fs-locked body {
 	}
 
 	.ty-fs__btn {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 	}
 
 	.ty-fs__btn--main {
@@ -5452,11 +5481,18 @@ html.ty-fs-locked body {
 	}
 
 	.ty-fs__tool {
-		min-width: 46px;
+		flex-basis: 56px;
+		min-width: 44px;
+		padding-inline: 3px;
 	}
 
 	.ty-fs__tool-label {
 		font-size: 10px;
+	}
+
+	.ty-fs__btn .ty-fs__svg {
+		width: 20px;
+		height: 20px;
 	}
 }
 

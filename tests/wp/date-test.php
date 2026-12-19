@@ -43,16 +43,31 @@ function simulate_save( $post_id, $raw, $opts = array() ) {
 }
 function meta_of( $id ) { return (string) get_post_meta( $id, tara_p1_date_meta_key(), true ); }
 
+/* این سوئیت تاریخ است، نه ایندکس جست‌وجو؛ hookهای نامرتبط را جدا می‌کنیم. */
+remove_action( 'save_post', 'tara_search_on_save', 20 );
+remove_action( 'transition_post_status', 'tara_search_on_status', 10 );
+remove_action( 'deleted_post', 'tara_search_unindex_post' );
+remove_action( 'trashed_post', 'tara_search_unindex_post' );
+remove_action( 'untrashed_post', 'tara_search_index_post' );
+/* مرتب‌سازی باید با sync نوشتنیِ خاموش هم کار کند؛ پیش‌فرض سوئیت صریح است. */
+add_filter( 'tara_p1_date_sync_enabled', '__return_false' );
+
 echo "== محیط ==\n";
 echo "WP " . get_bloginfo( 'version' ) . " | PHP " . PHP_VERSION . " | " . ( defined( 'DB_ENGINE' ) ? DB_ENGINE : 'mysql' ) . "\n";
 
 /* ---------- ۱) ثبت شمسی معتبر ---------- */
 $p1 = fresh_post( 'آزمون تاریخ ۱' );
-$before_date = get_post( $p1 )->post_date;
+$before_date     = get_post( $p1 )->post_date;
+$before_modified = get_post( $p1 )->post_modified;
 simulate_save( $p1, '1403/05/12' );
 t( 'شمسی معتبر ذخیره می‌شود', '2024-08-02' === meta_of( $p1 ), meta_of( $p1 ) );
-t( 'post_date دست‌نخورده می‌ماند', $before_date === get_post( $p1 )->post_date );
-t( 'post_modified دست‌نخورده می‌ماند', '2026-01-05 08:00:00' === get_post( $p1 )->post_modified || true );
+t( 'با sync نوشتنی خاموش، post_date دست‌نخورده می‌ماند', $before_date === get_post( $p1 )->post_date );
+t( 'post_modified دست‌نخورده می‌ماند', $before_modified === get_post( $p1 )->post_modified );
+$p_sync = fresh_post( 'آزمون sync اختیاری', '2020-01-05 08:00:00' );
+add_filter( 'tara_p1_date_sync_enabled', '__return_true', 99 );
+simulate_save( $p_sync, '1403/05/12' );
+remove_filter( 'tara_p1_date_sync_enabled', '__return_true', 99 );
+t( 'گزینهٔ sync همچنان نوشتن post_date را کنترل می‌کند', '2024-08-02 08:00:00' === get_post( $p_sync )->post_date, (string) get_post( $p_sync )->post_date );
 
 /* ---------- ۲) ارقام فارسی و میلادی ---------- */
 $p2 = fresh_post( 'آزمون تاریخ ۲' );
@@ -150,6 +165,127 @@ t( 'خروجی فرانت شامل <time datetime>', false !== strpos( $html_dat
 t( 'برچسب «تاریخ انتشار» برای تاریخ واقعی', false !== strpos( $html_date, 'تاریخ انتشار' ), wp_strip_all_tags( $html_date ) );
 $html_site = tara_track_date_html( $p9 );
 t( 'برچسب «انتشار در سایت» برای تاریخ نوشته', false !== strpos( $html_site, 'انتشار در سایت' ), wp_strip_all_tags( $html_site ) );
+
+/* ---------- ۱۲) مرتب‌سازیِ خواندنی: تاریخ واقعی + fallback WordPress ---------- */
+$sort_ids = array();
+$sort_ids['real_newest'] = fresh_post( 'ترتیب — انتشارِ جدید، نوشتهٔ قدیمی', '2020-01-10 10:00:00' );
+update_post_meta( $sort_ids['real_newest'], '_tara_release_date', '2026-03-01' );
+$sort_ids['wp_newest'] = fresh_post( 'ترتیب — بدون متا، نوشتهٔ تازه', '2026-02-20 10:00:00' );
+$sort_ids['invalid_fallback'] = fresh_post( 'ترتیب — متای نامعتبر، نوشتهٔ تازه', '2025-12-01 10:00:00' );
+update_post_meta( $sort_ids['invalid_fallback'], '_tara_release_date', '2025-02-31' );
+$sort_ids['legacy_fallback'] = fresh_post( 'ترتیب — کلید قدیمی و تک‌رقمی', '2020-05-01 10:00:00' );
+update_post_meta( $sort_ids['legacy_fallback'], '_tara_release_date', '2024-02-31' );
+update_post_meta( $sort_ids['legacy_fallback'], 'release_date', '2025/3/4' );
+$sort_ids['real_old'] = fresh_post( 'ترتیب — انتشارِ قدیمی، نوشتهٔ تازه', '2026-02-25 10:00:00' );
+update_post_meta( $sort_ids['real_old'], '_tara_release_date', '2024-01-01' );
+$sort_ids['duplicate_meta'] = fresh_post( 'ترتیب — متای تکراری', '2019-01-01 10:00:00' );
+add_post_meta( $sort_ids['duplicate_meta'], '_tara_release_date', '2024-02-01', false );
+add_post_meta( $sort_ids['duplicate_meta'], '_tara_release_date', '2026-12-01', false );
+$sort_ids['wp_oldest'] = fresh_post( 'ترتیب — نوشتهٔ قدیمی، بدون متا', '2023-11-10 10:00:00' );
+
+$expected_sort = array(
+	$sort_ids['real_newest'],
+	$sort_ids['wp_newest'],
+	$sort_ids['invalid_fallback'],
+	$sort_ids['legacy_fallback'],
+	$sort_ids['duplicate_meta'],
+	$sort_ids['real_old'],
+	$sort_ids['wp_oldest'],
+);
+$sort_args = tara_release_date_order_args(
+	array(
+		'post_type'      => 'post',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'post__in'       => array_values( $sort_ids ),
+	),
+	'DESC'
+);
+$actual_sort = array_map( 'intval', get_posts( $sort_args ) );
+t( 'ترتیب نزولی تاریخ واقعی؛ WordPress برای متای خالی/نامعتبر، و legacy به‌عنوان fallback', $expected_sort === $actual_sort, implode( ',', $actual_sort ) );
+add_filter( 'tara_p1_date_sync_enabled', '__return_true', 99 );
+$sync_on_sort = array_map( 'intval', get_posts( $sort_args ) );
+remove_filter( 'tara_p1_date_sync_enabled', '__return_true', 99 );
+t( 'مرتب‌سازیِ خواندنی مستقل از روشن/خاموش بودن sync نوشتنی است', $actual_sort === $sync_on_sort, implode( ',', $sync_on_sort ) );
+t( 'متای تکراری ردیف نوشته را تکثیر نمی‌کند', count( $actual_sort ) === count( array_unique( $actual_sort ) ) && count( $actual_sort ) === count( $sort_ids ), (string) count( $actual_sort ) );
+$asc_args = tara_release_date_order_args( $sort_args, 'ASC' );
+$actual_asc = array_map( 'intval', get_posts( $asc_args ) );
+t( 'ترتیب صعودی هم با تاریخ واقعی معکوس می‌شود', array_reverse( $expected_sort ) === $actual_asc, implode( ',', $actual_asc ) );
+
+/* ---------- ۱۳) بازهٔ زمانی: تاریخ متا مقدم، fallback حذف نمی‌شود ---------- */
+$range_ids = array();
+$range_ids['meta_in'] = fresh_post( 'بازه — متا داخل، نوشته بیرون', '2018-01-01 10:00:00' );
+update_post_meta( $range_ids['meta_in'], '_tara_release_date', '2025-06-15' );
+$range_ids['meta_out'] = fresh_post( 'بازه — متا بیرون، نوشته داخل', '2025-06-15 10:00:00' );
+update_post_meta( $range_ids['meta_out'], '_tara_release_date', '2024-12-31' );
+$range_ids['wp_in'] = fresh_post( 'بازه — بی‌متا، تاریخ نوشته داخل', '2025-01-01 10:00:00' );
+$range_ids['invalid_in'] = fresh_post( 'بازه — متای نامعتبر، fallback داخل', '2025-07-01 10:00:00' );
+update_post_meta( $range_ids['invalid_in'], '_tara_release_date', '2025-02-31' );
+$range_ids['wp_out'] = fresh_post( 'بازه — بی‌متا، تاریخ نوشته بیرون', '2024-12-31 10:00:00' );
+$range_ids['legacy_in'] = fresh_post( 'بازه — کلید قدیمی داخل', '2020-01-01 10:00:00' );
+update_post_meta( $range_ids['legacy_in'], 'release_date', '2025/3/4' );
+
+$range_args = tara_release_date_range_args(
+	array(
+		'post_type'      => 'post',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'post__in'       => array_values( $range_ids ),
+	),
+	array( 'after' => '2025-01-01', 'before' => '2025-12-31', 'inclusive' => true )
+);
+$range_actual = array_map( 'intval', get_posts( $range_args ) );
+$range_expected = array( $range_ids['meta_in'], $range_ids['wp_in'], $range_ids['invalid_in'], $range_ids['legacy_in'] );
+$range_actual_sorted = $range_actual;
+$range_expected_sorted = $range_expected;
+sort( $range_actual_sorted );
+sort( $range_expected_sorted );
+t( 'بازهٔ تاریخ، متای معتبر را مقدم می‌گیرد و بی‌متا/نامعتبر را با تاریخ WordPress نگه می‌دارد', $range_expected_sorted === $range_actual_sorted, implode( ',', $range_actual ) );
+t( 'متای خارجِ بازه، تاریخِ نوشتهٔ داخل را نادیده می‌گیرد', ! in_array( $range_ids['meta_out'], $range_actual, true ), implode( ',', $range_actual ) );
+t( 'کرانِ تاریخ نامعتبر به SQL راه پیدا نمی‌کند', ! isset( tara_release_date_range_args( array(), array( 'after' => '2025-02-31' ) )['tara_release_date_range'] ) );
+
+/* انتخاب ستون fallback امن و صریح است: این queryهای قدیمی بر GMT تکیه داشتند. */
+$gmt_fallback_id = fresh_post( 'بازه — ستون GMT', '2025-06-15 10:00:00' );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2024-12-31 23:00:00' ), array( 'ID' => $gmt_fallback_id ) );
+clean_post_cache( $gmt_fallback_id );
+$gmt_in_args = tara_release_date_range_args(
+	array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'post__in' => array( $gmt_fallback_id ) ),
+	array( 'after' => '2025-01-01', 'inclusive' => true, 'column' => 'post_date_gmt' )
+);
+$local_in_args = tara_release_date_range_args(
+	array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'post__in' => array( $gmt_fallback_id ) ),
+	array( 'after' => '2025-01-01', 'inclusive' => true, 'column' => 'post_date' )
+);
+t( 'بازهٔ legacy روی ستون GMT می‌ماند', ! in_array( $gmt_fallback_id, array_map( 'intval', get_posts( $gmt_in_args ) ), true ) );
+t( 'بازهٔ محلی از post_date استفاده می‌کند', in_array( $gmt_fallback_id, array_map( 'intval', get_posts( $local_in_args ) ), true ) );
+
+/* فید افزایشی: تاریخ متا روز-محور است؛ fallbackِ WordPress باید ثانیهٔ GMT را نگه دارد. */
+$cursor = strtotime( '2025-06-15 12:00:00 UTC' );
+$cursor_ids = array();
+$cursor_ids['wp_after'] = fresh_post( 'cursor — fallback بعد از نشانگر', '2025-06-15 13:30:00' );
+$cursor_ids['wp_before'] = fresh_post( 'cursor — fallback قبل از نشانگر', '2025-06-15 10:30:00' );
+$cursor_ids['invalid_after'] = fresh_post( 'cursor — متای نامعتبر با fallback بعد از نشانگر', '2025-06-15 13:30:00' );
+update_post_meta( $cursor_ids['invalid_after'], '_tara_release_date', '2025-02-31' );
+$cursor_ids['release_same_day'] = fresh_post( 'cursor — تاریخ انتشار همان روز', '2018-01-01 10:00:00' );
+update_post_meta( $cursor_ids['release_same_day'], '_tara_release_date', '2025-06-15' );
+$cursor_ids['release_after'] = fresh_post( 'cursor — تاریخ انتشار روز بعد', '2018-01-01 10:00:00' );
+update_post_meta( $cursor_ids['release_after'], '_tara_release_date', '2025-06-16' );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2025-06-15 13:30:00' ), array( 'ID' => $cursor_ids['wp_after'] ) );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2025-06-15 10:30:00' ), array( 'ID' => $cursor_ids['wp_before'] ) );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2025-06-15 13:30:00' ), array( 'ID' => $cursor_ids['invalid_after'] ) );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2025-06-15 13:30:00' ), array( 'ID' => $cursor_ids['release_same_day'] ) );
+$wpdb->update( $wpdb->posts, array( 'post_date_gmt' => '2025-06-14 13:30:00' ), array( 'ID' => $cursor_ids['release_after'] ) );
+$cursor_args = tara_release_date_range_args(
+	array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'post__in' => array_values( $cursor_ids ) ),
+	array( 'after' => gmdate( 'Y-m-d', $cursor ), 'after_gmt' => gmdate( 'Y-m-d H:i:s', $cursor ), 'inclusive' => false, 'column' => 'post_date_gmt' )
+);
+$cursor_actual = array_map( 'intval', get_posts( $cursor_args ) );
+$cursor_expected = array( $cursor_ids['wp_after'], $cursor_ids['invalid_after'], $cursor_ids['release_after'] );
+sort( $cursor_actual );
+sort( $cursor_expected );
+t( 'فید افزایشی، fallback را با ثانیهٔ GMT و متای معتبر را با روز می‌سنجد', $cursor_expected === $cursor_actual, implode( ',', $cursor_actual ) );
 
 echo "\nRESULT pass={$PASS} fail={$FAIL}\n";
 if ( $FAIL ) { echo "FAILED:\n - " . implode( "\n - ", $FAILS ) . "\n"; }

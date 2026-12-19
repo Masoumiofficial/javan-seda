@@ -5,8 +5,12 @@
 $arms = array(
 'post_type'=>'post','posts_per_page'=>ot_get_option('index_nm'),'offset'=>0,
 'meta_key'=>'views','orderby'=>'meta_value_num','post_status'=>'publish',
-'no_found_rows'=>true,'ignore_sticky_posts'=>true,
-'date_query'=> array(array('column' =>'post_date_gmt','after' =>'1 month ago')));
+'no_found_rows'=>true,'ignore_sticky_posts'=>true);
+if ( function_exists( 'tara_release_date_range_args' ) ) {
+$arms = tara_release_date_range_args( $arms, array( 'after' => tara_release_date_ago( '-1 month' ), 'column' => 'post_date_gmt' ) );
+} else {
+$arms['date_query'] = array(array('column' =>'post_date_gmt','after' =>'1 month ago'));
+}
 $the_query = new WP_Query( $arms ); ?>
 <?php if ($the_query->have_posts()) : ?>
 <div class="songs_title_box">

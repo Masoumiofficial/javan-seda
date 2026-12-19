@@ -346,6 +346,7 @@ if ( ! function_exists( 'tara_radio_query_ids' ) ) {
 			'ignore_sticky_posts'    => true,
 			'update_post_term_cache' => false,
 			'fields'                 => 'ids',
+			'suppress_filters'       => false,
 			'post__not_in'           => array_map( 'absint', (array) $args['exclude'] ),
 		);
 
@@ -393,24 +394,29 @@ if ( ! function_exists( 'tara_radio_query_ids' ) ) {
 				break;
 
 			case 'hot':
-				/* «داغ این فصل» = پربازدید در ۱۸۰ روز گذشته. اگر آن‌قدر
-				   آهنگ تازه نداشته باشیم، پرکردن صف با جدیدترین‌ها انجام
-				   می‌شود (در تابع اصلی). */
-				$query['meta_key']   = 'views'; // phpcs:ignore WordPress.DB.SlowDBQuery
-				$query['orderby']    = 'meta_value_num';
-				$query['order']      = 'DESC';
-				$query['date_query'] = array(
-					array(
-						'after'     => '180 days ago',
-						'inclusive' => true,
-					),
-				);
+				/* «داغ این فصل» = پربازدید در ۱۸۰ روز گذشته، بر اساسِ
+				   تاریخ واقعی انتشار (تاریخ WordPress فقط fallback است). */
+				$query['meta_key'] = 'views'; // phpcs:ignore WordPress.DB.SlowDBQuery
+				$query['orderby']  = 'meta_value_num';
+				$query['order']    = 'DESC';
+				if ( function_exists( 'tara_release_date_range_args' ) ) {
+					$query = tara_release_date_range_args(
+						$query,
+						array(
+							'after'     => tara_release_date_ago( '-180 days' ),
+							'inclusive' => true,
+						)
+					);
+				} else {
+					$query['date_query'] = array( array( 'after' => '180 days ago', 'inclusive' => true ) );
+				}
 				break;
 
 			case 'new':
 			default:
-				$query['orderby'] = 'date';
-				$query['order']   = 'DESC';
+				$query = function_exists( 'tara_release_date_order_args' )
+					? tara_release_date_order_args( $query, 'DESC' )
+					: array_merge( $query, array( 'orderby' => 'date', 'order' => 'DESC' ) );
 				break;
 		}
 

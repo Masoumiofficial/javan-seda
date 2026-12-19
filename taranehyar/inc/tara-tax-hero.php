@@ -149,6 +149,8 @@ if ( ! function_exists( 'tara_tax_music_ids' ) ) {
 				'update_post_term_cache' => false,
 				'orderby'                => 'date',
 				'order'                  => 'DESC',
+				'tara_date_order'        => 1,
+				'suppress_filters'       => false,
 				'tax_query'              => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 					array(
 						'taxonomy' => $term->taxonomy,
@@ -294,7 +296,9 @@ if ( ! function_exists( 'tara_tax_stats' ) ) {
 			$latest_id = 0;
 
 			foreach ( $ids as $post_id ) {
-				$ts = (int) get_post_time( 'U', true, $post_id );
+				$ts = function_exists( 'tara_track_date_timestamp' )
+					? (int) tara_track_date_timestamp( $post_id )
+					: (int) get_post_time( 'U', true, $post_id );
 				if ( $ts > $latest_ts ) {
 					$latest_ts = $ts;
 					$latest_id = (int) $post_id;

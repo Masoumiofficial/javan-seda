@@ -95,6 +95,8 @@ if ( ! function_exists( 'tara_related_tracks' ) ) {
 					'post__not_in'        => array_values( array_unique( array_merge( $exclude, $ids ) ) ),
 					'orderby'             => 'date',
 					'order'               => 'DESC',
+					'tara_date_order'     => 1,
+					'suppress_filters'    => false,
 					'tax_query'           => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 						array(
 							'taxonomy' => $tax,

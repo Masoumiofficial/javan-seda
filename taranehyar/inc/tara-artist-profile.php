@@ -108,6 +108,8 @@ if ( ! function_exists( 'tara_artist_ids_for_term' ) ) {
 			'has_password'        => false,
 			'orderby'             => 'date',
 			'order'               => 'DESC',
+			'tara_date_order'     => 1,
+			'suppress_filters'    => false,
 			'tax_query'           => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 				array(
 					'taxonomy' => $term->taxonomy,
@@ -155,6 +157,9 @@ if ( ! function_exists( 'tara_artist_latest_release' ) ) {
 		$ids = tara_artist_ids_for_term( $term, array( 'limit' => 8 ) );
 		if ( ! $ids ) {
 			return null;
+		}
+		if ( function_exists( 'update_meta_cache' ) ) {
+			update_meta_cache( 'post', $ids );
 		}
 		$best = null;
 		foreach ( $ids as $id ) {

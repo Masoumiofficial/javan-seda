@@ -53,6 +53,7 @@ if ( $tara_indpl && function_exists( 'tara_player' ) ) {
 				'posts_per_page'      => $tara_home_num,
 				'orderby'             => 'date',
 				'order'               => 'DESC',
+				'tara_date_order'     => 1,
 				'no_found_rows'       => true,
 				'ignore_sticky_posts' => true,
 				'meta_query'          => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query

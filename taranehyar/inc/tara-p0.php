@@ -126,6 +126,49 @@ if ( ! function_exists( 'tara_track_date' ) ) {
 	}
 }
 
+if ( ! function_exists( 'tara_track_release_sort_date' ) ) {
+	/**
+	 * تاریخِ قابلِ مرتب‌سازیِ یک اثر: تاریخِ واقعی، و فقط اگر ثبت نشده
+	 * باشد تاریخِ انتشار در WordPress (fallback انتخاب‌شده برای این سایت).
+	 *
+	 * @param int $post_id شناسه نوشته.
+	 * @return string YYYY-MM-DD یا خالی.
+	 */
+	function tara_track_release_sort_date( $post_id = 0 ) {
+		$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+		if ( ! $post_id ) {
+			return '';
+		}
+		$real = function_exists( 'tara_release_meta_date' ) ? (string) tara_release_meta_date( $post_id ) : '';
+		if ( '' !== $real ) {
+			return $real;
+		}
+		return function_exists( 'get_post_time' ) ? (string) get_post_time( 'Y-m-d', false, $post_id ) : '';
+	}
+}
+
+if ( ! function_exists( 'tara_track_date_timestamp' ) ) {
+	/**
+	 * Timestamp تاریخِ واقعیِ آهنگ (ظهر UTC برای تاریخ‌های روز-محور)؛
+	 * اگر متا ندارد، timestamp تاریخِ WordPress را برمی‌گرداند.
+	 *
+	 * @param int $post_id شناسه نوشته.
+	 * @return int
+	 */
+	function tara_track_date_timestamp( $post_id = 0 ) {
+		$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+		if ( ! $post_id ) {
+			return 0;
+		}
+		$real = function_exists( 'tara_release_meta_date' ) ? (string) tara_release_meta_date( $post_id ) : '';
+		if ( '' !== $real ) {
+			$timestamp = strtotime( $real . ' 12:00:00 UTC' );
+			return $timestamp ? (int) $timestamp : 0;
+		}
+		return function_exists( 'get_post_time' ) ? (int) get_post_time( 'U', true, $post_id ) : 0;
+	}
+}
+
 if ( ! function_exists( 'tara_track_date_html' ) ) {
 	/**
 	 * مارک‌آپ یک `<time>` با برچسب صادقانه.
@@ -226,6 +269,8 @@ if ( ! function_exists( 'tara_related_by_artist' ) ) {
 						'exclude'             => $exclude,
 						'orderby'             => 'date',
 						'order'               => 'DESC',
+						'tara_date_order'     => 1,
+						'suppress_filters'    => false,
 						'tax_query'           => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 							array(
 								'taxonomy' => $tax,
@@ -262,6 +307,8 @@ if ( ! function_exists( 'tara_related_by_artist' ) ) {
 						'exclude'             => $exclude,
 						'orderby'             => 'date',
 						'order'               => 'DESC',
+						'tara_date_order'     => 1,
+						'suppress_filters'    => false,
 						'meta_query'          => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 							array(
 								'key'     => 'artist',
@@ -412,6 +459,11 @@ if ( ! function_exists( 'tara_home_query' ) ) {
 		$args['no_found_rows']       = true;
 		$args['ignore_sticky_posts'] = true;
 		$args['has_password']        = false;
+		if ( ! isset( $args['orderby'] ) || 'date' === $args['orderby'] ) {
+			$args = function_exists( 'tara_release_date_order_args' )
+				? tara_release_date_order_args( $args, isset( $args['order'] ) ? $args['order'] : 'DESC' )
+				: $args;
+		}
 
 		/* v3.17.5 — کش کوتاه‌مدت.
 		   هر بخش خانه یک WP_Query می‌زد، و دو تایشان meta_query با
@@ -558,8 +610,9 @@ if ( ! function_exists( 'tara_latest_releases_ids' ) ) {
 			}
 		}
 
-		$keys  = tara_release_meta_keys();
-		$ids   = array();
+		$keys      = tara_release_meta_keys();
+		$ids       = array();
+		$candidates = array();
 
 		foreach ( $keys as $key ) {
 			$found = get_posts(
@@ -575,10 +628,16 @@ if ( ! function_exists( 'tara_latest_releases_ids' ) ) {
 					'order'               => 'DESC',
 				)
 			);
-			foreach ( (array) $found as $id ) {
-				if ( '' !== tara_release_meta_date( $id ) ) {
-					$ids[ (int) $id ] = tara_release_meta_date( $id );
-				}
+			$candidates = array_merge( $candidates, array_map( 'absint', (array) $found ) );
+		}
+		$candidates = array_values( array_unique( array_filter( $candidates ) ) );
+		if ( $candidates && function_exists( 'update_meta_cache' ) ) {
+			update_meta_cache( 'post', $candidates );
+		}
+		foreach ( $candidates as $id ) {
+			$date = (string) tara_release_meta_date( $id );
+			if ( '' !== $date ) {
+				$ids[ (int) $id ] = $date;
 			}
 		}
 
@@ -654,18 +713,24 @@ if ( ! function_exists( 'tara_home_video_section' ) ) {
 					)
 				);
 			}
-			/* ترتیب: بر اساس تاریخ نوشته، نزولی — مثل قبل.
-			   تاریخ‌ها یک‌بار خوانده می‌شوند تا usort هیچ کوئری‌ای نزند. */
+			/* ادغامِ دو منبع هم بر تاریخِ واقعیِ انتشار مرتب می‌شود؛
+			   متای شناسه‌ها یک‌جا prime می‌شود تا حلقه N+1 نسازد. */
 			$flat = array_values( array_unique( array_merge( ...$buckets ) ) );
 			if ( $flat && count( $buckets ) > 1 ) {
+				if ( function_exists( 'update_meta_cache' ) ) {
+					update_meta_cache( 'post', $flat );
+				}
 				$dates = array();
 				foreach ( $flat as $tara_fid ) {
-					$dates[ $tara_fid ] = (string) get_post_field( 'post_date', $tara_fid );
+					$dates[ $tara_fid ] = function_exists( 'tara_track_release_sort_date' )
+						? (string) tara_track_release_sort_date( $tara_fid )
+						: (string) get_post_field( 'post_date', $tara_fid );
 				}
 				usort(
 					$flat,
 					function ( $a, $b ) use ( $dates ) {
-						return strcmp( (string) $dates[ $b ], (string) $dates[ $a ] );
+						$cmp = strcmp( (string) $dates[ $b ], (string) $dates[ $a ] );
+						return 0 !== $cmp ? $cmp : ( (int) $b - (int) $a );
 					}
 				);
 			}

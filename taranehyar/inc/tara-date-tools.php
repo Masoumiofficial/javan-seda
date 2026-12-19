@@ -2,25 +2,19 @@
 /**
  * inc/tara-date-tools.php — ابزارِ «هم‌سان‌سازی تاریخِ انتشار»
  * ============================================================================
- * چه مشکلی را حل می‌کند؟
+ * مرتب‌سازی و فیلترِ خواندنیِ فهرست‌ها، تاریخِ معتبرِ انتشار را مستقیم
+ * از متا می‌گیرند و برای متای خالی/نامعتبر به تاریخِ WordPress برمی‌گردند؛
+ * این کار مستقل از هم‌سان‌سازیِ نوشتنیِ `post_date` است. ابزارِ این فایل
+ * فقط برای مصرف‌کننده‌هایی است که خودشان فیلترِ ترتیب را نمی‌شناسند.
  *
- *   «جدیدترین آهنگ‌ها» همان حلقهٔ اصلیِ وردپرس است و فقط `post_date` را
- *   می‌بیند. آهنگِ سالِ ۱۳۹۹ که امروز ثبت شود، با تاریخِ امروز بالا
- *   می‌آید — هرچند روی کارت «انتشار در ۱۳۹۹» نوشته شود. از ۴.۱.۳ هنگامِ
- *   ذخیره این دو هم‌سان می‌شوند؛ ولی آهنگ‌های **قبلی** همچنان ناهم‌سان‌اند.
+ * قاعده‌های نوشتن (به‌ترتیب اهمیت)
  *
- * قاعده‌ها (به‌ترتیب اهمیت)
- *
- *   ۱) **پیش‌فرض هیچ چیزی نوشته نمی‌شود.** صفحه اول فقط پیش‌نمایش است.
- *      نوشتن فقط با تیکِ صریح + nonce + مجوز.
+ *   ۱) **پیش‌فرض هیچ چیزی نوشته نمی‌شود.** نوشتن فقط با تیکِ صریح + nonce + مجوز.
  *   ۲) **قابلِ بازگشت.** پیش از هر تغییر، مقدارِ قبلیِ `post_date` در متای
- *      `_tara_date_sync_backup` ذخیره می‌شود. دکمهٔ «بازگردانی» آن را
- *      برمی‌گرداند.
+ *      `_tara_date_sync_backup` ذخیره می‌شود. دکمهٔ «بازگردانی» آن را برمی‌گرداند.
  *   ۳) **فقط نوشته‌های منتشرشده.** پیش‌نویس/زباله‌دان/بازبینی دست‌نخورده.
- *   ۴) **فقط جایی که فرق دارد.** اگر `post_date` با تاریخِ واقعی یکی است،
- *      ردیفی ساخته نمی‌شود.
- *   ۵) **ساعت حفظ می‌شود.** `post_date` همیشه `Y-m-d H:i:s` است؛ تاریخ
- *      عوض می‌شود، ساعت نه — تا ترتیبِ آهنگ‌های یک‌روز پایدار بماند.
+ *   ۴) **فقط جایی که فرق دارد.** اگر `post_date` با تاریخِ واقعی یکی است، ردیفی ساخته نمی‌شود.
+ *   ۵) **ساعت حفظ می‌شود.** تاریخ عوض می‌شود، ساعت نه — تا ترتیبِ هم‌زمان‌های روز پایدار بماند.
  *
  * @package Taranehyar
  */
@@ -269,9 +263,10 @@ if ( ! function_exists( 'tara_date_sync_render' ) ) {
 		<section class="ty-card ty-card--wide" id="tara-date-sync">
 			<h3>هم‌سان‌سازیِ تاریخِ انتشار</h3>
 			<p class="ty-note">
-				«جدیدترین آهنگ‌ها» بر اساسِ <strong>تاریخِ انتشارِ وردپرس</strong> مرتب می‌شود.
-				اگر آهنگِ قدیمی را امروز ثبت کرده باشید، بالا می‌آید. این ابزار تاریخِ وردپرس را
-				با «تاریخ انتشار»ِ خودِ آهنگ هم‌سان می‌کند.
+				مرتب‌سازیِ فهرست‌های آهنگ، تاریخِ معتبرِ انتشار را مستقیم می‌خواند و برای موردِ بی‌تاریخ،
+				تاریخِ وردپرس را به‌کار می‌برد؛ این رفتار به این ابزار وابسته نیست. این گزینه فقط
+				برای هم‌سان‌کردنِ خودِ <code>post_date</code> است تا مصرف‌کننده‌های دیگرِ وردپرس
+				که متای تاریخ را نمی‌خوانند هم ترتیبِ مشابهی ببینند.
 			</p>
 
 			<?php if ( 'done' === $status ) : ?>
@@ -361,30 +356,127 @@ if ( ! function_exists( 'tara_date_sync_render' ) ) {
 	}
 }
 
-/* ─────────────── ترتیب: تاریخِ واقعی هم دیده شود ─────────────── */
+/* ─────────────── تاریخِ واقعی برای ترتیب و بازه‌های زمانی ─────────────── */
+
+if ( ! function_exists( 'tara_release_date_order_args' ) ) {
+	/**
+	 * علامت‌گذاریِ یک WP_Query/get_posts برای ترتیب بر اساس تاریخ اثر.
+	 * `get_posts()` فیلترها را پیش‌فرض خاموش می‌کند؛ این helper آن را
+	 * روشن می‌کند تا ترتیب در همان SQL اعمال شود، نه با مرتب‌سازیِ پرهزینه
+	 * روی آرایهٔ کامل در PHP.
+	 *
+	 * @param array  $args  آرگومان‌ها.
+	 * @param string $order ASC یا DESC.
+	 * @return array
+	 */
+	function tara_release_date_order_args( $args = array(), $order = 'DESC' ) {
+		$args           = (array) $args;
+		$args['orderby'] = 'date';
+		$args['order']   = ( 'ASC' === strtoupper( (string) $order ) ) ? 'ASC' : 'DESC';
+		$args['tara_date_order'] = 1;
+		$args['suppress_filters'] = false;
+		return $args;
+	}
+}
+
+if ( ! function_exists( 'tara_release_date_valid_iso' ) ) {
+	/** اعتبارسنجیِ یک کرانِ تاریخِ میلادیِ YYYY-MM-DD. */
+	function tara_release_date_valid_iso( $value ) {
+		$value = trim( (string) $value );
+		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) {
+			return '';
+		}
+		$year = (int) $m[1];
+		$month = (int) $m[2];
+		$day = (int) $m[3];
+		if ( $year < 1900 || $year > 2100 || ! checkdate( $month, $day, $year ) ) {
+			return '';
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'tara_release_date_valid_gmt_datetime' ) ) {
+	/** اعتبارسنجیِ timestamp داخلیِ UTC به قالبِ YYYY-MM-DD HH:MM:SS. */
+	function tara_release_date_valid_gmt_datetime( $value ) {
+		$value = trim( (string) $value );
+		if ( ! preg_match( '/^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}):(\d{2})$/', $value, $m ) || '' === tara_release_date_valid_iso( $m[1] ) ) {
+			return '';
+		}
+		if ( (int) $m[2] > 23 || (int) $m[3] > 59 || (int) $m[4] > 59 ) {
+			return '';
+		}
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'tara_release_date_range_args' ) ) {
+	/**
+	 * افزودنِ بازهٔ زمانی به WP_Query، با همان تاریخِ واقعی/پشتیبان.
+	 *
+	 * بازهٔ عمومی فقط روزِ ISO می‌پذیرد تا رشتهٔ ورودی هرگز وارد SQL نشود؛
+	 * `after_gmt` فقط برای نشانگرِ داخلیِ فیدِ افزایشی است و روی fallback
+	 * WordPress دقتِ ثانیه‌ای را نگه می‌دارد.
+	 * نوشتهٔ بی‌متا از تاریخِ WordPress به‌عنوان fallback استفاده می‌کند؛
+	 * نوشتهٔ دارای تاریخِ معتبر فقط با همان تاریخ سنجیده می‌شود.
+	 *
+	 * @param array $args  آرگومان‌های کوئری.
+	 * @param array $range after/before/inclusive/column و after_gmt اختیاری.
+	 * @return array
+	 */
+	function tara_release_date_range_args( $args, $range ) {
+		$args      = (array) $args;
+		$range     = (array) $range;
+		$out       = array();
+		$after_gmt = isset( $range['after_gmt'] ) ? tara_release_date_valid_gmt_datetime( $range['after_gmt'] ) : '';
+		if ( '' !== $after_gmt && ( ! isset( $range['after'] ) || '' === tara_release_date_valid_iso( $range['after'] ) ) ) {
+			$range['after'] = substr( $after_gmt, 0, 10 );
+		}
+		foreach ( array( 'after', 'before' ) as $bound ) {
+			if ( isset( $range[ $bound ] ) ) {
+				$date = tara_release_date_valid_iso( $range[ $bound ] );
+				if ( '' !== $date ) {
+					$out[ $bound ] = $date;
+				}
+			}
+		}
+		if ( ! $out ) {
+			return $args;
+		}
+		$out['inclusive'] = ! empty( $range['inclusive'] );
+		$column           = isset( $range['column'] ) ? (string) $range['column'] : 'post_date';
+		$out['column']    = in_array( $column, array( 'post_date', 'post_date_gmt' ), true ) ? $column : 'post_date';
+		if ( '' !== $after_gmt && isset( $out['after'] ) && $out['after'] === substr( $after_gmt, 0, 10 ) ) {
+			$out['after_gmt'] = $after_gmt;
+		}
+		$args['tara_release_date_range'] = $out;
+		$args['suppress_filters']       = false;
+		return $args;
+	}
+}
+
+if ( ! function_exists( 'tara_release_date_ago' ) ) {
+	/**
+	 * روزِ محلیِ سایت در فاصلهٔ نسبی (مثلاً «-1 month» یا «-180 days»).
+	 *
+	 * @param string $modifier عبارتِ DateTime::modify.
+	 * @return string YYYY-MM-DD یا خالی در ورودی نامعتبر.
+	 */
+	function tara_release_date_ago( $modifier ) {
+		try {
+			$now = function_exists( 'current_datetime' )
+				? current_datetime()
+				: new DateTimeImmutable( 'now', function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' ) );
+			$then = $now->modify( (string) $modifier );
+		} catch ( Exception $e ) {
+			return '';
+		}
+		return $then instanceof DateTimeImmutable ? $then->format( 'Y-m-d' ) : '';
+	}
+}
 
 if ( ! function_exists( 'tara_date_sync_order' ) ) {
-	/**
-	 * «جدیدترین آهنگ‌ها» را بر اساسِ تاریخِ **واقعیِ** انتشار مرتب می‌کند.
-	 *
-	 * چرا هم‌سان‌سازی (که `post_date` را می‌نویسد) کافی نیست:
-	 * هم‌سان‌سازی آینده را درست می‌کند و ابزارِ دسته‌ای گذشته را — ولی
-	 * هر دو **نوشتن** لازم دارند. اگر مدیر نخواهد تاریخِ وردپرس عوض
-	 * شود (تنظیمِ `release_sync_date` خاموش)، ترتیب باید از راهِ خواندن
-	 * درست شود.
-	 *
-	 * سه نگهبان، چون این هوک روی **همهٔ** کوئری‌ها اجرا می‌شود:
-	 *
-	 *   ۱) فقط کوئریِ اصلیِ خانه/آرشیو (`is_main_query`, `! is_admin`,
-	 *      `! is_feed`, `! REST`).
-	 *   ۲) فقط وقتی تنظیم روشن است.
-	 *   ۳) JOIN و ORDER BY فقط اگر **حداقل یک** نوشته متای تاریخ داشته
-	 *      باشد وگرنه کوئریِ اضافیِ بی‌دلیل به هر صفحه‌ی خانه اضافه
-	 *      می‌شود.
-	 *
-	 * @param WP_Query $q کوئری.
-	 * @return void
-	 */
+	/** مرتب‌سازیِ حلقهٔ اصلیِ خانه/آرشیو بر اساس تاریخِ اثر. */
 	function tara_date_sync_order( $q ) {
 		if ( ! $q instanceof WP_Query || ! $q->is_main_query() ) {
 			return;
@@ -392,14 +484,14 @@ if ( ! function_exists( 'tara_date_sync_order' ) ) {
 		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || $q->is_feed() ) {
 			return;
 		}
-		/* فقط جایی که «تازه‌ترین‌ها» معنا دارد. */
 		if ( ! $q->is_home() && ! $q->is_archive() ) {
 			return;
 		}
-		if ( 'date' !== (string) $q->get( 'orderby' ) && '' !== (string) $q->get( 'orderby' ) ) {
+		$post_type = $q->get( 'post_type' );
+		if ( '' !== $post_type && 'post' !== $post_type && ! ( is_array( $post_type ) && in_array( 'post', $post_type, true ) ) ) {
 			return;
 		}
-		if ( ! tara_date_sync_enabled_order() ) {
+		if ( 'date' !== (string) $q->get( 'orderby' ) && '' !== (string) $q->get( 'orderby' ) ) {
 			return;
 		}
 		$q->set( 'tara_date_order', 1 );
@@ -409,63 +501,216 @@ if ( ! function_exists( 'tara_date_sync_order' ) ) {
 
 if ( ! function_exists( 'tara_date_sync_enabled_order' ) ) {
 	/**
-	 * آیا مرتب‌سازی بر اساسِ تاریخِ واقعی روشن است؟ (پیش‌فرض: روشن)
-	 *
-	 * جدا از `release_sync_date` است: آن یکی **نوشتن** را کنترل می‌کند،
-	 * این یکی **خواندن**. کسی که نمی‌خواهد `post_date` عوض شود، باز هم
-	 * می‌تواند ترتیبِ درست بخواهد.
+	 * سازگاری با فراخواننده‌های قدیمی؛ ترتیبِ فهرست‌های آهنگ دیگر از
+	 * تنظیمِ قدیمیِ `release_order_by_date` خاموش نمی‌شود.
 	 *
 	 * @return bool
 	 */
 	function tara_date_sync_enabled_order() {
-		$on = true;
-		if ( function_exists( 'ot_get_option' ) ) {
-			$on = ( 'off' !== (string) ot_get_option( 'release_order_by_date', 'on' ) );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'tara_date_sync_meta_keys' ) ) {
+	/** کلیدهای مورد استفادهٔ خودِ خواندنِ تاریخ، با حفظ اولویت. */
+	function tara_date_sync_meta_keys() {
+		$keys = function_exists( 'tara_release_meta_keys' )
+			? (array) tara_release_meta_keys()
+			: array( '_tara_release_date', 'release_date', 'tara_release_date' );
+		$out = array();
+		foreach ( $keys as $key ) {
+			$key = trim( (string) $key );
+			if ( '' !== $key && ! in_array( $key, $out, true ) ) {
+				$out[] = $key;
+			}
 		}
-		return (bool) apply_filters( 'tara_date_order_enabled', $on );
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'tara_date_sync_meta_present' ) ) {
+	/**
+	 * وجودِ متای تاریخ را فقط یک‌بار در هر درخواست می‌سنجد؛ نتیجهٔ منفی هم
+	 * کش می‌شود تا صفحهٔ خانه در چندین query تکراری SELECT نزند.
+	 *
+	 * @param string[] $keys کلیدها.
+	 * @return bool
+	 */
+	function tara_date_sync_meta_present( $keys ) {
+		global $wpdb;
+		$signature = md5( implode( "\0", (array) $keys ) );
+		if ( isset( $GLOBALS['tara_date_meta_presence_cache'][ $signature ] ) ) {
+			return (bool) $GLOBALS['tara_date_meta_presence_cache'][ $signature ];
+		}
+		if ( empty( $keys ) ) {
+			$GLOBALS['tara_date_meta_presence_cache'][ $signature ] = false;
+			return false;
+		}
+		$placeholders = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+		$sql = "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key IN ({$placeholders}) LIMIT 1";
+		$has = $wpdb->get_var( $wpdb->prepare( $sql, $keys ) );
+		$GLOBALS['tara_date_meta_presence_cache'][ $signature ] = (bool) $has;
+		return (bool) $has;
+	}
+}
+
+if ( ! function_exists( 'tara_date_sync_invalidate_meta_presence' ) ) {
+	/** کشِ وجودِ متا پس از تغییرِ یکی از کلیدهای تاریخ باطل می‌شود. */
+	function tara_date_sync_invalidate_meta_presence( $meta_id, $object_id, $meta_key ) {
+		if ( in_array( (string) $meta_key, tara_date_sync_meta_keys(), true ) ) {
+			unset( $GLOBALS['tara_date_meta_presence_cache'] );
+		}
+	}
+	add_action( 'added_post_meta', 'tara_date_sync_invalidate_meta_presence', 10, 3 );
+	add_action( 'updated_post_meta', 'tara_date_sync_invalidate_meta_presence', 10, 3 );
+	add_action( 'deleted_post_meta', 'tara_date_sync_invalidate_meta_presence', 10, 3 );
+}
+
+if ( ! function_exists( 'tara_date_sync_meta_date_key' ) ) {
+	/**
+	 * عبارت SQLِ یک تاریخِ متا را به کلید عددی YYYYMMDD تبدیل می‌کند.
+	 *
+	 * فقط همان صورت‌هایی پذیرفته می‌شوند که tara_release_meta_date() معتبر
+	 * می‌شمارد: سال چهاررقمیِ ۱۹۰۰ تا ۲۱۰۰، جداکنندهٔ / یا -، ماه/روز یک یا
+	 * دورقمی و روزِ واقعیِ تقویم. این اعتبارسنجی در SQL لازم است تا DATE()
+	 * در SQLite/MySQL تاریخ‌هایی مثل ۲۰۲۴-۰۲-۳۱ را به‌اشتباه معتبر نکند.
+	 *
+	 * @param string $alias نامِ alias داخلیِ postmeta.
+	 * @return string
+	 */
+	function tara_date_sync_meta_date_key( $alias ) {
+		$value     = (string) $alias . '.meta_value';
+		$year      = "CAST(SUBSTR({$value}, 1, 4) AS INTEGER)";
+		$month_one = "(SUBSTR({$value}, 7, 1) IN ('-', '/'))";
+		$month_len = "CASE WHEN {$month_one} THEN 1 ELSE 2 END";
+		$month     = "CAST(SUBSTR({$value}, 6, {$month_len}) AS INTEGER)";
+		$day_pos   = "CASE WHEN {$month_one} THEN 8 ELSE 9 END";
+		$day_next  = "SUBSTR({$value}, ({$day_pos}) + 1, 1)";
+		$day_len   = "CASE WHEN {$day_next} BETWEEN '0' AND '9' THEN 2 ELSE 1 END";
+		$day       = "CAST(SUBSTR({$value}, {$day_pos}, {$day_len}) AS INTEGER)";
+
+		$month_first_digit = "SUBSTR({$value}, 6, 1) BETWEEN '0' AND '9'";
+		$month_valid = "(({$month_one} AND {$month_first_digit}) OR (NOT {$month_one} AND {$month_first_digit} AND SUBSTR({$value}, 7, 1) BETWEEN '0' AND '9' AND SUBSTR({$value}, 8, 1) IN ('-', '/')))";
+		$month_days  = "CASE WHEN {$month} IN (1, 3, 5, 7, 8, 10, 12) THEN 31 WHEN {$month} IN (4, 6, 9, 11) THEN 30 WHEN {$month} = 2 THEN CASE WHEN ({$year} % 400 = 0 OR ({$year} % 4 = 0 AND {$year} % 100 <> 0)) THEN 29 ELSE 28 END ELSE 0 END";
+		$valid       = "SUBSTR({$value}, 5, 1) IN ('-', '/')";
+		$valid      .= " AND {$month_valid}";
+		$valid      .= " AND {$year} BETWEEN 1900 AND 2100 AND {$month} BETWEEN 1 AND 12 AND {$day} BETWEEN 1 AND ({$month_days})";
+
+		return "CASE WHEN {$valid} THEN ({$year} * 10000 + {$month} * 100 + {$day}) ELSE NULL END";
+	}
+}
+
+if ( ! function_exists( 'tara_date_sync_day_key' ) ) {
+	/** تبدیلِ تاریخِ استانداردِ ستونِ نوشته به کلیدِ عددیِ YYYYMMDD. */
+	function tara_date_sync_day_key( $column ) {
+		global $wpdb;
+		$allowed = array( 'post_date', 'post_date_gmt' );
+		$column  = in_array( (string) $column, $allowed, true ) ? (string) $column : 'post_date';
+		$field   = "{$wpdb->posts}.{$column}";
+		return '(CAST(SUBSTR(' . $field . ', 1, 4) AS INTEGER) * 10000 + CAST(SUBSTR(' . $field . ', 6, 2) AS INTEGER) * 100 + CAST(SUBSTR(' . $field . ', 9, 2) AS INTEGER))';
 	}
 }
 
 if ( ! function_exists( 'tara_date_sync_clauses' ) ) {
 	/**
-	 * `posts_clauses`: LEFT JOIN روی متای تاریخ و ORDER BY روی آن.
+	 * `posts_clauses`: JOINِ متاهای معتبر، ترتیب و بازه را در SQL اعمال می‌کند.
 	 *
-	 * چرا LEFT JOIN و نه INNER: با INNER، نوشته‌های **بدونِ** متای
-	 * تاریخ از فهرست حذف می‌شوند — یعنی آهنگ‌هایی که تاریخِ واقعی
-	 * ندارند ناپدید می‌شوند. `COALESCE(post_date, meta)` ترتیبِ درست
-	 * می‌دهد و هیچ نوشته‌ای را حذف نمی‌کند.
+	 * تاریخِ واقعی مقدم است؛ اگر برای نوشته متای معتبر نباشد، تاریخِ
+	 * WordPress fallback می‌شود (رفتار انتخاب‌شده). کلیدهای legacy هم
+	 * مثل تابعِ `tara_release_meta_date()` رعایت می‌شوند.
 	 *
 	 * @param string[] $clauses بندها.
 	 * @param WP_Query $q       کوئری.
 	 * @return string[]
 	 */
 	function tara_date_sync_clauses( $clauses, $q ) {
-		if ( ! $q instanceof WP_Query || ! $q->get( 'tara_date_order' ) ) {
+		if ( ! $q instanceof WP_Query ) {
 			return $clauses;
 		}
+		$needs_order = (bool) $q->get( 'tara_date_order' );
+		$range       = $q->get( 'tara_release_date_range' );
+		$required    = (bool) $q->get( 'tara_release_date_required' );
+		if ( ! $needs_order && ! is_array( $range ) && ! $required ) {
+			return $clauses;
+		}
+
 		global $wpdb;
+		$keys       = tara_date_sync_meta_keys();
+		$meta_dates = array();
+		$has_meta   = tara_date_sync_meta_present( $keys );
+		if ( $has_meta ) {
+			foreach ( $keys as $index => $key ) {
+				$index_alias = 'tara_rd_' . (int) $index . '_first';
+				$value_alias = 'tara_rd_' . (int) $index;
+				/* MIN(meta_id) گزینشِ پایدارِ همان ردیفی است که get_post_meta(..., true)
+				   برمی‌گرداند؛ derived table از تکثیرِ نوشته در صورتِ متای تکراری جلوگیری می‌کند. */
+				$clauses['join'] .= $wpdb->prepare(
+					" LEFT JOIN ( SELECT post_id, MIN(meta_id) AS meta_id FROM {$wpdb->postmeta} WHERE meta_key = %s GROUP BY post_id ) AS {$index_alias} ON ( {$wpdb->posts}.ID = {$index_alias}.post_id ) LEFT JOIN {$wpdb->postmeta} AS {$value_alias} ON ( {$value_alias}.meta_id = {$index_alias}.meta_id ) ",
+					$key
+				);
+				$meta_dates[] = tara_date_sync_meta_date_key( $value_alias );
+			}
+		}
 
-		$key   = function_exists( 'tara_p1_date_meta_key' ) ? tara_p1_date_meta_key() : '_tara_release_date';
-		$alias = 'tara_rd';
-
-		/* اگر متا اصلاً وجود ندارد، کوئری را دست نمی‌زنیم. */
-		$has = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1",
-				$key
-			)
-		);
-		if ( ! $has ) {
+		$meta_expr = $meta_dates ? 'COALESCE(' . implode( ', ', $meta_dates ) . ')' : '';
+		if ( ! $has_meta && $needs_order && ! is_array( $range ) && ! $required ) {
+			/* بدونِ هیچ متای تاریخ، orderby=date خودِ وردپرس همان fallback است. */
 			return $clauses;
 		}
 
-		$clauses['join'] .= $wpdb->prepare(
-			" LEFT JOIN {$wpdb->postmeta} AS {$alias} ON ( {$wpdb->posts}.ID = {$alias}.post_id AND {$alias}.meta_key = %s ) ",
-			$key
-		);
+		$sort_fallback = tara_date_sync_day_key( 'post_date' );
+		$sort_expr     = $meta_expr ? "COALESCE({$meta_expr}, {$sort_fallback})" : $sort_fallback;
+		$range_column = is_array( $range ) && isset( $range['column'] ) ? (string) $range['column'] : 'post_date';
+		if ( ! in_array( $range_column, array( 'post_date', 'post_date_gmt' ), true ) ) {
+			$range_column = 'post_date';
+		}
+		$range_fallback = tara_date_sync_day_key( $range_column );
+		$range_expr     = $meta_expr ? "COALESCE({$meta_expr}, {$range_fallback})" : $range_fallback;
 
-		/* تاریخِ متا مقدم است؛ اگر نبود، تاریخِ وردپرس. هر دو DESC. */
-		$clauses['orderby'] = " COALESCE( {$alias}.meta_value, {$wpdb->posts}.post_date ) DESC, {$wpdb->posts}.ID DESC ";
+		if ( $needs_order ) {
+			$order = ( 'ASC' === strtoupper( (string) $q->get( 'order' ) ) ) ? 'ASC' : 'DESC';
+			$clauses['orderby'] = " {$sort_expr} {$order}, {$wpdb->posts}.post_date {$order}, {$wpdb->posts}.ID {$order} ";
+		}
+
+		if ( $required ) {
+			/* بخش‌هایی که صریحاً فقط «تاریخ واقعی» می‌خواهند، از fallback مستثنا هستند. */
+			$clauses['where'] .= $meta_expr ? " AND ({$meta_expr}) IS NOT NULL " : ' AND 1 = 0 ';
+		}
+
+		if ( is_array( $range ) ) {
+			$inclusive = ! empty( $range['inclusive'] );
+			foreach ( array( 'after', 'before' ) as $bound ) {
+				if ( empty( $range[ $bound ] ) ) {
+					continue;
+				}
+				$date = tara_release_date_valid_iso( $range[ $bound ] );
+				if ( '' === $date ) {
+					continue;
+				}
+				if ( 'after' === $bound ) {
+					$operator = $inclusive ? '>=' : '>';
+				} else {
+					$operator = $inclusive ? '<=' : '<';
+				}
+				$date_key = (int) str_replace( '-', '', $date );
+				if ( 'after' === $bound && isset( $range['after_gmt'] ) ) {
+					$after_gmt = tara_release_date_valid_gmt_datetime( $range['after_gmt'] );
+					if ( '' !== $after_gmt && substr( $after_gmt, 0, 10 ) === $date ) {
+						if ( $meta_expr ) {
+							$clauses['where'] .= $wpdb->prepare(
+								" AND (({$meta_expr}) {$operator} %d OR (({$meta_expr}) IS NULL AND {$wpdb->posts}.{$range_column} {$operator} %s)) ",
+								$date_key,
+								$after_gmt
+							);
+						} else {
+							$clauses['where'] .= $wpdb->prepare( " AND {$wpdb->posts}.{$range_column} {$operator} %s ", $after_gmt );
+						}
+						continue;
+					}
+				}
+				$clauses['where'] .= $wpdb->prepare( " AND ({$range_expr}) {$operator} %d ", $date_key );
+			}
+		}
 
 		return $clauses;
 	}

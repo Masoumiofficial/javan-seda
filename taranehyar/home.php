@@ -94,6 +94,8 @@ $my_custom_query= new WP_Query(array(
 'post_status' => 'publish',
 'cat'   =>  $cat_ft1,
 'orderby' => 'date',
+'order' => 'DESC',
+'tara_date_order' => 1,
 'posts_per_page' =>$num_ft1,
 'no_found_rows'=>true,'ignore_sticky_posts'=>true,'update_post_term_cache'=>false
 ));

@@ -400,6 +400,7 @@ $taranehyar_query = new WP_Query(
 		'posts_per_page'      => $taranehyar_limit,
 		'orderby'             => 'date',
 		'order'               => $taranehyar_orderby,
+		'tara_date_order'     => 1,
 		'ignore_sticky_posts' => true,
 		'category__not_in'    => $taranehyar_editorial_categories,
 		'tax_query'           => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
@@ -420,13 +421,20 @@ $taranehyar_unknown = array();
 if ( $taranehyar_query->have_posts() ) {
 	$taranehyar_found = (int) $taranehyar_query->found_posts;
 
-	/* برای مرتب‌سازی الفبایی و نمایش نام آهنگ، متای همه نوشته‌ها را یک‌جا می‌خوانیم */
+	/* متای فهرست فقط یک‌بار prime می‌شود؛ تاریخِ ترتیب هم برای
+	   comparatorهای PHP از همان کش خوانده می‌شود، نه query به‌ازای هر مقایسه. */
 	update_postmeta_cache( wp_list_pluck( $taranehyar_query->posts, 'ID' ) );
+	$taranehyar_release_dates = array();
+	foreach ( $taranehyar_query->posts as $taranehyar_date_post ) {
+		$taranehyar_release_dates[ (int) $taranehyar_date_post->ID ] = function_exists( 'tara_track_release_sort_date' )
+			? (string) tara_track_release_sort_date( $taranehyar_date_post->ID )
+			: (string) $taranehyar_date_post->post_date;
+	}
 
 	if ( 'title' === $taranehyar_sort ) {
 		usort(
 			$taranehyar_query->posts,
-			function ( $a, $b ) {
+			function ( $a, $b ) use ( $taranehyar_release_dates ) {
 				$title_a = (string) get_post_meta( $a->ID, 'song', true );
 				$title_b = (string) get_post_meta( $b->ID, 'song', true );
 				if ( '' === $title_a ) {
@@ -435,7 +443,14 @@ if ( $taranehyar_query->have_posts() ) {
 				if ( '' === $title_b ) {
 					$title_b = $b->post_title;
 				}
-				return strcmp( tara_artist_sort_key( $title_a ), tara_artist_sort_key( $title_b ) );
+				$cmp = strcmp( tara_artist_sort_key( $title_a ), tara_artist_sort_key( $title_b ) );
+				if ( 0 !== $cmp ) {
+					return $cmp;
+				}
+				$da = isset( $taranehyar_release_dates[ (int) $a->ID ] ) ? $taranehyar_release_dates[ (int) $a->ID ] : '';
+				$db = isset( $taranehyar_release_dates[ (int) $b->ID ] ) ? $taranehyar_release_dates[ (int) $b->ID ] : '';
+				$cmp = strcmp( $db, $da );
+				return 0 !== $cmp ? $cmp : ( (int) $b->ID - (int) $a->ID );
 			}
 		);
 	}
@@ -469,7 +484,7 @@ if ( $taranehyar_query->have_posts() ) {
 		$taranehyar_mode = isset( $taranehyar_sorts[ $taranehyar_bkey ] ) ? $taranehyar_sorts[ $taranehyar_bkey ] : 'new';
 		usort(
 			$taranehyar_bitems,
-			function ( $a, $b ) use ( $taranehyar_mode ) {
+			function ( $a, $b ) use ( $taranehyar_mode, $taranehyar_release_dates ) {
 				if ( 'title' === $taranehyar_mode ) {
 					$ta = (string) get_post_meta( $a->ID, 'song', true );
 					$tb = (string) get_post_meta( $b->ID, 'song', true );
@@ -480,11 +495,21 @@ if ( $taranehyar_query->have_posts() ) {
 						$tb = $b->post_title;
 					}
 					$cmp = strcmp( tara_artist_sort_key( $ta ), tara_artist_sort_key( $tb ) );
-					return ( 0 !== $cmp ) ? $cmp : strcmp( (string) $a->post_date, (string) $b->post_date );
+					if ( 0 !== $cmp ) {
+						return $cmp;
+					}
+					$da = isset( $taranehyar_release_dates[ (int) $a->ID ] ) ? $taranehyar_release_dates[ (int) $a->ID ] : '';
+					$db = isset( $taranehyar_release_dates[ (int) $b->ID ] ) ? $taranehyar_release_dates[ (int) $b->ID ] : '';
+					$cmp = strcmp( $da, $db );
+					return 0 !== $cmp ? $cmp : ( (int) $a->ID - (int) $b->ID );
 				}
-				$da = (int) strtotime( (string) $a->post_date );
-				$db = (int) strtotime( (string) $b->post_date );
-				return ( 'old' === $taranehyar_mode ) ? ( $da - $db ) : ( $db - $da );
+				$da  = isset( $taranehyar_release_dates[ (int) $a->ID ] ) ? $taranehyar_release_dates[ (int) $a->ID ] : '';
+				$db  = isset( $taranehyar_release_dates[ (int) $b->ID ] ) ? $taranehyar_release_dates[ (int) $b->ID ] : '';
+				$cmp = strcmp( $da, $db );
+				if ( 0 !== $cmp ) {
+					return ( 'old' === $taranehyar_mode ) ? $cmp : -$cmp;
+				}
+				return ( 'old' === $taranehyar_mode ) ? ( (int) $a->ID - (int) $b->ID ) : ( (int) $b->ID - (int) $a->ID );
 			}
 		);
 		$taranehyar_buckets[ $taranehyar_bkey ] = $taranehyar_bitems;
@@ -541,15 +566,22 @@ if ( ! empty( $taranehyar_cfg['show_related'] ) && ! empty( $taranehyar_query->p
 /* ------------------------------------------------------------------
    سرتیتر پروفایل: تاریخ آخرین به‌روزرسانی + لینک‌های فهرست
 ------------------------------------------------------------------- */
-$taranehyar_latest_post = ! empty( $taranehyar_query->posts ) ? $taranehyar_query->posts[0] : null;
-if ( 'old' === $taranehyar_sort && ! empty( $taranehyar_query->posts ) ) {
-	foreach ( $taranehyar_query->posts as $taranehyar_candidate ) {
-		if ( ! $taranehyar_latest_post || strtotime( $taranehyar_candidate->post_date ) > strtotime( $taranehyar_latest_post->post_date ) ) {
-			$taranehyar_latest_post = $taranehyar_candidate;
-		}
+$taranehyar_latest_post = null;
+$taranehyar_latest_date = '';
+$taranehyar_latest_iso  = '';
+foreach ( (array) $taranehyar_query->posts as $taranehyar_candidate ) {
+	$taranehyar_candidate_date = function_exists( 'tara_track_release_sort_date' )
+		? (string) tara_track_release_sort_date( $taranehyar_candidate->ID )
+		: substr( (string) $taranehyar_candidate->post_date, 0, 10 );
+	if ( '' === $taranehyar_latest_iso || $taranehyar_candidate_date > $taranehyar_latest_iso ) {
+		$taranehyar_latest_iso  = $taranehyar_candidate_date;
+		$taranehyar_latest_post = $taranehyar_candidate;
 	}
 }
-$taranehyar_latest_date = $taranehyar_latest_post ? get_the_date( get_option( 'date_format' ), $taranehyar_latest_post->ID ) : '';
+if ( $taranehyar_latest_post && function_exists( 'date_i18n' ) ) {
+	$taranehyar_latest_timestamp = strtotime( $taranehyar_latest_iso . ' 12:00:00' );
+	$taranehyar_latest_date      = $taranehyar_latest_timestamp ? date_i18n( get_option( 'date_format' ), $taranehyar_latest_timestamp ) : '';
+}
 
 /* v3.17.0 — «آخرین انتشار واقعی» با تاریخ صادقانه.
    منبع: متای معتبر تاریخ انتشار (اگر بود) وگرنه تاریخ نوشته؛ برچسب هم

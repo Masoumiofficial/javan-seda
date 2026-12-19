@@ -355,6 +355,8 @@ if ( ! function_exists( 'tara_sticky_recent' ) ) {
 				'posts_per_page' => (int) ( $limit * 3 ), /* تا ۳ برابر می‌گردیم تا فهرست پرمصرف پر شود */
 				'orderby'        => 'date',
 				'order'          => 'DESC',
+				'tara_date_order' => 1,
+				'suppress_filters' => false,
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
 			)

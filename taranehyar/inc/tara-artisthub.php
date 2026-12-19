@@ -275,10 +275,12 @@ if ( ! function_exists( 'tara_hub_tracks' ) ) {
 			array(
 				'post_type'      => 'any',
 				'post_status'    => array( 'publish', 'pending', 'draft' ),
-				'posts_per_page' => max( 1, (int) $limit ),
-				'orderby'        => 'date',
-				'order'          => 'DESC',
-				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				'posts_per_page'  => max( 1, (int) $limit ),
+				'orderby'         => 'date',
+				'order'           => 'DESC',
+				'tara_date_order' => 1,
+				'suppress_filters' => false,
+				'tax_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 					array(
 						'taxonomy' => $tax,
 						'field'    => 'term_id',

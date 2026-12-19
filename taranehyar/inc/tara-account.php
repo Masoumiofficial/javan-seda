@@ -1764,9 +1764,13 @@ if ( ! function_exists( 'tara_acc_feed' ) ) {
 			'post_status'      => 'publish',
 			'posts_per_page'   => max( 1, min( 40, (int) $args['limit'] ) ),
 			'ignore_sticky_posts' => true,
-			'no_found_rows'    => true,
-			'fields'           => 'ids',
-			'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+			'no_found_rows'       => true,
+			'fields'              => 'ids',
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+			'tara_date_order'     => 1,
+			'suppress_filters'    => false,
+			'tax_query'           => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 				array(
 					'taxonomy' => $tax,
 					'field'    => 'term_id',
@@ -1775,13 +1779,18 @@ if ( ! function_exists( 'tara_acc_feed' ) ) {
 			),
 		);
 		if ( (int) $args['since'] > 0 ) {
-			$q['date_query'] = array(
-				array(
-					'after'     => gmdate( 'Y-m-d H:i:s', (int) $args['since'] ),
-					'inclusive' => false,
-					'column'    => 'post_date_gmt',
-				),
-			);
+			$since_day = gmdate( 'Y-m-d', (int) $args['since'] );
+			if ( function_exists( 'tara_release_date_range_args' ) ) {
+				$q = tara_release_date_range_args( $q, array( 'after' => $since_day, 'after_gmt' => gmdate( 'Y-m-d H:i:s', (int) $args['since'] ), 'inclusive' => false, 'column' => 'post_date_gmt' ) );
+			} else {
+				$q['date_query'] = array(
+					array(
+						'after'     => gmdate( 'Y-m-d H:i:s', (int) $args['since'] ),
+						'inclusive' => false,
+						'column'    => 'post_date_gmt',
+					),
+				);
+			}
 		}
 		$exclude = array_values( array_filter( array_map( 'absint', (array) $args['exclude'] ) ) );
 		if ( ! empty( $exclude ) ) {
@@ -1791,6 +1800,11 @@ if ( ! function_exists( 'tara_acc_feed' ) ) {
 		$ids = get_posts( $q );
 		if ( ! is_array( $ids ) ) {
 			return array();
+		}
+		if ( $ids && function_exists( '_prime_post_caches' ) ) {
+			_prime_post_caches( array_map( 'absint', $ids ), true, true );
+		} elseif ( $ids && function_exists( 'update_meta_cache' ) ) {
+			update_meta_cache( 'post', $ids );
 		}
 
 		$out = array();
@@ -1809,7 +1823,9 @@ if ( ! function_exists( 'tara_acc_feed' ) ) {
 				'cover'     => function_exists( 'tara_track_cover' ) ? (string) tara_track_cover( $post_id, 'thumb3' ) : '',
 				'link'      => (string) get_permalink( $post_id ),
 				'src'       => $src,
-				'date'      => (int) get_post_time( 'U', true, $post_id ),
+				'date'      => function_exists( 'tara_track_date_timestamp' )
+					? (int) tara_track_date_timestamp( $post_id )
+					: (int) get_post_time( 'U', true, $post_id ),
 			);
 		}
 

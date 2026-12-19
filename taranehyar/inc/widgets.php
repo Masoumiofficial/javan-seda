@@ -23,10 +23,14 @@ $tara_widget_current = is_singular() ? (int) get_queried_object_id() : 0;
 $arms = array(
 'post_type' => 'post',
 'posts_per_page' => $post_numbers,'ignore_sticky_posts' => 1,
-'orderby' => 'id',
+'orderby' => 'date',
 'order' => 'DESC',
 'post_status' => 'publish',
+'no_found_rows' => true,
 );
+if ( function_exists( 'tara_release_date_order_args' ) ) {
+$arms = tara_release_date_order_args( $arms, 'DESC' );
+}
 $tara_wq = new WP_Query($arms); if($tara_wq->have_posts()) : ?>
 <ul>
 <?php while ($tara_wq->have_posts()) : $tara_wq->the_post(); $post_id = $tara_wq->post->ID; ?>
@@ -110,11 +114,13 @@ $arms = array(
 'orderby' => 'meta_value_num',
 'order' => 'DESC',
 'post_status' => 'publish',
-'date_query' => array(
-array(
-'column' => 'post_date_gmt',
-'after' => '11 month ago',
-)));
+'no_found_rows' => true,
+);
+if ( function_exists( 'tara_release_date_range_args' ) ) {
+$arms = tara_release_date_range_args( $arms, array( 'after' => tara_release_date_ago( '-11 months' ), 'column' => 'post_date_gmt' ) );
+} else {
+$arms['date_query'] = array( array( 'column' => 'post_date_gmt', 'after' => '11 month ago' ) );
+}
 $tara_wq = new WP_Query($arms);
 if ($tara_wq->have_posts()) : while ($tara_wq->have_posts()) : $tara_wq->the_post(); $post_id = $tara_wq->post->ID; ?>
 <li><a href="<?php the_permalink(); ?>">

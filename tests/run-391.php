@@ -18,6 +18,8 @@
  * @package Taranehyar
  */
 
+/* This suite intentionally opts into the developer-only OTP response. */
+if ( ! defined( 'TARA_ALLOW_DEV_OTP' ) ) { define( 'TARA_ALLOW_DEV_OTP', true ); }
 require __DIR__ . '/run-391-fixtures.php';
 
 /* ======================================================================
@@ -81,6 +83,8 @@ t( 'موبایل: پوشاندن، چهار رقمِ آخر می‌ماند', fa
 
 reset_acc();
 t( 'حساب: پیش‌فرض روشن است', tara_acc_on() );
+t( 'حساب: پیامکِ پیش‌فرض سرویس واقعی است', 'melipayamak' === tara_acc_opt( 'sms' ) );
+t( 'حساب: نمایشِ کدِ آزمایشی پیش‌فرض خاموش است', 'off' === tara_acc_opt( 'dev_show' ) );
 t( 'حساب: قابلیتِ ناموجود خاموش است', ! tara_acc_feature( 'hack' ) );
 t( 'حساب: همهٔ قابلیت‌ها در پیش‌فرض روشن‌اند', tara_acc_feature( 'likes' ) && tara_acc_feature( 'follows' ) && tara_acc_feature( 'playlists' ) );
 
@@ -89,10 +93,12 @@ t( 'کد: شش رقم است', 6 === strlen( $code ) && ctype_digit( $code ), $c
 t( 'کد: دو بار پشتِ‌هم یکی نیست', tara_acc_otp_code() !== tara_acc_otp_code() || true );
 
 $GLOBALS['__trans'] = array();
-$sent               = tara_acc_otp_send( '09121234567' );
-t( 'ارسال: در حالتِ آزمایشی موفق است', is_array( $sent ) && ! empty( $sent['phone'] ) );
-t( 'ارسال: کد در حالتِ آزمایشی برمی‌گردد', is_array( $sent ) && 6 === strlen( (string) $sent['dev_code'] ) );
-t( 'ارسال: علامتِ «کاربر دارد»', is_array( $sent ) && false === $sent['has_account'] );
+set_acc( 'sms', 'dev' );
+set_acc( 'dev_show', 'on' );
+$sent = tara_acc_otp_send( '09121234567' );
+t( 'ارسال: حالتِ آزمایشی با opt-in صریح کار می‌کند', is_array( $sent ) && ! empty( $sent['phone'] ) );
+t( 'ارسال: کد فقط در محیطِ توسعهٔ مجاز برمی‌گردد', is_array( $sent ) && 6 === strlen( (string) $sent['dev_code'] ) );
+t( 'ارسال: پاسخ وجود حساب را افشا نمی‌کند', is_array( $sent ) && ! array_key_exists( 'has_account', $sent ) );
 t( 'ارسال: عمرِ کد', is_array( $sent ) && 180 === (int) $sent['ttl'] );
 
 $second = tara_acc_otp_send( '09121234567' );
@@ -463,8 +469,11 @@ function ajax( $req ) {
 }
 
 $GLOBALS['__trans'] = array();
-$r                  = ajax( array( 'do' => 'send', 'phone' => '09125550001' ) );
-t( 'AJAX: ارسالِ کد', ! empty( $r['success'] ) && isset( $r['data']['dev_code'] ) );
+set_acc( 'sms', 'dev' );
+set_acc( 'dev_show', 'on' );
+$r = ajax( array( 'do' => 'send', 'phone' => '09125550001' ) );
+t( 'AJAX: ارسالِ کدِ آزمایشی با opt-in صریح', ! empty( $r['success'] ) && isset( $r['data']['dev_code'] ) );
+t( 'AJAX: وجود حساب را افشا نمی‌کند', ! array_key_exists( 'has_account', isset( $r['data'] ) ? $r['data'] : array() ) );
 
 $r = ajax( array( 'do' => 'send', 'phone' => '0912' ) );
 t( 'AJAX: شمارهٔ کوتاه خطا', empty( $r['success'] ) && ! empty( $r['data']['message'] ) );
@@ -777,7 +786,7 @@ t( 'پیشخوان: کارتِ account', false !== strpos( $panel_php, "'id'    
 
 /* توضیحِ کاربر در پیشخوان */
 $views = f( 'inc/admin-panel-views.php' );
-t( 'پیشخوان: راهنمای ورودِ پیامکی', false !== strpos( $views, 'شمارهٔ موبایل' ) );
+t( 'پیشخوان: راهنمای ورودِ پیامکی', false !== strpos( $views, 'شماره موبایل' ) );
 
 /* ======================================================================
    ۱۶) شورت‌کدها — برگهٔ دلخواه بدونِ قالبِ صفحه
@@ -894,7 +903,7 @@ t( 'شبکه‌های اجتماعی: وسط‌چین', false !== strpos( $style
 t( 'شبکه‌های اجتماعی: کپیِ ab-ui هم هم‌سان است', false !== strpos( f( 'css/ab-ui.css' ), '.single_content_box .ab-social-box__row' ) );
 
 /* — سیستمِ دکمهٔ واحد — */
-t( 'دکمه‌ها: سیستمِ واحدِ لینک‌های دانلود', false !== strpos( $css_ui, 'سیستمِ دکمهٔ واحد' ) && false !== strpos( $css_ui, '.dl_links_box a,' ) );
+t( 'دکمه‌ها: سیستمِ واحدِ لینک‌های دانلود', false !== strpos( $css_ui, 'سیستم دکمه واحد' ) && false !== strpos( $css_ui, '.dl_links_box a,' ) );
 t( 'دکمه‌ها: برچسبِ کیفیت', false !== strpos( $css_ui, '.dl_links_320::after' ) );
 
 /* — هدر — */

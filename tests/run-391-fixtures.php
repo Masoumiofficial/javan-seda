@@ -191,6 +191,7 @@ if ( ! function_exists( 'tara_radio_artist_id' ) ) {
 
 /* ---------- بارگذاریِ فایل‌های قالب ---------- */
 
+require '/tmp/theme/inc/acf-compat.php';
 require '/tmp/theme/inc/tara-ui.php';
 require '/tmp/theme/inc/tara-account.php';
 require '/tmp/theme/inc/tara-account-ui.php';

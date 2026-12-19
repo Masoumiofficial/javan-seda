@@ -49,7 +49,7 @@ if ( ! function_exists( 'tara_acc_defaults' ) ) {
 			'tries'          => 6,               // حداکثر تلاش اشتباه
 			'per_phone'      => 5,               // ارسال در ساعت برای هر شماره
 			'per_ip'         => 12,              // ارسال در ساعت برای هر IP
-			'sms'            => 'dev',           // dev | melipayamak | webhook
+			'sms'            => 'melipayamak',   // پیامک واقعی؛ حالت dev فقط با opt-in صریح
 			'sms_user'       => '',              // نام‌کاربری ملی‌پیامک
 			'sms_pass'       => '',              // رمز ملی‌پیامک
 			'sms_from'       => '',              // شماره فرستنده
@@ -58,7 +58,7 @@ if ( ! function_exists( 'tara_acc_defaults' ) ) {
 			'sms_hook_auth'  => '',              // هدر Authorization اختیاری
 			'sms_text'       => 'کد ورود شما به {site}: {code}
 			این کد را به هیچ‌کس ندهید.',
-			'dev_show'       => 'on',            // در حالت آزمایشی کد روی صفحه دیده شود
+			'dev_show'       => 'off',           // افشای کد فقط با فعال‌سازی صریح در محیط توسعه
 			'welcome'        => 'on',            // پیام خوش‌آمد بعد از ثبت‌نام
 			'likes'          => 'on',
 			'playlists'      => 'on',
@@ -98,6 +98,15 @@ if ( ! function_exists( 'tara_acc_opt' ) ) {
 			$default = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
 		}
 		return ot_get_option( 'account_' . $key, $default );
+	}
+}
+
+if ( ! function_exists( 'tara_acc_dev_otp_allowed' ) ) {
+	/** Development OTPs disclose the login code; require a local/dev environment or explicit opt-in. */
+	function tara_acc_dev_otp_allowed() {
+		if ( defined( 'TARA_ALLOW_DEV_OTP' ) ) { return true === TARA_ALLOW_DEV_OTP; }
+		$environment = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : ( defined( 'WP_ENVIRONMENT_TYPE' ) ? WP_ENVIRONMENT_TYPE : 'production' );
+		return in_array( (string) $environment, array( 'local', 'development' ), true );
 	}
 }
 
@@ -255,26 +264,74 @@ if ( ! function_exists( 'tara_acc_phone_mask' ) ) {
 	}
 }
 
+if ( ! function_exists( 'tara_acc_ip_in_range' ) ) {
+	/** Match a validated IPv4/IPv6 address against one trusted IP or CIDR range. */
+	function tara_acc_ip_in_range( $ip, $range ) {
+		if ( ! is_string( $ip ) || ! is_string( $range ) || ! function_exists( 'inet_pton' ) ) { return false; }
+		$ip_binary = @inet_pton( $ip );
+		$range = trim( $range );
+		$parts = explode( '/', $range );
+		if ( false === $ip_binary || count( $parts ) > 2 ) { return false; }
+		$network = @inet_pton( trim( $parts[0] ) );
+		if ( false === $network || strlen( $network ) !== strlen( $ip_binary ) ) { return false; }
+		if ( 1 === count( $parts ) ) { return $network === $ip_binary; }
+		if ( ! preg_match( '/^(?:0|[1-9][0-9]{0,2})$/D', $parts[1] ) ) { return false; }
+		$bits = (int) $parts[1];
+		$max_bits = strlen( $ip_binary ) * 8;
+		/* /0 deliberately is not accepted: it would trust every remote client. */
+		if ( $bits < 1 || $bits > $max_bits ) { return false; }
+		$whole_bytes = intdiv( $bits, 8 );
+		if ( substr( $ip_binary, 0, $whole_bytes ) !== substr( $network, 0, $whole_bytes ) ) { return false; }
+		$remaining_bits = $bits % 8;
+		if ( 0 === $remaining_bits ) { return true; }
+		$mask = ( 0xff << ( 8 - $remaining_bits ) ) & 0xff;
+		return ( ord( $ip_binary[ $whole_bytes ] ) & $mask ) === ( ord( $network[ $whole_bytes ] ) & $mask );
+	}
+}
+
 if ( ! function_exists( 'tara_acc_client_ip' ) ) {
 	/**
-	 * IP مشتری با نگاه محتاطانه به پراکسی (X-Forwarded-For فقط اولین مقدار).
+	 * Use REMOTE_ADDR by default. Forwarded headers count only when REMOTE_ADDR
+	 * belongs to the explicitly configured TARA_TRUSTED_PROXIES allowlist.
 	 *
 	 * @return string
 	 */
 	function tara_acc_client_ip() {
-		$raw = '';
-		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			$raw = (string) $_SERVER['REMOTE_ADDR'];
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? trim( $_SERVER['REMOTE_ADDR'] ) : '';
+		if ( ! filter_var( $remote, FILTER_VALIDATE_IP ) ) { return '0.0.0.0'; }
+		$trusted = defined( 'TARA_TRUSTED_PROXIES' ) ? TARA_TRUSTED_PROXIES : array();
+		if ( is_string( $trusted ) ) { $trusted = preg_split( '/[,\\s]+/', trim( $trusted ), -1, PREG_SPLIT_NO_EMPTY ); }
+		if ( ! is_array( $trusted ) ) { $trusted = array(); }
+		$trusted = array_slice( $trusted, 0, 64 );
+		$remote_is_trusted = false;
+		foreach ( $trusted as $proxy_range ) {
+			if ( is_string( $proxy_range ) && tara_acc_ip_in_range( $remote, trim( $proxy_range ) ) ) { $remote_is_trusted = true; break; }
 		}
-		if ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$parts = explode( ',', (string) $_SERVER['HTTP_X_FORWARDED_FOR'] );
-			$first = trim( (string) $parts[0] );
-			if ( '' !== $first ) {
-				$raw = $first;
+		if ( ! $remote_is_trusted ) { return $remote; }
+
+		/* Cloudflare overwrites this header; accept it only from a trusted peer. */
+		$cf_ip = isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) && is_string( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ? trim( $_SERVER['HTTP_CF_CONNECTING_IP'] ) : '';
+		if ( filter_var( $cf_ip, FILTER_VALIDATE_IP ) ) { return $cf_ip; }
+
+		$forwarded = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && is_string( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : '';
+		if ( '' === $forwarded ) { return $remote; }
+		$chain = explode( ',', $forwarded );
+		if ( count( $chain ) > 32 ) { $chain = array_slice( $chain, -32 ); }
+		$addresses = array();
+		foreach ( $chain as $candidate ) {
+			$candidate = trim( $candidate );
+			if ( ! filter_var( $candidate, FILTER_VALIDATE_IP ) ) { return $remote; }
+			$addresses[] = $candidate;
+		}
+		/* Proxies append peers. Walk right-to-left and stop at the first untrusted hop. */
+		for ( $i = count( $addresses ) - 1; $i >= 0; --$i ) {
+			$is_trusted = false;
+			foreach ( $trusted as $proxy_range ) {
+				if ( is_string( $proxy_range ) && tara_acc_ip_in_range( $addresses[ $i ], trim( $proxy_range ) ) ) { $is_trusted = true; break; }
 			}
+			if ( ! $is_trusted ) { return $addresses[ $i ]; }
 		}
-		$raw = preg_replace( '/[^0-9a-fA-F:.]/', '', $raw );
-		return '' !== $raw ? $raw : '0.0.0.0';
+		return $remote;
 	}
 }
 
@@ -335,6 +392,11 @@ if ( ! function_exists( 'tara_acc_otp_send' ) ) {
 		if ( '' === $phone ) {
 			return new WP_Error( 'tara_bad_phone', 'شماره موبایل را درست وارد کنید (مثل ۰۹۱۲۱۲۳۴۵۶۷).' );
 		}
+		$provider = (string) tara_acc_opt( 'sms', 'melipayamak' );
+		$debug = 'dev' === $provider && 'on' === (string) tara_acc_opt( 'dev_show', 'off' ) && tara_acc_dev_otp_allowed();
+		if ( 'dev' === $provider && ! $debug ) {
+			return new WP_Error( 'tara_dev_sms_disabled', 'حالت آزمایشیِ ورود فقط در محیط توسعه و با فعال‌سازی نمایش کد مجاز است؛ سرویس پیامک واقعی را تنظیم کنید.' );
+		}
 
 		$ttl      = max( 60, min( 600, (int) tara_acc_opt( 'code_ttl', 180 ) ) );
 		$resend   = max( 20, min( 300, (int) tara_acc_opt( 'resend', 60 ) ) );
@@ -371,8 +433,7 @@ if ( ! function_exists( 'tara_acc_otp_send' ) ) {
 			$ttl
 		);
 
-		$sent  = tara_acc_sms_send( $phone, $code );
-		$debug = ( 'dev' === (string) tara_acc_opt( 'sms', 'dev' ) && 'on' === (string) tara_acc_opt( 'dev_show', 'on' ) );
+		$sent = tara_acc_sms_send( $phone, $code );
 
 		if ( ! $sent && ! $debug ) {
 			delete_transient( $key );
@@ -385,8 +446,7 @@ if ( ! function_exists( 'tara_acc_otp_send' ) ) {
 			'resend'      => $resend,
 			'dev'         => $debug,
 			'dev_code'    => $debug ? $code : '',
-			'sms'         => (string) tara_acc_opt( 'sms', 'dev' ),
-			'has_account' => (bool) tara_acc_user_by_phone( $phone ),
+			'sms'         => $provider,
 		);
 
 		return $out;
@@ -484,7 +544,7 @@ if ( ! function_exists( 'tara_acc_sms_send' ) ) {
 	 * @return bool
 	 */
 	function tara_acc_sms_send( $phone, $code ) {
-		$provider = (string) tara_acc_opt( 'sms', 'dev' );
+		$provider = (string) tara_acc_opt( 'sms', 'melipayamak' );
 		$text     = tara_acc_sms_text( $code );
 
 		$result = false;
@@ -496,10 +556,12 @@ if ( ! function_exists( 'tara_acc_sms_send' ) ) {
 				$result = tara_acc_sms_webhook( $phone, $code, $text );
 				break;
 			case 'dev':
+				/* No SMS is sent; otp_send additionally gates code disclosure. */
+				$result = tara_acc_dev_otp_allowed() && 'on' === (string) tara_acc_opt( 'dev_show', 'off' );
+				break;
 			default:
-				/* حالت آزمایشی: پیامکی نمی‌رود؛ کد در پاسخ AJAX برمی‌گردد
-				   (فقط وقتی «نمایش کد» روشن باشد). */
-				$result = true;
+				/* Unknown provider values must fail closed, never act as dev mode. */
+				$result = false;
 				break;
 		}
 
@@ -2332,7 +2394,7 @@ if ( ! function_exists( 'tara_acc_ajax' ) ) {
 							'avatar' => tara_acc_avatar_url( (int) $user_id, 64 ),
 						),
 						'redirect' => $redirect,
-						'fresh'    => (bool) get_user_meta( (int) $user_id, 'tara_joined', true ) > ( time() - 30 ),
+						'fresh'    => (int) get_user_meta( (int) $user_id, 'tara_joined', true ) > ( time() - 30 ),
 					)
 				);
 				break;
@@ -3171,12 +3233,16 @@ if ( ! function_exists( 'tara_acc_admin_notice' ) ) {
 		if ( ! tara_acc_on() || ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$provider = (string) tara_acc_opt( 'sms', 'dev' );
+		$provider = (string) tara_acc_opt( 'sms', 'melipayamak' );
 		$missing  = false;
 		if ( 'melipayamak' === $provider ) {
 			$missing = '' === trim( (string) tara_acc_opt( 'sms_user' ) ) || '' === trim( (string) tara_acc_opt( 'sms_pass' ) ) || '' === trim( (string) tara_acc_opt( 'sms_from' ) );
 		} elseif ( 'webhook' === $provider ) {
 			$missing = '' === trim( (string) tara_acc_opt( 'sms_hook' ) );
+		} elseif ( 'dev' === $provider ) {
+			$missing = ! tara_acc_dev_otp_allowed() || 'on' !== (string) tara_acc_opt( 'dev_show', 'off' );
+		} else {
+			$missing = true;
 		}
 		if ( ! $missing ) {
 			return;

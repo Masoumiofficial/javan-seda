@@ -31,7 +31,7 @@ function tara_release_sms_send_text( $phone, $text ) {
 	if ( ! function_exists( 'tara_acc_opt' ) || ! function_exists( 'tara_acc_phone' ) || ! function_exists( 'tara_acc_http' ) ) { return false; }
 	$phone = tara_acc_phone( $phone );
 	if ( '' === $phone || ! is_string( $text ) || '' === trim( $text ) || strlen( $text ) > 3000 ) { return false; }
-	$provider = (string) tara_acc_opt( 'sms', 'dev' );
+	$provider = (string) tara_acc_opt( 'sms', 'melipayamak' );
 	if ( 'webhook' === $provider ) { return function_exists( 'tara_acc_sms_webhook' ) && tara_acc_sms_webhook( $phone, '', $text ); }
 	if ( 'melipayamak' !== $provider ) { return false; }
 	$user = trim( (string) tara_acc_opt( 'sms_user', '' ) ); $pass = (string) tara_acc_opt( 'sms_pass', '' ); $from = tara_acc_digits( (string) tara_acc_opt( 'sms_from', '' ) );

@@ -160,7 +160,13 @@ for (const suite of SUITES) {
   hr(`سوئیت: ${suite.label}`);
   const r = spawnSync(process.execPath, [path.join(HERE, suite.file)], {
     cwd: ROOT,
-    env: { ...process.env, TARA_URL: `http://127.0.0.1:${PORT}/` },
+    env: {
+      ...process.env,
+      TARA_URL: `http://127.0.0.1:${PORT}/`,
+      /* Some suites launch Puppeteer directly rather than through a helper.
+         The bundled Chromium still needs its extracted al2023 libraries. */
+      LD_LIBRARY_PATH: process.env.CHROME_LIB || process.env.LD_LIBRARY_PATH || '',
+    },
     stdio: 'inherit',
   });
   results.push({ name: suite.name, ok: r.status === 0, code: r.status });

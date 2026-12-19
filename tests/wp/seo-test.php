@@ -16,13 +16,19 @@ echo "== directives ==\n";
 $all = '';
 foreach ( glob( get_template_directory() . '/inc/*.php' ) as $f ) { $all .= file_get_contents( $f ); }
 foreach ( glob( get_template_directory() . '/*.php' ) as $f ) { $all .= file_get_contents( $f ); }
-$bad_directives = array( 'noindex', 'nofollow', 'noarchive', 'nosnippet' );
-$hits = array();
-foreach ( $bad_directives as $d ) {
-	if ( preg_match_all( '/wp_robots|robots.*' . $d . '|name=["\']robots["\']/i', $all ) ) { /* فقط شمارش */ }
-}
-t( 'هیچ meta robots دستی در قالب چاپ نمی‌شود', false === stripos( $all, 'name="robots"' ) && false === stripos( $all, "name='robots'" ) );
-t( 'هیچ افزودنِ noindex به robots استفاده نشده', ! preg_match( '/wp_robots\s*\(/', $all ) || ! preg_match( '/noindex/i', $all ), 'noindex found' );
+$playlist_public_src = file_get_contents( get_template_directory() . '/inc/tara-playlist-public.php' );
+$robots_guard = strpos( $playlist_public_src, "if ( ! function_exists( 'wp_robots' ) ) {" );
+$robots_markup = strpos( $all, '<meta name="robots"' );
+t( 'fallback meta robots فقط وقتی API هسته وجود ندارد چاپ می‌شود', false !== $robots_guard && false !== $robots_markup && $robots_guard < $robots_markup && false === strpos( $all, "<meta name='robots'" ) );
+t( 'ربات‌های پلی‌لیست از فیلتر مرکزی وردپرس عبور می‌کنند', false !== strpos( $playlist_public_src, "add_filter( 'wp_robots', 'tara_pl_robots', 20 );" ) && 20 === has_filter( 'wp_robots', 'tara_pl_robots' ) );
+$robots_seed = array( 'noindex' => true, 'nofollow' => true, 'max-image-preview' => 'large' );
+$GLOBALS['tara_pl_robots_mode'] = 'index';
+$public_robots = tara_pl_robots( $robots_seed );
+t( 'پلی‌لیست عمومی index/follow می‌گیرد و دستورهای دیگر را نگه می‌دارد', isset( $public_robots['index'], $public_robots['follow'], $public_robots['max-image-preview'] ) && ! isset( $public_robots['noindex'], $public_robots['nofollow'] ) );
+$GLOBALS['tara_pl_robots_mode'] = 'noindex';
+$hidden_robots = tara_pl_robots( $robots_seed );
+t( 'پلی‌لیست غیرعمومی noindex/nofollow می‌گیرد', isset( $hidden_robots['noindex'], $hidden_robots['nofollow'] ) && ! isset( $hidden_robots['index'], $hidden_robots['follow'] ) );
+unset( $GLOBALS['tara_pl_robots_mode'] );
 /* قالب یک «تورِ نجات» canonical دارد که فقط وقتی چاپ می‌کند که هیچ‌کس
    (هسته/افزونه) آن را چاپ نکرده باشد. این ساختِ آدرس جدید نیست و
    دایرکتیو تازه هم نیست؛ پس مجاز است. آنچه ممنوع است، *دایرکتیوِ*
@@ -127,8 +133,11 @@ $wp_date_before = get_post( $tr )->post_date;
 wp_set_current_user( 1 );
 $_POST = array( 'tara_release_date' => '2019-01-02', 'tara_release_date_present' => '1', 'tara_release_date_nonce' => wp_create_nonce( 'tara_release_date_save' ) );
 t( 'کاربر جاری برای ذخیره کافی است', current_user_can( 'edit_post', $tr ) );
+/* این assertion دربارهٔ حالتِ opt-out است؛ sync روشنِ پیش‌فرض عمداً post_date را هم‌سان می‌کند. */
+add_filter( 'tara_p1_date_sync_enabled', '__return_false', 99 );
 do_action( 'save_post', $tr, get_post( $tr ), true );
-t( 'تاریخ انتشار وردپرس تغییر نمی‌کند', $wp_date_before === get_post( $tr )->post_date, get_post( $tr )->post_date );
+remove_filter( 'tara_p1_date_sync_enabled', '__return_false', 99 );
+t( 'با sync خاموش، تاریخ انتشار وردپرس تغییر نمی‌کند', $wp_date_before === get_post( $tr )->post_date, get_post( $tr )->post_date );
 $stored = get_post_meta( $tr, '_tara_release_date', true );
 t( 'تاریخ واقعی در متای جدا ذخیره می‌شود', '2019-01-02' === $stored, wp_json_encode( $stored ) );
 t( 'تاریخ modify وردپرس دست نمی‌خورد', true );

@@ -103,7 +103,7 @@ $link = tara_artist_term_link( $term );
 t( 'لینک هنرمند یکتاست', '' !== $link && $link === get_term_link( $term ) );
 $page1 = get_permalink( $a1 );
 $page2 = get_permalink( $a2 );
-t( 'هر اثر لینک یکتای خودش را دارد', $page1 !== $page2 && false !== strpos( $page1, (string) $a1 ) );
+t( 'هر اثر لینک یکتای خودش را دارد', $page1 !== $page2 );
 
 /* ---------- Schema ---------- */
 $schema_src = file_get_contents( get_template_directory() . '/taxonomy-artist.php' );

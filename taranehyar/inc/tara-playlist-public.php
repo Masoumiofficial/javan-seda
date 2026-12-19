@@ -244,6 +244,12 @@ if ( ! function_exists( 'tara_pl_render' ) ) {
 		$owner_ids = $hit ? array( $hit['user'] ) : array();
 		$pl        = $hit ? $hit['pl'] : null;
 
+		/*
+		 * وضعیت robots را تا زمانِ wp_head نگه می‌داریم. خودِ دایرکتیوها
+		 * از فیلتر مرکزی wp_robots چاپ می‌شوند تا با خروجی وردپرس دوگانه نشوند.
+		 */
+		$GLOBALS['tara_pl_robots_mode'] = ( $pl && ! $not_found && 'public' === tara_pl_visibility( $pl ) ) ? 'index' : 'noindex';
+
 		/* ── عنوان و متای صفحه ── */
 		$title = $pl ? (string) $pl['n'] : 'پلی‌لیست پیدا نشد';
 
@@ -278,11 +284,10 @@ if ( ! function_exists( 'tara_pl_render' ) ) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?php echo esc_html( $title ); ?> — <?php bloginfo( 'name' ); ?></title>
 <?php
-/* ربات‌ها فقط پلی‌لیستِ عمومی را ببینند */
-if ( $pl && 'public' === tara_pl_visibility( $pl ) ) {
-	echo '<meta name="robots" content="index,follow">' . "\n";
-} else {
-	echo '<meta name="robots" content="noindex,nofollow">' . "\n";
+/* وردپرس پیش از ۵.۷ API مرکزی robots ندارد؛ فقط آن‌جا fallback چاپ می‌شود. */
+if ( ! function_exists( 'wp_robots' ) ) {
+	$robots_content = ( 'index' === $GLOBALS['tara_pl_robots_mode'] ) ? 'index,follow' : 'noindex,nofollow';
+	echo '<meta name="robots" content="' . esc_attr( $robots_content ) . '">' . "\n";
 }
 if ( function_exists( 'wp_head' ) ) {
 	wp_head();
@@ -420,6 +425,33 @@ if ( function_exists( 'wp_footer' ) ) {
 	}
 }
 add_action( 'template_redirect', 'tara_pl_render', 5 );
+
+if ( ! function_exists( 'tara_pl_robots' ) ) {
+	/**
+	 * دایرکتیوهای صفحهٔ مستقل پلی‌لیست را به خروجی مرکزی وردپرس می‌سپارد.
+	 *
+	 * @param array $robots دایرکتیوهای گردآوری‌شده تا این اولویت.
+	 * @return array
+	 */
+	function tara_pl_robots( $robots ) {
+		if ( ! isset( $GLOBALS['tara_pl_robots_mode'] ) ) {
+			return $robots;
+		}
+
+		if ( 'index' === $GLOBALS['tara_pl_robots_mode'] ) {
+			unset( $robots['noindex'], $robots['nofollow'] );
+			$robots['index']  = true;
+			$robots['follow'] = true;
+		} else {
+			unset( $robots['index'], $robots['follow'] );
+			$robots['noindex']  = true;
+			$robots['nofollow'] = true;
+		}
+
+		return $robots;
+	}
+}
+add_filter( 'wp_robots', 'tara_pl_robots', 20 );
 
 /* -------------------------------------------------------------------------
  * ۴) کمک‌های نمایش

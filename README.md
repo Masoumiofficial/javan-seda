@@ -2,7 +2,7 @@
 
 ## نسخهٔ آمادهٔ دریافت: ۴.۴.۳
 
-**[⬇ دریافت مستقیم taranehyar-4.4.3.zip](https://github.com/Masoumiofficial/javan-seda/releases/download/v4.4.3/taranehyar-4.4.3.zip)**
+**[⬇ دریافت مستقیم taranehyar-4.4.3.zip](https://github.com/Masoumiofficial/javan-seda/raw/refs/tags/v4.4.3/artifacts/taranehyar-4.4.3.zip)**
 
 | | |
 |---|---|

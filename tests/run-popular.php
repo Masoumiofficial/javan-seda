@@ -122,10 +122,10 @@ function t_popular( $name, $ok ) {
 /* نوشته‌های نمونه: ماهیتِ محبوبیت از بازدیدِ دوره جدا از تاریخ انتشار سنجیده شود. */
 $GLOBALS['__posts'][21] = new WP_Post( 21, 'روزانه دو بازدید', 'publish', 'post', '2020-01-01 00:00:00' );
 $GLOBALS['__posts'][22] = new WP_Post( 22, 'روزانه هشت بازدید', 'publish', 'post', '2020-01-02 00:00:00' );
-$GLOBALS['__posts'][23] = new WP_Post( 23, 'دورهٔ قبلی', 'publish', 'post', '2026-10-14 00:00:00' );
+$GLOBALS['__posts'][23] = new WP_Post( 23, 'دوره قبلی', 'publish', 'post', '2026-10-14 00:00:00' );
 $GLOBALS['__posts'][24] = new WP_Post( 24, 'بازدید کلی بالا', 'publish', 'post', '2019-01-01 00:00:00' );
-$GLOBALS['__posts'][25] = new WP_Post( 25, 'نوشتهٔ پیش‌نویس', 'draft', 'post', '2026-10-15 00:00:00' );
-$GLOBALS['__posts'][26] = new WP_Post( 26, 'دورهٔ هفتگی', 'publish', 'post', '2021-01-01 00:00:00' );
+$GLOBALS['__posts'][25] = new WP_Post( 25, 'نوشته پیش‌نویس', 'draft', 'post', '2026-10-15 00:00:00' );
+$GLOBALS['__posts'][26] = new WP_Post( 26, 'دوره هفتگی', 'publish', 'post', '2021-01-01 00:00:00' );
 $GLOBALS['__postmeta'][21] = array( 'views' => 100, '_tara_popular_day' => 2, '_tara_popular_day_bucket' => '2026-10-15', '_tara_popular_week' => 2, '_tara_popular_week_bucket' => '2026-42' );
 $GLOBALS['__postmeta'][22] = array( 'views' => 10, '_tara_popular_day' => 8, '_tara_popular_day_bucket' => '2026-10-15', '_tara_popular_week' => 4, '_tara_popular_week_bucket' => '2026-42' );
 $GLOBALS['__postmeta'][23] = array( 'views' => 500, '_tara_popular_day' => 900, '_tara_popular_day_bucket' => '2026-10-14', '_tara_popular_week' => 700, '_tara_popular_week_bucket' => '2026-41' );
@@ -135,7 +135,7 @@ $GLOBALS['__postmeta'][26] = array( 'views' => 1, '_tara_popular_week' => 9, '_t
 
 /* Counters and period boundaries. */
 t_popular( 'five supported periods in expected order', array_keys( tara_popular_periods() ) === array( 'day', 'week', 'month', 'year', 'all' ) );
-t_popular( 'period labels are Persian', tara_popular_periods()['day']['label'] === 'امروز' && tara_popular_periods()['all']['label'] === 'همهٔ زمان‌ها' );
+t_popular( 'period labels are Persian', tara_popular_periods()['day']['label'] === 'امروز' && tara_popular_periods()['all']['label'] === 'همه زمان‌ها' );
 t_popular( 'period list is whitelisted, unique, and stable', tara_popular_normalize_periods( array( 'all', 'day', 'day', 'unexpected', array( 'week' ) ) ) === array( 'day', 'all' ) );
 t_popular( 'limits have safe bounds', tara_popular_normalize_limit( 0, 7 ) === 7 && tara_popular_normalize_limit( 99 ) === 60 && tara_popular_normalize_limit( array() ) === 8 );
 t_popular( 'local calendar bucket uses ISO week and year', tara_popular_period_bucket( 'day' ) === '2026-10-15' && tara_popular_period_bucket( 'week' ) === '2026-42' && tara_popular_period_bucket( 'year' ) === '2026' );
@@ -222,6 +222,24 @@ $GLOBALS['__ot']['index_nm'] = 5;
 $GLOBALS['__is_front'] = true;
 $home_html = tara_popular_home_section();
 t_popular( 'home renders accessible period tabs and configured title/default', strpos( $home_html, '&lt;عنوان آهنگ‌بان&gt;' ) !== false && strpos( $home_html, 'data-active-period="week"' ) !== false && strpos( $home_html, 'role="tablist"' ) !== false );
+t_popular( 'home puts its single card list inside the responsive song-list wrapper', substr_count( $home_html, 'class="song_boxs_posts tara-popular__home-posts"' ) === 1 && substr_count( $home_html, '<ul class="tara-popular__home-list"' ) === 1 );
+t_popular( 'home renders one period list and hides all other period panels initially', substr_count( $home_html, 'data-tara-popular-panel' ) === 5 && substr_count( $home_html, ' hidden>' ) === 4 );
+
+$position_choices = tara_popular_home_position_choices();
+$position_values = array_map( function ( $choice ) { return $choice['value']; }, $position_choices );
+$position_labels = implode( ' ', array_map( function ( $choice ) { return $choice['label']; }, $position_choices ) );
+t_popular( 'home position options keep the current slot and add two safe alternatives', $position_values === array( 'before_new', 'after_new', 'bottom' ) );
+t_popular( 'home position labels contain no hamza marks', 1 !== preg_match( '/[ءأؤإئٕٔ]/u', $position_labels ) );
+unset( $GLOBALS['__ot']['index_pv_position'] );
+t_popular( 'home position defaults to the existing after-latest slot', tara_popular_home_position() === 'after_new' );
+$GLOBALS['__ot']['index_pv_position'] = 'bottom';
+t_popular( 'home position accepts a supported placement', tara_popular_home_position() === 'bottom' );
+$GLOBALS['__ot']['index_pv_position'] = array( 'invalid' );
+t_popular( 'invalid home positions safely fall back to the existing slot', tara_popular_home_position() === 'after_new' );
+$GLOBALS['__ot']['index_pv_position'] = 'before_new';
+$placed_html = tara_popular_home_render_at( 'before_new' );
+t_popular( 'selected home position renders one jump target and one section', strpos( $placed_html, 'id="popular-songs"' ) !== false && substr_count( $placed_html, 'class="song_boxs tara-popular-home"' ) === 1 );
+t_popular( 'home position renderer blocks duplicate period sections', '' === tara_popular_home_render_at( 'after_new' ) && '' === tara_popular_home_render_at( 'bottom' ) );
 
 $widget = new tarlanweb_ir_popular();
 $settings = $widget->update(

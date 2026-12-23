@@ -5,6 +5,11 @@ import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const src = fs.readFileSync(new URL('../taranehyar/js/tara-popular.js', import.meta.url), 'utf8');
+const popularPhp = fs.readFileSync(new URL('../taranehyar/inc/tara-popular.php', import.meta.url), 'utf8');
+const homePhp = fs.readFileSync(new URL('../taranehyar/home.php', import.meta.url), 'utf8');
+const optionsPhp = fs.readFileSync(new URL('../taranehyar/inc/theme-options.php', import.meta.url), 'utf8');
+const popularCss = fs.readFileSync(new URL('../taranehyar/css/tara-popular.css', import.meta.url), 'utf8');
+const hamza = new RegExp(`[ءأؤإئٕٔ]`, 'u');
 const html = `<!doctype html><html><body>
 <div dir="rtl" data-tara-popular data-context="sidebar" data-limit="7" data-new-tab="1" data-active-period="day">
   <div role="tablist">
@@ -51,6 +56,19 @@ function t(name, ok) {
 }
 
 try {
+  const optionsStart = optionsPhp.indexOf("'id'=>'index_pv'");
+  const optionsEnd = optionsPhp.indexOf("'id'=>'home_sec_guide'", optionsStart);
+  const popularOptions = optionsPhp.slice(optionsStart, optionsEnd);
+  const slots = ['before_new', 'after_new', 'bottom'];
+  const oneCallPerSlot = slots.every((slot) => (homePhp.match(new RegExp(`tara_popular_home_render_at\\(\\s*'${slot}'\\s*\\)`, 'g')) || []).length === 1);
+
+  t('homepage keeps one insertion point for each supported placement', oneCallPerSlot);
+  t('admin settings expose a safe placement selector with the existing slot as default', popularOptions.includes("'id'=>'index_pv_position'") && popularOptions.includes("'std'=>'after_new'") && slots.every((slot) => popularOptions.includes(`'value'=>'${slot}'`)));
+  t('popular section labels and settings avoid hamza marks', !hamza.test(popularPhp) && !hamza.test(popularOptions));
+  t('home cards use the shared responsive song-list wrapper', popularPhp.includes('<div class="song_boxs_posts tara-popular__home-posts">') && popularPhp.includes('<ul class="tara-popular__home-list"') && popularPhp.indexOf('<div class="song_boxs_posts tara-popular__home-posts">') < popularPhp.indexOf('<ul class="tara-popular__home-list"'));
+  t('home rail stays compact and scrollable across screen sizes', popularCss.includes('grid-auto-flow:column') && popularCss.includes('grid-auto-columns:clamp(150px,20vw,210px)') && popularCss.includes('scroll-snap-type:x mandatory'));
+  t('inactive period panels stay hidden until selected', popularPhp.includes("<?php echo $is_active ? '' : ' hidden'; ?>") && popularCss.includes('.tara-popular__panel[hidden]{display:none!important}'));
+
   window.eval(src);
   if (window.document.readyState === 'loading') {
     window.document.dispatchEvent(new window.Event('DOMContentLoaded', { bubbles: true }));

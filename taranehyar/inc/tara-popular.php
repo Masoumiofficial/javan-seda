@@ -3,7 +3,7 @@
  * ترانه‌یار — محبوب‌ترین آهنگ‌ها در بازه‌های زمانی.
  *
  * بازه‌های روز/هفته/ماه/سال از زمان نصب این لایه به‌بعد ثبت می‌شوند؛
- * شمارندهٔ «همهٔ زمان‌ها» از متای قدیمی `views` استفاده می‌کند.
+ * شمارنده «همه زمان‌ها» از متای قدیمی `views` استفاده می‌کند.
  * بازدیدِ فرانت با درخواست AJAX ثبت می‌شود تا کش کامل صفحه (مانند WP Rocket)
  * باعث از دست‌رفتن بازدیدهای بعدی نشود.
  *
@@ -26,7 +26,7 @@ if ( ! function_exists( 'tara_popular_periods' ) ) {
 			'week'  => array( 'label' => 'این هفته', 'meta_key' => '_tara_popular_week', 'bucket_key' => '_tara_popular_week_bucket', 'format' => 'o-W' ),
 			'month' => array( 'label' => 'این ماه', 'meta_key' => '_tara_popular_month', 'bucket_key' => '_tara_popular_month_bucket', 'format' => 'Y-m' ),
 			'year'  => array( 'label' => 'امسال', 'meta_key' => '_tara_popular_year', 'bucket_key' => '_tara_popular_year_bucket', 'format' => 'Y' ),
-			'all'   => array( 'label' => 'همهٔ زمان‌ها', 'meta_key' => 'views', 'bucket_key' => '', 'format' => '' ),
+			'all'   => array( 'label' => 'همه زمان‌ها', 'meta_key' => 'views', 'bucket_key' => '', 'format' => '' ),
 		);
 	}
 }
@@ -54,7 +54,7 @@ if ( ! function_exists( 'tara_popular_normalize_periods' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_normalize_limit' ) ) {
-	/** تعداد را در بازهٔ ۱ تا ۶۰ نگه می‌دارد، سازگار با کنترل قدیمی صفحهٔ اصلی. */
+	/** تعداد را در بازه ۱ تا ۶۰ نگه می‌دارد، سازگار با کنترل قدیمی صفحه اصلی. */
 	function tara_popular_normalize_limit( $limit, $default = 8 ) {
 		if ( ! is_scalar( $limit ) ) {
 			$limit = $default;
@@ -68,7 +68,7 @@ if ( ! function_exists( 'tara_popular_normalize_limit' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_period_bucket' ) ) {
-	/** شناسهٔ بازه بر اساس منطقهٔ زمانی تنظیم‌شده در وردپرس. */
+	/** شناسه بازه بر اساس منطقه زمانی تنظیم‌شده در وردپرس. */
 	function tara_popular_period_bucket( $period, $timestamp = null ) {
 		$periods = tara_popular_periods();
 		if ( ! isset( $periods[ $period ] ) || 'all' === $period ) {
@@ -97,7 +97,7 @@ if ( ! function_exists( 'tara_popular_period_bucket' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_increment_period' ) ) {
-	/** افزایش شمارندهٔ یک دوره؛ با عوض‌شدن bucket شمارش از یک شروع می‌شود. */
+	/** افزایش شمارنده یک دوره؛ با عوض‌شدن bucket شمارش از یک شروع می‌شود. */
 	function tara_popular_increment_period( $post_id, $period, $bucket = null ) {
 		$post_id = function_exists( 'absint' ) ? absint( $post_id ) : abs( (int) $post_id );
 		$config  = tara_popular_periods();
@@ -130,7 +130,7 @@ if ( ! function_exists( 'tara_popular_increment_period' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_track_periods' ) ) {
-	/** هر بازدید معتبر را در چهار دورهٔ تقویمی ثبت می‌کند. */
+	/** هر بازدید معتبر را در چهار دوره تقویمی ثبت می‌کند. */
 	function tara_popular_track_periods( $post_id ) {
 		$out = array();
 		foreach ( array( 'day', 'week', 'month', 'year' ) as $period ) {
@@ -153,7 +153,7 @@ if ( ! function_exists( 'tara_popular_view_signature' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_set_view_cookie' ) ) {
-	/** همان سیاستِ شش‌ساعتهٔ شمارندهٔ قدیمی، با کوکی HttpOnly. */
+	/** همان سیاستِ شش‌ساعته شمارنده قدیمی، با کوکی HttpOnly. */
 	function tara_popular_set_view_cookie( $cookie ) {
 		if ( headers_sent() ) {
 			return false;
@@ -211,7 +211,7 @@ if ( ! function_exists( 'tara_popular_ajax_track_view' ) ) {
 		$counting_enabled = function_exists( 'apply_filters' ) ? (bool) apply_filters( 'taranehyar_count_views', true, $post_id ) : true;
 		$period_counted = $counting_enabled ? tara_popular_record_period_view( $post_id ) : false;
 
-		/* فقط متای دوره‌ای نوشته می‌شود؛ `views` همچنان دستِ شمارندهٔ اصلی است. */
+		/* فقط متای دوره‌ای نوشته می‌شود؛ `views` همچنان دستِ شمارنده اصلی است. */
 		wp_send_json_success( array( 'periods_counted' => $period_counted ) );
 	}
 }
@@ -219,7 +219,7 @@ add_action( 'wp_ajax_tara_popular_track_view', 'tara_popular_ajax_track_view' );
 add_action( 'wp_ajax_nopriv_tara_popular_track_view', 'tara_popular_ajax_track_view' );
 
 if ( ! function_exists( 'tara_popular_query_args' ) ) {
-	/** آرگومان‌های محدود و whitelistشدهٔ WP_Query برای یک دوره. */
+	/** آرگومان‌های محدود و whitelistشده WP_Query برای یک دوره. */
 	function tara_popular_query_args( $period, $limit = 8 ) {
 		$periods = tara_popular_periods();
 		if ( ! isset( $periods[ $period ] ) ) {
@@ -254,7 +254,7 @@ if ( ! function_exists( 'tara_popular_query_args' ) ) {
 
 if ( ! function_exists( 'tara_popular_query' ) ) {
 	/**
-	 * فهرستِ نوشته‌ها را با transient پنج‌دقیقه‌ای نگه می‌دارد؛ نتیجهٔ cached
+	 * فهرستِ نوشته‌ها را با transient پنج‌دقیقه‌ای نگه می‌دارد؛ نتیجه cached
 	 * با post__in بازچینی می‌شود تا ترتیب امتیاز حفظ بماند.
 	 *
 	 * @return WP_Query|null
@@ -306,7 +306,7 @@ if ( ! function_exists( 'tara_popular_query' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_render_home_items' ) ) {
-	/** کارت‌های پخشِ صفحهٔ اصلی. */
+	/** کارت‌های پخشِ صفحه اصلی. */
 	function tara_popular_render_home_items( $period, $limit = 8 ) {
 		$query = tara_popular_query( $period, $limit );
 		if ( ! $query || empty( $query->posts ) ) {
@@ -321,7 +321,8 @@ if ( ! function_exists( 'tara_popular_render_home_items' ) ) {
 
 		ob_start();
 		?>
-<ul class="song_boxs_posts tara-popular__home-list"<?php echo $queue; // phpcs:ignore WordPress.Security.EscapeOutput -- ویژگی صف توسط تابع قالب escape می‌شود. ?>>
+<div class="song_boxs_posts tara-popular__home-posts">
+<ul class="tara-popular__home-list"<?php echo $queue; // phpcs:ignore WordPress.Security.EscapeOutput -- ویژگی صف توسط تابع قالب escape می‌شود. ?>>
 <?php
 		$GLOBALS['tara_card_play'] = true;
 		while ( $query->have_posts() ) {
@@ -338,13 +339,14 @@ if ( ! function_exists( 'tara_popular_render_home_items' ) ) {
 		wp_reset_postdata();
 		?>
 </ul>
+</div>
 		<?php
 		return (string) ob_get_clean();
 	}
 }
 
 if ( ! function_exists( 'tara_popular_render_sidebar_items' ) ) {
-	/** فهرست فشردهٔ سایدبار، بدون کارت/پلیر سنگین. */
+	/** فهرست فشرده سایدبار، بدون کارت/پلیر سنگین. */
 	function tara_popular_render_sidebar_items( $period, $limit = 7, $new_tab = false ) {
 		$query = tara_popular_query( $period, $limit );
 		if ( ! $query || empty( $query->posts ) ) {
@@ -357,7 +359,7 @@ if ( ! function_exists( 'tara_popular_render_sidebar_items' ) ) {
 <ul class="tara-popular__sidebar-list">
 <?php while ( $query->have_posts() ) : $query->the_post(); $post_id = (int) get_the_ID(); ?>
 	<li class="tara-popular__sidebar-item">
-		<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"<?php echo $link_target; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت و فقط حالت پنجرهٔ تازه است. ?>>
+		<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"<?php echo $link_target; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت و فقط حالت پنجره تازه است. ?>>
 			<span class="tara-popular__sidebar-thumb">
 			<?php
 			$label = get_the_title( $post_id );
@@ -437,7 +439,7 @@ if ( ! function_exists( 'tara_popular_home_enabled' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_home_periods' ) ) {
-	/** بازه‌های فعالِ صفحهٔ اصلی، قابل کنترل از تنظیمات قالب. */
+	/** بازه‌های فعالِ صفحه اصلی، قابل کنترل از تنظیمات قالب. */
 	function tara_popular_home_periods() {
 		$out = array();
 		$setting_keys = array(
@@ -458,6 +460,37 @@ if ( ! function_exists( 'tara_popular_home_periods' ) ) {
 			}
 		}
 		return $out;
+	}
+}
+
+if ( ! function_exists( 'tara_popular_home_position_choices' ) ) {
+	/** جایگاه‌های مجاز بخش محبوب‌ترین‌ها در صفحه اصلی. */
+	function tara_popular_home_position_choices() {
+		return array(
+			array( 'value' => 'before_new', 'label' => 'پیش از تازه‌ترین‌ها' ),
+			array( 'value' => 'after_new', 'label' => 'پس از تازه‌ترین‌ها (جای فعلی)' ),
+			array( 'value' => 'bottom', 'label' => 'پایین صفحه، پیش از فهرست هنرمندان' ),
+		);
+	}
+}
+
+if ( ! function_exists( 'tara_popular_home_position' ) ) {
+	/** جای انتخاب‌شده را محدود می‌کند؛ مقدار پیش‌فرض همان جای فعلی است. */
+	function tara_popular_home_position() {
+		$raw = function_exists( 'ot_get_option' ) ? ot_get_option( 'index_pv_position', 'after_new' ) : 'after_new';
+		if ( ! is_scalar( $raw ) ) {
+			return 'after_new';
+		}
+
+		$position = function_exists( 'sanitize_key' )
+			? sanitize_key( $raw )
+			: strtolower( preg_replace( '/[^a-z0-9_-]/', '', (string) $raw ) );
+		foreach ( tara_popular_home_position_choices() as $choice ) {
+			if ( isset( $choice['value'] ) && (string) $choice['value'] === $position ) {
+				return $position;
+			}
+		}
+		return 'after_new';
 	}
 }
 
@@ -490,7 +523,7 @@ if ( ! function_exists( 'tara_popular_home_section' ) ) {
 
 		ob_start();
 		?>
-<!-- محبوب‌ترین‌ها بر پایهٔ بازدید واقعی در بازه‌های تقویمی -->
+<!-- محبوب‌ترین‌ها بر پایه بازدید واقعی در بازه‌های تقویمی -->
 <div class="song_boxs tara-popular-home">
 	<div class="songs_title_box">
 		<h3><?php echo esc_html( $title ); ?></h3>
@@ -502,6 +535,33 @@ if ( ! function_exists( 'tara_popular_home_section' ) ) {
 </div>
 		<?php
 		return (string) ob_get_clean();
+	}
+}
+
+if ( ! function_exists( 'tara_popular_home_render_at' ) ) {
+	/** بخش و پیوند پرش را تنها در جای انتخاب‌شده و فقط یک بار چاپ می‌کند. */
+	function tara_popular_home_render_at( $position ) {
+		static $rendered = false;
+		if ( $rendered || ! is_scalar( $position ) ) {
+			return '';
+		}
+
+		$position = function_exists( 'sanitize_key' )
+			? sanitize_key( $position )
+			: strtolower( preg_replace( '/[^a-z0-9_-]/', '', (string) $position ) );
+		$valid = false;
+		foreach ( tara_popular_home_position_choices() as $choice ) {
+			if ( isset( $choice['value'] ) && (string) $choice['value'] === $position ) {
+				$valid = true;
+				break;
+			}
+		}
+		if ( ! $valid || tara_popular_home_position() !== $position ) {
+			return '';
+		}
+
+		$rendered = true;
+		return '<div id="popular-songs" class="ab-section-anchor"></div>' . tara_popular_home_section();
 	}
 }
 
@@ -521,7 +581,7 @@ if ( ! function_exists( 'tara_popular_render_switcher' ) ) {
 		static $instance = 0;
 		$instance++;
 		$uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'tara-popular-' ) : 'tara-popular-' . $instance;
-		$label = 'sidebar' === $context ? 'محبوب‌ترین‌های سایدبار' : 'محبوب‌ترین‌های صفحهٔ اصلی';
+		$label = 'sidebar' === $context ? 'محبوب‌ترین‌های سایدبار' : 'محبوب‌ترین‌های صفحه اصلی';
 
 		ob_start();
 		?>

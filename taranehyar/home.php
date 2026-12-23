@@ -63,15 +63,23 @@ if ( function_exists( 'tara_radio_home_section' ) ) {
 }
 ?>
 <?php if ( function_exists( 'tara_playlists_home' ) ) { echo tara_playlists_home(); } // phpcs:ignore WordPress.Security.EscapeOutput ?>
+<?php if ( function_exists( 'tara_popular_home_render_at' ) ) { echo tara_popular_home_render_at( 'before_new' ); } // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ داخلی همین قالب ?>
 <div id="new-songs" class="ab-section-anchor"></div>
 <?php get_template_part('inc/new_posts'); ?>
-<div id="popular-songs" class="ab-section-anchor"></div>
-<?php get_template_part('inc/mostviews_posts'); ?>
+<?php
+/* جای محبوب‌ترین‌ها از تنظیمات صفحه اصلی خوانده می‌شود؛ پیش‌فرض همان جای فعلی است.
+   پیوند پرش و خود بخش فقط در یک جایگاه چاپ می‌شوند. */
+if ( function_exists( 'tara_popular_home_render_at' ) ) {
+	echo tara_popular_home_render_at( 'after_new' ); // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ داخلی همین قالب
+} else {
+	?><div id="popular-songs" class="ab-section-anchor"></div><?php
+	get_template_part( 'inc/mostviews_posts' );
+}
+?>
 <?php
 /* v3.16.0 — بخش‌های تازه APEX: موزیک‌ویدیو، آلبوم، حال‌وهوا و اخبار.
-   جای‌گیری: بعد از «تازه‌ترین‌ها» و «پربازدیدترین‌ها» تا اولویت فهرست
-   اصلی حفظ شود. هر بخش فقط با داده واقعی چاپ می‌شود و از تنظیمات قالب
-   (تب «صفحه اصلی») جداگانه خاموش/روشن می‌شود. */
+   جای محبوب‌ترین‌ها در تنظیمات انتخاب می‌شود؛ جای پیش‌فرض پس از تازه‌ترین‌هاست.
+   این بخش‌ها فقط با داده واقعی چاپ می‌شوند و از تنظیمات قالب جدا هستند. */
 if ( function_exists( 'tara_home_apex_sections' ) ) {
 	echo tara_home_apex_sections(); // phpcs:ignore WordPress.Security.EscapeOutput -- مارک‌آپ همین قالب
 }
@@ -117,6 +125,7 @@ $tara_hty_tracks = function_exists( 'tara_track_playlist' ) ? tara_track_playlis
 </div>
 <!-- song_boxs -->
 <?php } ?>
+<?php if ( function_exists( 'tara_popular_home_render_at' ) ) { echo tara_popular_home_render_at( 'bottom' ); } // phpcs:ignore WordPress.Security.EscapeOutput -- مارکاپ داخلی همین قالب ?>
 <?php get_template_part('inc/artist_slider'); ?>
 <div class="clear"></div>
 </div>

@@ -92,7 +92,7 @@ class tarlanweb_ir_popular extends WP_Widget {
 		parent::__construct(
 			'tarlanweb_ir_popular',
 			'(اختصاصی) بهترین‌های دوره‌ای (بازدید)',
-			array( 'description' => 'آهنگ‌های محبوب روز، هفته، ماه، سال و همهٔ زمان‌ها بر اساس بازدید' )
+			array( 'description' => 'آهنگ‌های محبوب روز، هفته، ماه، سال و همه زمان‌ها بر اساس بازدید' )
 		);
 	}
 

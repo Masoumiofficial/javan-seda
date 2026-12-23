@@ -7,6 +7,22 @@
 .tara-popular__panel[hidden]{display:none!important}
 .tara-popular__empty,.tara-popular__loading{margin:10px 0;padding:10px 12px;border-radius:8px;background:rgba(128,128,128,.07);color:inherit;font-size:.9em}
 .tara-popular__home-list{margin-top:0}
+
+/* خانه: یک ریل فشرده، نه چند ردیف بلند. */
+.tara-popular-home{min-width:0}
+.tara-popular-home .tara-popular__switcher{margin:0;min-width:0}
+.tara-popular-home .tara-popular__tabs{gap:7px;margin:0 0 9px;padding:3px 2px 8px}
+.tara-popular-home .tara-popular__tab{min-height:38px;padding:8px 15px;border-color:var(--ab-line,rgba(80,80,80,.18));background:var(--ab-page,rgba(128,128,128,.07));font-size:13px}
+.tara-popular-home .tara-popular__panel{min-width:0}
+.tara-popular-home .tara-popular__home-posts{min-width:0}
+.tara-popular-home .song_boxs_posts ul.tara-popular__home-list{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,20vw,210px);grid-template-columns:none;grid-template-rows:minmax(0,1fr);align-items:stretch;gap:var(--ab-gap,16px);width:100%;max-width:100%;min-width:0;margin:0;padding:2px 1px 12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--ab-line,rgba(80,80,80,.22)) transparent}
+.tara-popular-home .song_boxs_posts ul.tara-popular__home-list>li{width:auto;float:none;min-width:0;margin:0;scroll-snap-align:start}
+.tara-popular-home .tara-popular__home-list .songs_post{min-width:0;overflow:hidden;border:1px solid var(--ab-line,rgba(80,80,80,.14));box-shadow:0 2px 10px rgba(20,32,55,.045)}
+.tara-popular-home .tara-popular__home-list .songs_post header figure{margin:0 0 9px}
+.tara-popular-home .tara-popular__home-list .songs_post header h2{padding-inline:11px}
+.tara-popular-home .tara-popular__home-list .songs_post header h2 a{overflow:hidden;text-overflow:ellipsis}
+.tara-popular-home .tara-popular__home-list::-webkit-scrollbar{height:6px}
+.tara-popular-home .tara-popular__home-list::-webkit-scrollbar-thumb{border-radius:6px;background:var(--ab-line,rgba(80,80,80,.22))}
 .tara-popular__sidebar-list{list-style:none;margin:0;padding:0}
 .tara-popular__sidebar-item{margin:0;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.12)}
 .tara-popular__sidebar-item:last-child{border-bottom:0}
@@ -17,5 +33,5 @@
 .tara-popular__sidebar-text>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tara-popular__sidebar-item>a:hover .tara-popular__sidebar-text,.tara-popular__sidebar-item>a:focus-visible .tara-popular__sidebar-text{color:var(--ab-blue,#185adb)}
 .tara-popular__sidebar-item>a:focus-visible{outline:2px solid var(--ab-blue,#185adb);outline-offset:2px;border-radius:5px}
-@media(max-width:640px){.tara-popular__tab{padding-inline:11px}.tara-popular__switcher--sidebar .tara-popular__tabs{gap:4px}.tara-popular__switcher--sidebar .tara-popular__tab{padding-inline:9px;font-size:.82em}}
+@media(max-width:640px){.tara-popular__tab{padding-inline:11px}.tara-popular__switcher--sidebar .tara-popular__tabs{gap:4px}.tara-popular__switcher--sidebar .tara-popular__tab{padding-inline:9px;font-size:.82em}.tara-popular-home .tara-popular__tabs{gap:5px;margin-bottom:7px}.tara-popular-home .tara-popular__tab{min-height:35px;padding:7px 11px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.tara-popular__tab{transition:none}}

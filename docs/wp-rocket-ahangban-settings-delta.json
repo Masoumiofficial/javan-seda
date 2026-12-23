@@ -1,0 +1,80 @@
+{
+  "profile": {
+    "name": "Ahangban.ir — WP Rocket safe settings delta",
+    "wp_rocket_version_from_export": "3.23.4",
+    "theme_source_reviewed": "Taranehyar v4.4.5",
+    "importable_as_wp_rocket_export": false,
+    "reason": "This is a small settings change-set, not a full WP Rocket export. The supplied export contains site-specific licensing/secret fields; they are intentionally not copied here."
+  },
+  "apply_only_if": [
+    "WP Rocket 3.23.4 is the version active on the site.",
+    "The active theme is responsive and there is no separate mobile theme or mobile-HTML plugin.",
+    "The account page path is /account/; if it differs, use the real account page path instead."
+  ],
+  "changes": {
+    "cache_reject_uri": {
+      "value": [
+        "/account/"
+      ],
+      "reason": "The theme's account page can render user-specific content, login forms/nonces, and shared-playlist views. Exclude it from full-page cache; this also covers its query-string variants."
+    },
+    "do_caching_mobile_files": {
+      "value": 0,
+      "reason": "The reviewed theme uses responsive markup/CSS. Keep mobile caching enabled, but avoid a second cache copy when no separate mobile theme changes the HTML. If a mobile-specific theme/plugin is active, keep the original value 1."
+    }
+  },
+  "keep_existing": {
+    "cache_mobile": 1,
+    "cache_logged_user": 0,
+    "cache_ssl": 1,
+    "minify_css": 1,
+    "minify_js": 1,
+    "minify_concatenate_js": 0,
+    "manual_preload": 1,
+    "preload_links": 1,
+    "emoji": 1,
+    "control_heartbeat": 1,
+    "heartbeat_site_behavior": "reduce_periodicity",
+    "heartbeat_admin_behavior": "reduce_periodicity",
+    "heartbeat_editor_behavior": "reduce_periodicity"
+  },
+  "leave_disabled_until_real_page_testing": {
+    "async_css": 0,
+    "defer_all_js": 0,
+    "delay_js": 0,
+    "remove_unused_css": 0,
+    "lazyload": 0,
+    "lazyload_iframes": 0,
+    "lazyload_youtube": 0,
+    "lazyload_css_bg_img": 0,
+    "image_dimensions": 0,
+    "cache_webp": 0,
+    "auto_preload_fonts": 0,
+    "host_fonts_locally": 0,
+    "database_revisions": 0,
+    "database_auto_drafts": 0,
+    "database_trashed_posts": 0,
+    "database_spam_comments": 0,
+    "database_trashed_comments": 0,
+    "database_all_transients": 0,
+    "database_optimize_tables": 0,
+    "schedule_automatic_cleanup": 0,
+    "cdn": 0,
+    "do_cloudflare": 0
+  },
+  "theme_specific_reasons": [
+    "The theme already defers selected scripts through inc/ab-perf.php; adding WP Rocket defer/delay without testing can affect the audio player, search, and account interactions.",
+    "The theme already emits lazy-loading attributes for many images and preloads local Vazir/IcoFont fonts. Avoid duplicating image/font optimization until a browser waterfall confirms a benefit.",
+    "Critical CSS is printed inline by the theme. Async CSS and Remove Unused CSS can cause flash-of-unstyled-content or remove dynamic player/account styles.",
+    "The theme has authenticated account features. Do not enable caching for logged-in users or share dynamic account pages through public page cache.",
+    "The theme source disables WordPress srcset globally; this profile does not change that code or claim an image-transfer improvement without testing."
+  ],
+  "apply_and_verify": [
+    "Export/save the current WP Rocket settings as a rollback backup before changing anything.",
+    "In WP Rocket, add /account/ under Advanced Rules > Never Cache URL(s). Confirm the account page's actual slug first.",
+    "If the site has no separate mobile theme/plugin, turn off only 'Separate cache files for mobile devices'; leave mobile caching itself on.",
+    "Clear WP Rocket cache and preload it again after saving.",
+    "Test as a logged-out visitor and as a logged-in user: home, song page, artist page, search, account, playlist sharing; test audio play/pause/seek, lyrics, fullscreen, login, favorites, and playlist changes on desktop and mobile.",
+    "If an account page shows the wrong user/state or a feature fails, restore the saved export and leave /account/ excluded."
+  ]
+}

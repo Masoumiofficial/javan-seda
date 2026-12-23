@@ -265,12 +265,8 @@ function shapeSpace_script_loader_tag($tag, $handle, $src) {
 	return $tag;
 }
 add_filter('script_loader_tag', 'shapeSpace_script_loader_tag', 10, 3);
-// end
-function meks_disable_srcset( $sources ) {
-    return false;
-}
-add_filter( 'wp_calculate_image_srcset', 'meks_disable_srcset' );
-// end
+// تصاویر واکنش‌گرا عمداً از srcset پیش‌فرض وردپرس استفاده می‌کنند؛
+// خاموش‌کردن سراسری آن باعث می‌شود گوشی هم فایل تصویر بزرگ را دریافت کند.
 ?>
 <?php
 function leftsides(){

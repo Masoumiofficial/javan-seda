@@ -326,7 +326,10 @@ tara_settings_shell_assets( 'taranehyar_page_ot-theme-options' );
 t( 'تنظیمات: دوباره روی صفحهٔ درست بار می‌شود', isset( $GLOBALS['__styles']['taranehyar-settings'] ) );
 t( 'تنظیمات: پیکربندی JS به صفحه تزریق شد', isset( $GLOBALS['__localized']['taranehyar-settings']['taraSettings'] ) );
 
-t( 'تنظیمات: نقشهٔ سیزده بخش', 13 === count( tara_settings_shell_sections() ) );
+t( 'تنظیمات: نقشهٔ شانزده بخش OptionTree را پوشش می‌دهد', 16 === count( tara_settings_shell_sections() ) );
+t( 'تنظیمات: بخش «پنل هنرمندان» در نقشه هست', isset( tara_settings_shell_sections()['artisthub'] ) );
+t( 'تنظیمات: بخش «دیدگاه‌ها» در نقشه هست', isset( tara_settings_shell_sections()['comments'] ) );
+t( 'تنظیمات: بخش «همکاری و انتشار آثار» در نقشه هست', isset( tara_settings_shell_sections()['releaseworks'] ) );
 t( 'تنظیمات: بخش «اعلان‌ها» در نقشه هست', isset( tara_settings_shell_sections()['notices'] ) );
 t( 'تنظیمات: بخش «رادیو و دی‌جی» در نقشه هست', isset( tara_settings_shell_sections()['radio'] ) );
 t( 'تنظیمات: هر بخش عنوان/آیکون/راهنما دارد', ( function () {

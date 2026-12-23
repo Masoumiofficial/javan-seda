@@ -73,7 +73,7 @@ add_action( 'wp_enqueue_scripts', function () {
 **دو نکتهٔ مهمِ دیگر:**
 
 - `js/jquery.js` (۸۹KB) نسخۀ اختصاصی است؛ اگر هم‌زمان با jQuery هستۀ وردپرس لود شود، ۸۹KB دوباره‌کاری است. کاوشگر (بخش ۱۰) می‌گوید jQuery چند بار در صف است.
-- تابع `meks_disable_srcset` در `myfunctions.php` فیلتر `wp_calculate_image_srcset` را **کلاً خاموش** می‌کند ⇒ موبایل هم همان فایل بزرگ تصویر را می‌گیرد (~۳۰٪ بایتِ تصویر اضافه). اگر چیدمان به‌هم نریخت، حذف آن دو خط سود زیادی دارد؛ ما عمداً دست نزدیم چون رفتار طراحی قالب را عوض می‌کند.
+- در نسخه‌های قبلی، تابع `meks_disable_srcset` در `myfunctions.php` فیلتر `wp_calculate_image_srcset` را سراسری خاموش می‌کرد. این فیلتر در پیگیری ۲۰۲۶-۱۰-۱۵ حذف شد تا نامزدهای responsive پیش‌فرض وردپرس دوباره در دسترس باشند؛ میزان صرفه‌جویی واقعی به تصویرها و viewport سایت وابسته است و هنوز روی هاست زنده سنجیده نشده است. جزئیات: `docs/PERFORMANCE-FOLLOWUP-2026-10-15.md`.
 - `functions.php` قالب با ionCube رمزنگاری است ⇒ هیچ `wp_enqueue_*` درونش قابل ویرایش نیست؛ فیلترهای استاندارد وردپرس (کاری که `inc/ab-perf.php` می‌کند) تنها راهِ امن‌اند.
 
 ## ۳) کاری که باید روی هاست بکنید (به ترتیبِ سود/هزینه)
@@ -108,7 +108,7 @@ add_action( 'wp_enqueue_scripts', function () {
 2. PageSpeed Insights روی همان URL (موبایل). شاخص‌های مورد انتظار پس از این دور:
    - «Eliminate render‑blocking resources» ⇒ باید برای JSها سبز/کمرنگ شود؛
    - «Ensure text remains visible during webfont load» ⇒ سبز (font-display swap);
-   - «Properly size images» ⇒ تا زمانی که srcset خاموش است، نارنجی می‌ماند (بخش ۲/۳).
+   - «Properly size images» ⇒ پس از بازگشت srcset ممکن است بهتر شود؛ نتیجه فقط با تصاویر و viewport واقعی قابل تأیید است.
 3. DevTools (دسکتاپ) → Network → «Disable cache» → F5: ترتیب درخواست‌ها؛ `defer`ها باید `Priority: Low` یا بعد از DOM بیایند.
 4. اگر بعد از نصب، اسلایدر یا جستجوی AJAX از کار افتاد: `define('JAVANSEDA_PERF_DEFER', false);` و تست مجدد — اگر درست شد، handle متخاصم را به `javanseda_perf_skip_defer` اضافه کنید (به‌جای خاموش‌کردن کل defer).
 

@@ -317,7 +317,7 @@ if ( ! function_exists( 'tara_perf_report' ) ) {
 		}
 		$line( '  * = فایل داخل پوشه قالب | jQuery در صف: ' . ( $dup ? implode( '/', $dup ) : '(ندارد)' ) . ( $dup && count( $dup ) > 1 ? '  ⚠ ممکن است دوبار لود شود' : '' ) );
 		$srcset_off = has_filter( 'wp_calculate_image_srcset', 'meks_disable_srcset' );
-		$line( '  srcset (تصویر واکنش‌گرا)      : ' . ( false !== $srcset_off ? '✗ در myfunctions.php غیرفعال شده → موبایل هم همان فایل بزرگ را می‌گیرد. اگر طراحی به‌هم نریخت، حذف این ۲ خط ~۳۰٪ بایت تصویر کم می‌کند.' : '✓ فعال' ) );
+		$line( '  srcset (تصویر واکنش‌گرا)      : ' . ( false !== $srcset_off ? '✗ فیلتر قدیمی قالب هنوز فعال است و خروجی واکنش‌گرا را خاموش می‌کند.' : '✓ فیلتر خاموش‌کنندهٔ قدیمی قالب حذف شده؛ کد قالب srcset را متوقف نمی‌کند.' ) );
 		$line( '  enqueueهای قالب              : در functions.php (رمزنگاری ionCube) هستند → فقط از طریق فیلتر قابل تغییرند؛ لایه perf همین کار را می‌کند.' );
 		$line( '' );
 

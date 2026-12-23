@@ -404,6 +404,24 @@ function taranehyar_panel_sections() {
 			'desc'  => 'ورود با پیامک، پنل کاربری، علاقه‌مندی، پلی‌لیست و اتصال به ربات تلگرام.',
 		),
 		array(
+			'id'    => 'artisthub',
+			'title' => 'پنل هنرمندان',
+			'icon'  => 'dashicons-groups',
+			'desc'  => 'پنل هنرمند، نشان تایید، پیام مستقیم و تعرفه‌های خدمات.',
+		),
+		array(
+			'id'    => 'comments',
+			'title' => 'دیدگاه‌ها',
+			'icon'  => 'dashicons-admin-comments',
+			'desc'  => 'نمایش و رفتار دیدگاه‌های نوشته‌ها.',
+		),
+		array(
+			'id'    => 'releaseworks',
+			'title' => 'همکاری و انتشار آثار',
+			'icon'  => 'dashicons-upload',
+			'desc'  => 'درخواست انتشار، تعرفه‌ها، فایل‌ها، پرداخت و پیامک‌ها.',
+		),
+		array(
 			'id'    => 'notices',
 			'title' => 'اعلان‌ها و بروزرسانی‌ها',
 			'icon'  => 'dashicons-megaphone',

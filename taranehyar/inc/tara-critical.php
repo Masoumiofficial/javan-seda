@@ -424,6 +424,11 @@ if ( ! function_exists( 'tara_assets_guard_js' ) ) {
 		if ( is_admin() || wp_script_is( 'taranehyar-player', 'done' ) ) {
 			return;
 		}
+		/* همان شرط enqueue را در fallback هم اعمال می‌کنیم؛ بدون این بررسی،
+		   پلیر در همهٔ صفحه‌های عمومی، حتی جست‌وجو و ۴۰۴، چاپ می‌شد. */
+		if ( function_exists( 'tara_page_needs_player' ) && ! tara_page_needs_player() ) {
+			return;
+		}
 		$file = TARANEHYAR_DIR . '/js/tara-player.js';
 		if ( ! file_exists( $file ) ) {
 			return;
@@ -438,6 +443,28 @@ if ( ! function_exists( 'tara_assets_guard_js' ) ) {
 /* -------------------------------------------------------------------------
  * ۳) جست‌وجوی زنده AJAX (بدون افزونه)
  * ---------------------------------------------------------------------- */
+if ( ! function_exists( 'tara_search_text_slice' ) ) {
+	/** برش تعداد نویسه‌های UTF-8 مشخص، مستقل از افزونهٔ mbstring. */
+	function tara_search_text_slice( $text, $length ) {
+		$text   = (string) $text;
+		$length = max( 0, (int) $length );
+		if ( 0 === $length ) {
+			return '';
+		}
+
+		$matched = preg_match( '/^.{0,' . $length . '}/us', $text, $match );
+		return false !== $matched ? $match[0] : substr( $text, 0, $length );
+	}
+}
+
+if ( ! function_exists( 'tara_search_text_length' ) ) {
+	/** شمارش نویسه‌های UTF-8 مستقل از وجود یا پیاده‌سازی mbstring. */
+	function tara_search_text_length( $text ) {
+		$length = preg_match_all( '/./us', (string) $text );
+		return false !== $length ? $length : strlen( (string) $text );
+	}
+}
+
 if ( ! function_exists( 'tara_ajax_search' ) ) {
 	/**
 	 * خروجی JSON جست‌وجو برای دراپ‌داون سربرگ.
@@ -456,13 +483,9 @@ if ( ! function_exists( 'tara_ajax_search' ) ) {
 		$term = trim( $term );
 
 		/* سقف طول: کوئری‌های بسیار بلند فقط هزینه سرور دارند */
-		if ( function_exists( 'mb_substr' ) ) {
-			$term = mb_substr( $term, 0, 80, 'UTF-8' );
-		} else {
-			$term = substr( $term, 0, 80 );
-		}
+		$term = tara_search_text_slice( $term, 80 );
 
-		if ( mb_strlen( $term ) < 2 ) {
+		if ( tara_search_text_length( $term ) < 2 ) {
 			wp_send_json_success( array( 'items' => array(), 'more' => '' ) );
 		}
 

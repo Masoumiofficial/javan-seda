@@ -75,6 +75,8 @@ const SUITES = [
   { name: 'loader-static',        kind: 'node', file: 'tools/check-loader.mjs' },
   { name: 'artist-marks',        kind: 'node', file: 'tools/check-artist-marks.mjs' },
   { name: 'artist-cache-420',     kind: 'php',  file: 'tests/run-420-artist-cache.php' },
+  { name: 'performance-guards',   kind: 'php',  file: 'tests/run-performance-guards.php' },
+  { name: 'settings-search',      kind: 'node', file: 'tools/check-admin-settings-search.mjs' },
   { name: 'probe-guard',          kind: 'node', file: 'tools/check-probe-guard.mjs' },
 ];
 

@@ -149,6 +149,11 @@ body.tara-settings-screen .tara-hero-btn--primary:focus {
 	color: var(--ts-accent-dark);
 }
 
+body.tara-settings-screen .tara-hero-btn:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
 body.tara-settings-screen .tara-hero-btn .dashicons {
 	width: 17px;
 	height: 17px;
@@ -358,6 +363,11 @@ body.tara-settings-screen .ui-tabs .ui-tabs-nav li a:focus {
 	background: var(--ts-accent-soft);
 	color: var(--ts-accent-dark);
 	outline: 0;
+}
+
+body.tara-settings-screen .ui-tabs .ui-tabs-nav li a:focus-visible {
+	outline: 2px solid var(--ts-accent);
+	outline-offset: 2px;
 }
 
 body.tara-settings-screen .ui-tabs .ui-tabs-nav li.ui-tabs-active a,

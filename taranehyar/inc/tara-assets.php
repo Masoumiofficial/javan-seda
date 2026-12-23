@@ -16,6 +16,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'tara_page_needs_player' ) ) {
+	/**
+	 * آیا صفحه فعلی واقعا به اسکریپت پلیر نیاز دارد؟
+	 *
+	 * این تصمیم بین enqueue معمولی و fallback چاپ مستقیم مشترک است تا
+	 * fallback در صفحه‌های نامرتبط فایل نسبتاً بزرگ پلیر را دوباره وارد نکند.
+	 * فیلتر قبلی `tara_needs_player` همچنان راه سازگار برای افزونه‌هاست.
+	 *
+	 * @return bool
+	 */
+	function tara_page_needs_player() {
+		$needs_player = ( function_exists( 'is_front_page' ) && is_front_page() )
+			|| ( function_exists( 'is_home' ) && is_home() )
+			|| ( function_exists( 'is_singular' ) && is_singular() )
+			|| ( function_exists( 'is_tax' ) && is_tax() )
+			|| ( function_exists( 'is_category' ) && is_category() )
+			|| ( function_exists( 'is_tag' ) && is_tag() );
+
+		if ( function_exists( 'is_page' ) && ( is_page( 'playlists' ) || is_page( 'account' ) || is_page( 'radio' ) ) ) {
+			$needs_player = true;
+		}
+
+		return (bool) apply_filters( 'tara_needs_player', $needs_player );
+	}
+}
+
 if ( ! function_exists( 'tara_css_rel' ) ) {
 	/**
 	 * اگر نسخه فشرده یک CSS موجود و به‌روز باشد، مسیر آن را برمی‌گرداند.

@@ -210,6 +210,14 @@
 			rows[i].classList.remove('is-tara-hidden');
 		}
 
+		/* جست‌وجو ممکن است بلوکِ جمع‌شده‌ای را باز کرده باشد؛ پس از پاک‌کردن
+		   عبارت، وضعیت باز/بستهٔ قبلی هر بلوک را دقیقاً برمی‌گردانیم. */
+		var folds = root.querySelectorAll('details.tara-fold[data-tara-search-open]');
+		for (var f = 0; f < folds.length; f++) {
+			folds[f].open = folds[f].getAttribute('data-tara-search-open') === '1';
+			folds[f].removeAttribute('data-tara-search-open');
+		}
+
 		var empties = root.querySelectorAll('.tara-empty.is-on');
 		for (var j = 0; j < empties.length; j++) {
 			empties[j].classList.remove('is-on');
@@ -243,6 +251,12 @@
 			return;
 		}
 
+		if (!root.classList.contains('is-tara-searching')) {
+			var folds = root.querySelectorAll('details.tara-fold');
+			for (var f = 0; f < folds.length; f++) {
+				folds[f].setAttribute('data-tara-search-open', folds[f].open ? '1' : '0');
+			}
+		}
 		root.classList.add('is-tara-searching');
 
 		var total = 0;
@@ -263,6 +277,10 @@
 				row.classList.toggle('is-tara-hidden', !hit);
 				if (hit) {
 					hits++;
+					var fold = row.closest ? row.closest('details.tara-fold') : null;
+					if (fold) {
+						fold.open = true;
+					}
 				}
 			}
 

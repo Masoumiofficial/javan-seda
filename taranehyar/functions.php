@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.5.2' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.5.3' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -293,12 +293,12 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 			wp_enqueue_script( 'taranehyar-search-bounds', TARANEHYAR_URI . '/js/tara-search-bounds.js', array(), taranehyar_asset_ver( '/js/tara-search-bounds.js' ), true );
 		}
 
-		/* v3.17.14 — پلیر (۵۷KB) فقط جایی که واقعا آهنگ هست.
+			/* v3.17.14 — پلیرِ حجیم فقط جایی که واقعا آهنگ هست.
 		   ------------------------------------------------------------------
 		   پیش از این این اسکریپت در **همه** صفحات بار می‌شد، از جمله
 		   صفحه ثابت (page.php)، ۴۰۴، جست‌وجو و برچسب — که هیچ‌کدام
-		   `tara_player()` یا ردیف آهنگ چاپ نمی‌کنند. نتیجه: ۵۷KB
-		   دانلود و پارس بی‌مصرف روی هر بازدید.
+		   `tara_player()` یا ردیف آهنگ چاپ نمی‌کنند. نتیجه: دریافت و
+		   پردازش بی‌مصرف فایل پلیر در هر بازدید.
 
 		   جاهایی که پلیر لازم است:
 		     • صفحه اصلی        (بخش‌های آهنگ/ویدیو/آلبوم)
@@ -309,14 +309,7 @@ if ( ! function_exists( 'taranehyar_assets' ) ) {
 
 		   اگر کاربر افزونه‌ای جای دیگری پلیر گذاشته باشد، فیلتر
 		   `tara_needs_player` را true برگرداند. */
-		$tara_needs_player = false;
-		if ( tara_page_is_home() || is_singular() || is_tax() || is_category() || is_tag() ) {
-			$tara_needs_player = true;
-		}
-		if ( function_exists( 'is_page' ) && ( is_page( 'playlists' ) || is_page( 'account' ) || is_page( 'radio' ) ) ) {
-			$tara_needs_player = true;
-		}
-		$tara_needs_player = (bool) apply_filters( 'tara_needs_player', $tara_needs_player );
+		$tara_needs_player = tara_page_needs_player();
 
 		if ( $tara_needs_player && file_exists( TARANEHYAR_DIR . '/js/tara-player.js' ) ) {
 			wp_enqueue_script( 'taranehyar-player', TARANEHYAR_URI . '/js/tara-player.js', array(), taranehyar_asset_ver( '/js/tara-player.js' ), true );

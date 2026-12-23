@@ -12,7 +12,8 @@
  *      بیرونی · تبِ تازه · دانلود · #anchor · mailto · مسدود
  *   ۶) Ctrl+کلیک گرفته نمی‌شود
  *   ۷) خطای شبکه ⇒ ریلود کامل (کاربر گیر نمی‌کند)
- *   ۸) رویداد tara:navigated فرستاده می‌شود (پلیر/رادیو به آن گوش می‌دهند)
+ *   ۸) `tara:navstart` پیش از fetch صادر می‌شود تا لودرِ صفحه منتظرِ پاسخ نماند
+ *   ۹) رویداد tara:navigated فرستاده می‌شود (پلیر/رادیو به آن گوش می‌دهند)
  *
  * اجرا: node tests/smoke-nav-31717.mjs
  */
@@ -144,6 +145,12 @@ w.scrollTo = function (x, y) {
 const dockEl = doc.querySelector('[data-tara-dock]');
 const audioEl = doc.querySelector('audio[data-tara-audio]');
 const headerEl = doc.querySelector('#header');
+let navStartEvent = null;
+let navStartBeforeFetch = false;
+doc.addEventListener('tara:navstart', (event) => {
+  navStartEvent = event.detail;
+  navStartBeforeFetch = fetchCalls.length === 0;
+});
 
 dockEl.__marker = 'DOCK-ORIGINAL';
 audioEl.__marker = 'AUDIO-ORIGINAL';
@@ -188,6 +195,8 @@ ok(
   'آدرسِ درست را آورد',
   fetchCalls[0] ? fetchCalls[0].url : '(هیچ)'
 );
+ok(navStartEvent && navStartEvent.url === 'https://example.com/genre/pop/', 'tara:navstart مقصدِ ناوبری را دارد', JSON.stringify(navStartEvent));
+ok(navStartBeforeFetch, 'tara:navstart پیش از فراخوانیِ fetch صادر شد');
 
 /* ------------------------------------------------------------------ */
 /* ۳) محتوا عوض شد، بقیه نه                                            */

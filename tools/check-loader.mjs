@@ -25,6 +25,7 @@ const t = (n, ok, d = '') => {
 
 const php  = fs.readFileSync(path.join(THEME, 'inc/ab-loader.php'), 'utf8');
 const js   = fs.readFileSync(path.join(THEME, 'js/ab-loader.js'), 'utf8');
+const nav  = fs.readFileSync(path.join(THEME, 'js/tara-nav.js'), 'utf8');
 const uiCss = fs.readFileSync(path.join(THEME, 'css/tara-ui.css'), 'utf8');
 const fn   = fs.readFileSync(path.join(THEME, 'functions.php'), 'utf8');
 
@@ -100,6 +101,13 @@ t('متن برای صفحه‌خوان', /abl-sr/.test(js));
 t('prefers-reduced-motion پشتیبانی می‌شود', /prefers-reduced-motion:\s*reduce/.test(css));
 t('هیچ focus() اجباری', !/\.focus\(/.test(js));
 t('هیچ تله‌ی فوکوس (tabindex=-1 روی لایه)', !/ab-loader[\s\S]{0,200}tabindex/.test(js));
+
+console.log('\n═══ بازخوردِ ناوبریِ TaraNav ═══');
+const navStartAt = nav.indexOf("emit('tara:navstart'");
+const navFetchAt = nav.indexOf('return fetchPage(u.href)');
+t('رویدادِ tara:navstart پیش از fetch صادر می‌شود', navStartAt !== -1 && navFetchAt > navStartAt);
+const navStartListener = js.match(/addEventListener\('tara:navstart',[\s\S]*?\}\);/);
+t('پنل با tara:navstart آغاز می‌شود', !!navStartListener && /begin\('taranav'\)/.test(navStartListener[0]));
 
 console.log('\n═══ چرخهٔ بارگذاری و ایمنی ═══');
 t('معیارِ آماده‌شدن window.load است', /function onLoad\(\)[\s\S]{0,120}?finish\('load'\)/.test(js));

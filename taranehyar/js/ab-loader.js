@@ -293,8 +293,8 @@
 	 * ۵) ناوبری — لینک‌های واقعی
 	 * ===================================================================
 	 * فقط کلیک‌هایی که **واقعاً** صفحه را عوض می‌کنند. با TaraNav
-	 * فعال، خودِ آن `tara:navigating` می‌فرستد و این‌جا دوباره
-	 * شروع نمی‌کنیم (وگرنه دو بار).
+	 * فعال، خودِ آن `tara:navstart` را پیش از fetch می‌فرستد و این‌جا
+	 * دوباره شروع نمی‌کنیم (وگرنه دو بار).
 	 */
 	var navActive = !!window.TaraNav;
 
@@ -351,7 +351,7 @@
 	 * (TaraNav فقط #tara-main را می‌شمارد).
 	 */
 	if (navActive) {
-		doc.addEventListener('tara:navigating', function () {
+		doc.addEventListener('tara:navstart', function () {
 			begin('taranav');
 		});
 

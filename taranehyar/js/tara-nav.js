@@ -25,7 +25,8 @@
  *   همان لینک را با location.href باز می‌کنیم. کاربر هیچ‌وقت گیر نمی‌کند.
  *
  * رویدادها:
- *   tara:navigating  {url}   — پیش از شروع
+ *   tara:navstart    {url}   — بلافاصله با شروع درخواست، پیش از fetch
+ *   tara:navigating  {url}   — درست پیش از تعویض DOM (برای پاک‌سازیِ وابسته‌ها)
  *   tara:navigated   {url}   — بعد از تعویض DOM
  *   tara:navfailed   {url}   — در خطا (بعدش ریلود کامل می‌شود)
  *
@@ -312,6 +313,9 @@
 
 		busy = true;
 		document.documentElement.classList.add('tara-nav-busy');
+		/* بازخوردِ انتظار باید پیش از شروعِ شبکه برسد؛ `tara:navigating`
+		   پایین‌تر عمداً برای درست پیش از تعویض DOM نگه داشته شده است. */
+		emit('tara:navstart', { url: u.href });
 
 		return fetchPage(u.href).then(function (page) {
 			var ok = applyPage(page);

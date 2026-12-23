@@ -6,6 +6,7 @@
  * قابلِ سنجش از مشخصات است:
  *
  *   ✅ روی شبکهٔ سریع پنل دیده نمی‌شود (تأخیرِ ۲۵۰ms)
+ *   ✅ در TaraNav، پنلِ انتظار پیش از پاسخِ fetch ظاهر می‌شود و کلیکِ دوباره fetch را تکرار نمی‌کند
  *   ✅ یک تصویرِ دیررس، لایه را تا window.load نگه می‌دارد
  *   ✅ هیچ MutationObserverای روی DOM نصب نمی‌شود (هزینهٔ کمتر)
  *   ✅ سقفِ سخت: پنل هرگز بیشتر از MAX+buffer باز نمی‌ماند
@@ -47,6 +48,7 @@ if (!cssMatch) {
 const CSS = cssMatch[1];
 
 const JS = fs.readFileSync(path.join(ROOT, 'taranehyar/js/ab-loader.js'), 'utf8');
+const NAV_JS = fs.readFileSync(path.join(ROOT, 'taranehyar/js/tara-nav.js'), 'utf8');
 
 /* لوگوی واقعیِ قالب بهصورت data-URI تا آزمون به شبکهٔ بیرونی نیاز نداشته باشد */
 const logoPath = path.join(ROOT, 'taranehyar/images/logo.png');
@@ -581,6 +583,124 @@ console.log('\n═══ ۱۱) اسکرین‌شات\n');
     t(`اسکرین‌شات ${s.name}`, size > 5000, `${Math.round(size / 1024)}KB`);
     await page.close();
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ۱۲) بازخوردِ فوریِ ناوبریِ TaraNav روی صفحهٔ کند
+   ══════════════════════════════════════════════════════════════════ */
+console.log('\n═══ ۱۲) بازخوردِ ناوبریِ TaraNav\n');
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+
+  const nextHtml = '<!doctype html><html><head><title>صفحهٔ تازه</title></head><body class="archive"><main id="tara-main"><h1>محتوای تازه آماده است</h1></main></body></html>';
+  const navPageHtml = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>صفحهٔ فعلی</title>
+<style id="ab-loader-css">${CSS}</style>
+<style>body{margin:0;font-family:sans-serif;background:#fff;min-height:100vh}</style>
+<script>window.TaraLoaderCfg=${JSON.stringify(CONFIG)};
+window.TaraNav={main:'tara-main',maxBytes:2097152,blocked:[]};
+window.__taraNavCounts={start:0,navigating:0,navigated:0};
+document.addEventListener('tara:navstart',function(){window.__taraNavCounts.start++;});
+document.addEventListener('tara:navigating',function(){window.__taraNavCounts.navigating++;});
+document.addEventListener('tara:navigated',function(){window.__taraNavCounts.navigated++;});
+</script></head><body>
+<main id="tara-main"><h1>محتوای فعلی</h1></main>
+<a id="slow-link" href="/next/">رفتن به صفحهٔ بعد</a>
+<script>${NAV_JS}</script>
+<script>${JS}</script>
+</body></html>`;
+
+  let pendingFetch = null;
+  let fetchCount = 0;
+  let fullPageNavigations = 0;
+  let resolveFetch;
+  const fetchRequested = new Promise((resolve) => { resolveFetch = resolve; });
+
+  await page.setRequestInterception(true);
+  page.on('request', (request) => {
+    const url = request.url();
+    if (request.isNavigationRequest() && url === 'https://loader.test/current/') {
+      request.respond({ status: 200, contentType: 'text/html', body: navPageHtml }).catch(() => {});
+      return;
+    }
+    if (request.isNavigationRequest() && url === 'https://loader.test/next/') {
+      fullPageNavigations++;
+      request.respond({ status: 200, contentType: 'text/html', body: nextHtml }).catch(() => {});
+      return;
+    }
+    if (url === 'https://loader.test/next/') {
+      fetchCount++;
+      pendingFetch = request;
+      resolveFetch(request);
+      return; // عمداً تا زمانِ assert پاسخ نمی‌دهیم.
+    }
+    request.continue().catch(() => {});
+  });
+
+  await page.goto('https://loader.test/current/', { waitUntil: 'load' });
+  const clickState = await page.evaluate(() => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    document.getElementById('slow-link').dispatchEvent(event);
+    return { prevented: event.defaultPrevented, path: location.pathname };
+  });
+  t('کلیکِ مقصدِ داخلی گرفته می‌شود', clickState.prevented, JSON.stringify(clickState));
+
+  const fetchStarted = await Promise.race([fetchRequested.then(() => true), sleep(1200).then(() => false)]);
+  t('درخواستِ TaraNav آغاز شد', fetchStarted);
+  if (fetchStarted) {
+    await sleep(350);
+    const pending = await page.evaluate(() => {
+      const el = document.getElementById('ab-loader');
+      return {
+        mode: el ? el.getAttribute('data-ab') : 'none',
+        ariaBusy: document.documentElement.getAttribute('aria-busy'),
+        navBusy: document.documentElement.classList.contains('tara-nav-busy'),
+        currentContent: document.getElementById('tara-main').textContent.trim(),
+        path: location.pathname,
+        start: window.__taraNavCounts.start,
+        navigating: window.__taraNavCounts.navigating,
+      };
+    });
+    t('پنلِ بازخورد پیش از پاسخِ شبکه دیده می‌شود', pending.mode === 'on', `mode=${pending.mode}`);
+    t('aria-busy در انتظار ست است', pending.ariaBusy === 'true', String(pending.ariaBusy));
+    t('حالتِ ناوبری تا دریافت صفحه فعال می‌ماند', pending.navBusy && pending.path === '/current/');
+    t('محتوای فعلی تا پاسخ دست‌نخورده است', pending.currentContent === 'محتوای فعلی');
+    t('رویدادِ شروع یک‌بار، پیش از رویدادِ تعویض DOM صادر شد', pending.start === 1 && pending.navigating === 0, JSON.stringify({ start: pending.start, navigating: pending.navigating }));
+
+    const secondClickPrevented = await page.evaluate(() => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+      document.getElementById('slow-link').dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    await sleep(100);
+    t('کلیکِ دوباره ریلود نمی‌سازد و fetch را تکرار نمی‌کند', secondClickPrevented && fetchCount === 1 && fullPageNavigations === 0, `fetch=${fetchCount}, full=${fullPageNavigations}`);
+
+    if (pendingFetch) {
+      await pendingFetch.respond({ status: 200, contentType: 'text/html', body: nextHtml });
+      await page.waitForFunction(() => {
+        const main = document.getElementById('tara-main');
+        return main && main.textContent.indexOf('محتوای تازه آماده است') !== -1 &&
+          !document.documentElement.classList.contains('tara-nav-busy') &&
+          document.documentElement.getAttribute('aria-busy') === null;
+      }, { timeout: 3000 });
+      const completed = await page.evaluate(() => ({
+        done: document.documentElement.getAttribute('data-ab-done'),
+        navigated: window.__taraNavCounts.navigated,
+        path: location.pathname,
+        ariaBusy: document.documentElement.getAttribute('aria-busy'),
+      }));
+      t('پس از تعویضِ موفق، Loader پایانِ TaraNav را ثبت می‌کند', completed.done === 'taranav' && completed.navigated === 1 && completed.path === '/next/' && completed.ariaBusy === null, JSON.stringify(completed));
+      await sleep(750);
+      const closed = await page.evaluate(() => {
+        const el = document.getElementById('ab-loader');
+        return !el || el.getAttribute('data-ab') !== 'on';
+      });
+      t('پس از آماده‌شدن، پنل بسته می‌شود', closed);
+    }
+  }
+
+  await page.close();
 }
 
 await browser.close();

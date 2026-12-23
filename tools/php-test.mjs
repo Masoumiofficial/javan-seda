@@ -19,6 +19,7 @@ const incFiles = [
   'ab-artist-cards.php',
   'artist_slider.php',
   'ab-comments.php',
+  'tara-popular.php',
 ];
 const files = incFiles.map((name) => ({
   parent: '/tmp/theme/inc',

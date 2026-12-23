@@ -33,6 +33,8 @@ const SUITES = [
   { name: 'run-31721',            kind: 'node', file: 'tools/run-31721.mjs' },
   { name: 'run-3180-video',       kind: 'php',  file: 'tests/run-3180-video.php' },
   { name: 'run-3181-probe-guard', kind: 'php',  file: 'tests/run-3181-probe-guard.php' },
+  { name: 'popular-periods',       kind: 'php',  file: 'tests/run-popular.php' },
+  { name: 'popular-ui',             kind: 'node', file: 'tools/check-popular-ui.mjs' },
   { name: 'check-video-player',   kind: 'node', file: 'tools/check-video-player.mjs' },
   { name: 'album-theme-battle',   kind: 'node', file: 'tools/check-album-theme-battle.mjs' },
   { name: 'album-contrast',       kind: 'node', file: 'tools/check-album-contrast.mjs' },

@@ -10,6 +10,15 @@ if ( is_readable( $_tara_controls ) ) {
 }
 unset( $_tara_controls );
 /* ---------------------------------------------------------------------------
+   v4.5.0 — بهترین‌های بازدیدی (روز/هفته/ماه/سال/کلی)
+   شمارندهٔ دوره‌ای، AJAX برای صفحات کش‌شده، تب‌ها و خروجی آهنگ‌بان.
+   ------------------------------------------------------------------------- */
+$_tara_popular = trailingslashit( get_template_directory() ) . 'inc/tara-popular.php';
+if ( is_readable( $_tara_popular ) ) {
+	require_once $_tara_popular;
+}
+unset( $_tara_popular );
+/* ---------------------------------------------------------------------------
    v3.4.7 — «نامک یکتای هنرمند» (inc/ab-tax-artist.php)
    تاکسونومی خواننده‌ها در مادر singer است ولی بقیه پروژه artist را به کار می‌برد
    (فیلد ACF artist، کلاس‌های ab-artist__*، فایل artist-template.php). این لایه

@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.4.5' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.5.0' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -199,6 +199,10 @@ if ( ! function_exists( 'tara_asset_styles' ) ) {
 
 		if ( tara_page_is_home() ) {
 			$styles['taranehyar-home'] = '/css/tara-home.css';
+		}
+		/* v4.5.0 — تب‌های محبوب‌ترین‌ها فقط در خانه/سایدبار فعال بار می‌شوند. */
+		if ( function_exists( 'tara_popular_should_load_styles' ) && tara_popular_should_load_styles() ) {
+			$styles['taranehyar-popular'] = '/css/tara-popular.css';
 		}
 		if ( tara_page_is_artist() ) {
 			$styles['taranehyar-artist'] = '/css/tara-artist.css';

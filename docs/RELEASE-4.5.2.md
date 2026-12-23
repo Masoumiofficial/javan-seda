@@ -2,7 +2,9 @@
 
 تاریخ بسته‌بندی: ۲۰۲۶-۱۰-۱۵ · نسخه: ۴.۵.۲
 
-**دانلود مستقیم:** https://github.com/Masoumiofficial/javan-seda/releases/download/v4.5.2/taranehyar-4.5.2.zip
+**دانلود مستقیم:** https://raw.githubusercontent.com/Masoumiofficial/javan-seda/bafd3397a2ba9b0fb2e6654984bf9ae9a00e9f7e/artifacts/taranehyar-4.5.2.zip
+
+فایل در مخزن GitHub و commit `bafd3397a2ba9b0fb2e6654984bf9ae9a00e9f7e` قرار دارد. صفحه GitHub Release جداگانه ساخته نشده است.
 
 ## بسته توزیع
 

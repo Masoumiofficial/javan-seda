@@ -2,7 +2,7 @@
 
 ## نسخه آماده نصب: ۴.۵.۲
 
-**[⬇ دریافت مستقیم ZIP نسخه ۴.۵.۲](https://github.com/Masoumiofficial/javan-seda/releases/download/v4.5.2/taranehyar-4.5.2.zip)**
+**[⬇ دریافت مستقیم ZIP نسخه ۴.۵.۲](https://raw.githubusercontent.com/Masoumiofficial/javan-seda/bafd3397a2ba9b0fb2e6654984bf9ae9a00e9f7e/artifacts/taranehyar-4.5.2.zip)**
 
 | | |
 |---|---|

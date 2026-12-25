@@ -111,6 +111,31 @@ class WP_Query {
 	}
 }
 
+$GLOBALS['wpdb'] = new class() {
+	public $options = 'wp_options';
+	public $locks = array();
+	public function prepare( $query ) {
+		$args = func_get_args();
+		array_shift( $args );
+		return preg_replace_callback( '/%([sd])/', function ( $match ) use ( &$args ) {
+			$value = array_shift( $args );
+			return 's' === $match[1] ? "'" . addslashes( (string) $value ) . "'" : (string) (int) $value;
+		}, $query );
+	}
+	public function get_var( $query ) {
+		if ( preg_match( "/GET_LOCK\\('([^']+)'/", $query, $match ) ) {
+			if ( isset( $this->locks[ $match[1] ] ) ) { return 0; }
+			$this->locks[ $match[1] ] = true;
+			return 1;
+		}
+		if ( preg_match( "/RELEASE_LOCK\\('([^']+)'/", $query, $match ) ) {
+			unset( $this->locks[ $match[1] ] );
+			return 1;
+		}
+		return null;
+	}
+};
+require '/tmp/theme/inc/tara-account.php';
 require '/tmp/theme/inc/tara-popular.php';
 require '/tmp/theme/inc/widgets.php';
 
@@ -118,6 +143,17 @@ $GLOBALS['__popular_results'] = array();
 function t_popular( $name, $ok ) {
 	$GLOBALS['__popular_results'][] = array( (string) $name, (bool) $ok );
 }
+
+/* Verify the real theme bootstrap loads the HMAC/IP helper before the popular layer. */
+$bootstrap_source = file_get_contents( '/tmp/theme/functions.php' );
+$myfunctions_source = file_get_contents( '/tmp/theme/myfunctions.php' );
+$account_require = is_string( $bootstrap_source ) ? strpos( $bootstrap_source, 'require_once $taranehyar_account;' ) : false;
+$myfunctions_require = is_string( $bootstrap_source ) ? strpos( $bootstrap_source, 'require_once $taranehyar_myfunctions;' ) : false;
+$popular_require = is_string( $myfunctions_source ) ? strpos( $myfunctions_source, 'require_once $_tara_popular;' ) : false;
+t_popular(
+	'theme bootstrap loads IP deduplication helper before popular counters',
+	false !== $account_require && false !== $myfunctions_require && $account_require < $myfunctions_require && false !== $popular_require
+);
 
 /* نوشته‌های نمونه: ماهیتِ محبوبیت از بازدیدِ دوره جدا از تاریخ انتشار سنجیده شود. */
 $GLOBALS['__posts'][21] = new WP_Post( 21, 'روزانه دو بازدید', 'publish', 'post', '2020-01-01 00:00:00' );
@@ -152,6 +188,8 @@ t_popular( 'view signature is stable and post-specific', tara_popular_view_signa
 $GLOBALS['__posts'][88] = new WP_Post( 88, 'آهنگ آزمون AJAX', 'publish', 'post' );
 $GLOBALS['__postmeta'][88] = array( 'views' => 9 );
 $_SERVER['REQUEST_METHOD'] = 'POST';
+$_SERVER['REMOTE_ADDR'] = '192.0.2.88';
+$GLOBALS['__trans'] = array();
 $_POST = array( 'post_id' => '88', 'signature' => 'invalid-signature' );
 $GLOBALS['__json'] = null;
 try {
@@ -169,13 +207,14 @@ try {
 }
 $first_ajax = isset( $GLOBALS['__json']['success'] ) && $GLOBALS['__json']['success'] && ! empty( $GLOBALS['__json']['data']['periods_counted'] );
 t_popular( 'cached-page AJAX records periods without altering legacy views', $first_ajax && get_post_meta( 88, 'views', true ) === 9 && get_post_meta( 88, '_tara_popular_day', true ) === 1 );
+$_COOKIE = array(); // Simulate a caller that deliberately omits/clears the public cookie.
 $GLOBALS['__json'] = null;
 try {
 	tara_popular_ajax_track_view();
 } catch ( RuntimeException $e ) {
 }
 $second_ajax = isset( $GLOBALS['__json']['success'] ) && $GLOBALS['__json']['success'] && empty( $GLOBALS['__json']['data']['periods_counted'] );
-t_popular( 'six-hour cookies prevent duplicate period counting', $second_ajax && get_post_meta( 88, 'views', true ) === 9 && get_post_meta( 88, '_tara_popular_day', true ) === 1 );
+t_popular( 'server-side IP window blocks repeat period views when the cookie is omitted', $second_ajax && get_post_meta( 88, 'views', true ) === 9 && get_post_meta( 88, '_tara_popular_day', true ) === 1 );
 $GLOBALS['__posts'][89] = new WP_Post( 89, 'آهنگ با شمارش خاموش', 'publish', 'post' );
 $GLOBALS['__postmeta'][89] = array( 'views' => 12 );
 $_COOKIE = array();

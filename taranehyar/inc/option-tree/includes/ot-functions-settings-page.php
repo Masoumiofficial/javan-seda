@@ -531,10 +531,10 @@ if ( ! function_exists( 'ot_type_modify_layouts' ) ) {
           /* set active layout */
           $active_layout = isset( $layouts['active_layout'] ) ? $layouts['active_layout'] : '';
           
-          echo '<input type="hidden" name="' . ot_layouts_id() . '[active_layout]" value="' . esc_attr( $active_layout ) . '" class="active-layout-input" />';
+          echo '<input type="hidden" name="' . esc_attr( ot_layouts_id() ) . '[active_layout]" value="' . esc_attr( $active_layout ) . '" class="active-layout-input" />';
           
           /* add new layout */
-          echo '<input type="text" name="' . ot_layouts_id() . '[_add_new_layout_]" value="" class="widefat option-tree-ui-input" autocomplete="off" />';
+          echo '<input type="text" name="' . esc_attr( ot_layouts_id() ) . '[_add_new_layout_]" value="" class="widefat option-tree-ui-input" autocomplete="off" />';
            
           /* loop through each layout */
           echo '<ul class="option-tree-setting-wrap option-tree-sortable" id="option_tree_layouts">';

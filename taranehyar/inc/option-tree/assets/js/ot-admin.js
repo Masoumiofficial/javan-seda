@@ -619,7 +619,8 @@
           data: {
             action: 'ot_google_font',
             family: input.val(), 
-            field_id: input.attr('id')
+            field_id: input.attr('id'),
+            nonce: option_tree.nonce
           }
         }).done(function(response) {
           if ( response.hasOwnProperty('variants') ) {
@@ -820,6 +821,7 @@
           data: {
             action: 'gallery_update'
           , ids: ids
+          , nonce: option_tree.nonce
           },
           success: function(res) {
             parent.children('.ot-gallery-list').html(res);

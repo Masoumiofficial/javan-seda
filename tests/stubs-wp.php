@@ -227,6 +227,20 @@ function add_filter( $tag, $fn, $prio = 10, $args = 1 ) {
 	$GLOBALS['__hooks'][ $tag ][] = $fn;
 	return true;
 }
+function has_action( $tag, $callback = false ) {
+	if ( empty( $GLOBALS['__hooks'][ $tag ] ) ) {
+		return false;
+	}
+	if ( false === $callback ) {
+		return true;
+	}
+	foreach ( $GLOBALS['__hooks'][ $tag ] as $registered ) {
+		if ( $registered === $callback || $registered == $callback ) {
+			return 10;
+		}
+	}
+	return false;
+}
 function apply_filters( $tag, $value ) {
 	if ( empty( $GLOBALS['__hooks'][ $tag ] ) ) {
 		return $value;
@@ -253,8 +267,14 @@ function do_action( $tag ) {}
 function get_template_directory() {
 	return '/tmp/theme';
 }
+function get_template() {
+	return basename( get_template_directory() );
+}
 function get_template_directory_uri() {
 	return 'https://ex/theme';
+}
+function __( $text, $domain = 'default' ) {
+	return $text;
 }
 function trailingslashit( $s ) {
 	return rtrim( $s, '/\\' ) . '/';
@@ -567,7 +587,11 @@ function current_user_can( $cap, $arg = null ) {
 }
 function wp_verify_nonce( $nonce, $action ) {
 	if ( 'good' === $nonce && preg_match( '/^tara_comments_[1-9][0-9]*$/', (string) $action ) ) { return true; }
-	if ( 'good' === $nonce && in_array( (string) $action, array( 'tara_save_term', 'tara_account', 'tara_rest', 'tara_radio_bpm_save', 'tara_playlist_save', 'tara_release_date_save' ), true ) ) {
+	if ( 'good' === $nonce && in_array( (string) $action, array(
+		'tara_save_term', 'tara_account', 'tara_rest', 'tara_radio_bpm_save', 'tara_playlist_save', 'tara_release_date_save',
+		'import_xml_form', 'import_settings_form', 'import_data_form', 'import_layouts_form', 'export_settings_file_form',
+		'option_tree_settings_form', 'option_tree_modify_layouts_form', 'option_tree_reset_form', 'ot_security_box',
+	), true ) ) {
 		return true;
 	}
 	return 'good-post' === $nonce && 'tara_post_artist' === $action;

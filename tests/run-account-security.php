@@ -3,6 +3,31 @@
 require __DIR__ . '/stubs-wp.php';
 define( 'WP_ENVIRONMENT_TYPE', 'production' );
 define( 'TARA_TRUSTED_PROXIES', array( '10.0.0.0/8', '2001:db8::/32' ) );
+function wp_salt( $scheme = 'auth' ) { return 'account-test-salt-' . $scheme; }
+$GLOBALS['wpdb'] = new class() {
+	public $options = 'wp_options';
+	public $locks = array();
+	public function prepare( $query ) {
+		$args = func_get_args();
+		array_shift( $args );
+		return preg_replace_callback( '/%([sd])/', function ( $match ) use ( &$args ) {
+			$value = array_shift( $args );
+			return 's' === $match[1] ? "'" . addslashes( (string) $value ) . "'" : (string) (int) $value;
+		}, $query );
+	}
+	public function get_var( $query ) {
+		if ( preg_match( "/GET_LOCK\\('([^']+)'/", $query, $match ) ) {
+			if ( isset( $this->locks[ $match[1] ] ) ) { return 0; }
+			$this->locks[ $match[1] ] = true;
+			return 1;
+		}
+		if ( preg_match( "/RELEASE_LOCK\\('([^']+)'/", $query, $match ) ) {
+			unset( $this->locks[ $match[1] ] );
+			return 1;
+		}
+		return null;
+	}
+};
 require '/tmp/theme/inc/tara-account.php';
 
 $pass = 0;
@@ -15,6 +40,22 @@ function account_security_test( $name, $ok ) {
 function account_security_option( $key, $value ) {
 	$GLOBALS['__options']['option_tree']['account_' . $key] = $value;
 }
+
+$GLOBALS['__trans'] = array();
+$limit_ok = tara_acc_throttle( 'atomic-test', 2, 60 ) && tara_acc_throttle( 'atomic-test', 2, 60 ) && ! tara_acc_throttle( 'atomic-test', 2, 60 );
+account_security_test( 'rate limiter enforces its cap and releases the database lock', $limit_ok && empty( $GLOBALS['wpdb']->locks ) );
+$blocked_transient = 'tara_thr_' . md5( 'busy-test' );
+$busy_lock = tara_acc_lock_name( 'throttle:' . $blocked_transient );
+$GLOBALS['wpdb']->locks[ $busy_lock ] = true;
+account_security_test( 'rate limiter fails closed while a concurrent request holds its lock', ! tara_acc_throttle( 'busy-test', 5, 60 ) );
+unset( $GLOBALS['wpdb']->locks[ $busy_lock ] );
+
+$_SERVER = array( 'REMOTE_ADDR' => '198.51.100.77' );
+$GLOBALS['__trans'] = array();
+$view_ip_allows = tara_acc_view_ip_allowed( 'all', 501 ) && ! tara_acc_view_ip_allowed( 'all', 501 );
+$view_ip_allows = $view_ip_allows && tara_acc_view_ip_allowed( 'period', 501 ) && ! tara_acc_view_ip_allowed( 'period', 501 ) && tara_acc_view_ip_allowed( 'all', 502 );
+$view_transient_keys = implode( '|', array_keys( $GLOBALS['__trans'] ) );
+account_security_test( 'public views are deduplicated by trusted IP, scope and post without storing raw IP', $view_ip_allows && false === strpos( $view_transient_keys, '198.51.100.77' ) && empty( $GLOBALS['wpdb']->locks ) );
 
 account_security_test( 'production environment rejects dev OTP disclosure', ! tara_acc_dev_otp_allowed() );
 account_security_test( 'secure defaults select a real SMS provider', 'melipayamak' === tara_acc_opt( 'sms' ) );
@@ -69,6 +110,10 @@ account_security_test( 'missing or invalid REMOTE_ADDR uses safe fallback', '0.0
 $phone = '09120000007';
 $code = '123456';
 $GLOBALS['__trans'] = array();
+set_transient( tara_acc_otp_key( $phone ), array( 'hash' => wp_hash( $code ), 'tries' => 0, 'sent' => time(), 'expire' => time() + 180 ), 180 );
+$wrong_attempts = true;
+for ( $i = 0; $i < 6; $i++ ) { $wrong_attempts = $wrong_attempts && ! tara_acc_otp_check( $phone, '000000' ); }
+account_security_test( 'OTP attempt counter is serialized and locks the code after its configured maximum', $wrong_attempts && ! tara_acc_otp_check( $phone, $code ) );
 set_transient( tara_acc_otp_key( $phone ), array( 'hash' => wp_hash( $code ), 'tries' => 0, 'sent' => time(), 'expire' => time() + 180 ), 180 );
 $_REQUEST = array( 'nonce' => 'good', 'do' => 'verify' );
 $_POST = array( 'phone' => $phone, 'code' => $code );

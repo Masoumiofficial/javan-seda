@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ---------------------------------------------------------------------- */
 if ( ! defined( 'TARANEHYAR_VERSION' ) ) {
 	$taranehyar_theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.5.3' );
+	define( 'TARANEHYAR_VERSION', $taranehyar_theme && $taranehyar_theme->get( 'Version' ) ? $taranehyar_theme->get( 'Version' ) : '4.5.4' );
 }
 if ( ! defined( 'TARANEHYAR_DIR' ) ) {
 	define( 'TARANEHYAR_DIR', get_template_directory() );
@@ -558,22 +558,28 @@ if ( ! function_exists( 'taranehyar_count_views' ) ) {
 			}
 		}
 
-		/* یک‌بار در هر ۶ ساعت برای هر بازدیدکننده — رفرش/بازگشت شمارنده را دو برابر نمی‌کند */
+		/* Cookie compatibility plus server-side per-IP deduplication: a caller
+		 * cannot inflate public counts just by omitting/clearing the cookie. */
 		$cookie = 'tara_seen_' . $post_id;
 		if ( ! empty( $_COOKIE[ $cookie ] ) ) {
+			return;
+		}
+		$mark_seen = function () use ( $cookie ) {
+			if ( ! headers_sent() ) {
+				$path   = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
+				$domain = defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '';
+				setcookie( $cookie, '1', time() + 6 * HOUR_IN_SECONDS, $path, $domain, is_ssl(), true );
+			}
+			$_COOKIE[ $cookie ] = '1';
+		};
+		if ( function_exists( 'tara_acc_view_ip_allowed' ) && ! tara_acc_view_ip_allowed( 'all', $post_id ) ) {
+			$mark_seen();
 			return;
 		}
 
 		$current = (int) get_post_meta( $post_id, 'views', true );
 		update_post_meta( $post_id, 'views', max( 0, $current ) + 1 );
-
-		/* کوکی مهمان‌پسند: بدون داده‌های شخصی، فقط «این نوشته را دیده‌ام» */
-		if ( ! headers_sent() ) {
-			$path   = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
-			$domain = defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '';
-			setcookie( $cookie, '1', time() + 6 * HOUR_IN_SECONDS, $path, $domain, is_ssl(), true );
-			$_COOKIE[ $cookie ] = '1'; // در همین درخواست دوباره شمرده نشود
-		}
+		$mark_seen();
 	}
 	add_action( 'wp', 'taranehyar_count_views', 20 );
 }

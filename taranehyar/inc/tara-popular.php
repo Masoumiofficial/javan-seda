@@ -141,7 +141,7 @@ if ( ! function_exists( 'tara_popular_track_periods' ) ) {
 }
 
 if ( ! function_exists( 'tara_popular_view_signature' ) ) {
-	/** امضای عمومیِ وابسته به همان نوشته؛ برای جلوگیری از دست‌کاری post_id. */
+	/** توکن عمومی وابسته به نوشته؛ اعتبارسنجی قالب درخواست است، نه احراز هویت. */
 	function tara_popular_view_signature( $post_id ) {
 		$post_id = (int) $post_id;
 		if ( $post_id < 1 || ! function_exists( 'wp_salt' ) || ! function_exists( 'hash_hmac' ) ) {
@@ -176,6 +176,10 @@ if ( ! function_exists( 'tara_popular_record_period_view' ) ) {
 		}
 		$cookie = 'tara_pv_seen_' . $post_id;
 		if ( ! empty( $_COOKIE[ $cookie ] ) ) {
+			return false;
+		}
+		if ( function_exists( 'tara_acc_view_ip_allowed' ) && ! tara_acc_view_ip_allowed( 'period', $post_id ) ) {
+			tara_popular_set_view_cookie( $cookie );
 			return false;
 		}
 		tara_popular_track_periods( $post_id );

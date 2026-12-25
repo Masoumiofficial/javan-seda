@@ -359,7 +359,8 @@ if ( ! class_exists( 'OT_Settings' ) ) {
               /* reset button */
               if ( $show_buttons ) {
               
-                echo '<form method="post" action="' . str_replace( '&settings-updated=true', '', $_SERVER["REQUEST_URI"] ) . '">';
+                $form_action = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : admin_url();
+                echo '<form method="post" action="' . esc_url( remove_query_arg( 'settings-updated', $form_action ) ) . '">';
                   
                   /* form nonce */
                   wp_nonce_field( 'option_tree_reset_form', 'option_tree_reset_nonce' );
@@ -662,7 +663,7 @@ if ( ! class_exists( 'OT_Settings' ) ) {
                 );
                 
                 /* get the settings array */
-                $settings = isset( $_POST[$setting['id'] . '_settings_array'] ) ? unserialize( ot_decode( $_POST[$setting['id'] . '_settings_array'] ) ) : array();
+                $settings = isset( $_POST[$setting['id'] . '_settings_array'] ) ? ot_safe_unserialize( $_POST[$setting['id'] . '_settings_array'] ) : array();
                 
                 /* settings are empty for some odd ass reason get the defaults */
                 if ( empty( $settings ) ) {
@@ -702,7 +703,7 @@ if ( ! class_exists( 'OT_Settings' ) ) {
               } else if ( is_array( $input[$setting['id']] ) && $setting['type'] == 'social-links' ) {
                 
                 /* get the settings array */
-                $settings = isset( $_POST[$setting['id'] . '_settings_array'] ) ? unserialize( ot_decode( $_POST[$setting['id'] . '_settings_array'] ) ) : array();
+                $settings = isset( $_POST[$setting['id'] . '_settings_array'] ) ? ot_safe_unserialize( $_POST[$setting['id'] . '_settings_array'] ) : array();
                 
                 /* settings are empty get the defaults */
                 if ( empty( $settings ) ) {
@@ -979,8 +980,8 @@ if ( ! class_exists( 'OT_Settings' ) ) {
 
         if ( isset( $field['args']['condition'] ) && ! empty( $field['args']['condition'] ) ) {
 
-          $conditions = ' data-condition="' . $field['args']['condition'] . '"';
-          $conditions.= isset( $field['args']['operator'] ) && in_array( $field['args']['operator'], array( 'and', 'AND', 'or', 'OR' ) ) ? ' data-operator="' . $field['args']['operator'] . '"' : '';
+          $conditions = ' data-condition="' . esc_attr( $field['args']['condition'] ) . '"';
+          $conditions.= isset( $field['args']['operator'] ) && in_array( $field['args']['operator'], array( 'and', 'AND', 'or', 'OR' ), true ) ? ' data-operator="' . esc_attr( $field['args']['operator'] ) . '"' : '';
 
         }
         
@@ -1003,7 +1004,7 @@ if ( ! class_exists( 'OT_Settings' ) ) {
           
         }
         
-        echo '<div id="setting_' . $field['id'] . '" class="' . $class . '"' . $conditions . '>';
+        echo '<div id="setting_' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $class ) . '"' . $conditions . '>';
           
           echo '<div class="format-setting-wrap">';
           
@@ -1011,7 +1012,7 @@ if ( ! class_exists( 'OT_Settings' ) ) {
             
               echo '<div class="format-setting-label">';
           
-                echo '<h3 class="label">' . $field['title'] . '</h3>';     
+                echo '<h3 class="label">' . esc_html( $field['title'] ) . '</h3>';
             
               echo '</div>';
             
@@ -1037,33 +1038,33 @@ if ( ! class_exists( 'OT_Settings' ) ) {
      */
     public function reset_options() {
   
-      /* check for reset action */
-      if ( isset( $_POST['option_tree_reset_nonce'] ) && wp_verify_nonce( $_POST['option_tree_reset_nonce'], 'option_tree_reset_form' ) ) {
-      
-        /* loop through options */
-        foreach( (array) $this->options as $option ) {
-            
-          /* loop through pages */
-          foreach( (array) $this->get_pages( $option ) as $page ) {
-            
-            /* verify page */
-            if ( isset( $_GET['page'] ) && $_GET['page'] == $page['menu_slug'] ) {
-    
-              /* reset options */
-              delete_option( $option['id'] );
-    
-            }
-            
-          }
-        
-        }
-      
+      /* Require a valid reset nonce and the same capability that protects the page. */
+      if ( ! isset( $_POST['option_tree_reset_nonce'], $_GET['page'] )
+        || ! is_string( $_POST['option_tree_reset_nonce'] )
+        || ! is_string( $_GET['page'] )
+        || ! wp_verify_nonce( wp_unslash( $_POST['option_tree_reset_nonce'] ), 'option_tree_reset_form' ) ) {
+        return false;
       }
-      
+
+      $page_slug = wp_unslash( $_GET['page'] );
+      foreach ( (array) $this->options as $option ) {
+        if ( ! is_array( $option ) || empty( $option['id'] ) ) {
+          continue;
+        }
+        foreach ( (array) $this->get_pages( $option ) as $page ) {
+          if ( ! is_array( $page ) || ! isset( $page['menu_slug'], $page['capability'] ) ) {
+            continue;
+          }
+          if ( $page_slug === (string) $page['menu_slug'] && current_user_can( $page['capability'] ) ) {
+            delete_option( $option['id'] );
+          }
+        }
+      }
+
       return false;
       
     }
-    
+
   }
 
 }

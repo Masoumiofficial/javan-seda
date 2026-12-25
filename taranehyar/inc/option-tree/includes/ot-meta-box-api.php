@@ -76,10 +76,10 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
       echo '<div class="ot-metabox-wrapper">';
 
         /* Use nonce for verification */
-        echo '<input type="hidden" name="' . $this->meta_box['id'] . '_nonce" value="' . wp_create_nonce( $this->meta_box['id'] ) . '" />';
+        echo '<input type="hidden" name="' . esc_attr( $this->meta_box['id'] . '_nonce' ) . '" value="' . esc_attr( wp_create_nonce( $this->meta_box['id'] ) ) . '" />';
         
         /* meta box description */
-        echo isset( $this->meta_box['desc'] ) && ! empty( $this->meta_box['desc'] ) ? '<div class="description" style="padding-top:10px;">' . htmlspecialchars_decode( $this->meta_box['desc'] ) . '</div>' : '';
+        echo isset( $this->meta_box['desc'] ) && ! empty( $this->meta_box['desc'] ) ? '<div class="description" style="padding-top:10px;">' . wp_kses_post( $this->meta_box['desc'] ) . '</div>' : '';
       
         /* loop through meta box fields */
         foreach ( $this->meta_box['fields'] as $field ) {
@@ -118,8 +118,8 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
           /* setup the conditions */
           if ( isset( $field['condition'] ) && ! empty( $field['condition'] ) ) {
   
-            $conditions = ' data-condition="' . $field['condition'] . '"';
-            $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ) ) ? ' data-operator="' . $field['operator'] . '"' : '';
+            $conditions = ' data-condition="' . esc_attr( $field['condition'] ) . '"';
+            $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ), true ) ? ' data-operator="' . esc_attr( $field['operator'] ) . '"' : '';
   
           }
           
@@ -147,14 +147,14 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
           }
           
           /* option label */
-          echo '<div id="setting_' . $field['id'] . '" class="' . $class . '"' . $conditions . '>';
+          echo '<div id="setting_' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $class ) . '"' . $conditions . '>';
             
             echo '<div class="format-setting-wrap">';
             
               /* don't show title with textblocks */
               if ( $_args['type'] != 'textblock' && ! empty( $field['label'] ) ) {
                 echo '<div class="format-setting-label">';
-                  echo '<label for="' . $field['id'] . '" class="label">' . $field['label'] . '</label>';
+                  echo '<label for="' . esc_attr( $field['id'] ) . '" class="label">' . esc_html( $field['label'] ) . '</label>';
                 echo '</div>';
               }
       
@@ -200,8 +200,9 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
       if ( $post_object->post_type == 'revision' || $pagenow == 'revision.php' )
         return $post_id;
   
-      /* verify nonce */
-      if ( isset( $_POST[ $this->meta_box['id'] . '_nonce'] ) && ! wp_verify_nonce( $_POST[ $this->meta_box['id'] . '_nonce'], $this->meta_box['id'] ) )
+      /* A submitted metabox value must be accompanied by its form nonce. */
+      $nonce_key = $this->meta_box['id'] . '_nonce';
+      if ( ! isset( $_POST[$nonce_key] ) || ! is_string( $_POST[$nonce_key] ) || ! wp_verify_nonce( wp_unslash( $_POST[$nonce_key] ), $this->meta_box['id'] ) )
         return $post_id;
     
       /* check permissions */
@@ -240,7 +241,7 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
             );
             
             /* get the settings array */
-            $settings = isset( $_POST[$field['id'] . '_settings_array'] ) ? unserialize( ot_decode( $_POST[$field['id'] . '_settings_array'] ) ) : array();
+            $settings = isset( $_POST[$field['id'] . '_settings_array'] ) ? ot_safe_unserialize( $_POST[$field['id'] . '_settings_array'] ) : array();
             
             /* settings are empty for some odd ass reason get the defaults */
             if ( empty( $settings ) ) {
@@ -273,7 +274,7 @@ if ( ! class_exists( 'OT_Meta_Box' ) ) {
           } else if ( $field['type'] == 'social-links' ) {
             
             /* get the settings array */
-            $settings = isset( $_POST[$field['id'] . '_settings_array'] ) ? unserialize( ot_decode( $_POST[$field['id'] . '_settings_array'] ) ) : array();
+            $settings = isset( $_POST[$field['id'] . '_settings_array'] ) ? ot_safe_unserialize( $_POST[$field['id'] . '_settings_array'] ) : array();
             
             /* settings are empty get the defaults */
             if ( empty( $settings ) ) {

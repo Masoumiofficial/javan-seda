@@ -5,7 +5,7 @@
  */
 require __DIR__ . '/stubs-wp.php';
 
-define( 'TARANEHYAR_VERSION', '4.5.3' );
+define( 'TARANEHYAR_VERSION', '4.5.4' );
 define( 'TARANEHYAR_DIR', '/tmp/theme' );
 define( 'TARANEHYAR_URI', 'https://ex/theme' );
 

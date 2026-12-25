@@ -1261,13 +1261,15 @@ if ( ! function_exists( 'ot_import' ) ) {
   function ot_import() {
     
     /* check and verify import xml nonce */
-    if ( isset( $_POST['import_xml_nonce'] ) && wp_verify_nonce( $_POST['import_xml_nonce'], 'import_xml_form' ) ) {
+    if ( ot_admin_request_valid( 'import_xml_nonce', 'import_xml_form' ) ) {
 
-      /* import input value */
-      $file = isset( $_POST['import_xml'] ) ? esc_url( $_POST['import_xml'] ) : '';
+      /* Import input is an admin-supplied URL; keep it scalar, bounded and raw. */
+      $raw_file = isset( $_POST['import_xml'] ) && is_string( $_POST['import_xml'] ) ? wp_unslash( $_POST['import_xml'] ) : '';
+      $file = strlen( $raw_file ) <= 2048 ? esc_url_raw( $raw_file ) : '';
+      $file_path = $file ? (string) parse_url( $file, PHP_URL_PATH ) : '';
       
-      /* validate xml file */
-      if ( preg_match( "/(.xml)$/i", $file ) && class_exists( 'SimpleXMLElement' ) ) {
+      /* validate XML file */
+      if ( preg_match( '/\.xml$/i', $file_path ) && class_exists( 'SimpleXMLElement' ) ) {
       
         $settings = ot_import_xml( $file );
         
@@ -1282,8 +1284,10 @@ if ( ! function_exists( 'ot_import' ) ) {
         /* delete file */
         if ( $file ) {
           global $wpdb;
-          $attachmentid = $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE guid='$file'" );
-          wp_delete_attachment( $attachmentid, true );
+          $attachmentid = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE guid = %s AND post_type = %s LIMIT 1", $file, 'attachment' ) );
+          if ( $attachmentid && current_user_can( 'delete_post', (int) $attachmentid ) ) {
+            wp_delete_attachment( (int) $attachmentid, true );
+          }
         }
         
         /* update settings */
@@ -1295,16 +1299,16 @@ if ( ! function_exists( 'ot_import' ) ) {
       }
       
       /* redirect */
-      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-xml', 'message' => $message ), $_POST['_wp_http_referer'] ) ) );
+      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-xml', 'message' => $message ), ot_admin_safe_referer() ) ) );
       exit;
       
     }
     
     /* check and verify import settings nonce */
-    if ( isset( $_POST['import_settings_nonce'] ) && wp_verify_nonce( $_POST['import_settings_nonce'], 'import_settings_form' ) ) {
+    if ( ot_admin_request_valid( 'import_settings_nonce', 'import_settings_form' ) ) {
 
       /* textarea value */
-      $textarea = isset( $_POST['import_settings'] ) ? unserialize( ot_decode( $_POST['import_settings'] ) ) : '';
+      $textarea = isset( $_POST['import_settings'] ) ? ot_safe_unserialize( $_POST['import_settings'] ) : '';
       
       /* default message */
       $message = 'failed';
@@ -1316,19 +1320,19 @@ if ( ! function_exists( 'ot_import' ) ) {
       }
       
       /* redirect */
-      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-settings', 'message' => $message ), $_POST['_wp_http_referer'] ) ) );
+      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-settings', 'message' => $message ), ot_admin_safe_referer() ) ) );
       exit;
       
     }
     
     /* check and verify import theme options data nonce */
-    if ( isset( $_POST['import_data_nonce'] ) && wp_verify_nonce( $_POST['import_data_nonce'], 'import_data_form' ) ) {
+    if ( ot_admin_request_valid( 'import_data_nonce', 'import_data_form' ) ) {
       
       /* default message */
       $message = 'failed';
       
       /* textarea value */
-      $options = isset( $_POST['import_data'] ) ? unserialize( ot_decode( $_POST['import_data'] ) ) : '';
+      $options = isset( $_POST['import_data'] ) ? ot_safe_unserialize( $_POST['import_data'] ) : '';
       
       /* get settings array */
       $settings = get_option( ot_settings_id() );
@@ -1364,19 +1368,19 @@ if ( ! function_exists( 'ot_import' ) ) {
       }
       
       /* redirect accordingly */
-      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-data', 'message' => $message ), $_POST['_wp_http_referer'] ) ) );
+      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-data', 'message' => $message ), ot_admin_safe_referer() ) ) );
       exit;
       
     }
     
     /* check and verify import layouts nonce */
-    if ( isset( $_POST['import_layouts_nonce'] ) && wp_verify_nonce( $_POST['import_layouts_nonce'], 'import_layouts_form' ) ) {
+    if ( ot_admin_request_valid( 'import_layouts_nonce', 'import_layouts_form' ) ) {
       
       /* default message */
       $message = 'failed';
       
       /* textarea value */
-      $layouts = isset( $_POST['import_layouts'] ) ? unserialize( ot_decode( $_POST['import_layouts'] ) ) : '';
+      $layouts = isset( $_POST['import_layouts'] ) ? ot_safe_unserialize( $_POST['import_layouts'] ) : '';
       
       /* get settings array */
       $settings = get_option( ot_settings_id() );
@@ -1392,7 +1396,7 @@ if ( ! function_exists( 'ot_import' ) ) {
             if ( $key == 'active_layout' )
               continue;
               
-            $options = unserialize( ot_decode( $value ) );
+            $options = ot_safe_unserialize( $value );
             
             foreach( $settings['settings'] as $setting ) {
 
@@ -1415,7 +1419,7 @@ if ( ! function_exists( 'ot_import' ) ) {
         /* update the option tree array */
         if ( isset( $layouts['active_layout'] ) ) {
           
-          $new_options = unserialize( ot_decode( $layouts[$layouts['active_layout']] ) );
+          $new_options = ot_safe_unserialize( $layouts[$layouts['active_layout']] );
           
           /* execute the action hook and pass the theme options to it */
           do_action( 'ot_before_theme_options_save', $new_options );
@@ -1432,7 +1436,7 @@ if ( ! function_exists( 'ot_import' ) ) {
       }
         
       /* redirect accordingly */
-      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-layouts', 'message' => $message ), $_POST['_wp_http_referer'] ) ) );
+      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'import-layouts', 'message' => $message ), ot_admin_safe_referer() ) ) );
       exit;
       
     }
@@ -1456,7 +1460,7 @@ if ( ! function_exists( 'ot_export' ) ) {
   function ot_export() {
     
     /* check and verify export settings file nonce */
-    if ( isset( $_POST['export_settings_file_nonce'] ) && wp_verify_nonce( $_POST['export_settings_file_nonce'], 'export_settings_file_form' ) ) {
+    if ( ot_admin_request_valid( 'export_settings_file_nonce', 'export_settings_file_form' ) ) {
 
       ot_export_php_settings_array();
       
@@ -1478,13 +1482,42 @@ if ( ! function_exists( 'ot_export' ) ) {
 if ( ! function_exists( 'ot_import_xml' ) ) {
 
   function ot_import_xml( $file ) {
-    
-    $get_data = wp_remote_get( $file );
-    
-    if ( is_wp_error( $get_data ) )
+    if ( ! is_string( $file ) || strlen( $file ) > 2048 || ! preg_match( '#^https?://#i', $file ) || ! function_exists( 'simplexml_load_string' ) ) {
       return false;
-        
-    $rawdata = isset( $get_data['body'] ) ? $get_data['body'] : false;
+    }
+
+    /* Safe requests block private/local destinations and re-check redirects. */
+    $get_data = wp_safe_remote_get( $file, array(
+      'timeout'             => 10,
+      'redirection'         => 3,
+      'limit_response_size' => 2097152,
+    ) );
+    if ( is_wp_error( $get_data ) || ! is_array( $get_data ) ) {
+      return false;
+    }
+    $response_code = wp_remote_retrieve_response_code( $get_data );
+    if ( $response_code < 200 || $response_code >= 300 ) {
+      return false;
+    }
+
+    $rawdata = isset( $get_data['body'] ) && is_string( $get_data['body'] ) ? $get_data['body'] : '';
+    if ( '' === $rawdata || strlen( $rawdata ) > 2097152 || preg_match( '/<!\\s*(?:DOCTYPE|ENTITY)\\b/i', $rawdata ) ) {
+      return false;
+    }
+
+    /* XML imports do not need DTDs; forbid external entities and network access. */
+    $previous_errors = libxml_use_internal_errors( true );
+    try {
+      $xml = @simplexml_load_string( $rawdata, 'SimpleXMLElement', LIBXML_NONET );
+    } catch ( Throwable $e ) {
+      $xml = false;
+    } finally {
+      libxml_clear_errors();
+      libxml_use_internal_errors( $previous_errors );
+    }
+    if ( false === $xml ) {
+      return false;
+    }
 
     if ( $rawdata ) {
       
@@ -1494,7 +1527,6 @@ if ( ! function_exists( 'ot_import_xml' ) ) {
       $section = '';
       
       $settings = array();
-      $xml = new SimpleXMLElement( $rawdata );
   
       foreach ( $xml->row as $value ) {
         
@@ -1866,8 +1898,8 @@ if ( ! function_exists( 'ot_save_settings' ) ) {
 
   function ot_save_settings() {
 
-    /* check and verify import settings nonce */
-    if ( isset( $_POST['option_tree_settings_nonce'] ) && wp_verify_nonce( $_POST['option_tree_settings_nonce'], 'option_tree_settings_form' ) ) {
+    /* check nonce and capability for settings changes */
+    if ( ot_admin_request_valid( 'option_tree_settings_nonce', 'option_tree_settings_form' ) ) {
 
       /* settings value */
       $settings = isset( $_POST[ot_settings_id()] ) ? $_POST[ot_settings_id()] : '';
@@ -2062,7 +2094,7 @@ if ( ! function_exists( 'ot_save_settings' ) ) {
       }
       
       /* redirect */
-      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'save-settings', 'message' => $message ), $_POST['_wp_http_referer'] ) ) );
+      wp_redirect( esc_url_raw( add_query_arg( array( 'action' => 'save-settings', 'message' => $message ), ot_admin_safe_referer() ) ) );
       exit;
       
     }
@@ -2201,8 +2233,8 @@ if ( ! function_exists( 'ot_modify_layouts' ) ) {
 
   function ot_modify_layouts() {
 
-    /* check and verify modify layouts nonce */
-    if ( isset( $_POST['option_tree_modify_layouts_nonce'] ) && wp_verify_nonce( $_POST['option_tree_modify_layouts_nonce'], 'option_tree_modify_layouts_form' ) ) {
+    /* check nonce and capability for layout changes */
+    if ( ot_admin_request_valid( 'option_tree_modify_layouts_nonce', 'option_tree_modify_layouts_form' ) ) {
       
       /* previous layouts value */
       $option_tree_layouts = get_option( ot_layouts_id() );
@@ -2259,7 +2291,7 @@ if ( ! function_exists( 'ot_modify_layouts' ) ) {
       if ( count( $rebuild ) > 1 ) {
 
         /* rebuild the theme options */
-        $rebuild_option_tree = unserialize( ot_decode( $rebuild[$rebuild['active_layout']] ) );
+        $rebuild_option_tree = ot_safe_unserialize( $rebuild[$rebuild['active_layout']] );
         if ( is_array( $rebuild_option_tree ) ) {
           
           /* execute the action hook and pass the theme options to it */
@@ -2287,9 +2319,9 @@ if ( ! function_exists( 'ot_modify_layouts' ) ) {
       
       /* redirect */
       if ( isset( $_REQUEST['page'] ) && $_REQUEST['page'] == apply_filters( 'ot_theme_options_menu_slug', 'ot-theme-options' ) ) {
-        $query_args = esc_url_raw( add_query_arg( array( 'settings-updated' => 'layout' ), remove_query_arg( array( 'action', 'message' ), $_POST['_wp_http_referer'] ) ) );
+        $query_args = esc_url_raw( add_query_arg( array( 'settings-updated' => 'layout' ), remove_query_arg( array( 'action', 'message' ), ot_admin_safe_referer() ) ) );
       } else {
-        $query_args = esc_url_raw( add_query_arg( array( 'action' => 'save-layouts', 'message' => $message ), $_POST['_wp_http_referer'] ) );
+        $query_args = esc_url_raw( add_query_arg( array( 'action' => 'save-layouts', 'message' => $message ), ot_admin_safe_referer() ) );
       }
       wp_redirect( $query_args );
       exit;
@@ -4394,6 +4426,9 @@ if ( ! function_exists( 'ot_layout_view' ) ) {
 
   function ot_layout_view( $key, $data = '', $active_layout = '' ) {
 
+    /* Layout snapshots are stored as encoded strings; never trust option data in an HTML attribute. */
+    $data = is_scalar( $data ) ? (string) $data : '';
+
     return '
     <div class="option-tree-setting">
       <div class="open">' . ( isset( $key ) ? esc_attr( $key ) : __( 'Layout', 'option-tree' ) ) . '</div>
@@ -4405,7 +4440,7 @@ if ( ! function_exists( 'ot_layout_view' ) ) {
           <span class="icon ot-icon-trash-o"></span>' . __( 'Delete', 'option-tree' ) . '
         </a>
       </div>
-      <input type="hidden" name="' . ot_layouts_id() . '[' . esc_attr( $key ) . ']" value="' . $data . '" />
+      <input type="hidden" name="' . esc_attr( ot_layouts_id() ) . '[' . esc_attr( $key ) . ']" value="' . esc_attr( $data ) . '" />
     </div>';
     
   }
@@ -4530,13 +4565,13 @@ if ( ! function_exists( 'ot_list_item_view' ) ) {
           $conditionals = explode( ',', $field['condition'] );
           foreach( $conditionals as $condition ) {
             $parts = explode( ':', $condition );
-            if ( isset( $parts[0] ) ) {
+            if ( isset( $parts[0], $parts[1] ) ) {
               $field['condition'] = str_replace( $condition, $name . '_' . $parts[0] . '_' . $key . ':' . $parts[1], $field['condition'] );
             }
           }
 
-          $conditions = ' data-condition="' . $field['condition'] . '"';
-          $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ) ) ? ' data-operator="' . $field['operator'] . '"' : '';
+          $conditions = ' data-condition="' . esc_attr( $field['condition'] ) . '"';
+          $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ), true ) ? ' data-operator="' . esc_attr( $field['operator'] ) . '"' : '';
 
         }
 
@@ -4560,7 +4595,7 @@ if ( ! function_exists( 'ot_list_item_view' ) ) {
         }
           
         /* option label */
-        echo '<div id="setting_' . $_args['field_id'] . '" class="' . $class . '"' . $conditions . '>';
+        echo '<div id="setting_' . esc_attr( $_args['field_id'] ) . '" class="' . esc_attr( $class ) . '"' . $conditions . '>';
           
           /* don't show title with textblocks */
           if ( $_args['type'] != 'textblock' && ! empty( $field['label'] ) ) {
@@ -4672,18 +4707,18 @@ if ( ! function_exists( 'ot_social_links_view' ) ) {
           $conditionals = explode( ',', $field['condition'] );
           foreach( $conditionals as $condition ) {
             $parts = explode( ':', $condition );
-            if ( isset( $parts[0] ) ) {
+            if ( isset( $parts[0], $parts[1] ) ) {
               $field['condition'] = str_replace( $condition, $name . '_' . $parts[0] . '_' . $key . ':' . $parts[1], $field['condition'] );
             }
           }
 
-          $conditions = ' data-condition="' . $field['condition'] . '"';
-          $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ) ) ? ' data-operator="' . $field['operator'] . '"' : '';
+          $conditions = ' data-condition="' . esc_attr( $field['condition'] ) . '"';
+          $conditions.= isset( $field['operator'] ) && in_array( $field['operator'], array( 'and', 'AND', 'or', 'OR' ), true ) ? ' data-operator="' . esc_attr( $field['operator'] ) . '"' : '';
 
         }
           
         /* option label */
-        echo '<div id="setting_' . $_args['field_id'] . '" class="format-settings"' . $conditions . '>';
+        echo '<div id="setting_' . esc_attr( $_args['field_id'] ) . '" class="format-settings"' . $conditions . '>';
           
           /* don't show title with textblocks */
           if ( $_args['type'] != 'textblock' && ! empty( $field['label'] ) ) {
@@ -4733,25 +4768,23 @@ if ( ! function_exists( 'ot_theme_options_layouts_form' ) ) {
       /* get the saved layouts */
       $layouts = get_option( ot_layouts_id() );
       
-      /* set active layout */
-      $active_layout = isset( $layouts['active_layout'] ) ? $layouts['active_layout'] : '';
+      /* set active layout defensively; stored layout metadata is not trusted markup. */
+      $active_layout = is_array( $layouts ) && isset( $layouts['active_layout'] ) && is_scalar( $layouts['active_layout'] ) ? (string) $layouts['active_layout'] : '';
 
       if ( is_array( $layouts ) && count( $layouts ) > 1 ) {
         
-        $active_layout = esc_attr( $layouts['active_layout'] );
-        
-        echo '<input type="hidden" id="the_current_layout" value="' . $active_layout . '" />';
+        echo '<input type="hidden" id="the_current_layout" value="' . esc_attr( $active_layout ) . '" />';
         
         echo '<div class="option-tree-active-layout">';
         
-          echo '<select name="' . ot_layouts_id() . '[active_layout]" class="option-tree-ui-select">';
+          echo '<select name="' . esc_attr( ot_layouts_id() ) . '[active_layout]" class="option-tree-ui-select">';
       
             foreach( $layouts as $key => $data ) { 
               
               if ( $key == 'active_layout' )
                 continue;
               
-              echo '<option' . selected( $key, $active_layout, false ) . ' value="' . esc_attr( $key ) . '">' . esc_attr( $key ) . '</option>';
+              echo '<option' . selected( $key, $active_layout, false ) . ' value="' . esc_attr( $key ) . '">' . esc_html( $key ) . '</option>';
             }
            
           echo '</select>';
@@ -4763,7 +4796,7 @@ if ( ! function_exists( 'ot_theme_options_layouts_form' ) ) {
           if ( $key == 'active_layout' )
               continue;
               
-          echo '<input type="hidden" name="' . ot_layouts_id() . '[' . $key . ']" value="' . ( isset( $data ) ? $data : '' ) . '" />';
+          echo '<input type="hidden" name="' . esc_attr( ot_layouts_id() ) . '[' . esc_attr( $key ) . ']" value="' . esc_attr( is_scalar( $data ) ? $data : '' ) . '" />';
           
         }
        
@@ -4773,7 +4806,7 @@ if ( ! function_exists( 'ot_theme_options_layouts_form' ) ) {
       echo '<div class="option-tree-save-layout' . ( ! empty( $active_layout ) ? ' active-layout' : '' ) . '">';
         
         /* add new layout */
-        echo '<input type="text" name="' . ot_layouts_id() . '[_add_new_layout_]" value="" class="widefat option-tree-ui-input" autocomplete="off" />';
+        echo '<input type="text" name="' . esc_attr( ot_layouts_id() ) . '[_add_new_layout_]" value="" class="widefat option-tree-ui-input" autocomplete="off" />';
         
         echo '<button type="submit" class="option-tree-ui-button button button-primary save-layout" title="' . __( 'New Layout', 'option-tree' ) . '">' . __( 'New Layout', 'option-tree' ) . '</button>';
       
@@ -5087,6 +5120,68 @@ function ot_decode( $value ) {
   
 }
 
+/** Capability configured for OptionTree theme settings. */
+if ( ! function_exists( 'ot_admin_theme_options_capability' ) ) {
+  function ot_admin_theme_options_capability() {
+    $capability = apply_filters( 'ot_theme_options_capability', 'edit_theme_options' );
+    return is_string( $capability ) && '' !== $capability ? $capability : 'edit_theme_options';
+  }
+}
+
+/** Theme settings writes require both the form nonce and the configured capability. */
+if ( ! function_exists( 'ot_admin_request_valid' ) ) {
+  function ot_admin_request_valid( $nonce_key, $action ) {
+    return current_user_can( ot_admin_theme_options_capability() )
+      && isset( $_POST[$nonce_key] )
+      && is_string( $_POST[$nonce_key] )
+      && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[$nonce_key] ) ), $action );
+  }
+}
+
+/** Return only a same-site admin referer; never trust a posted redirect URL. */
+if ( ! function_exists( 'ot_admin_safe_referer' ) ) {
+  function ot_admin_safe_referer() {
+    $referer = isset( $_POST['_wp_http_referer'] ) && is_string( $_POST['_wp_http_referer'] ) ? wp_unslash( $_POST['_wp_http_referer'] ) : '';
+    return wp_validate_redirect( $referer, admin_url() );
+  }
+}
+
+/** Decode a bounded serialized array without instantiating attacker-supplied objects. */
+if ( ! function_exists( 'ot_safe_unserialize' ) ) {
+  function ot_safe_unserialize( $encoded ) {
+    if ( ! is_string( $encoded ) || strlen( $encoded ) > 4194304 ) {
+      return false;
+    }
+    $decoded = base64_decode( $encoded, true );
+    if ( false === $decoded || strlen( $decoded ) > 3145728 ) {
+      return false;
+    }
+    $options = array( 'allowed_classes' => false );
+    if ( defined( 'PHP_VERSION_ID' ) && PHP_VERSION_ID >= 70400 ) {
+      $options['max_depth'] = 64;
+    }
+    $value = @unserialize( $decoded, $options );
+    if ( ! is_array( $value ) ) {
+      return false;
+    }
+    $is_plain = function ( $item, $depth = 0 ) use ( &$is_plain ) {
+      if ( $depth > 64 ) {
+        return false;
+      }
+      if ( is_array( $item ) ) {
+        foreach ( $item as $child ) {
+          if ( ! $is_plain( $child, $depth + 1 ) ) {
+            return false;
+          }
+        }
+        return true;
+      }
+      return is_scalar( $item ) || null === $item;
+    };
+    return $is_plain( $value ) ? $value : false;
+  }
+}
+
 /**
  * Helper function to open a file
  *
@@ -5126,6 +5221,47 @@ function ot_file_write( $handle, $string ) {
   
 }
 
+/** Safely decode legacy serialized defaults without allowing object instantiation. */
+if ( ! function_exists( 'ot_safe_maybe_unserialize' ) ) {
+  function ot_safe_maybe_unserialize( $value ) {
+    if ( ! is_string( $value ) ) {
+      return $value;
+    }
+    if ( strlen( $value ) > 4194304 ) {
+      return false;
+    }
+    if ( ! preg_match( '/^(?:a|O|C|s|i|d|b|R|r):|^N;/', $value ) ) {
+      return $value;
+    }
+
+    $options = array( 'allowed_classes' => false );
+    if ( defined( 'PHP_VERSION_ID' ) && PHP_VERSION_ID >= 70400 ) {
+      $options['max_depth'] = 64;
+    }
+    $decoded = @unserialize( $value, $options );
+    if ( false === $decoded && 'b:0;' !== $value ) {
+      return $value;
+    }
+
+    $is_plain = function ( $item, $depth = 0 ) use ( &$is_plain ) {
+      if ( $depth > 64 ) {
+        return false;
+      }
+      if ( is_array( $item ) ) {
+        foreach ( $item as $child ) {
+          if ( ! $is_plain( $child, $depth + 1 ) ) {
+            return false;
+          }
+        }
+        return true;
+      }
+      return is_scalar( $item ) || null === $item;
+    };
+
+    return $is_plain( $decoded ) ? $decoded : false;
+  }
+}
+
 /**
  * Helper function to filter standard option values.
  *
@@ -5138,7 +5274,7 @@ function ot_file_write( $handle, $string ) {
  */
 function ot_filter_std_value( $value = '', $std = '' ) {
   
-  $std = maybe_unserialize( $std );
+  $std = ot_safe_maybe_unserialize( $std );
   
   if ( is_array( $value ) && is_array( $std ) ) {
   

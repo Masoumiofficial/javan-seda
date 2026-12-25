@@ -31,6 +31,11 @@ for (const name of ['functions.php', 'header.php', 'myfunctions.php', 'style.css
   files.push({ parent: '/tmp/theme', name, url: 'file://' + path.join(theme, name) });
 }
 files.push({ parent: '/tmp/theme/inc', name: 'theme-options.php', url: 'file://' + path.join(theme, 'inc', 'theme-options.php') });
+for (const name of ['ot-functions-admin.php', 'ot-settings-api.php', 'ot-meta-box-api.php', 'ot-functions-option-types.php']) {
+  const p = path.join(theme, 'inc', 'option-tree', 'includes', name);
+  files.push({ parent: '/tmp/theme/inc/option-tree/includes', name, url: 'file://' + p });
+}
+files.push({ parent: '/tmp/theme/inc/option-tree', name: 'ot-loader.php', url: 'file://' + path.join(theme, 'inc', 'option-tree', 'ot-loader.php') });
 files.push({ parent: '/tmp/theme/inc', name: 'ab-controls.php', url: 'file://' + path.join(theme, 'inc', 'ab-controls.php') });
 files.push({ parent: '/tmp/theme/css', name: 'ab-352.css', url: 'file://' + path.join(theme, 'css', 'ab-352.css') });
 files.push({ parent: '/tmp/theme/css', name: 'icofont.min.css', url: 'file://' + path.join(theme, 'css', 'icofont.min.css') });

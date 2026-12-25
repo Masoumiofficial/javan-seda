@@ -554,6 +554,32 @@ if ( ! class_exists( 'OT_Loader' ) ) {
       
     }
     
+    /** Verify the OptionTree AJAX nonce and the capability for its target. */
+    private function ajax_authorize( $post_id = 0 ) {
+      check_ajax_referer( 'option_tree', 'nonce' );
+      $post_id = absint( $post_id );
+      $capability = function_exists( 'ot_admin_theme_options_capability' ) ? ot_admin_theme_options_capability() : 'edit_theme_options';
+      $allowed = $post_id > 0 ? current_user_can( 'edit_post', $post_id ) : current_user_can( $capability );
+      if ( ! $allowed ) {
+        wp_die( __( 'You are not allowed to perform this action.', 'option-tree' ), '', array( 'response' => 403 ) );
+      }
+    }
+
+    /** Read a bounded scalar POST value; AJAX form fields must not be arrays. */
+    private function ajax_post_value( $key, $default = '', $max_length = 4096 ) {
+      if ( ! isset( $_POST[$key] ) || ! is_scalar( $_POST[$key] ) ) {
+        return $default;
+      }
+      $value = (string) wp_unslash( $_POST[$key] );
+      return strlen( $value ) <= (int) $max_length ? $value : $default;
+    }
+
+    /** Numeric index used by the dynamic OptionTree controls. */
+    private function ajax_post_count() {
+      $value = $this->ajax_post_value( 'count', '0' );
+      return preg_match( '/^(?:0|[1-9][0-9]{0,4})$/D', $value ) ? (int) $value : 0;
+    }
+
     /**
      * Adds the global CSS to fix the menu icon.
      */
@@ -610,7 +636,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new section.
      */
     public function add_section() {
-      echo ot_sections_view( ot_settings_id() . '[sections]', $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_sections_view( ot_settings_id() . '[sections]', $this->ajax_post_count() );
       die();
     }
     
@@ -618,7 +645,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new setting.
      */
     public function add_setting() {
-      echo ot_settings_view( $_REQUEST['name'], $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_settings_view( $this->ajax_post_value( 'name' ), $this->ajax_post_count() );
       die();
     }
     
@@ -626,7 +654,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new list item setting.
      */
     public function add_list_item_setting() {
-      echo ot_settings_view( $_REQUEST['name'] . '[settings]', $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_settings_view( $this->ajax_post_value( 'name' ) . '[settings]', $this->ajax_post_count() );
       die();
     }
     
@@ -634,7 +663,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding new contextual help content.
      */
     public function add_the_contextual_help() {
-      echo ot_contextual_help_view( $_REQUEST['name'], $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_contextual_help_view( $this->ajax_post_value( 'name' ), $this->ajax_post_count() );
       die();
     }
     
@@ -642,7 +672,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new choice.
      */
     public function add_choice() {
-      echo ot_choices_view( $_REQUEST['name'], $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_choices_view( $this->ajax_post_value( 'name' ), $this->ajax_post_count() );
       die();
     }
     
@@ -650,7 +681,8 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new layout.
      */
     public function add_layout() {
-      echo ot_layout_view( $_REQUEST['count'] );
+      $this->ajax_authorize();
+      echo ot_layout_view( $this->ajax_post_count() );
       die();
     }
     
@@ -658,8 +690,10 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new list item.
      */
     public function add_list_item() {
-      check_ajax_referer( 'option_tree', 'nonce' );
-      ot_list_item_view( $_REQUEST['name'], $_REQUEST['count'], array(), $_REQUEST['post_id'], $_REQUEST['get_option'], unserialize( ot_decode( $_REQUEST['settings'] ) ), $_REQUEST['type'] );
+      $post_id = absint( $this->ajax_post_value( 'post_id', '0' ) );
+      $this->ajax_authorize( $post_id );
+      $settings = function_exists( 'ot_safe_unserialize' ) ? ot_safe_unserialize( $this->ajax_post_value( 'settings', '', 131072 ) ) : array();
+      ot_list_item_view( $this->ajax_post_value( 'name' ), $this->ajax_post_count(), array(), $post_id, $this->ajax_post_value( 'get_option' ), is_array( $settings ) ? $settings : array(), sanitize_key( $this->ajax_post_value( 'type' ) ) );
       die();
     }
     
@@ -667,8 +701,10 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * AJAX utility function for adding a new social link.
      */
     public function add_social_links() {
-      check_ajax_referer( 'option_tree', 'nonce' );
-      ot_social_links_view( $_REQUEST['name'], $_REQUEST['count'], array(), $_REQUEST['post_id'], $_REQUEST['get_option'], unserialize( ot_decode( $_REQUEST['settings'] ) ), $_REQUEST['type'] );
+      $post_id = absint( $this->ajax_post_value( 'post_id', '0' ) );
+      $this->ajax_authorize( $post_id );
+      $settings = function_exists( 'ot_safe_unserialize' ) ? ot_safe_unserialize( $this->ajax_post_value( 'settings', '', 131072 ) ) : array();
+      ot_social_links_view( $this->ajax_post_value( 'name' ), $this->ajax_post_count(), array(), $post_id, $this->ajax_post_value( 'get_option' ), is_array( $settings ) ? $settings : array(), sanitize_key( $this->ajax_post_value( 'type' ) ) );
       die();
     }
     
@@ -723,24 +759,28 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * @since     2.2.0
      */
     public function ajax_gallery_update() {
-    
-      if ( ! empty( $_POST['ids'] ) )  {
-        
-        $return = '';
-        
-        foreach( $_POST['ids'] as $id ) {
-        
-          $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
-          
-          $return .= '<li><img  src="' . $thumbnail[0] . '" width="75" height="75" /></li>';
-          
-        }
-        
-        echo $return;
-        exit();
-      
+      check_ajax_referer( 'option_tree', 'nonce' );
+      if ( empty( $_POST['ids'] ) || ! is_array( $_POST['ids'] ) ) {
+        wp_die( __( 'Invalid gallery request.', 'option-tree' ), '', array( 'response' => 400 ) );
       }
-      
+
+      $return = '';
+      foreach ( array_slice( $_POST['ids'], 0, 200 ) as $raw_id ) {
+        if ( ! is_scalar( $raw_id ) ) {
+          continue;
+        }
+        $id = absint( wp_unslash( $raw_id ) );
+        if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) ) {
+          continue;
+        }
+        $image = wp_get_attachment_image( $id, 'thumbnail', false, array( 'width' => 75, 'height' => 75 ) );
+        if ( is_string( $image ) && '' !== $image ) {
+          $return .= '<li>' . $image . '</li>';
+        }
+      }
+
+      echo $return;
+      exit();
     }
 
     /**
@@ -752,19 +792,18 @@ if ( ! class_exists( 'OT_Loader' ) ) {
      * @since     2.5.0
      */
     public function retrieve_google_font() {
-
-      if ( isset( $_POST['field_id'], $_POST['family'] ) ) {
-        
-        ot_fetch_google_fonts();
-        
-        echo json_encode( array(
-          'variants' => ot_recognized_google_font_variants( $_POST['field_id'], $_POST['family'] ),
-          'subsets'  => ot_recognized_google_font_subsets( $_POST['field_id'], $_POST['family'] )
-        ) );
-        exit();
-
+      $this->ajax_authorize();
+      $field_id = $this->ajax_post_value( 'field_id' );
+      $family = $this->ajax_post_value( 'family' );
+      if ( '' === $field_id || '' === $family ) {
+        wp_send_json_error( array( 'message' => __( 'Invalid font request.', 'option-tree' ) ), 400 );
       }
 
+      ot_fetch_google_fonts();
+      wp_send_json( array(
+        'variants' => ot_recognized_google_font_variants( $field_id, $family ),
+        'subsets'  => ot_recognized_google_font_subsets( $field_id, $family )
+      ) );
     }
     
     /**

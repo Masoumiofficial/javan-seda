@@ -147,7 +147,7 @@ if ( ! function_exists( 'ot_type_background' ) ) {
           
             $background_attachment = isset( $field_value['background-attachment'] ) ? esc_attr( $field_value['background-attachment'] ) : '';
             
-            echo '<select name="' . esc_attr( $field_name ) . '[background-attachment]" id="' . esc_attr( $field_id ) . '-attachment" class="option-tree-ui-select ' . $field_class . '">';
+            echo '<select name="' . esc_attr( $field_name ) . '[background-attachment]" id="' . esc_attr( $field_id ) . '-attachment" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
               
               echo '<option value="">' . __( 'background-attachment', 'option-tree' ) . '</option>';
               
@@ -577,7 +577,7 @@ if ( ! function_exists( 'ot_type_category_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build category */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* get category array */
         $categories = get_categories( apply_filters( 'ot_type_category_select_query', array( 'hide_empty' => false ), $field_id ) );
@@ -688,7 +688,7 @@ if ( ! function_exists( 'ot_type_colorpicker' ) ) {
           echo '<script>jQuery(document).ready(function($) { OT_UI.bind_colorpicker("' . esc_attr( $field_id ) . '"); });</script>';
           
           /* set the default color */
-          $std = $field_std ? 'data-default-color="' . $field_std . '"' : '';
+          $std = is_scalar( $field_std ) && $field_std ? 'data-default-color="' . esc_attr( $field_std ) . '"' : '';
           
           /* input */
           echo '<input type="text" name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" value="' . esc_attr( $field_value ) . '" class="hide-color-picker ' . esc_attr( $field_class ) . '" ' . $std . ' />';
@@ -811,7 +811,7 @@ if ( ! function_exists( 'ot_type_custom_post_type_checkbox' ) ) {
             $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
             echo '<p>';
             echo '<input type="checkbox" name="' . esc_attr( $field_name ) . '[' . esc_attr( $my_post->ID ) . ']" id="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '" value="' . esc_attr( $my_post->ID ) . '" ' . ( isset( $field_value[$my_post->ID] ) ? checked( $field_value[$my_post->ID], $my_post->ID, false ) : '' ) . ' class="option-tree-ui-checkbox ' . esc_attr( $field_class ) . '" />';
-            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . $post_title . '</label>';
+            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . esc_html( $post_title ) . '</label>';
             echo '</p>';
           }
         } else {
@@ -857,7 +857,7 @@ if ( ! function_exists( 'ot_type_custom_post_type_select' ) ) {
       echo '<div class="format-setting-inner">';
         
         /* build category */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* setup the post types */
         $post_type = isset( $field_post_type ) ? explode( ',', $field_post_type ) : array( 'post' );
@@ -870,7 +870,7 @@ if ( ! function_exists( 'ot_type_custom_post_type_select' ) ) {
           echo '<option value="">-- ' . __( 'Choose One', 'option-tree' ) . ' --</option>';
           foreach( $my_posts as $my_post ) {
             $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
-            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . $post_title . '</option>';
+            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . esc_html( $post_title ) . '</option>';
           }
         } else {
           echo '<option value="">' . __( 'No Posts Found', 'option-tree' ) . '</option>';
@@ -1147,8 +1147,9 @@ if ( ! function_exists( 'ot_type_gallery' ) ) {
               continue;
               
             $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
-        
-            echo '<li><img  src="' . $thumbnail[0] . '" width="75" height="75" /></li>';
+            if ( is_array( $thumbnail ) && ! empty( $thumbnail[0] ) ) {
+              echo '<li><img src="' . esc_url( $thumbnail[0] ) . '" width="75" height="75" /></li>';
+            }
         
           }
         
@@ -1404,7 +1405,7 @@ if ( ! function_exists( 'ot_type_link_color' ) ) {
               $color = isset( $field_value[ $type ] ) ? esc_attr( $field_value[ $type ] ) : '';
               
               /* set default color */
-              $std = isset( $field_std[ $type ] ) ? 'data-default-color="' . $field_std[ $type ] . '"' : '';
+              $std = isset( $field_std[ $type ] ) && is_scalar( $field_std[ $type ] ) ? 'data-default-color="' . esc_attr( $field_std[ $type ] ) . '"' : '';
 
               /* input */
               echo '<input type="text" name="' . esc_attr( $field_name ) . '[' . $type . ']" id="' . esc_attr( $field_id ) . '-picker-' . $type . '" value="' . $color . '" class="hide-color-picker ' . esc_attr( $field_class ) . '" ' . $std . ' />';
@@ -1763,7 +1764,7 @@ if ( ! function_exists( 'ot_type_page_checkbox' ) ) {
           $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
           echo '<p>';
             echo '<input type="checkbox" name="' . esc_attr( $field_name ) . '[' . esc_attr( $my_post->ID ) . ']" id="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '" value="' . esc_attr( $my_post->ID ) . '" ' . ( isset( $field_value[$my_post->ID] ) ? checked( $field_value[$my_post->ID], $my_post->ID, false ) : '' ) . ' class="option-tree-ui-checkbox ' . esc_attr( $field_class ) . '" />';
-            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . $post_title . '</label>';
+            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . esc_html( $post_title ) . '</label>';
           echo '</p>';
         }
       } else {
@@ -1809,7 +1810,7 @@ if ( ! function_exists( 'ot_type_page_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build page select */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* query pages array */
         $my_posts = get_posts( apply_filters( 'ot_type_page_select_query', array( 'post_type' => array( 'page' ), 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'post_status' => 'any' ), $field_id ) );
@@ -1819,7 +1820,7 @@ if ( ! function_exists( 'ot_type_page_select' ) ) {
           echo '<option value="">-- ' . __( 'Choose One', 'option-tree' ) . ' --</option>';
           foreach( $my_posts as $my_post ) {
             $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
-            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . $post_title . '</option>';
+            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . esc_html( $post_title ) . '</option>';
           }
         } else {
           echo '<option value="">' . __( 'No Pages Found', 'option-tree' ) . '</option>';
@@ -1874,7 +1875,7 @@ if ( ! function_exists( 'ot_type_post_checkbox' ) ) {
             $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
             echo '<p>';
             echo '<input type="checkbox" name="' . esc_attr( $field_name ) . '[' . esc_attr( $my_post->ID ) . ']" id="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '" value="' . esc_attr( $my_post->ID ) . '" ' . ( isset( $field_value[$my_post->ID] ) ? checked( $field_value[$my_post->ID], $my_post->ID, false ) : '' ) . ' class="option-tree-ui-checkbox ' . esc_attr( $field_class ) . '" />';
-            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . $post_title . '</label>';
+            echo '<label for="' . esc_attr( $field_id ) . '-' . esc_attr( $my_post->ID ) . '">' . esc_html( $post_title ) . '</label>';
             echo '</p>';
           } 
         } else {
@@ -1920,7 +1921,7 @@ if ( ! function_exists( 'ot_type_post_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build page select */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* query posts array */
         $my_posts = get_posts( apply_filters( 'ot_type_post_select_query', array( 'post_type' => array( 'post' ), 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC', 'post_status' => 'any' ), $field_id ) );
@@ -1930,7 +1931,7 @@ if ( ! function_exists( 'ot_type_post_select' ) ) {
           echo '<option value="">-- ' . __( 'Choose One', 'option-tree' ) . ' --</option>';
           foreach( $my_posts as $my_post ) {
             $post_title = '' != $my_post->post_title ? $my_post->post_title : 'Untitled';
-            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . $post_title . '</option>';
+            echo '<option value="' . esc_attr( $my_post->ID ) . '"' . selected( $field_value, $my_post->ID, false ) . '>' . esc_html( $post_title ) . '</option>';
           }
         } else {
           echo '<option value="">' . __( 'No Posts Found', 'option-tree' ) . '</option>';
@@ -2150,7 +2151,7 @@ if ( ! function_exists( 'ot_type_sidebar_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build page select */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
 
         /* get the registered sidebars */
         global $wp_registered_sidebars;
@@ -2636,7 +2637,7 @@ if ( ! function_exists( 'ot_type_tag_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build tag select */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* get tags */
         $tags = get_tags( array( 'hide_empty' => false ) );
@@ -2748,7 +2749,7 @@ if ( ! function_exists( 'ot_type_taxonomy_select' ) ) {
       echo '<div class="format-setting-inner">';
       
         /* build tag select */
-        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . $field_class . '">';
+        echo '<select name="' . esc_attr( $field_name ) . '" id="' . esc_attr( $field_id ) . '" class="option-tree-ui-select ' . esc_attr( $field_class ) . '">';
         
         /* setup the taxonomy */
         $taxonomy = isset( $field_taxonomy ) ? explode( ',', $field_taxonomy ) : array( 'category' );

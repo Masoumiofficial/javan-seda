@@ -96,7 +96,7 @@ if ( ! function_exists( 'compat_ot_import_from_files' ) ) {
         return false;
         
       $rawdata = isset( $get_data['body'] ) ? $get_data['body'] : '';
-      $options = unserialize( ot_decode( $rawdata ) );
+      $options = ot_safe_unserialize( $rawdata );
       
       /* get settings array */
       $settings = get_option( ot_settings_id() );
@@ -137,7 +137,7 @@ if ( ! function_exists( 'compat_ot_import_from_files' ) ) {
         return false;
         
       $rawdata = isset( $get_data['body'] ) ? $get_data['body'] : '';
-      $layouts = unserialize( ot_decode( $rawdata ) );
+      $layouts = ot_safe_unserialize( $rawdata );
       
       /* get settings array */
       $settings = get_option( ot_settings_id() );
@@ -153,7 +153,7 @@ if ( ! function_exists( 'compat_ot_import_from_files' ) ) {
             if ( $key == 'active_layout' )
               continue;
               
-            $options = unserialize( ot_decode( $value ) );
+            $options = ot_safe_unserialize( $value );
             
             foreach( $settings['settings'] as $setting ) {
 
@@ -176,7 +176,7 @@ if ( ! function_exists( 'compat_ot_import_from_files' ) ) {
         /* update the option tree array */
         if ( isset( $layouts['active_layout'] ) ) {
         
-          update_option( ot_options_id(), unserialize( ot_decode( $layouts[$layouts['active_layout']] ) ) );
+          update_option( ot_options_id(), ot_safe_unserialize( $layouts[$layouts['active_layout']] ) );
           
         }
         

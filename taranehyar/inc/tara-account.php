@@ -339,9 +339,46 @@ if ( ! function_exists( 'tara_acc_client_ip' ) ) {
  * ۳) سقف نرخ (throttle) و کد یک‌بارمصرف
  * ---------------------------------------------------------------------- */
 
+if ( ! function_exists( 'tara_acc_lock_name' ) ) {
+	/** A short, site-scoped MySQL advisory-lock name. */
+	function tara_acc_lock_name( $key ) {
+		global $wpdb;
+		$scope = is_object( $wpdb ) && isset( $wpdb->options ) ? (string) $wpdb->options : ( is_object( $wpdb ) && isset( $wpdb->prefix ) ? (string) $wpdb->prefix . 'options' : 'wp_options' );
+		return 'tara_acc_' . substr( hash( 'sha256', $scope . ':' . (string) $key ), 0, 48 );
+	}
+}
+
+if ( ! function_exists( 'tara_acc_with_lock' ) ) {
+	/**
+	 * Run a short state change under a connection-scoped database lock.
+	 * Fail closed when the database cannot provide an exclusive lock.
+	 */
+	function tara_acc_with_lock( $key, $callback ) {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'prepare' ) || ! method_exists( $wpdb, 'get_var' ) || ! is_callable( $callback ) ) { return false; }
+		$name = tara_acc_lock_name( $key );
+		try {
+			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 3 ) );
+		} catch ( Throwable $e ) {
+			return false;
+		}
+		if ( '1' !== (string) $locked ) { return false; }
+		try {
+			return call_user_func( $callback );
+		} finally {
+			try {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+			} catch ( Throwable $e ) {
+				/* The database connection releases its advisory locks on close. */
+			}
+		}
+	}
+}
+
 if ( ! function_exists( 'tara_acc_throttle' ) ) {
 	/**
-	 * شمارنده ساده پنجره ثابت.
+	 * شمارنده پنجره ثابت با افزایش اتمیک؛ قفل مانع عبور درخواست‌های هم‌زمان
+	 * از سقف OTP و ورود با حدس‌های موازی می‌شود.
 	 *
 	 * @param string $key   کلید یگانه (بدون داده حساس؛ هش می‌شود).
 	 * @param int    $max   حداکثر در پنجره.
@@ -349,13 +386,41 @@ if ( ! function_exists( 'tara_acc_throttle' ) ) {
 	 * @return bool true = اجازه دارد (و یکی به شمارنده اضافه شد).
 	 */
 	function tara_acc_throttle( $key, $max, $ttl ) {
-		$key   = 'tara_thr_' . md5( (string) $key );
-		$count = (int) get_transient( $key );
-		if ( $count >= (int) $max ) {
-			return false;
-		}
-		set_transient( $key, $count + 1, (int) $ttl );
-		return true;
+		$key = 'tara_thr_' . md5( (string) $key );
+		$max = (int) $max;
+		$ttl = max( 1, (int) $ttl );
+		if ( $max < 1 ) { return false; }
+		$allowed = tara_acc_with_lock(
+			'throttle:' . $key,
+			function () use ( $key, $max, $ttl ) {
+				$count = (int) get_transient( $key );
+				if ( $count >= $max ) { return false; }
+				return (bool) set_transient( $key, $count + 1, $ttl );
+			}
+		);
+		return true === $allowed;
+	}
+}
+
+if ( ! function_exists( 'tara_acc_view_ip_allowed' ) ) {
+	/**
+	 * Deduplicate anonymous public view counters by trusted client IP for six hours.
+	 * Only an HMAC-derived key is persisted; raw IP addresses never enter transient names.
+	 */
+	function tara_acc_view_ip_allowed( $scope, $post_id, $ttl = null ) {
+		$post_id = absint( $post_id );
+		$scope = sanitize_key( $scope );
+		if ( $post_id < 1 || ! in_array( $scope, array( 'all', 'period' ), true ) ) { return false; }
+		$ip = tara_acc_client_ip();
+		if ( '0.0.0.0' === $ip || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) { return true; }
+		if ( ! function_exists( 'wp_salt' ) || ! function_exists( 'hash_hmac' ) ) { return false; }
+		$salt = (string) wp_salt( 'auth' );
+		if ( '' === $salt ) { return false; }
+		$site_id = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
+		$identity = hash_hmac( 'sha256', $site_id . '|' . $scope . '|' . $post_id . '|' . $ip, $salt );
+		if ( '' === $identity ) { return false; }
+		$ttl = null === $ttl ? 6 * HOUR_IN_SECONDS : max( 1, (int) $ttl );
+		return tara_acc_throttle( 'public_view_' . $identity, 1, $ttl );
 	}
 }
 
@@ -468,29 +533,35 @@ if ( ! function_exists( 'tara_acc_otp_check' ) ) {
 			return false;
 		}
 
-		$key     = tara_acc_otp_key( $phone );
-		$payload = get_transient( $key );
-		if ( ! is_array( $payload ) || empty( $payload['hash'] ) ) {
-			return false;
-		}
+		/* Serialize checks for this phone so parallel guesses cannot race the
+		 * stored attempt count or consume the same one-time code more than once. */
+		$result = tara_acc_with_lock(
+			'otp:' . $phone,
+			function () use ( $phone, $code ) {
+				$key     = tara_acc_otp_key( $phone );
+				$payload = get_transient( $key );
+				if ( ! is_array( $payload ) || empty( $payload['hash'] ) ) { return false; }
 
-		$max   = max( 3, min( 10, (int) tara_acc_opt( 'tries', 6 ) ) );
-		$tries = isset( $payload['tries'] ) ? (int) $payload['tries'] : 0;
-		if ( $tries >= $max ) {
-			delete_transient( $key );
-			return false;
-		}
+				$max   = max( 3, min( 10, (int) tara_acc_opt( 'tries', 6 ) ) );
+				$tries = isset( $payload['tries'] ) ? (int) $payload['tries'] : 0;
+				if ( $tries >= $max ) {
+					delete_transient( $key );
+					return false;
+				}
 
-		if ( ! hash_equals( (string) $payload['hash'], (string) wp_hash( $code ) ) ) {
-			$payload['tries'] = $tries + 1;
-			$expire           = isset( $payload['expire'] ) ? (int) $payload['expire'] : time() + 60;
-			$left             = max( 1, $expire - time() );
-			set_transient( $key, $payload, $left );
-			return false;
-		}
+				if ( ! hash_equals( (string) $payload['hash'], (string) wp_hash( $code ) ) ) {
+					$payload['tries'] = $tries + 1;
+					$expire           = isset( $payload['expire'] ) ? (int) $payload['expire'] : time() + 60;
+					$left             = max( 1, $expire - time() );
+					set_transient( $key, $payload, $left );
+					return false;
+				}
 
-		delete_transient( $key );
-		return true;
+				delete_transient( $key );
+				return true;
+			}
+		);
+		return true === $result;
 	}
 }
 

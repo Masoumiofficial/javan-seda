@@ -49,6 +49,30 @@ $GLOBALS['__styles']    = array();
 $GLOBALS['__scripts']   = array();
 $GLOBALS['__localized'] = array();
 $GLOBALS['__hooks']     = array();
+$GLOBALS['wpdb'] = new class() {
+	public $options = 'wp_options';
+	public $locks = array();
+	public function prepare( $query ) {
+		$args = func_get_args();
+		array_shift( $args );
+		return preg_replace_callback( '/%([sd])/', function ( $match ) use ( &$args ) {
+			$value = array_shift( $args );
+			return 's' === $match[1] ? "'" . addslashes( (string) $value ) . "'" : (string) (int) $value;
+		}, $query );
+	}
+	public function get_var( $query ) {
+		if ( preg_match( "/GET_LOCK\\('([^']+)'/", $query, $match ) ) {
+			if ( isset( $this->locks[ $match[1] ] ) ) { return 0; }
+			$this->locks[ $match[1] ] = true;
+			return 1;
+		}
+		if ( preg_match( "/RELEASE_LOCK\\('([^']+)'/", $query, $match ) ) {
+			unset( $this->locks[ $match[1] ] );
+			return 1;
+		}
+		return null;
+	}
+};
 
 /* ---------- دادهٔ ساختگی ---------- */
 

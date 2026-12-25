@@ -80,7 +80,7 @@ $GLOBALS['__options']['option_tree'] = array( 'logo' => '', 'index_ct' => 'x' );
 t( 'ot_get_option: رشتهٔ خالی = ذخیره‌نشده (رفتار OptionTree)', ot_get_option( 'logo', 'پیش‌فرض' ) === 'پیش‌فرض' );
 
 $GLOBALS['__options']['option_tree'] = array( 'logo' => 'a' );
-add_filter( 'ot_get_option', function ( $value ) { return $value . '-filtered'; } );
+add_filter( 'ot_get_option', function ( $value, $option_id = '' ) { return 'logo' === $option_id && is_string( $value ) ? $value . '-filtered' : $value; } );
 t( 'ot_get_option: فیلتر ot_get_option اعمال می‌شود', ot_get_option( 'logo' ) === 'a-filtered' );
 
 /* ======================================================================
@@ -120,6 +120,10 @@ t( 'دارایی: scripts.js فقط به jquery وابسته است', isset( $GL
 
 $GLOBALS['__styles']  = array();
 $GLOBALS['__scripts'] = array();
+$GLOBALS['__options']['option_tree'] = array(
+	'arti_off' => 'on',
+	'siing_t'  => array( array( 'siing_u' => 'https://ex/artist' ) ),
+);
 $GLOBALS['__is_front'] = true;
 taranehyar_assets();
 t( 'دارایی: owl-carousel در صفحهٔ اصلی و در پانوشت', isset( $GLOBALS['__scripts']['owl-carousel'] ) && true === $GLOBALS['__scripts']['owl-carousel'][3] );

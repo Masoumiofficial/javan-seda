@@ -25,4 +25,6 @@
 
 ## دانلود
 
-[دریافت مستقیم `taranehyar-4.5.4.zip`](https://github.com/Masoumiofficial/javan-seda/releases/download/v4.5.4/taranehyar-4.5.4.zip) · [صفحهٔ Release در GitHub](https://github.com/Masoumiofficial/javan-seda/releases/tag/v4.5.4)
+[دریافت مستقیم `taranehyar-4.5.4.zip`](https://raw.githubusercontent.com/Masoumiofficial/javan-seda/v4.5.4/artifacts/taranehyar-4.5.4.zip) · [صفحهٔ Release در GitHub](https://github.com/Masoumiofficial/javan-seda/releases/tag/v4.5.4)
+
+> ZIP در فایل‌های tag نسخه قرار دارد و از لینک مستقیم بالا قابل دریافت است. این محیط نتوانست فایل را به بخش **Assets** انتشار پیوست کند، چون اتصال به میزبان بارگذاری GitHub (`uploads.github.com`) در دسترس نیست؛ بنابراین در حال حاضر فایل در Release asset list دیده نمی‌شود.

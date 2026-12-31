@@ -125,11 +125,16 @@ if ( ! function_exists( 'tara_nf_run' ) ) {
 		}
 
 		$sent   = 0;
-		$max_id = $since;
+		$max_ts = $since;
 
 		foreach ( $posts as $post ) {
-			$post_id = (int) $post->ID;
-			$max_id  = max( $max_id, (int) $post->post_modified_gmt );
+			$post_id       = (int) $post->ID;
+			$modified_gmt  = isset( $post->post_modified_gmt ) ? trim( (string) $post->post_modified_gmt ) : '';
+			$modified_time = '' !== $modified_gmt ? strtotime( $modified_gmt . ' UTC' ) : false;
+			if ( false !== $modified_time ) {
+				/* WP_Post::post_modified_gmt رشتهٔ UTC است؛ نشانگرِ option عددی است. */
+				$max_ts = max( $max_ts, (int) $modified_time );
+			}
 
 			/* dedupe — اگر قبلاً برای این آهنگ رفته، رد کن */
 			if ( function_exists( 'get_option' ) && get_option( 'tara_nf_' . $post_id, false ) ) {
@@ -140,7 +145,7 @@ if ( ! function_exists( 'tara_nf_run' ) ) {
 		}
 
 		if ( function_exists( 'update_option' ) ) {
-			update_option( 'tara_nf_since', $max_id, false );
+			update_option( 'tara_nf_since', $max_ts, false );
 		}
 
 		return $sent;

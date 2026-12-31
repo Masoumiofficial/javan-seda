@@ -1,16 +1,23 @@
 # ترانه‌یار — قالب وردپرس
 
-## نسخهٔ آمادهٔ نصب: ۴.۵.۴
+## نسخهٔ آمادهٔ نصب: ۴.۵.۵
 
-**[⬇ دریافت مستقیم ZIP نسخهٔ ۴.۵.۴](https://raw.githubusercontent.com/Masoumiofficial/javan-seda/v4.5.4/artifacts/taranehyar-4.5.4.zip)** · [صفحهٔ GitHub Release](https://github.com/Masoumiofficial/javan-seda/releases/tag/v4.5.4)
+**[⬇ دریافت مستقیم ZIP نسخهٔ ۴.۵.۵](https://raw.githubusercontent.com/Masoumiofficial/javan-seda/v4.5.5/artifacts/taranehyar-4.5.5.zip)** · [صفحهٔ GitHub Release](https://github.com/Masoumiofficial/javan-seda/releases/tag/v4.5.5)
 
 | | |
 |---|---|
-| حجم | ۲٬۷۲۷٬۶۴۷ بایت (حدود ۲٫۶۰ MiB) |
+| حجم | ۲٬۷۲۷٬۸۳۲ بایت (حدود ۲٫۶۰ MiB) |
 | فایل | ۲۵۳ فایل |
-| SHA-256 | `486ba2ffe1678072edef1c16d87c64bd6c5818efb951a1c1c94e9ad7ddac56a1` |
+| SHA-256 | `652e93d0d1cd875314abb064eb071ce888d742bf7936ef11d06e21fa7993a4d0` |
 
-> ZIP نصب‌پذیر با CRC، مسیرها، مجوزها و تطبیق CSS بررسی شد. آزمون سریع **۵۲/۵۲ سوئیت**، PHP lint **۱۲۲/۱۲۲**، بررسی نسخه **۷/۷** و برابری محتوای CSS فشرده **۱۱/۱۱** هستند. آزمون مرورگر واقعی و WordPress زنده در این اجرا بررسی نشده‌اند؛ TTFB/LCP نیز اندازه‌گیری نشده است.
+> ZIP نصب‌پذیر با CRC، مسیرها، مجوزها و تطبیق CSS بررسی شد. آزمون سریع **۵۲/۵۲ سوئیت**، PHP lint **۱۲۲/۱۲۲**، بررسی نسخه **۷/۷**، آزمون مرورگری loader **۵۰/۵۰** و برابری محتوای CSS فشرده **۱۱/۱۱** هستند. آزمون مرورگری روی Chromium محلی است؛ WordPress staging/Production و Core Web Vitals این‌جا اجرا/اندازه‌گیری نشده‌اند.
+
+### تغییرات نسخهٔ ۴.۵.۵
+
+- پایانِ بارگذاریِ آغازینِ loader از `window.load` به `DOMContentLoaded` تغییر کرد؛ تصویر، فونت و اسکریپتِ async دیگر به‌تنهایی پنل را نگه نمی‌دارند. guard سه‌ثانیه‌ای fail-safe باقی می‌ماند و timeout آمادگیِ جعلی ثبت نمی‌کند.
+- blur و سایهٔ پنل کاهش یافتند و مسیرهای TaraNav، history و BFCache آزمون‌های مرورگری تکمیلی دارند.
+- cursor اعلانِ دنبال‌کننده، مقدار رشته‌ای UTC در `WP_Post::post_modified_gmt` را پیش از ذخیرهٔ نشانگر به Unix time تبدیل می‌کند؛ regression محلی ۲۱ نوشتهٔ رشته‌ای با ثانیه‌های متفاوت را در دو batch بررسی می‌کند.
+- این regression در PHP-WASM است، نه WordPress staging. tie در batchِ بیش از ۲۰ نوشته با timestamp یکسان و محدودیتِ فعلیِ ۵۰۰ follower نیازمند بررسی جداگانه روی staging است.
 
 ### تغییرات نسخهٔ ۴.۵.۴
 

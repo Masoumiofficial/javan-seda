@@ -115,9 +115,14 @@ function get_posts($args) {
     }
     $out = array();
     foreach ($GLOBALS['__posts'] as $p) {
-        if ($p->post_modified_gmt > $since) $out[] = $p;
+        $post_ts = strtotime((string)$p->post_modified_gmt . ' UTC');
+        if ($post_ts !== false && $post_ts > $since) $out[] = $p;
     }
-    usort($out, function($a, $b) { return $a->post_modified_gmt - $b->post_modified_gmt; });
+    usort($out, function($a, $b) {
+        $a_ts = strtotime((string)$a->post_modified_gmt . ' UTC');
+        $b_ts = strtotime((string)$b->post_modified_gmt . ' UTC');
+        return $a_ts <=> $b_ts;
+    });
     return array_slice($out, 0, isset($args['posts_per_page']) ? (int)$args['posts_per_page'] : 10);
 }
 
@@ -155,7 +160,8 @@ function reset_all() {
 }
 function mkpost($id, $title, $ts) {
     $p = new stdClass();
-    $p->ID = $id; $p->post_title = $title; $p->post_modified_gmt = $ts;
+    $modified_gmt = is_numeric($ts) ? gmdate('Y-m-d H:i:s', (int)$ts) : (string)$ts;
+    $p->ID = $id; $p->post_title = $title; $p->post_modified_gmt = $modified_gmt;
     $GLOBALS['__posts'][] = $p;
     $GLOBALS['__posts_by_id'][$id] = $p;
     return $p;
@@ -242,8 +248,28 @@ $n = tara_nf_run();
 t('fourth batch is 0', $n === 0, "sent=$n");
 t('total 45 notifs', count($GLOBALS['__notifs'][7]) === 45, count($GLOBALS['__notifs'][7]));
 
-/* ═══ ۷) خاموشیِ ماژول ═══ */
-echo "== 7 off switch ==\\n";
+/* ═══ ۷) مقدارِ رشته‌ایِ WP_Post و پیشرویِ نشانگر ═══ */
+echo "== 7 string modified cursor ==\\n";
+reset_all();
+$base = time() - 3600;
+$GLOBALS['__opts']['tara_nf_since'] = $base;
+for ($i = 1; $i <= 21; $i++) {
+    $id = 1300 + $i;
+    mkpost($id, "رشتهٔ UTC $i", $base + $i);
+    $GLOBALS['__terms'][$id] = array(10);
+}
+$GLOBALS['__follows'][7] = array(10);
+$first_string_batch = tara_nf_run();
+$cursor_after_first = (int)get_option('tara_nf_since', 0);
+t('string-date first batch sends 20', $first_string_batch === 20, "sent=$first_string_batch");
+t('string-date cursor advances as Unix time', $cursor_after_first === $base + 20, "cursor=$cursor_after_first base=$base");
+$second_string_batch = tara_nf_run();
+t('string-date second batch sends the 21st post', $second_string_batch === 1, "sent=$second_string_batch");
+t('string-date cursor reaches post 21', (int)get_option('tara_nf_since', 0) === $base + 21 && get_option('tara_nf_1321', false) > 0);
+t('all 21 string-date posts were notified', count($GLOBALS['__notifs'][7]) === 21, (string)count($GLOBALS['__notifs'][7]));
+
+/* ═══ ۸) خاموشیِ ماژول ═══ */
+echo "== 8 off switch ==\\n";
 reset_all();
 $GLOBALS['__opts']['tara_nf_since'] = time() - 3600;
 mkpost(1200, 'x', time() - 10);

@@ -16,18 +16,17 @@
  * ۲) **هیچ درصدِ قلابی.** حرکتِ دایره فقط می‌گوید «در جریان است».
  *    درصد نشان نمی‌دهیم چون واقعاً نمی‌دانیم چقدر مانده.
  *
- * ۳) **`backdrop-filter` روی پنل، نه روی تمامِ صفحه.** بلورِ تمام‌صفحه
- *    در هر فریم بازکشیده می‌شود (گران). پنل کوچک است و فقط یک‌بار
- *    کامپوزیت می‌شود. لایهٔ پشت فقط یک رنگِ نیمه‌شفاف است.
+ * ۳) **بلور و سایه محدودند؛ انیمیشن فقط opacity/transform است.**
+ *    بلورِ تمام‌صفحه کمینه و بلورِ پنل روی سطحِ کوچک است؛ هیچ‌کدام
+ *    انیمیت نمی‌شوند و سایه‌ها ثابت و کم‌شمارند.
  *
  * ۴) **هیچ چیزی رندر را مسدود نمی‌کند.** CSS در `wp_head` است ولی
  *    پنل با `display:none` شروع می‌شود و JS آن را می‌سازد. بدونِ JS
  *    هیچ لایه‌ای وجود ندارد ⇒ صفحه سالم است.
  *
- * ۵) **لودینگ تا `window.load` می‌ماند.** `DOMContentLoaded` فقط
- *    اسکلتِ HTML را نشان می‌دهد و برای بستنِ لایه کافی نیست؛ تصویر،
- *    فونت و بقیهٔ منابع هم باید تمام شوند. سقفِ ۱۵ ثانیه فقط
- *    fail-safe برای منبعِ گیرکرده است و معیارِ عادیِ آماده‌شدن نیست.
+ * ۵) **آمادگیِ آغازین با `DOMContentLoaded` سنجیده می‌شود.** تصویر،
+ *    فونت و اسکریپتِ مستقل شرطِ بستنِ پنل نیستند. سقفِ ۳ ثانیه فقط
+ *    fail-safeِ نمایش است و هیچ‌وقت به‌تنهایی صفحه را «آماده» نمی‌کند.
  *
  * @package Taranehyar
  * @since   4.3.0
@@ -49,17 +48,16 @@ if ( ! function_exists( 'tara_loader_config' ) ) {
 	 */
 	function tara_loader_config() {
 		$cfg = array(
-			/* چقدر صبر کنیم پیش از نمایش. ۲۵۰ms یعنی «شبکهٔ سریع هیچ
-			   چیزی نمی‌بیند» و «شبکهٔ کند پنل را می‌بیند». */
+			/* چقدر صبر کنیم پیش از نمایش؛ مسیرِ سریع پنل نمی‌بیند. */
 			'delay'    => 250,
-			/* سقفِ پشتیبان برای منبعِ گیرکرده؛ `load` مسیرِ عادی است.
-			   ۱۵ ثانیه زمانِ منابعِ کند را می‌دهد، اما کاربر را زندانی نمی‌کند. */
-			'max'      => 15000,
-			/* پس از «آماده»، چند ms صبر کنیم تا انتقالِ محتوا تمام شود. */
+			/* سقفِ ایمنیِ نمایش/انتظار؛ این مقدار هرگز «آماده‌شدن» نیست.
+			   آمادگیِ واقعی از DOMContentLoaded یا tara:navigated می‌آید. */
+			'max'      => 3000,
+			/* پس از آمادگی، مهلتِ کوتاه برای پایانِ انتقالِ محتوا. */
 			'settle'   => 90,
-			/* حداقلِ زمانِ نمایش وقتی پنل واقعاً ظاهر شد — که پرشِ
-			   یک‌فریمیِ آزاردهنده نداشته باشیم. */
-			'min_show' => 320,
+			/* fade و settle به‌تنهایی برای خروجِ نرم کافی‌اند؛ فیلترِ قدیمی
+			   همچنان می‌تواند کفِ نمایشِ دلخواهی تعیین کند. */
+			'min_show' => 0,
 			/* اسکلتِ بارگذاری روشن باشد؟ (بندِ ۹) */
 			'skeleton' => true,
 		);
@@ -106,18 +104,10 @@ if ( ! function_exists( 'tara_loader_head' ) ) {
   padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right))
           max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
   box-sizing:border-box;
-  /* لایهٔ پشت: رنگِ نیمه‌شفاف + بلورِ ملایم.
-     ------------------------------------------------------------------
-     ⚠ نکتهٔ کارایی: بلورِ تمام‌صفحه گران است اگر در هر فریم بازکشیده
-     شود. دو مهار:
-       ۱) صفحهٔ پشت **بی‌حرکت** است (کاربر منتظر است)، پس بلور یک‌بار
-          کامپوزیت می‌شود و در فریم‌های بعد بازحساب نمی‌شود.
-       ۲) شدتش ۷px است، نه ۲۴px. تفاوتِ بصری کم، هزینهٔ بسیار کمتر.
-     و اگر مرورگر پشتیبانی نکند، رنگِ متراکم‌تر جایگزین می‌شود
-     (بلوکِ @supports پایین‌تر) — نه یک لایهٔ شفافِ بی‌خوان. */
+  /* لایهٔ پشت: رنگِ نیمه‌شفاف و بلورِ محدود؛ فقط opacity تغییر می‌کند. */
   background:rgba(245,247,251,.62);
-  -webkit-backdrop-filter:blur(7px) saturate(1.05);
-  backdrop-filter:blur(7px) saturate(1.05);
+  -webkit-backdrop-filter:blur(3px) saturate(1.05);
+  backdrop-filter:blur(3px) saturate(1.05);
   opacity:0;
   transition:opacity .22s ease;
   will-change:opacity;
@@ -134,17 +124,15 @@ if ( ! function_exists( 'tara_loader_head' ) ) {
   padding:clamp(24px,6vw,34px) clamp(20px,5vw,30px) clamp(22px,5vw,28px);
   border-radius:var(--abl-r);
   text-align:center;
-  /* شیشه: سه لایه — سطح، بازتابِ داخلی، حاشیه */
+  /* شیشه: سطحِ روشن، یک سایهٔ نرم و بازتابِ داخلی. */
   background:
     linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.72));
   border:1px solid rgba(255,255,255,.9);
   box-shadow:
-    0 24px 60px -28px rgba(7,17,31,.42),
-    0 2px 10px rgba(7,17,31,.06),
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 0 rgba(7,17,31,.04);
-  -webkit-backdrop-filter:blur(20px) saturate(1.35);
-  backdrop-filter:blur(20px) saturate(1.35);
+    0 18px 46px -28px rgba(7,17,31,.38),
+    inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);
+  backdrop-filter:blur(12px) saturate(1.25);
   transform:translateY(8px) scale(.985);
   transition:transform .26s cubic-bezier(.22,.8,.3,1);
 }
@@ -223,10 +211,8 @@ html[data-tara-night="1"] #ab-loader .abl-panel,
   background:linear-gradient(180deg,rgba(20,30,48,.9),rgba(13,21,36,.86));
   border-color:rgba(255,255,255,.1);
   box-shadow:
-    0 24px 60px -26px rgba(0,0,0,.72),
-    0 2px 10px rgba(0,0,0,.35),
-    inset 0 1px 0 rgba(255,255,255,.08),
-    inset 0 -1px 0 rgba(0,0,0,.3);
+    0 18px 46px -26px rgba(0,0,0,.66),
+    inset 0 1px 0 rgba(255,255,255,.08);
 }
 html[data-tara-night="1"] #ab-loader .abl-panel::before,
 .night #ab-loader .abl-panel::before{
@@ -311,7 +297,16 @@ html[data-tara-night="1"] #ab-loader .abl-ring,
 			)
 		);
 		?>
-<script id="ab-loader-cfg">window.TaraLoaderCfg=<?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- wp_json_encode خروجیِ امن ?></script>
+<script id="ab-loader-cfg">window.TaraLoaderCfg=<?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput -- wp_json_encode خروجیِ امن ?>;
+/* footer/defer ممکن است پیش یا پس از DOMContentLoaded اجرا شود. این نگهبانِ
+   سبک، رخداد را از head ثبت می‌کند تا اجرای دیرهنگام آن را از دست ندهد. */
+window.TaraLoaderCfg.domReady = document.readyState !== 'loading';
+if (!window.TaraLoaderCfg.domReady && document.addEventListener) {
+	document.addEventListener('DOMContentLoaded', function () {
+		window.TaraLoaderCfg.domReady = true;
+	}, { once: true });
+}
+</script>
 		<?php
 	}
 }

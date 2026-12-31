@@ -5,20 +5,21 @@
  * ناوبریِ AJAXِ TaraNav، و Back/Forward. برای AJAXهای کوچک هرگز —
  * آن‌ها اسکلتِ محلی دارند (window.TaraSkeleton).
  *
- * برای بارگذاریِ آغازین، «آماده» یعنی window.load؛ DCL و تغییرهای DOM
- * پیش از تمام‌شدنِ تصویرها/فونت‌ها لایه را نمی‌بندند. سقفِ ۱۵ ثانیه فقط
- * fail-safeِ منبعِ گیرکرده است. ناوبریِ AJAX همان رویدادِ خودش را دارد.
+ * برای بارگذاریِ آغازین، «آماده» یعنی DOMContentLoaded؛ منابعِ مستقل
+ * مثلِ تصویر، فونت و اسکریپتِ async منتظر نمی‌مانند. سقفِ ۳ ثانیه فقط
+ * fail-safeِ نمایش است و جدا از علامتِ آمادگی نگه داشته می‌شود.
+ * ناوبریِ AJAX با رویدادهای TaraNav پایان می‌یابد.
  *
- * وابستگی: هیچ. تاخیرِ نمایش: ۲۵۰ms. fail-safe: ۱۵s.
+ * وابستگی: هیچ. تاخیرِ نمایش: ۲۵۰ms. fail-safe: ۳s.
  */
 (function () {
 	'use strict';
 
 	var CFG = window.TaraLoaderCfg || {};
 	var DELAY = num(CFG.delay, 250);
-	var MAX = num(CFG.max, 15000);
+	var MAX = num(CFG.max, 3000);
 	var SETTLE = num(CFG.settle, 90);
-	var MIN_SHOW = num(CFG.minShow, 320);
+	var MIN_SHOW = num(CFG.minShow, 0);
 	var SKELETON = CFG.skeleton !== false;
 
 	function num(v, d) {
@@ -116,9 +117,12 @@
 	 */
 	var phase = 0;          // شناسهٔ دورهٔ جاری
 	var shown = false;      // آیا پنل واقعاً دیده شد؟
-	var shownAt = 0;        // کِی دیده شد (برای MIN_SHOW)
+	var shownAt = 0;        // کِی دیده شد (برای MIN_SHOWِ فیلترپذیر)
 	var timers = {};        // تایمرهای دورهٔ جاری
-	var settled = true;     // آیا «آماده» اعلام شده؟
+	var settled = true;     // آیا پنل بسته/دوره تمام شده است؟
+	var ready = false;      // فقط سیگنالِ واقعیِ آمادگی این را true می‌کند
+	var initialPhase = 0;
+	var initialReady = false;
 
 	function clearTimers() {
 		for (var k in timers) {
@@ -149,22 +153,18 @@
 			el.classList.remove('is-out');
 			el.classList.add('is-in');
 		});
-
-		/* سقفِ سخت: کاربر هرگز زندانی نمی‌شود. */
-		timers.max = setTimeout(function () {
-			if (my !== phase) { return; }
-			finish('timeout');
-		}, Math.max(500, MAX));
 	}
 
-	/** جمع‌کردنِ پنل. */
-	function finish(reason) {
+	/** جمع‌کردنِ پنل؛ timeout آن را می‌بندد ولی آمادگی را جعل نمی‌کند. */
+	function finish(reason, isReady) {
 		clearTimers();
 		settled = true;
+		ready = isReady !== false;
 
-		/* ثبتِ علتِ پایان حتی وقتی پنل آن‌قدر زود تمام شد که ساخته نشد. */
+		/* علتِ پایان و آمادگی دو وضعیتِ جدا هستند. */
 		try {
 			root.setAttribute('data-ab-done', String(reason || 'ready'));
+			root.setAttribute('data-ab-ready', ready ? 'true' : 'false');
 		} catch (e) {}
 
 		root.removeAttribute('aria-busy');
@@ -205,19 +205,22 @@
 
 	}
 
-	/** شروعِ دورهٔ تازه (بارگذاریِ صفحه). */
+	/** شروعِ دورهٔ تازه (بارگذاریِ صفحه یا ناوبری). */
 	function begin(why) {
 		phase++;
 		clearTimers();
 		settled = false;
+		ready = false;
 		shown = false;
+		root.removeAttribute('data-ab-done');
+		root.setAttribute('data-ab-ready', 'false');
 
 		var my = phase;
-		/* تخمینِ فوری: اگر پنل از دورهٔ قبل باز مانده، همان را نگه دار
-		   (نوigationِ پشتِ‌سرهم) — ولی تایمرها از نو. */
+		/* اگر پنل از دورهٔ قبل باز مانده، همان را نگه دار و busy را حفظ کن. */
 		if (panel && panel.getAttribute('data-ab') === 'on') {
 			shown = true;
 			shownAt = Date.now();
+			root.setAttribute('aria-busy', 'true');
 		}
 
 		timers.delay = setTimeout(function () {
@@ -225,36 +228,50 @@
 			show(why);
 		}, DELAY);
 
-		/* اگر تا سقف هیچ‌چیز «آماده» اعلام نکرد، خودمان می‌بندیم. */
+		/* سقف فقط یک پنجرهٔ ایمنی از زمانِ شروع است؛ آماده‌شدن را ثابت نمی‌کند. */
 		timers.guard = setTimeout(function () {
-			if (my !== phase) { return; }
-			finish('guard');
-		}, MAX + DELAY);
+			if (my !== phase || settled) { return; }
+			if (why === 'first-paint' && CFG.domReady === true) {
+				onInitialReady();
+				return;
+			}
+			finish('timeout', false);
+		}, Math.max(500, MAX));
 	}
 
 	/* ===================================================================
-	 * ۳) چرخهٔ عمرِ بارگذاریِ کامل
+	 * ۳) چرخهٔ عمرِ بارگذاریِ آغازین
 	 * ===================================================================
-	 * DCL و سکونِ DOM فقط می‌گویند HTML پارس شده است؛ عکس‌ها، فونت‌ها و
-	 * stylesheetها ممکن است هنوز در راه باشند. به همین دلیل، مسیرِ عادی
-	 * فقط با window.load تمام می‌شود. عمداً هیچ MutationObserver روی
-	 * کلِ body نداریم: هم زودتر از load تصمیم نمی‌گیرد، هم تغییرهای DOM
-	 * در مسیرِ داغِ رندر، callback اضافه تولید نمی‌کنند.
+	 * رویدادِ اصلی DOMContentLoaded است؛ منابعِ مستقل شرطِ آمادگی نیستند.
+	 * PHP در head همان رویداد را هم ثبت می‌کند تا اسکریپتی که دیر اجرا
+	 * می‌شود، آن را از دست ندهد. اگر نشانگر در دسترس نبود، readyState
+	 * fallback می‌دهد؛ سقفِ begin فقط پنل را می‌بندد، نه اینکه آماده اعلام کند.
 	 */
 	begin('first-paint');
-	settled = false;
+	initialPhase = phase;
 
-	function onLoad() {
-		if (!settled) {
-			finish('load');
+	function onInitialReady() {
+		if (initialReady) { return; }
+		initialReady = true;
+		try { CFG.domReady = true; } catch (e) {}
+		if (phase === initialPhase) {
+			finish('domcontentloaded', true);
 		}
 	}
 
-	/* اسکریپت ممکن است دیر/پویا وارد شود و load را از دست داده باشد. */
-	if (doc.readyState === 'complete') {
-		window.setTimeout(onLoad, 0);
-	} else {
-		window.addEventListener('load', onLoad, { once: true });
+	var readyState = '';
+	try { readyState = doc.readyState; } catch (e) {}
+
+	if (CFG.domReady === true || readyState === 'complete') {
+		/* اجرای دیرهنگام: آمادگی را همین حالا ثبت کن، نه در window.load. */
+		onInitialReady();
+	} else if (typeof doc.addEventListener === 'function') {
+		try {
+			doc.addEventListener('DOMContentLoaded', onInitialReady, { once: true });
+		} catch (e) {
+			/* guardِ begin در نبودِ شنونده، فقط timeout را ثبت خواهد کرد. */
+		}
+		/* stateِ نامعلوم نیز فقط با رویداد یا timeout تمام می‌شود. */
 	}
 
 	/* pagehide فقط ظاهر را جمع می‌کند، تایمرها را نگه می‌دارد: در بعضی
@@ -283,6 +300,9 @@
 		if (persisted) {
 			clearTimers();
 			settled = true;
+			ready = true;
+			root.setAttribute('data-ab-done', 'bfcache');
+			root.setAttribute('data-ab-ready', 'true');
 			hideVisual();
 		}
 		/* اگر persisted نیست، بارگذاریِ عادی است و تایمرها باید
@@ -361,9 +381,8 @@
 		});
 
 		doc.addEventListener('tara:navfailed', function () {
-			/* TaraNav خودش location.href را می‌گذارد؛ پنل را ببند
-			   تا وقتی مرورگر صفحه را می‌آورد، دوتایی نبینیم. */
-			finish('navfailed');
+			/* این پایانِ آمادگی نیست؛ TaraNav اکنون ریلودِ کامل را آغاز می‌کند. */
+			finish('navfailed', false);
 		});
 	}
 
@@ -413,6 +432,7 @@
 			return {
 				shown: shown,
 				settled: settled,
+				ready: ready,
 				phase: phase,
 				hasPanel: !!panel,
 				mode: panel ? panel.getAttribute('data-ab') : 'none'

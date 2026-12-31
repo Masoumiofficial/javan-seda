@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-loader.mjs — آزمونِ ایستای پنلِ بارگذاری (۴.۳.۰)
+ * check-loader.mjs — آزمونِ ایستای چرخهٔ loader (۴.۵.۵)
  * ==========================================================================
  * چیزهایی که فقط با خواندنِ فایل می‌شود سنجید و آزمونِ مرورگر نمی‌بیند:
  *   ✅ نوارِ ۳pxِ قدیمی واقعاً رفته (دو نشانگرِ هم‌زمان نباید باشد)
@@ -110,14 +110,25 @@ const navStartListener = js.match(/addEventListener\('tara:navstart',[\s\S]*?\}\
 t('پنل با tara:navstart آغاز می‌شود', !!navStartListener && /begin\('taranav'\)/.test(navStartListener[0]));
 
 console.log('\n═══ چرخهٔ بارگذاری و ایمنی ═══');
-t('معیارِ آماده‌شدن window.load است', /function onLoad\(\)[\s\S]{0,120}?finish\('load'\)/.test(js));
-t('اگر load قبلاً گذشته باشد، آماده‌شدن جا نمی‌ماند', /doc\.readyState === 'complete'[\s\S]{0,100}?onLoad/.test(js));
-t('DCL زودهنگام پایان‌دهنده نیست', !/addEventListener\('DOMContentLoaded'/.test(js));
+t('DOMContentLoaded پایانِ واقعیِ بارگذاریِ آغازین است', /finish\('domcontentloaded', true\)/.test(js));
+t('نشانگرِ head برای DCLِ ازدست‌رفته ثبت می‌شود', /TaraLoaderCfg\.domReady = document\.readyState !== 'loading'/.test(php) && /TaraLoaderCfg\.domReady = true/.test(php));
+t('اجرای پس از DCL فوراً آماده را تشخیص می‌دهد', /CFG\.domReady === true \|\| readyState === 'complete'[\s\S]{0,140}?onInitialReady\(\)/.test(js));
+t('state نامعلوم بدون رویداد/سقف، ready جعلی نمی‌سازد', /CFG\.domReady === true \|\| readyState === 'complete'[\s\S]{0,300}?else if \(typeof doc\.addEventListener/.test(js));
+t('هیچ وابستگی به window.load وجود ندارد', !/addEventListener\(['"]load['"]/.test(js));
 const executableJs = js.replace(/\/\*[\s\S]*?\*\//g, '');
 t('MutationObserver روی DOM حذف شده', !/MutationObserver|watchDom|dom-settled/.test(executableJs));
-t('سقفِ پشتیبانِ ۱۵ ثانیه در JS', /MAX\s*=\s*num\(CFG\.max,\s*15000\)/.test(js));
-t('پیش‌فرضِ fail-safe در PHP برابر ۱۵ ثانیه است', /'max'\s*=>\s*15000/.test(php));
-t('تایمرِ guard هست', /timers\.guard/.test(js));
+t('پیش‌فرضِ سقفِ ایمنی در JS برابر ۳ ثانیه است', /MAX\s*=\s*num\(CFG\.max,\s*3000\)/.test(js));
+t('پیش‌فرضِ سقفِ ایمنی در PHP برابر ۳ ثانیه است', /'max'\s*=>\s*3000/.test(php));
+t('filterِ سازگاریِ tara_loader_config حفظ شده', /apply_filters\(\s*'tara_loader_config'\s*,\s*\$cfg\s*\)/.test(php));
+t('کلیدهایِ زمان‌بندی و skeleton در PHP حفظ شده‌اند', ['delay', 'max', 'settle', 'min_show', 'skeleton'].every((key) => new RegExp(`'${key}'\\s*=>`).test(php)));
+t('min_show قدیمی همچنان به minShow نگاشت می‌شود', /'minShow'\s*=>\s*max\(\s*0,\s*\(int\) \$cfg\['min_show'\]\s*\)/.test(php));
+t('بودجهٔ ۱۵ثانیه‌ایِ قدیمی از سورسِ loader رفته است', !/15000/.test(php + js));
+t('timeout آمادگی را صریحاً false نگه می‌دارد', /finish\('timeout', false\)/.test(js) && /data-ab-ready', ready \? 'true' : 'false'/.test(js));
+t('یک guard از شروع تا سقف وجود دارد', /timers\.guard[\s\S]{0,380}?Math\.max\(500, MAX\)/.test(js) && !/MAX \+ DELAY/.test(js));
+t('با show مهلتِ دومِ max شروع نمی‌شود', !/timers\.max/.test(js));
+t('کفِ نمایش به‌صورتِ پیش‌فرض خاموش است ولی قابل‌فیلتر می‌ماند', /MIN_SHOW = num\(CFG\.minShow, 0\)/.test(js) && /'min_show'\s*=>\s*0/.test(php));
+t('blur روی overlay و پنل کاهش یافته است', /backdrop-filter:blur\(3px\)/.test(css) && /backdrop-filter:blur\(12px\)/.test(css));
+t('سایهٔ پنل در روز و شب به دو لایه محدود شده است', (css.match(/0 18px 46px/g) || []).length === 2);
 t('pagehide تایمرها را پاک نمی‌کند', (() => {
   const m = js.match(/addEventListener\('pagehide',[\s\S]*?\}\);/);
   return m ? !/clearTimers\(\)/.test(m[0]) : false;
